@@ -11,7 +11,7 @@ def bind():
     # Module loading occurs before the original evaluator constructs its true and observed materials.
     physics=importlib.util.spec_from_file_location('physics',W/'vector/physics.py')
     hook=importlib.util.module_from_spec(physics);physics.loader.exec_module(hook);sys.modules['physics']=hook
-    native.entry=mod;native.HERE=W/'vector';native.W=WORK;native.OUT=OUT;native.ID=ID
+    native.entry=mod;native.HERE=W/'vector';native.W=WORK;native.OUT=OUT;native.ID=ID;native.IMPLEMENTATION='W61 exact vectorized world and support'
     (WORK/'build').mkdir(parents=True,exist_ok=True)
     d=WORK/'build/identity.json'
     if not d.exists():d.symlink_to((W/'vector/identity.json').resolve())
