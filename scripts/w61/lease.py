@@ -99,11 +99,18 @@ def claim(args):
             if len(locks)<width:
                 snap["assembling_pair"]=first
             return None,snap
+        granted_cores=args.cores
+        if getattr(args,"max_column_workers",1)>1:
+            # The genuine two-collector job still takes exactly two flocks. Choose
+            # in-process helper cores only from the freshly measured remaining quota.
+            width=args.max_column_workers if available_cpu>=args.max_column_workers*args.slots else 1
+            granted_cores=max(args.cores,width*args.slots)
+            snap.update(column_workers_per_collector=width,granted_cpu_cores=granted_cores)
         chosen = locks[:args.slots]
         for n, lock in chosen:
             lock.seek(0)
             lock.truncate()
-            json.dump(dict(job=args.job, start=time.time(), cores=args.cores/args.slots,
+            json.dump(dict(job=args.job, start=time.time(), cores=granted_cores/args.slots,
                            ram=args.ram_gib/args.slots, gpu=args.gpu_mib/args.slots,
                            scratch_gib=args.scratch_gib/args.slots), lock)
             lock.flush()
@@ -120,6 +127,11 @@ def material_execution(args, command, previous):
     if not marker.is_file() or len(command)<4 or command[1]!="-u":return None
     config=json.loads(marker.read_text());runtime=config["runtime"];root=Path(runtime["root"])
     if args.runtime.resolve()!=root:return None
+    second=POOL/"e-physics-execution-v2.json"
+    modes=json.loads(second.read_text()) if second.is_file() else {}
+    def selected(role):
+        if modes.get(role+"_enabled"):return modes["runtime"]
+        return runtime if config[role+"_enabled"] else None
     source=Path(command[2]).resolve()
     if args.job.startswith("w61-e61-hybrid-m1-01-"):
         if source==root/"scripts/w61/resume_learning_batch.py" and command[3]=="resume":
@@ -127,9 +139,9 @@ def material_execution(args, command, previous):
             original=POOL/"jobs"/(args.job.removesuffix("-solver-continuation")+".json")
             return json.loads(original.read_text()).get("material_execution")
         if source==root/"scripts/w61/learning/campaign.py" and command[3]=="paired" and command[-1]=="train":
-            return runtime if config["training_enabled"] else None
+            return selected("training")
         if source==root/"scripts/w61/evaluation_physics.py" and command[3]=="curve":
-            return runtime if config["curve_enabled"] else None
+            return selected("curve")
     if source!=root/"scripts/w61/evaluation_physics.py" or command[3]!="native" or len(command)!=10:return None
     method,seed,version=command[4:7]
     if version!="32":return None
@@ -141,7 +153,7 @@ def material_execution(args, command, previous):
         pin=pins/(head+".json")
         if pin.exists():return json.loads(pin.read_text())["material_execution"]
         jobs=sorted((POOL/"jobs").glob(head+"-*.json"))
-        chosen=json.loads(jobs[0].read_text()).get("material_execution") if jobs else (runtime if config["native_enabled"] else None)
+        chosen=json.loads(jobs[0].read_text()).get("material_execution") if jobs else selected("native")
         write(pin,dict(head=head,material_execution=chosen,registered=stamp()))
         return chosen
 
@@ -166,6 +178,7 @@ def main(args):
                     registered=stamp(), owner_pid=os.getpid(), state="waiting", deadline=None,
                     wall_deadline_enabled=False, kill_on_conversation_end=False)
         backend=material_execution(args,command,prev)
+        args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
         executed=[*command[:2],backend["driver"],*command[2:]] if backend else command
         if backend:data.update(material_execution=backend,executed_command=executed)
         data["demand"]=dict(cores=args.cores,ram_gib=args.ram_gib,gpu_mib=args.gpu_mib,scratch_gib=args.scratch_gib)
@@ -187,6 +200,10 @@ def main(args):
                        S1_W58_PAIR_CPUS=json.dumps(groups), S1_W59_PAIR_CPUS=json.dumps(groups),
                        OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1")
             if backend:env.update(W61_EXACT_BUILD=backend["build"],W61_EXACT_ROOT=backend["root"])
+            if args.max_column_workers>1:
+                granted=snap["column_workers_per_collector"]
+                env.update(W61_COLUMN_WORKERS=str(granted),OMP_WAIT_POLICY="PASSIVE",GOMP_SPINCOUNT="1000")
+                data.update(column_workers_per_collector=granted,granted_cpu_cores=snap["granted_cpu_cores"])
             child = subprocess.Popen(["taskset","-c",cpus,*executed], cwd=args.runtime, env=env, pass_fds=fd)
             data.update(state="running", pid=child.pid, slots=ids, cpu_groups=groups, started=stamp())
             write(record,data)
