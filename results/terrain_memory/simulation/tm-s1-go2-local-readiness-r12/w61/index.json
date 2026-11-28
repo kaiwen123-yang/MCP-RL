@@ -1,5 +1,5 @@
 {
-  "observed_shanghai": "2026-11-28T23:29:18+08:00",
+  "observed_shanghai": "2026-11-28T23:30:34+08:00",
   "contract": "experiments/terrain_memory/s1-w61-research-contract.json",
   "W59": "c8378beae4be371eb4f104782b75e5d295b6f59a",
   "W59_handoff": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json",
@@ -8,7 +8,7 @@
     "gait": "9e711ae664a88c7cbce34b3ac5c978c5ef05c393",
     "mpc": "9121be0bbf38f7b7ee2a7c5006aa31950e0940a2",
     "wbc": "51c60840cc21bd561ae390b3793c8744ed88433e",
-    "learning": "ab869e3da0a80efc69a11e545359312120856f51"
+    "learning": "ba783f54ba31a15f4acbbf70bf7a30a6e10161ae"
   },
   "F_runtime": "0a400893e40d129807be490340914fd67429b72f",
   "F_pairs": 48,
@@ -48,11 +48,11 @@
       "imagined": 0
     },
     "ppo-s6001": {
-      "used": 6144,
-      "updates": 24,
-      "requested": 6144,
-      "actor_steps": 248,
-      "critic_updates": 384,
+      "used": 6400,
+      "updates": 25,
+      "requested": 6400,
+      "actor_steps": 261,
+      "critic_updates": 400,
       "imagined": 0
     },
     "ppo-s6002": {
@@ -80,11 +80,11 @@
       "imagined": 0
     },
     "spo-s6002": {
-      "used": 7936,
-      "updates": 31,
-      "requested": 7936,
-      "actor_steps": 496,
-      "critic_updates": 496,
+      "used": 8192,
+      "updates": 32,
+      "requested": 8192,
+      "actor_steps": 512,
+      "critic_updates": 512,
       "imagined": 0
     },
     "spo-s6003": {
@@ -96,7 +96,7 @@
       "imagined": 0
     }
   },
-  "E_used": 25600,
+  "E_used": 26112,
   "E_target": 73728,
   "E_extra_geometry_ablation": {
     "e-fisher-s6001": {
@@ -126,7 +126,7 @@
   },
   "frozen_final": {
     "registered": 96,
-    "ready_8192_heads": 0,
+    "ready_8192_heads": 1,
     "physical_closed": 0,
     "full_video_closed": 0,
     "awaiting_full_video": 0,
@@ -139,15 +139,15 @@
   "independent_head_dispatch": {
     "logical_heads": [
       "ppo-s6002",
-      "spo-s6002",
-      "ppo-s6001"
+      "ppo-s6001",
+      "spo-s6001"
     ],
     "batch_distinct": 256,
     "receipt": "learning/e61-hybrid-m1-01/independent-dispatch.json",
     "current_admissions": {
-      "spo-s6002": "w61-e61-hybrid-m1-01-spo-s6002-train-v031",
-      "ppo-s6001": "w61-e61-hybrid-m1-01-ppo-s6001-train-v024-solver-continuation",
-      "ppo-s6002": "w61-e61-hybrid-m1-01-ppo-s6002-train-v031"
+      "ppo-s6002": "w61-e61-hybrid-m1-01-ppo-s6002-train-v031",
+      "ppo-s6001": "w61-e61-hybrid-m1-01-ppo-s6001-train-v025",
+      "spo-s6001": "w61-e61-hybrid-m1-01-spo-s6001-train-v002"
     },
     "admission_owner": 427462,
     "manager_lock_transferred": true
@@ -305,32 +305,33 @@
     }
   },
   "physical_pool": {
-    "ended": 303,
-    "running": 3
+    "ended": 305,
+    "running": 3,
+    "waiting": 3
   },
   "leased_slots": {
-    "w61-e61-hybrid-m1-01-spo-s6002-train-v031": [
-      0,
-      1
-    ],
-    "w61-e61-hybrid-m1-01-ppo-s6001-train-v024-solver-continuation": [
-      2,
-      3
-    ],
     "w61-e61-hybrid-m1-01-ppo-s6002-train-v031": [
       4,
       5
+    ],
+    "w61-e61-hybrid-m1-01-ppo-s6001-train-v025": [
+      2,
+      3
+    ],
+    "w61-e61-hybrid-m1-01-spo-s6001-train-v002": [
+      0,
+      1
     ]
   },
   "resources": {
-    "total_cpu_cores": 19.4258767245895,
+    "total_cpu_cores": 17.45954576632826,
     "quota_cores": 25.0,
-    "available_ram_gib": 14.136821746826172,
-    "free_gpu_mib": 34684,
-    "gpu_util_percent": 56,
+    "available_ram_gib": 12.757827758789062,
+    "free_gpu_mib": 33972,
+    "gpu_util_percent": 42,
     "io_pressure_pct": 0.0,
-    "scratch_free_gib": 511.86603927612305,
-    "scratch_free_inodes": 1472164535
+    "scratch_free_gib": 511.7446746826172,
+    "scratch_free_inodes": 1472164237
   },
   "storage": {
     "historical_process": {
