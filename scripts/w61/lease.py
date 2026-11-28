@@ -51,6 +51,7 @@ def claim(args):
         fcntl.flock(gate, fcntl.LOCK_EX)
         config = json.loads((POOL/"capacity.json").read_text())
         locks, reserved = [], [0., 0., 0.]
+        occupied_by_job={}
         scratch_claim = 0.
         for n in range(config["physical_slots"]):
             lock = (POOL/f"slot-{n}.lock").open("a+")
@@ -59,6 +60,7 @@ def claim(args):
             except BlockingIOError:
                 lock.seek(0)
                 entry = json.loads(lock.read())
+                occupied_by_job[entry["job"]]=occupied_by_job.get(entry["job"],0)+1
                 if time.time() - entry["start"] < config["startup_s"]:
                     for i, name in enumerate(("cores", "ram", "gpu")):
                         reserved[i] += entry[name]
@@ -94,11 +96,18 @@ def claim(args):
             return None,snap
         _,first,width=min(waiting)
         if first!=args.job or len(locks)<width:
-            # Assemble the oldest feasible double claim atomically. With one vacancy
-            # a later multi-hour evaluation must not keep the learner waiting forever.
-            if len(locks)<width:
-                snap["assembling_pair"]=first
-            return None,snap
+            # A currently running atomic pair releases two physical slots together.
+            # A free single can do eligible work now; the old waiting pair keeps
+            # priority as soon as two slots are available. With only singleton
+            # holders, retain the vacancy to assemble the pair as before.
+            running_pair=next((name for name,count in occupied_by_job.items() if count==2),None)
+            singles=sorted(job for job in waiting if job[2]==1)
+            backfill=(len(locks)==1 and width==2 and args.slots==1 and running_pair and singles and singles[0][1]==args.job)
+            if not backfill:
+                if len(locks)<width:snap["assembling_pair"]=first
+                return None,snap
+            snap["single_vacancy_used"]=dict(oldest_pair=first,already_running_atomic_pair=running_pair,
+                                             available_physical_slots=1,used_by_single=args.job)
         granted_cores=args.cores
         if getattr(args,"max_column_workers",1)>1:
             # The genuine two-collector job still takes exactly two flocks. Choose
