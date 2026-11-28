@@ -8,6 +8,13 @@ def save(path,d):
     path.parent.mkdir(parents=True,exist_ok=True);q=path.with_name(path.name+'.pending')
     q.write_text(json.dumps(d,indent=2)+'\n');q.replace(path)
 def run():
+    retained=E/'media-selection.json'
+    if retained.is_file():
+        original=read(retained)
+        if original['source_sha256']!=hashlib.sha256((HERE/'media.py').read_bytes()).hexdigest():
+            raise ValueError('Published renderer and selected source differ')
+        print('Existing measured hardware selection',[(k,v['selected']) for k,v in original['kinds'].items()],flush=True)
+        return
     while True:
         p=WORK/'video-cq-results.json'
         if p.is_file() and set(read(p))=={'curve','native'}:break
