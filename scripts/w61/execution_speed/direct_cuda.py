@@ -1,5 +1,5 @@
 """Measure the no-wait CUDA upper bound on real independent A/B material packets."""
-import ctypes as ct,json,statistics,subprocess,sys,time
+import ctypes as ct,json,statistics,subprocess,sys,time,os,itertools
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -10,7 +10,15 @@ from replay import execute,SIG,DATA
 from transport import input_views,output_views,IN_BYTES,OUT_BYTES,TICKS,MAX_CELLS
 
 def main():
-    host=ct.CDLL(str(OLD/'exact-material.so'));host.w57_packet.argtypes=SIG
+    compare_v2='--v2' in sys.argv
+    binary=W/'build/exact-material-v2.so' if compare_v2 else OLD/'exact-material.so'
+    host=ct.CDLL(str(binary));host.w57_packet.argtypes=SIG
+    cpus=sorted(os.sched_getaffinity(0));width=3 if compare_v2 else 1
+    if len(cpus)<width*2:raise ValueError('Two separate assigned core groups required for the hardware replay')
+    next_group=itertools.count()
+    def cpu_group():
+        i=next(next_group);os.sched_setaffinity(0,cpus[width*i:width*(i+1)])
+        if compare_v2:host.w61_column_workers(width)
     build=W/'build';source=ROOT.parent/'MCP-RL-w59/scripts/s1_w59_m1_correction.cc'
     text=source.read_text().replace('    const int k = ticks - 1;','    w61_exact::Scope scope;\n    const int k = ticks - 1;')
     text=text.replace('#include "s1_w57_material_columns.cc"','#include "'+str(OLD/'s1_w57_material_columns.cc')+'"')
@@ -35,7 +43,7 @@ def main():
     h=ptr()
     if device.w61_create(model.ctypes.data,2,MAX_CELLS,TICKS,ct.byref(h)):raise RuntimeError('Cannot initialize resident CUDA packet workspace')
     rows=[]
-    with ThreadPoolExecutor(2) as pool:
+    with ThreadPoolExecutor(2,initializer=cpu_group) as pool:
         for run,seq,d in pairs:
             counts=np.array([int(p['n']) for p in d],dtype='i4');gam=np.array([float(p['gamma']) for p in d])
             host_ms=[];device_ms=[];launch_ms=[];masks=True;equality=True;force_error=0.;state_error=0.
@@ -72,10 +80,10 @@ def main():
                 cpu_pair_ms=statistics.median(host_ms),gpu_pair_ms=statistics.median(device_ms),gpu_launch_transfer_sync_ms=statistics.median(launch_ms)))
     device.w61_destroy(h)
     res=dict(pairs=len(rows),packets=2*len(rows),input_scope='Independent original A/B collectors, resident CUDA buffers, no broker/arrival wait, full host correction in parallel.',
-             cpu_source=digest(OLD/'exact-material.so'),gpu_source=digest(DATA/'fused-m1.so'),host_correction_sha256=digest(corrfile),
+             cpu_source=digest(binary),cpu_workers_per_collector=width,gpu_source=digest(DATA/'fused-m1.so'),host_correction_sha256=digest(corrfile),
              paired_speedup=sum(r['cpu_pair_ms'] for r in rows)/sum(r['gpu_pair_ms'] for r in rows),bitwise_pairs=sum(r['bitwise'] for r in rows),
              identical_masks_and_return_codes=all(r['same_status_and_masks'] for r in rows),max_force_difference_N=max(r['max_force_N'] for r in rows),
              max_state_difference=max(r['max_state'] for r in rows),rows=rows)
-    (W/'direct-cuda.json').write_text(json.dumps(res,indent=2)+'\n')
+    (W/('direct-cuda-v2.json' if compare_v2 else 'direct-cuda.json')).write_text(json.dumps(res,indent=2)+'\n')
     print({k:v for k,v in res.items() if k!='rows'},flush=True)
 if __name__=='__main__':main()
