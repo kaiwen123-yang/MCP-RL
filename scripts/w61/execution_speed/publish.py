@@ -25,6 +25,7 @@ def delivery(label,files):
     print(label,'verified',[(a['name'],a['size']) for a in receipt['assets']],flush=True)
 
 def objects(label,roots,reference=None):
+    if (E/('release-'+label+'.json')).is_file():return []
     entries={};objs={}
     for prefix,root in roots:
         if not root.exists():continue
@@ -42,6 +43,7 @@ def objects(label,roots,reference=None):
     return [('original-index.json',index),*[(f'objects/{h}',f) for h,f in objs.items()]]
 
 def prior_native_lookup(label):
+    if (E/('release-'+label+'-lookup.json')).exists():return
     report=W/(label+'-objects.json')
     if not report.is_file():return
     base=ROOT/'work/w61/learning/cpu-exact-v1/native-original-map.json'
