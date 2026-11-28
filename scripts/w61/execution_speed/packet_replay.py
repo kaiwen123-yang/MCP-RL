@@ -7,7 +7,7 @@ sys.path.insert(0,str(ROOT/'scripts/w61/cpu_sampling'))
 from replay import execute,SIG,DATA
 def main():
     old=ct.CDLL(str(OLD/'exact-material.so'))
-    new=ct.CDLL(str(W/'build/exact-material-v2.so'))
+    new=ct.CDLL(str(W/('history/build/exact-history.so' if '--history' in sys.argv else 'build/exact-material-v2.so')))
     old.w57_packet.argtypes=new.w57_packet.argtypes=SIG
     new.w61_column_workers.argtypes=[ct.c_int]
     types=(0,1,2,3);rows=[]
@@ -28,6 +28,6 @@ def main():
                     rows.append(dict(campaign=campaign,case=case,seq=seq,n=int(inp['n']),equal=equal,ms={i:statistics.median(v) for i,v in times.items()}))
     sums={i:sum(r['ms'][i] for r in rows) for i in types}
     result=dict(packets=len(rows),all_bitwise=all(r['equal'] for r in rows),sum_ms=sums,ratio={i:sums[0]/v for i,v in sums.items()},rows=rows)
-    (W/'core-comparison.json').write_text(json.dumps(result,indent=2)+'\n')
+    (W/('history/core-comparison.json' if '--history' in sys.argv else 'core-comparison.json')).write_text(json.dumps(result,indent=2)+'\n')
     print({k:v for k,v in result.items() if k!='rows'})
 if __name__=='__main__':main()

@@ -20,6 +20,8 @@ WORK=LEARNING/"work/w61/learning/W61-E-M1-hybrid-v1/e61-hybrid-m1-01/parallel-fi
 POOL=BASE/"MCP-RL-w61-joint/work/w61/pool/jobs"
 CPU_STUDY=E.parent/"w61-e-cpu-exact-v1"
 CPU_SELECTION=POOL.parent/"e-cpu-execution.json"
+SECOND_SELECTION=POOL.parent/"e-physics-execution-v2.json"
+MEDIA_SELECTION=E.parent/"w61-e-execution-speed-v2/media-selection.json"
 SH=ZoneInfo("Asia/Shanghai")
 
 
@@ -107,7 +109,8 @@ def estimate():
     heads=[(m,s) for s in hybrid["seeds"] for m in [*hybrid["methods"],hybrid["geometry_ablation"]]]
     budget=hybrid["used_per_head"];batch=2*hybrid["batch_per_case"]
     training={}
-    train_times=[]; ref_batches=[]; exact_batches=[]; inflight={}; original_inflight=set(); current_seats=[]; wait_seconds=[]
+    train_times=[]; ref_batches=[]; exact_batches=[]; inflight={}; current_seats=[]; wait_seconds=[]
+    batches_by_runtime=defaultdict(list);current_runtime={};recovering_fraction={}
     for method,seed in heads:
         h=f"{method.lower()}-s{seed}";p=E/h
         recs=[read(f) for f in p.glob("train-[0-9][0-9][0-9].json")]
@@ -125,13 +128,32 @@ def estimate():
                 # One update, including the cost of both parts of a recovered on-policy batch.
                 elapsed=sum(seconds(job) for job in leases)
                 train_times.append(elapsed)
+                runtime=(leases[0].get("material_execution") or {}).get("name","original")
+                batches_by_runtime[runtime].append(elapsed)
                 (exact_batches if all(job.get("material_execution") for job in leases) else ref_batches).append(elapsed)
                 wait_seconds.append(sum((datetime.fromisoformat(job["started"])-datetime.fromisoformat(job["registered"])).total_seconds() for job in leases))
         v=training[h]//batch
         live=pool_jobs.get(f"w61-e61-hybrid-m1-01-{h}-train-v{v:03d}")
         if live and live.get("state")=="running":
             inflight[h,v]=max(0.,now.timestamp()-datetime.fromisoformat(live["started"]).timestamp())
-            if not live.get("material_execution"):original_inflight.add((h,v))
+            current_runtime[h,v]=(live.get("material_execution") or {}).get("name","original")
+        elif live and (resume:=pool_jobs.get(live["job"]+"-solver-continuation")) and resume.get("state")=="running":
+            failed=p/f"train-{v:03d}.json"
+            if failed.is_file():
+                cases=read(failed).get("cases",[])
+                left=[]
+                for case in cases:
+                    location=WORK.parent/h/f"train-{v:03d}-{case['case']}"
+                    additional=0
+                    for episode in location.glob("*-solver-continuation"):
+                        path=episode/"result.json"
+                        if not path.is_file():path=episode/"live.json"
+                        if path.is_file():additional+=read(path).get("observed",0)
+                    left.append(max(0.,batch/2-case.get("observed",0)-additional))
+                if left:
+                    recovering_fraction[h,v]=max(left)/(batch/2)
+                    inflight[h,v]=0.
+                    current_runtime[h,v]=(resume.get("material_execution") or {}).get("name","original")
     status=E/"independent-dispatch-live.json"
     dispatch=read(status) if status.is_file() else {}
     current_seats=dispatch.get("logical_positions",[])
@@ -142,15 +164,27 @@ def estimate():
     selection=read(CPU_SELECTION) if CPU_SELECTION.exists() else {}
     full_speed=read(CPU_STUDY/"full.json")["wall_speedup"] if selection.get("training_enabled") else 1.
     qualification_speed=read(CPU_STUDY/"native-e30.json")["speedup"] if selection.get("native_enabled") else 1.
-    if len(exact_batches)>=3:
-        batch_wall=mean(exact_batches)
-        batch_source="mean of completed accelerated production batches"
+    second=read(SECOND_SELECTION) if SECOND_SELECTION.is_file() else {}
+    first_runtime=(selection.get("runtime") or {}).get("name","original")
+    first_pairs=batches_by_runtime.get(first_runtime,[])
+    current_name=first_runtime
+    pair_factor=1.
+    nominal_factor=1.
+    if second.get("training_enabled"):
+        current_name=second.get("role_runtimes",{}).get("training",second["runtime"])["name"]
+        pair_factor=second["full_pair_speed"]
+    if second.get("native_enabled"):nominal_factor=second["native_speed"]
+    current_pairs=batches_by_runtime.get(current_name,[])
+    qualification_speed*=nominal_factor
+    full_speed*=pair_factor
+    if len(current_pairs)>=3:
+        batch_wall=mean(current_pairs);batch_source="mean of completed production pairs using the selected implementation, including numerical continuations"
+    elif current_name!=first_runtime and first_pairs:
+        batch_wall=mean(first_pairs)/pair_factor;batch_source="previous verified production mean calibrated by the latest complete 128+128 comparison"
     elif selection.get("training_enabled"):
-        batch_wall=mean(ref_batches)/full_speed
-        batch_source="mean of original production batches calibrated by the full matched 128+128 run"
+        batch_wall=mean(ref_batches)/full_speed;batch_source="original production mean calibrated by full paired execution comparison"
     else:
-        batch_wall=mean(train_times)
-        batch_source="mean of completed original production batches"
+        batch_wall=mean(train_times);batch_source="mean of completed original production batches"
     ref_case=next(p for p in (summaries/"ppo-s6001").glob("*v000-a-e30-nominal-summary.json"))
     ref=read(ref_case)
     name=ref_case.name.removesuffix("-summary.json");reference_wall=seconds(read(POOL/(name+".json")))
@@ -196,6 +230,24 @@ def estimate():
             sec=read(Path(episode_root)/"result.json").get("physical_s",0)
             if sec>0:curve_rates.append(sum(a["size"] for a in receipt["assets"])/sec)
     curve_bytes_per_phys=median(curve_rates) if curve_rates else 0.
+    gpu_media=read(MEDIA_SELECTION).get("kinds",{}) if MEDIA_SELECTION.is_file() else {}
+    media_observed=defaultdict(list)
+    if gpu_media:
+        for f in (WORK.parent/"render-queue/rendered").glob("*.json"):
+            record=read(f);period=record.get("physical_simulation_s",0)
+            if record.get("video_encoder")=="h264_nvenc" and period and period>0:
+                media_observed[record["kind"]].append(record["render_wall_s"]/period)
+        for kind,proof in gpu_media.items():
+            if proof.get("selected")!="h264_nvenc":continue
+            duration=proof["physical_duration_s"]
+            render_rates[kind]=median(media_observed[kind]) if media_observed[kind] else proof["measured_new_s"]/duration
+            extra=(proof["new_bytes"]-proof["old_bytes"])/duration
+            if kind=="curve":curve_bytes_per_phys=max(0.,curve_bytes_per_phys+extra)
+            else:
+                frozen_bytes+=extra*long_sim
+                for stage in ("E30","E60","short","recovered"):
+                    horizon=protocol["mechanism"][stage+"_horizon_s"] if stage in ("short","recovered") else int(stage[1:])
+                    if stage in byte_budget:byte_budget[stage]=max(0.,byte_budget[stage]+extra*horizon)
     for kind,physical in pending_native:upload_pending+=byte_budget.get(kind,0.)
     speeds_live=defaultdict(list); reference_windows=defaultdict(list)
     recorded=WORK/"throughput.jsonl"
@@ -212,9 +264,11 @@ def estimate():
         for k,v in reference_windows.items()}
     # Existing original jobs finish at their original speed before a new lease can switch.
     projection_inflight=dict(inflight)
-    if selection and ref_batches:
-        for key in original_inflight:
-            projection_inflight[key]=batch_wall-max(0.,mean(ref_batches)-inflight[key])
+    for key,elapsed in inflight.items():
+        series=batches_by_runtime.get(current_runtime.get(key,current_name),[])
+        runtime_wall=mean(series) if series else batch_wall
+        remaining_wall=runtime_wall*recovering_fraction[key] if key in recovering_fraction else max(0.,runtime_wall-elapsed)
+        projection_inflight[key]=batch_wall-remaining_wall
     ready={h:row.get("ready_at",now.timestamp())-now.timestamp() for h,row in dispatch.get("heads",{}).items()}
     nominal_native_wall={stage:wall/qualification_speed for stage,wall in native_wall.items()}
     curve_ratio=wall_ratio/full_speed
@@ -305,6 +359,10 @@ def estimate():
             original_mean_wall_s=mean(ref_batches) if ref_batches else None,new_production_batches=len(exact_batches),
             new_mean_wall_s=mean(exact_batches) if exact_batches else None,
             frozen_long_rate="use real 8192 windows when available, otherwise retain original W59 measured rate"),
+        execution_generation=dict(selected_runtime=current_name,measured_selected_pairs=len(current_pairs),mean_selected_pair_s=mean(current_pairs) if current_pairs else None,
+             means_by_runtime={k:dict(count=len(a),mean_s=mean(a)) for k,a in batches_by_runtime.items()},
+             paired_recovery_remaining_fraction={h:f for (h,v),f in recovering_fraction.items()},media=gpu_media,
+             actual_new_encoder_counts={k:len(v) for k,v in media_observed.items()}),
         frozen_8192_heads=study["checkpoint_heads_8192"],head_used=training,completed_training_batch_wall_s=train_times,
         independent_logical_heads=current_seats,closed_batch_queue_wait_s=wait_seconds,last_hour_occupied_slot_share=share,
         GPU_material_benchmark=material_status(), independently_frozen_targets_without_retry_budget_reduction=True,
@@ -363,6 +421,8 @@ def watch(after_current=False):
             terminal_heads=tuple(sorted(h for h,row in read(live_heads).get("heads",{}).items() if row.get("terminal"))) if live_heads.exists() else ()
             key=(datetime.now(SH).date(),nodes//3,status["checkpoint_heads_8192"],status["completed"],
                  selection.get("registered_shanghai"),selection.get("native_enabled"),terminal_heads,
+                 SECOND_SELECTION.stat().st_mtime if SECOND_SELECTION.is_file() else None,
+                 MEDIA_SELECTION.stat().st_mtime if MEDIA_SELECTION.is_file() else None,
                  mat.get("stage"),len(mat.get("measurements",{})),
                  status["long"].get("verified",0),tuple(sorted((n,int(sec>=180),int(sec//1800)) for n,sec in sizes.items())))
             if key!=signature:

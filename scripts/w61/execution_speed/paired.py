@@ -12,6 +12,7 @@ def case(arm,case,cpus,folder,config):
     v1=config['v1_runtime']
     entry=Path(v1['driver']).parent/'entry.py' if arm=='v1' else HERE/'entry.py'
     build=v1['build'] if arm=='v1' else W/'build/identity.json'
+    if arm=='vector':entry=W/'vector/entry.py';build=W/'vector/identity.json'
     ck=old.START/'ppo-s6001/policy-001.pt'
     if old.digest(ck)!=config['checkpoint_sha256']:raise ValueError('Input policy identity differs')
     args=['taskset','-c',','.join(map(str,cpus)),sys.executable,'-u',str(entry),'--out',str(folder/case),
