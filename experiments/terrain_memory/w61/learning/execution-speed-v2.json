@@ -1,0 +1,55 @@
+{
+  "checkpoint_sha256": "c10d36789a4165c280dc4f4bb015394a46827cd5d507fe4a78435f3ef2f854fb",
+  "v1_runtime": {
+    "name": "cpu-exact-e5019033fb63340f",
+    "root": "/root/autodl-tmp/MCP-RL-w61-learning",
+    "driver": "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/cpu-exact-v1/runtime-e5019033fb63340f/driver.py",
+    "driver_sha256": "0066ee807cc172f27ddfe78110781a8b52ad3e5a5934fbfff68a7aeadcb5f9b1",
+    "entry_sha256": "cab43f05553ace76d02b90134a5e84d043ed6a66e95972efb05d5d8ba07be2bf",
+    "build": "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/cpu-exact-v1/runtime-e5019033fb63340f/build.json",
+    "binary": "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/cpu-exact-v1/runtime-e5019033fb63340f/exact-material.so",
+    "binary_sha256": "43693ba584730f3c7dcecfbc6464d4bc11945b8f8663364ac75b1ba65e25fb75",
+    "base_collector_sha256": "48735c1d1dcd5dfb43465f907b7f2bee11d653c5c4c8cc2c526a56a34df2dd5c"
+  },
+  "v2_build": {
+    "binary": "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/execution-speed-v2/build/exact-material-v2.so",
+    "sha256": "27626324921797eda49798fbb8d4aabe94a6568e9f32fd5daaa64f9cd4533453",
+    "command": [
+      "g++",
+      "-O3",
+      "-std=c++17",
+      "-fPIC",
+      "-fopenmp",
+      "-shared",
+      "-I/root/autodl-tmp/MCP-RL-w61-learning/scripts/w61/execution_speed",
+      "-I/root/autodl-tmp/MCP-RL-w61-learning/scripts/w61/cpu_sampling",
+      "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/execution-speed-v2/build/s1_w57_material_columns.cc",
+      "-o",
+      "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/execution-speed-v2/build/exact-material-v2.so"
+    ],
+    "original_binary_sha256": "43693ba584730f3c7dcecfbc6464d4bc11945b8f8663364ac75b1ba65e25fb75",
+    "sources": {
+      "scripts/w61/execution_speed/parallel.hh": "e8094c341f11c3c10fb616134529692adc413993e3fd5007d86b40091029f414",
+      "scripts/w61/execution_speed/column_build.py": "c7726154deab1d3d16ae5844f890f380ab63681e8102332f0735c476884eb979",
+      "scripts/w61/cpu_sampling/exact_packet.hh": "7ff1604cd49b0ea31d5a8b9585b0c40212cc1da1e63c4d11569f1dbe5e48dca2",
+      "work/w61/learning/cpu-exact-v1/build/s1_w55_c_column.cu": "930f8143a029c2ebe04ba9c466c60b4f3fde56824c9622fadc7df41769b63c5d",
+      "work/w61/learning/cpu-exact-v1/build/s1_w60_columns.cc": "48b72dc22e7e9199f2e07905ce3f4e9c6d5120a0df319b39eb37e68e439b64cd",
+      "work/w61/learning/cpu-exact-v1/build/s1_w57_material_columns.cc": "e5ad9cf0027fa1710b5c9b8fdb46c4c4b40588578c2f366d5c71e2de564ae2fc"
+    },
+    "physics_sha256": "8751925fe063e6a48a871eba867df97d2b1a8e9a36c0e1843d72e7457a0f6f40",
+    "column_workers": 3
+  },
+  "order": [
+    "v2",
+    "v1"
+  ],
+  "minimum_full_pair_speed": 1.025,
+  "column_workers": 3,
+  "role": "independent on-policy execution diagnostic only",
+  "required": "128 real closures in both A and B, exact stored trajectories, observations, actions, rewards, random requests, swing references and terminal cause",
+  "long_qualification": "Original complete E30 parity before selection for frozen episodes. Already pinned heads keep their prior implementation.",
+  "physics_slots": 2,
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
