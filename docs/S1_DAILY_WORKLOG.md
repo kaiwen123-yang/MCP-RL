@@ -4107,3 +4107,18 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 ### 20261128/w61/qualified-vector-physics · 2026-11-28 23:59 上海
 在同一组 CPU 分区 [[6, 7, 8], [9, 10, 11]]，PPO/6001 v001 使用同一初态、权重、完整 WBC/MPC、0.2 ms 物理积分、每侧 128 个实际策略事件。向量化批次 451.946 s，随后同槽现行 CPU 588.298 s。吞吐提高 30.17%，墙钟下降 23.18%。A/B 全部 16,962 / 17,871 帧控制轨迹、事件/观测/动作/奖励、随机请求与摆腿参考相同，关节位置与实测地面反力差均为 0。
 正式新登记训练与曲线版本 exact-vector-7671221c2a32ebfd，物理操作源码 0c5850f9db50c18d7bc6440f49202e64499cbd326835babaf54a490c344b3f09。同工作项内复用完全一致的列状态和支撑反解，按原顺序求足力。对照数据进入训练 0 条。终评独立 E30 核验按真实槽位排队，已冻结的两组固定原物理后端。
+
+### 20261128/w61/execution-cac0e841c503a · 2026-11-28 23:59 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning da514e67，F 正式训练使用 0a400893e40d。
+本次整合的实现及实际证据包括 da514e67 Deliver checked W61 acceleration vector-pair originals / 6dff9bbc Deliver checked W61 acceleration installed-vector originals / 7f648e94 Record measured second production speed and the per-head frozen and media selections / b887507a Publish measured W61 research and Shanghai worklog 316b095889d3a / b3f45ea4 Publish measured W61 research and Shanghai worklog 81820b376f706 / adf99274 Log the first active frozen W61 long cases, real GPU videos and verified H release。
+E 正式九头训练累计使用 26880 / 73,728 个去重真实事件。已结束更新的 requested 为 26880，累计接受 actor 步 1218，critic 更新 1680，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 512, e-score-s6003 256, ppo-s6001 6656, ppo-s6002 8192, ppo-s6003 256, spo-s6001 768, spo-s6002 8192, spo-s6003 256。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 6/6 槽，等待 4 项。cgroup 实测 7.6/25 核，可用 RAM 33.6 GiB，GPU 利用率 23%，空余显存 69066 MiB，scratch 空间 506.1 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 2 个头达到节点，已核验原件 0/96。已有原始终止类型 {}，累计 0.00 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 ppo-s6001, spo-s6001，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+正式采样启用精确 CPU 材料内核 43693ba58473。每流 128 事件的同槽完整对照吞吐为原版的 1.330 倍。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
