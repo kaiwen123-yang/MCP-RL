@@ -180,7 +180,20 @@ def main(args):
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
         executed=[*command[:2],backend["driver"],*command[2:]] if backend else command
-        if backend:data.update(material_execution=backend,executed_command=executed)
+        if backend:
+            recorded=prev.get("within_pair_continuation") if prev is not None else None
+            registration=POOL/"e-within-pair-execution.json"
+            if (prev is None and registration.is_file() and args.job.startswith("w61-e61-hybrid-m1-01-")
+                    and Path(command[2]).resolve()==Path(backend["root"])/"scripts/w61/learning/campaign.py"
+                    and command[3]=="paired" and command[-1]=="train"):
+                recorded=json.loads(registration.read_text())
+            if recorded:
+                import hashlib
+                if hashlib.sha256(Path(recorded["wrapper"]).read_bytes()).hexdigest()!=recorded["sha256"]:
+                    raise ValueError("Registered paired continuation launcher changed")
+                executed=[*executed[:2],recorded["wrapper"],*executed[2:]]
+                data["within_pair_continuation"]=recorded
+            data.update(material_execution=backend,executed_command=executed)
         data["demand"]=dict(cores=args.cores,ram_gib=args.ram_gib,gpu_mib=args.gpu_mib,scratch_gib=args.scratch_gib)
         write(record,data)
         while True:
