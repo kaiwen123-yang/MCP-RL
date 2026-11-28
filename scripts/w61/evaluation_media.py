@@ -129,14 +129,27 @@ def lease_end(item):
     return r
 
 
-def render_one(item,proof=False):
+def render_one(item,proof=False,verify_selected=False):
     lease=lease_end(item)
     if not lease:return None
     if os.environ.get('W61_SLOTS'):raise RuntimeError('Off-pool rendering must run without a physical lease')
     raw=Path(item['raw']);receipt=Path(item['physical_receipt'])
-    started=time.time();pace=Pace()
+    started=time.time()
+    choice={}
+    registration=SMALL.parent/'w61-e-execution-speed-v2/media-selection.json'
+    if registration.is_file() and (not proof or verify_selected):
+        selection=native.read(registration)
+        choice=selection['kinds'].get(item['kind'],{})
+    if choice.get('selected')=='h264_nvenc':
+        from execution_speed import media as tuned
+        if file_digest(Path(tuned.__file__))!=selection['source_sha256']:raise ValueError('Unregistered GPU renderer source')
+        pace=tuned.AdaptivePace()
+        def draw(it,dest,pacing):return tuned.encode(it,dest,pacing,choice['cq'])
+    else:
+        pace=Pace()
+        draw=encode
     with tempfile.TemporaryDirectory(prefix='w61-media-',dir=raw.parent) as tmp:
-        d=Path(tmp);movie,marker,probe,pts=encode(item,d,pace);sha=file_digest(movie)
+        d=Path(tmp);movie,marker,probe,pts=draw(item,d,pace);sha=file_digest(movie)
         original=raw/movie.name
         phy=Path(item['physical_result']);physical=native.read(phy)
         rec=dict(id=item['id'],kind=item['kind'],lease=item['lease'],lease_state=lease['state'],lease_ended=lease['ended'],
@@ -150,7 +163,9 @@ def render_one(item,proof=False):
              source_sha256=file_digest(raw/'trajectory.npz'),actor_sha256=item.get('actor_sha256'),
              render_pid=os.getpid(),physical_slots=[],render_started_unix=started,render_closed_unix=time.time(),
              render_wall_s=time.time()-started,video=str(original),bytes=movie.stat().st_size,video_sha256=sha,
-             true_fps_pts=probe,pts=pts,pace=pace.facts())
+             true_fps_pts=probe,pts=pts,pace=pace.facts(),
+             video_encoder=choice.get('selected','original'),selected_constant_quality=choice.get('cq'),
+             video_execution_receipt=str(registration) if choice else None)
         if started<lease['release_observed_unix'] or (rec['slots_released_unix'] is not None and started<rec['slots_released_unix']):
             raise ValueError('Draw preceded the released physical lease')
         if proof:
@@ -178,10 +193,10 @@ def render_one(item,proof=False):
         return rec
 
 
-def worker():
+def worker(after_current=False):
     QUEUE.mkdir(exist_ok=True,parents=True)
     with (QUEUE/'renderer-owner.lock').open('a') as lk:
-        fcntl.flock(lk,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        fcntl.flock(lk,fcntl.LOCK_EX if after_current else fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
             pending=sorted((p for p in INTENTS.glob('*.json') if not (DONE/p.name).is_file()),key=lambda p:p.stat().st_mtime)
             for p in pending:
@@ -226,5 +241,6 @@ def replay_proof():
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('action',choices=['serve','replay-proof']);a=p.parse_args()
-    (worker if a.action=='serve' else replay_proof)()
+    p=argparse.ArgumentParser();p.add_argument('action',choices=['serve','replay-proof']);p.add_argument('--after-current',action='store_true');a=p.parse_args()
+    if a.action=='serve':worker(a.after_current)
+    else:replay_proof()
