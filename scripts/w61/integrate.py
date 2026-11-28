@@ -115,6 +115,18 @@ def step(force=False):
                  receipts='learning/w61-e-cpu-exact-v1')
         for name,key in [('first-production','first_formal_lease'),('first-production-update','first_formal_update')]:
             if (cpu_dir/(name+'.json')).is_file():cpu[key]=read(cpu_dir/(name+'.json'))
+    speed_dir=AUX/'w61-e-execution-speed-v2'
+    speed={}
+    if (speed_dir/'media-selection.json').exists():
+        caps=read(speed_dir/'media-selection.json')['kinds']
+        speed['rendering']={k:{f:v.get(f) for f in ('selected','cq','speed','render_and_upload_speed','full_frames')} for k,v in caps.items()}
+    if (speed_dir/'selected-physics.json').exists():
+        x=read(speed_dir/'selected-physics.json')
+        speed['physics']={k:{'name':v['name'],'speed_vs_prior_cpu':v['speed_vs_v1']} for k,v in x['selections'].items()}
+        speed['eligibility']={k:x.get(k) for k in ('parallel_train','parallel_native','vector_train','vector_native')}
+    if (speed_dir/'within-pair-reference.json').exists():
+        x=read(speed_dir/'within-pair-reference.json')
+        speed['same_lease_recovery']=dict(previous_matched_updates=len(x['reconstructed']),existing_event_hashes_equal=x['all_match_registered_data_hash'])
     jobs=[read(f) for f in (ROOT/'work/w61/pool/jobs').glob('*.json')]
     counts=Counter(v['state'] for v in jobs)
     active={r['job']:r['slots'] for r in jobs if r['state']=='running'}
@@ -131,6 +143,7 @@ def step(force=False):
                 E={k:(v['used']//2048,bool(v['updates']),bool(v.get('terminal'))) for k,v in formal.items()},
                 ablation={k:v['used']//2048 for k,v in abl.items()}, storage=list(storage),H_products=nH//10)
     marker['frozen_final']=frozen
+    marker['second_speed_study']=speed
     marker['cpu_sampling']=(cpu.get('binary_sha256'),bool(cpu.get('first_formal_lease')),bool(cpu.get('first_formal_update')))
     signature=hashlib.sha256(json.dumps(marker,sort_keys=True).encode()).hexdigest()[:13]
     stamp=WORK/'integration-state.json'
@@ -145,7 +158,7 @@ def step(force=False):
         W59='c8378beae4be371eb4f104782b75e5d295b6f59a',W59_handoff='results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json',
         branches=lanes,F_runtime=rows['runtime'],F_pairs=rows['training_pairs'],F_training_real_queries=rows['training_real_queries'],
         F_joint_updates=rows['actual_simultaneous_two_head_updates'],F_unseen_frozen_heads=len(rows['unseen']),F_factorial_queries=len(rows['factorial']),
-        formal_E= formal,E_used=used,E_target=73728,E_extra_geometry_ablation=abl,frozen_final=frozen,independent_head_dispatch=independent,material_collector_batching=packet,exact_cpu_sampler=cpu,physical_pool=counts,leased_slots=active,resources=snap,
+        formal_E= formal,E_used=used,E_target=73728,E_extra_geometry_ablation=abl,frozen_final=frozen,independent_head_dispatch=independent,material_collector_batching=packet,exact_cpu_sampler=cpu,second_execution_study=speed,physical_pool=counts,leased_slots=active,resources=snap,
         storage=storage,release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/tm-s1-go2-local-readiness-r12-w61',
         runtime_policy=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False),
         run_commands={'F':'python -m w61.joint.train schedule under W61_F_RUNTIME_COMMIT with the registered single-slot leases',
