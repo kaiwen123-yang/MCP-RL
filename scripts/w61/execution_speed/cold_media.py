@@ -4,7 +4,7 @@ import hashlib,io,json,os,stat,sys,tarfile,time
 from column_build import ROOT,W,digest
 from register import E,read,save
 GROUPS=('video','video-isolated','video-common-rgb','video-cq')
-MANIFEST=W/'cold-media-manifest.json';FINAL=E/'h-retired-media.json'
+MANIFEST=W/'cold-media-manifest.json';FINAL=E/'h-retired-media.json';LEDGER=W/'cold-retired.jsonl'
 def pathname(rel):
     p=W/rel
     if not rel.parts or rel.parts[0] not in GROUPS or p.suffix!='.mp4' or p.is_symlink() or p.resolve()!=p or '..' in rel.parts:
@@ -48,7 +48,7 @@ def retire():
         try:fs=fd.stat()
         except OSError:continue
         opened.add((fs.st_dev,fs.st_ino))
-    ledger=W/'cold-retired.jsonl';retired={}
+    ledger=LEDGER;retired={}
     if ledger.exists():
         retired={r['relative']:r for line in ledger.read_text().splitlines() if line for r in [json.loads(line)]}
     for r in m['files']:
