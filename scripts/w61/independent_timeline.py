@@ -99,7 +99,7 @@ def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_
             if t["stage"] in ("short","recovered"):first_long_offered.add(t["head"])
             h,stage=t["head"],t["stage"];physical=t["duration"]
             long=stage in ("short","recovered")
-            wall=physical*width/long_rate if long else native_wall[stage]*(physical/int(stage[1:]))
+            wall=physical*width/long_rate if long else t.get("nominal_full_wall_s",native_wall[stage])*(physical/int(stage[1:]))
             queue.append(Task("native",h,name,1,wall,physical,t.get("recorded_horizon",physical)*render_rate["native"],
                               asset_bytes.get(stage,0.)/upload_rate,t["case"],stage))
             assigned[h]+=1

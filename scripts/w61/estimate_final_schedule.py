@@ -271,6 +271,22 @@ def estimate():
         projection_inflight[key]=batch_wall-remaining_wall
     ready={h:row.get("ready_at",now.timestamp())-now.timestamp() for h,row in dispatch.get("heads",{}).items()}
     nominal_native_wall={stage:wall/qualification_speed for stage,wall in native_wall.items()}
+    pinned_native={}
+    v1_native_ratio=qualification_speed/nominal_factor
+    for task in native_tasks:
+        if task["stage"] not in native_wall:continue
+        ratio=qualification_speed if task["version"] else 1.
+        pin=POOL.parent/"frozen-material-execution"/f"w61-e-final-{task['head']}-v032.json"
+        if task["version"] and pin.is_file():
+            implementation=(read(pin).get("material_execution") or {}).get("name","original")
+            pinned_native[task["head"]]=implementation
+            if implementation=="original":ratio=1.
+            elif implementation==first_runtime:ratio=v1_native_ratio
+            else:
+                candidates=CPU_STUDY.parent/"w61-e-execution-speed-v2"
+                proof=candidates/"vector/native.json" if implementation.startswith("exact-vector-") else candidates/"native.json"
+                if proof.is_file():ratio=v1_native_ratio*read(proof)["wall_speedup"]
+        task["nominal_full_wall_s"]=native_wall[task["stage"]]/ratio
     curve_ratio=wall_ratio/full_speed
     forecasts={}
     spent=sum(min(s,batch_wall) for s in projection_inflight.values())
@@ -286,7 +302,7 @@ def estimate():
             if not (E/h/f"evaluate-{version:03d}-media.json").is_file():
                 render_pending["curve"]+=sum(ep.get("physical_s",0) for c in read(f).get("cases",[]) for ep in c.get("episodes",[]))
     curve_sim=2*60*(len(heads)*len(curves)-len(curves_done))
-    nominal_slot_hours=(sum(nominal_native_wall[j["stage"]]*j["duration"]/float(j["stage"][1:])
+    nominal_slot_hours=(sum(j["nominal_full_wall_s"]*j["duration"]/float(j["stage"][1:])
                             for j in remaining if j["stage"] in nominal_native_wall)+curve_sim*curve_ratio)/3600
     head_priority=[f"{m.lower()}-s{s}" for s in hybrid["seeds"] for m in ("E-score","PPO","SPO")]
     head_priority.extend(f"{hybrid['geometry_ablation'].lower()}-s{s}" for s in hybrid["seeds"])
@@ -362,7 +378,7 @@ def estimate():
         execution_generation=dict(selected_runtime=current_name,measured_selected_pairs=len(current_pairs),mean_selected_pair_s=mean(current_pairs) if current_pairs else None,
              means_by_runtime={k:dict(count=len(a),mean_s=mean(a)) for k,a in batches_by_runtime.items()},
              paired_recovery_remaining_fraction={h:f for (h,v),f in recovering_fraction.items()},media=gpu_media,
-             actual_new_encoder_counts={k:len(v) for k,v in media_observed.items()}),
+             actual_new_encoder_counts={k:len(v) for k,v in media_observed.items()},pinned_native_heads=pinned_native),
         frozen_8192_heads=study["checkpoint_heads_8192"],head_used=training,completed_training_batch_wall_s=train_times,
         independent_logical_heads=current_seats,closed_batch_queue_wait_s=wait_seconds,last_hour_occupied_slot_share=share,
         GPU_material_benchmark=material_status(), independently_frozen_targets_without_retry_budget_reduction=True,
