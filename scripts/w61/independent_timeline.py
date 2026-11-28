@@ -103,8 +103,15 @@ def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_
             queue.append(Task("native",h,name,1,wall,physical,t.get("recorded_horizon",physical)*render_rate["native"],
                               asset_bytes.get(stage,0.)/upload_rate,t["case"],stage))
             assigned[h]+=1
-        while queue and queue[0].slots<=free:
-            task=queue.popleft();free-=task.slots;serial+=1
+        while queue:
+            if queue[0].slots<=free:
+                task=queue.popleft()
+            elif free==1 and queue[0].slots==2 and any(item[2].slots==2 for item in running):
+                task=next((candidate for candidate in queue if candidate.slots==1),None)
+                if task is None:break
+                queue.remove(task)
+            else:break
+            free-=task.slots;serial+=1
             if task.stage in ("short","recovered"):physics_started.setdefault(task.head,clock)
             heappush(running,(clock+task.wall,serial,task))
         if not running:

@@ -35,11 +35,29 @@ def objects(label,roots,reference=None):
             if reference is not None and prefix=='episode':
                 original=reference[0]/rel
                 if original.is_file() and original.stat().st_size==f.stat().st_size and digest(original)==h:
-                    entries[key]=dict(data,verified_source=reference[1],original_member=str(Path('episode')/rel))
+                    entries[key]=dict(data,verified_source=reference[1],reference_index='original-index.json',reference_key=rel.as_posix())
                     continue
             data['object']='objects/'+h;entries[key]=data;objs.setdefault(h,f)
     index=W/(label+'-objects.json');save(index,dict(files=entries))
     return [('original-index.json',index),*[(f'objects/{h}',f) for h,f in objs.items()]]
+
+def prior_native_lookup(label):
+    report=W/(label+'-objects.json')
+    if not report.is_file():return
+    base=ROOT/'work/w61/learning/cpu-exact-v1/native-original-map.json'
+    previous=read(base);mapping={}
+    for key,item in read(report)['files'].items():
+        if 'verified_source' not in item:continue
+        rel=key.removeprefix('episode/')
+        prior=previous['files'][rel]
+        if prior['sha256']!=item['sha256'] or prior['size']!=item['bytes']:raise ValueError('Prior native content identity differs')
+        mapping[key]=dict(lookup=rel,sha256=prior['sha256'],size=prior['size'],
+                          **{k:v for k,v in prior.items() if k in ('member','original_bundle_member')})
+    index=E/(label+'-prior-native-index.json')
+    save(index,dict(source_release_receipt=str(E.parent/'w61-e-cpu-exact-v1/release-native-e30.json'),
+                    source_index_member='original-index.json',indices=mapping,prior_index_sha256=digest(base)))
+    delivery(label+'-lookup',[('resolved-native-keys.json',index),('verified-prior-original-index.json',base)])
+
 
 def main():
     selection=read(E/'media-selection.json')
@@ -64,11 +82,13 @@ def main():
     def native_dirs(w,id):return [('episode',w/'native-originals'/id),('ledger',w/'native-ledger')]
     delivery('parallel-native',[('result.json',E/'native.json'),('reused-source.json',base_receipt),
         *objects('parallel-native',native_dirs(W,'w61-e-execution-speed-v2-native-a-e30'),(baseline,str(base_receipt)))])
+    prior_native_lookup('parallel-native')
     while not (E/'vector/full.json').exists():time.sleep(10)
     delivery('vector-pair',[('result.json',E/'vector/full.json'),*objects('vector-pair',[('pair',W/'vector-full')])])
     if read(E/'vector/full.json').get('production_eligible'):
         while not (E/'vector/native.json').exists():time.sleep(10)
         delivery('vector-native',[('result.json',E/'vector/native.json'),('reused-source.json',base_receipt),
             *objects('vector-native',native_dirs(W/'vector-run','w61-e-vector-physics-native-a-e30'),(baseline,str(base_receipt)))])
+        prior_native_lookup('vector-native')
     commit([E/'selected-physics.json',*(E/'vector').glob('*.json')],'Record final W61 speed selections and original references')
 if __name__=='__main__':main()
