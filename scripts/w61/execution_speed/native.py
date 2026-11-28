@@ -9,6 +9,7 @@ RUN=ROOT/'work/w61/learning/W61-E-M1-hybrid-v1/e61-hybrid-m1-01'
 OUT=ROOT/'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/w61-e-execution-speed-v2'
 BASE=ROOT/'work/w61/learning/cpu-exact-v1'
 GOLD='w61-e-cpu-exact-v1-native-a-e30';ID='w61-e-execution-speed-v2-native-a-e30'
+IMPLEMENTATION='W61 exact parallel columns and shared support inversion'
 LEASE=ROOT.parent/'MCP-RL-w61-joint/scripts/w61/lease.py'
 def read(p):return json.loads(p.read_bytes())
 def save(p,obj):
@@ -21,12 +22,12 @@ def physical():
     native.DATA=W/'native-originals';native.LEDGER=W/'native-ledger';native.ident=lambda *args:ID
     frozen.INTENTS=W/'native-diagnostic-render-intent'
     m=read(W/'build/identity.json')
-    entry.install(dict(name='W61 exact parallel columns and shared support inversion',binary=m['binary'],sha256=m['sha256'],
+    entry.install(dict(name=IMPLEMENTATION,binary=m['binary'],sha256=m['sha256'],
                        registered_build=str(W/'build/identity.json'),source_wrapper_sha256=entry.sha(HERE/'entry.py'),base_collector_sha256=entry.sha(entry.SOURCE)))
     old=native.case_identity
     def identity(*args,**kwargs):
         data,_=old(*args,**kwargs)
-        data.update(w61_material_execution=dict(implementation='W61 exact parallel columns and shared support inversion',
+        data.update(w61_material_execution=dict(implementation=IMPLEMENTATION,
             binary_sha256=m['sha256'],physics_sha256=m['physics_sha256']))
         return data,native.stable_digest(data)
     native.case_identity=identity
