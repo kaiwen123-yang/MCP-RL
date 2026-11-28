@@ -291,6 +291,8 @@ W61 将已有 hybrid observer 做成按 batch/队列选择 CPU/GPU 的后端，�
 
 训练 GPU 批量模型和规划，机载部署使用实际可获得设备的模型规模/候选数/固定步数。250–500 Hz WBC、50–100 Hz MPC 只能作为待核的设计范围；未经目标硬件全链测量不作为已达指标。控制周期的计算截止与后台实验的墙钟截止完全不同。
 
+后续 E 实测执行结果见[物理与媒体选择](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/w61-e-execution-speed-v2)。同样 128＋128 个真实事件的向量化世界列与原序足力合计经完整机器人轨迹核对后，用于新登记的训练和曲线物理。冻结终评按各头首先登记时的实现固定。EGL 完整回放在槽外使用已通过同帧画质和 PTS 核验的 NVENC 参数。新训练对的可接续数值中断立即使用原侧的槽与策略，双 collector 继续原子占两槽。已有双槽任务会成对释放时，一个临时空槽可接收真实单路评价。
+
 ### 10.3 后台结束条件
 
 所有新后台 deadline=null、wall_deadline_enabled=false、kill_on_conversation_end=false；不传任意 deadline-unix，不因聊天结束停任务。

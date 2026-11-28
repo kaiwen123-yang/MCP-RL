@@ -183,7 +183,10 @@ def step(force=False):
             lines+=['独立头调度当前保留的接续位置为 '+', '.join(independent['logical_heads'])+'，物理闭合、完整成片与远端核验分别统计。']
         if packet:
             lines+=['真实跨 collector 材料试验阶段 '+str(packet['stage'])+'，正式采样材料后端 '+str(packet['production_backend'])+'。']
-        if cpu:
+        train_selection=speed.get('physics',{}).get('training',{})
+        if train_selection.get('name')=='vector':
+            lines+=['新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 '+format(train_selection['speed_vs_prior_cpu'],'.3f')+' 倍。冻结头按各自锁定的物理后端执行。']
+        elif cpu:
             lines+=['正式采样启用精确 CPU 材料内核 '+cpu['binary_sha256'][:12]+'。每流 128 事件的同槽完整对照吞吐为原版的 '+format(cpu['full_pair_speedup'],'.3f')+' 倍。']
         if rows['matched_unseen']:lines+=['F 未见材料四臂完整评价汇总 '+json.dumps(rows['matched_unseen'],ensure_ascii=False)+'。']
         if storage:lines+=['H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。']
