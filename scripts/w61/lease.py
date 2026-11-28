@@ -130,7 +130,7 @@ def material_execution(args, command, previous):
     second=POOL/"e-physics-execution-v2.json"
     modes=json.loads(second.read_text()) if second.is_file() else {}
     def selected(role):
-        if modes.get(role+"_enabled"):return modes["runtime"]
+        if modes.get(role+"_enabled"):return modes.get("role_runtimes",{}).get(role,modes["runtime"])
         return runtime if config[role+"_enabled"] else None
     source=Path(command[2]).resolve()
     if args.job.startswith("w61-e61-hybrid-m1-01-"):
