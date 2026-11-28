@@ -158,6 +158,37 @@ def material_execution(args, command, previous):
         return chosen
 
 
+
+def offer_newly_frozen_head(args,command):
+    """Let the existing frozen dispatcher register its first long before a replacement E pair."""
+    if (args.slots!=2 or not args.job.startswith("w61-e61-hybrid-m1-01-") or
+        len(command)<4 or command[3] not in ("paired","curve")):return None
+    root=args.runtime.resolve()
+    data=root/"results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/e61-hybrid-m1-01"
+    # One observed dispatch cycle (8 s polling plus admission). The bound is
+    # local to ranking two newly ready jobs, with no effect on run lifetimes.
+    began=time.time();pending={}
+    for receipt in data.glob("*-s6*/train-031.json"):
+        modified=receipt.stat().st_mtime
+        if began-modified>10.:continue
+        row=json.loads(receipt.read_text())
+        if row.get("status")=="updated" and row.get("used")==8192:pending[receipt.parent.name]=modified
+    if not pending:return None
+    dispatcher=root/"work/w61/learning/W61-E-M1-hybrid-v1/e61-hybrid-m1-01/parallel-final/live.json"
+    if not dispatcher.is_file():return None
+    pid=json.loads(dispatcher.read_text()).get("pid")
+    process=Path("/proc")/str(pid)/"cmdline"
+    if not process.is_file() or b"final_dispatch.py" not in process.read_bytes():return None
+    released={};jobs=POOL/"jobs"
+    while pending:
+        for head,modified in list(pending.items()):
+            names=[p.stem for p in jobs.glob("w61-e-final-"+head+"-v032-*") if p.suffix==".json" and ("-short-" in p.name or "-recovered-" in p.name)]
+            if names or time.time()>=modified+10.:
+                released[head]=names;del pending[head]
+        if pending:time.sleep(.12)
+    return dict(observed_ready_unix=began,registered_first_long=released,wait_s=time.time()-began)
+
+
 def main(args):
     jobs = POOL/"jobs"
     jobs.mkdir(parents=True, exist_ok=True)
@@ -174,9 +205,11 @@ def main(args):
                 return prev["exit_code"]
             if prev["state"] == "running":
                 raise RuntimeError("Previous lease owner exited during this run; inspect its original before resuming")
+        frozen_offer=offer_newly_frozen_head(args,command) if prev is None else prev.get("frozen_offer_handoff")
         data = dict(job=args.job, runtime=str(args.runtime.resolve()), command=command, slots_requested=args.slots,
                     registered=stamp(), owner_pid=os.getpid(), state="waiting", deadline=None,
                     wall_deadline_enabled=False, kill_on_conversation_end=False)
+        if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
         executed=[*command[:2],backend["driver"],*command[2:]] if backend else command
