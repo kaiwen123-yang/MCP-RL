@@ -35,6 +35,8 @@ def main():
             if not p.exists():save(p,ref)
             references[str(w)]=name
         rejected=read(PUBLISHED).get('declined',{}) if PUBLISHED.is_file() else {}
+        for p in sorted(OUT.glob('resource-hold-*.json')):
+            case=read(p);rejected[str(case['trial_width'])]=case['retry_context']
         rows=deque(maxlen=1500);offset=0;last_publish=0.;last_key=None
         while True:
             with SAMPLES.open('rb') as f:
@@ -77,6 +79,14 @@ def main():
                     full_target=cur,selection=action,resources=res))
             elif pressure and width>6:
                 lower=max(6,min(best,width-2));action=change(lower,lower,'resource_hold','Sustained shared pressure; stop admitting above the lower target and drain in place.',{'prior_target':width})
+                if action and whole.get('seconds',0)>0:
+                    retry=dict(at=snap['shanghai'],mix=cur.get('average_physical_slots_by_kind',{}),
+                        ratio=whole_ratio,external_cpu=whole['resource_means']['total_cpu_cores']-whole['mean_occupied'],
+                        available_ram=whole['resource_means']['available_ram_gib'],constraint='sustained cgroup pressure; admit only after actual relief')
+                    rejected[str(width)]=retry
+                    save(OUT/f'resource-hold-{width}-{int(policy["since"])}.json',dict(trial_width=width,reference_width=lower,
+                        retry_context=retry,whole_baseline=reference_whole,whole_trial=whole,full_target=cur,selection=action))
+
             elif phase=='trial' and comparison and cur['seconds']>=TRIAL_SECONDS:
                 raw=comparison['raw_aggregate_ratio'];net=comparison['normalized_work_ratio']
                 matched=comparison['same_resident_and_phase']['ratio']
