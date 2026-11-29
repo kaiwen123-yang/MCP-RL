@@ -1,0 +1,78 @@
+{
+  "study": "e61-hybrid-m1-01",
+  "runtime_revision": "W61-E-engineering-v2+CPU-exact-276263249217-world-0c5850f9db50",
+  "role": "evaluate",
+  "method": "SPO",
+  "seed": 6001,
+  "version": 16,
+  "requested_per_case": null,
+  "cases": [
+    {
+      "status": "technical",
+      "case": "A",
+      "attempt": "e61-hybrid-m1-01-spo-s6001-evaluate-v016-A-e000",
+      "raw": "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/W61-E-M1-hybrid-v1/e61-hybrid-m1-01/spo-s6001/evaluate-016-A/e61-hybrid-m1-01-spo-s6001-evaluate-v016-A-e000",
+      "observed": 15,
+      "reason": "Traceback (most recent call last):\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/w61/learning/collect.py\", line 205, in collect\n    command=ctl.update(t,data,mission,contact,grf,joint.soft.copy(),info,replan)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w59_f_backend.py\", line 45, in update\n    return super().update(t,data,mission,contact,grf,soft,material_info,replan)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w54_f_r52_backend.py\", line 775, in update\n    return self.wbc(t,data,mq,mission,scheduled,observed,np.asarray(grf),np.asarray(soft),material_info)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w57_f_backend.py\", line 162, in wbc\n    action = super().wbc(t, data, mq, mission, scheduled, observed, grf, soft, material_info)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w54_f_r52_backend.py\", line 633, in wbc\n    pref[leg,2]=self.soft_reference(t,leg,pos[2],max(0.,grf[leg,2]),\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w56_f_r60_backend.py\", line 9, in soft_reference\n    result=super().soft_reference(t,leg,pos_z,measured,target,material_info)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w56_f_r58_backend.py\", line 25, in soft_reference\n    increment, detail = normal_reference(ground, boundary,\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/execution-speed-v2/runtime-7671221c2a32ebfd/physics.py\", line 143, in support_reference\n    d1,r1=inverse(target);d0,r0=inverse(measured)\n          ^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/execution-speed-v2/runtime-7671221c2a32ebfd/physics.py\", line 137, in inverse\n    raise StanceReferenceInfeasible(dict(reason='requested_load_exceeds_material_domain',requested_force_N=float(load),dt_s=dt))\ntm02.s1_contact.StanceReferenceInfeasible: requested_load_exceeds_material_domain\n"
+    },
+    {
+      "status": "observed",
+      "case": "B",
+      "episodes": [
+        {
+          "run": "e61-hybrid-m1-01-spo-s6001-evaluate-v016-B-e000",
+          "reason": "success",
+          "requested": 120,
+          "observed": 120,
+          "open_cut": 0,
+          "physical_s": 40.481999999932334,
+          "physical_steps": 202410,
+          "wall_s": 497.9981240928173,
+          "cpu_h": 0.13837805960277777,
+          "max_rss_gib": 1.6942939758300781,
+          "cuda_peak_allocated_bytes": 9953792,
+          "progress": 0.9758280614075654,
+          "complete": true,
+          "physical_failure": false,
+          "absolute_mechanical_work_J": 651.7788697347524,
+          "force_peak_percentiles": [
+            70.05362775500993,
+            111.74061181997548,
+            128.94318021243072
+          ],
+          "control_full_ms_p50_p95_p99": [
+            [
+              4.401376470923424,
+              21.271957084536552
+            ],
+            [
+              44.28739845752716,
+              60.94850040972233
+            ],
+            [
+              48.600385710597024,
+              72.31292538344856
+            ]
+          ],
+          "actor_sha": "56a02dca3163b28a43e975a0a69091764b05f9bf29c4db55046bbb18d9521c37"
+        }
+      ],
+      "observed": 120
+    }
+  ],
+  "slots": "0,3",
+  "groups": [
+    [
+      0,
+      1,
+      2
+    ],
+    [
+      9,
+      10,
+      11
+    ]
+  ],
+  "checkpoint_sha": "60d337245c2aef23983755b906183505f1e512ac09a5c8edfc3d5950d1c5a037",
+  "status": "technical_or_starved"
+}
