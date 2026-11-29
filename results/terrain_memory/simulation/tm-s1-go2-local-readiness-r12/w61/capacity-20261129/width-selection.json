@@ -1,26 +1,49 @@
 {
-  "as_of": "2026-11-29T13:03:25+08:00",
-  "target": 14,
-  "accepted": 14,
+  "as_of": "2026-11-29T13:07:38+08:00",
+  "target": 12,
+  "accepted": 12,
   "phase": "resource_hold",
   "current_occupied": 13,
   "peak_observed": 16,
   "whole_trial": {
     "width": 14,
-    "seconds": 0.0
+    "seconds": 244.43676948547363,
+    "start": "2026-11-29T13:03:33+08:00",
+    "end": "2026-11-29T13:07:38+08:00",
+    "mean_occupied": 13.000111949165724,
+    "full_occupancy_fraction": 0.07138576202858306,
+    "sim_s_per_wall_s": 0.6236459445997229,
+    "equivalent_slot_seconds_per_wall_s": 13.004928288342223,
+    "closed_training_events": 125,
+    "physical_s_by_kind": {
+      "long": 82.00000000073265,
+      "training": 36.94199999996726,
+      "qualification": 33.499999999973014
+    },
+    "stream_slot_s_by_kind": {
+      "long": 2199.9309253692627,
+      "training": 488.97174310684204,
+      "qualification": 419.00525665283203
+    },
+    "resource_means": {
+      "total_cpu_cores": 16.126541643275313,
+      "available_ram_gib": 19.89961051940918,
+      "gpu_util_percent": 7.535714285714286,
+      "io_pressure_pct": 0.013571428571428571
+    }
   },
-  "whole_interval_ratio": null,
+  "whole_interval_ratio": 0.8461634830781162,
   "resources": {
     "occupied": 13,
     "waiting": {
-      "w61-e-final-e-score-s6002-v032-a-e60-nominal": 1
+      "w61-e61-hybrid-m1-01-spo-s6003-train-v004": 2
     },
     "other_ready_training_heads": [
       "e-score-s6003",
-      "spo-s6003",
-      "e-fisher-s6003"
+      "e-fisher-s6001",
+      "e-fisher-s6002"
     ],
-    "ready_frozen": 1,
+    "ready_frozen": 0,
     "potential_extra": 8,
     "additional_demands": [
       {
@@ -28,44 +51,79 @@
         "gpu_mib": 1500,
         "ram_gib": 4.75,
         "scratch_gib": 1.0
-      },
-      {
-        "cores": 1.0,
-        "gpu_mib": 800,
-        "ram_gib": 5.0,
-        "scratch_gib": 4.5
-      },
-      {
-        "cores": 1.0,
-        "gpu_mib": 800,
-        "ram_gib": 5.0,
-        "scratch_gib": 20.0
       }
     ],
     "spare_after_other_projects_and_reserves": {
-      "cores": 8.469226725313904,
-      "ram_gib": 19.182647705078125,
-      "gpu_mib": 73080,
-      "scratch_gib": 206.85058212280273
+      "cores": -0.48192961469201023,
+      "ram_gib": 12.874618530273438,
+      "gpu_mib": 82775,
+      "scratch_gib": 197.53239822387695
     },
-    "feasible_extra": true,
+    "feasible_extra": false,
     "shared_resources": {
-      "total_cpu_cores": 13.530773274686096,
+      "total_cpu_cores": 22.48192961469201,
       "quota_cores": 25.0,
-      "available_ram_gib": 22.182647705078125,
-      "free_gpu_mib": 74280,
-      "gpu_util_percent": 10,
-      "io_pressure_pct": 0.16,
-      "scratch_free_gib": 362.85058212280273,
-      "scratch_free_inodes": 1472570939
+      "available_ram_gib": 15.874618530273438,
+      "free_gpu_mib": 83975,
+      "gpu_util_percent": 13,
+      "io_pressure_pct": 0.0,
+      "scratch_free_gib": 361.53239822387695,
+      "scratch_free_inodes": 1472569867
     }
   },
   "latest_active_tier": {
     "width": 14,
-    "seconds": 0.0,
-    "occupied_window_s": 0.0
+    "seconds": 8.723017930984497,
+    "occupied_window_s": 17.449305057525635,
+    "windows": 1,
+    "start": "2026-11-29T13:03:51+08:00",
+    "end": "2026-11-29T13:04:00+08:00",
+    "all_physical_s": 7.500000000004758,
+    "total_sim_s_per_wall_s": 0.8597941743722053,
+    "training_events": 6,
+    "training_events_per_s": 0.6878353394973279,
+    "equivalent_slot_seconds_per_wall_s": 16.90722342447118,
+    "average_physical_slots_by_kind": {
+      "long": 9.0,
+      "training": 4.0,
+      "qualification": 1.0
+    },
+    "physical_s_by_kind": {
+      "long": 3.5000000000096065,
+      "training": 1.9999999999953388,
+      "qualification": 1.9999999999998124
+    },
+    "kind_aggregate_sim_s_per_wall_s": {
+      "long": 0.40123728137454256,
+      "training": 0.22927844649857493,
+      "qualification": 0.22927844649908777
+    },
+    "resource_means": {
+      "total_cpu_cores": 13.91989400507464,
+      "quota_cores": 25.0,
+      "available_ram_gib": 21.185726165771484,
+      "free_gpu_mib": 72689,
+      "gpu_util_percent": 10,
+      "io_pressure_pct": 0.0,
+      "scratch_free_gib": 362.66368103027344
+    },
+    "minimum_available_ram_gib": 21.185726165771484,
+    "minimum_free_gpu_mib": 72689
   },
-  "comparison_to_accepted": null,
+  "comparison_to_accepted": {
+    "raw_aggregate_ratio": 0.9103460593340947,
+    "normalized_work_ratio": 1.038092391706,
+    "resident_clocks": {
+      "count": 0,
+      "ratio": null,
+      "matched_stream_seconds": 0
+    },
+    "same_resident_and_phase": {
+      "count": 0,
+      "ratio": null,
+      "matched_stream_seconds": 0
+    }
+  },
   "accepted_measurements": {
     "6": {
       "width": 6,
@@ -286,11 +344,15 @@
       "constraint": "sustained cgroup pressure; admit only after actual relief"
     },
     "14": {
-      "at": "2026-11-29T13:00:47+08:00",
-      "mix": {},
-      "ratio": 1.078539307652585,
-      "external_cpu": 7.073830883309924,
-      "available_ram": 21.41499982561384,
+      "at": "2026-11-29T13:07:38+08:00",
+      "mix": {
+        "long": 9.0,
+        "training": 4.0,
+        "qualification": 1.0
+      },
+      "ratio": 0.8461634830781162,
+      "external_cpu": 3.1264296941095893,
+      "available_ram": 19.89961051940918,
       "constraint": "sustained cgroup pressure; admit only after actual relief"
     },
     "12": {
