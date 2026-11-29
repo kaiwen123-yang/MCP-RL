@@ -218,6 +218,10 @@ def offer_newly_frozen_head(args,command):
 
 
 def main(args):
+    # Future frozen workers own an independent process session. An administrative
+    # dispatcher may drain or exit without delivering a terminal hangup to them.
+    if args.job.startswith("w61-e-final-") and os.getpgrp()!=os.getpid() and os.getsid(0)!=os.getpid():
+        os.setsid()
     jobs = POOL/"jobs"
     jobs.mkdir(parents=True, exist_ok=True)
     record = jobs/(args.job+".json")
