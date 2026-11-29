@@ -5,6 +5,9 @@ from pathlib import Path
 from pool_width_observer import E,RUN,WORK,SAMPLES,read,save
 
 def reference_rates():
+    from pool_width_observer import OUT
+    frozen=OUT/'reference-rates.json'
+    if frozen.is_file():return read(frozen)['rates']
     forecast=read(E/'final-evaluation/parallel-throughput-estimate.json')
     train=128/forecast['execution_generation']['mean_selected_pair_s']
     windows=[__import__('json').loads(l) for l in (RUN/'parallel-final/throughput.jsonl').read_text().splitlines()]
