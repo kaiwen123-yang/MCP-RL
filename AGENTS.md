@@ -20,7 +20,7 @@ E首批正式PPO/SPO/E-score×6001/6002/6003×8192=73728 planned distinct real u
 
 先单模块可信测量，再A+C/B+D的2×2与E固定组合，最后同组件分别/共同训练。单模块未正收益不妨碍有依据的预注册交互研究；不改奖励/seed追正、不把W59已用heldout当W61独立最终集。SuperMimic只用官方论文与源码，排除个人学习复现；NeuralActuator不限制整体设计。
 
-统一最多六物理槽，实测六路总吞吐较四路+57%–65%；原四路自身+1%–2%不是总提升。依据当前CPU/RAM/显存/IO/他项目余量准入，双collector原子持两槽，六槽最多三campaign，native workers全计量。GPU材料/模型/规划与物理按瓶颈并行。hybrid observer1.626倍是回放，完整闭环尚待W61实测；训练吞吐不冒充机载实时。
+这一初始版本于 2026-11-28 采用六槽，W59 当时六路总吞吐较四路高 57%–65%。2026-11-29 起使用本文顶部的动态物理池与现场吞吐选择。依据当前CPU/RAM/显存/IO/他项目余量准入，双collector原子持两槽，六槽最多三campaign，native workers全计量。GPU材料/模型/规划与物理按瓶颈并行。hybrid observer1.626倍是回放，完整闭环尚待W61实测；训练吞吐不冒充机载实时。
 
 所有新后台deadline=null、wall_deadline_enabled=false、kill_on_conversation_end=false，不传墙钟完成时刻；自然数据/回合工作量、有限控制周期预算、数值/物理终止及用户停止保留。GitHub非强推整合，原件运行端增量直传并核size/digest；交付后不在用户电脑二次下载、复制、镜像或归档。本计划不自动迁移/删除原始数据、不影响其他项目。
 
