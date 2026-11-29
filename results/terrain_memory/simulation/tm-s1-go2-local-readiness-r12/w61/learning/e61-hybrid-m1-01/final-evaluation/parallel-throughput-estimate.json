@@ -1,13 +1,13 @@
 {
-  "as_of_shanghai": "2026-11-29T00:21:28+08:00",
+  "as_of_shanghai": "2026-11-29T09:04:59+08:00",
   "scope": "nine formal and three E-Fisher heads, all 96 long episodes plus original qualifications/learning curve nodes, incremental publication",
-  "primary_used": 27392,
+  "primary_used": 36608,
   "registered_long": 96,
   "remaining_long": {
-    "short": 48,
-    "recovered": 48
+    "short": 36,
+    "recovered": 36
   },
-  "full_horizon_physical_s": 21697.49399999848,
+  "full_horizon_physical_s": 16416,
   "stopped_heads": {
     "e-score-s6001": {
       "failed_version": 7,
@@ -19,20 +19,20 @@
   "long_episodes_on_other_heads": 88,
   "exact_cpu_execution": {
     "selected": true,
-    "batch_source": "previous verified production mean calibrated by the latest complete 128+128 comparison",
+    "batch_source": "mean of completed production pairs using the selected implementation, including numerical continuations",
     "full_pair_speed": 1.7310326759290278,
     "native_E30_speed": 1.664238811882829,
-    "projected_batch_wall_s": 476.02944783930394,
+    "projected_batch_wall_s": 464.6666666666667,
     "original_batches": 53,
     "original_mean_wall_s": 836.7735849056604,
-    "new_production_batches": 54,
-    "new_mean_wall_s": 619.6481481481482,
+    "new_production_batches": 90,
+    "new_mean_wall_s": 557.6555555555556,
     "frozen_long_rate": "use real 8192 windows when available, otherwise retain original W59 measured rate"
   },
   "execution_generation": {
     "selected_runtime": "exact-vector-7671221c2a32ebfd",
-    "measured_selected_pairs": 0,
-    "mean_selected_pair_s": null,
+    "measured_selected_pairs": 36,
+    "mean_selected_pair_s": 464.6666666666667,
     "means_by_runtime": {
       "original": {
         "count": 53,
@@ -41,6 +41,10 @@
       "cpu-exact-e5019033fb63340f": {
         "count": 54,
         "mean_s": 619.6481481481482
+      },
+      "exact-vector-7671221c2a32ebfd": {
+        "count": 36,
+        "mean_s": 464.6666666666667
       }
     },
     "paired_recovery_remaining_fraction": {},
@@ -95,27 +99,582 @@
       }
     },
     "actual_new_encoder_counts": {
-      "curve": 4,
-      "native": 3
+      "native": 36,
+      "curve": 12
     },
     "pinned_native_heads": {
+      "ppo-s6001": "exact-vector-7671221c2a32ebfd",
       "ppo-s6002": "cpu-exact-e5019033fb63340f",
       "spo-s6002": "cpu-exact-e5019033fb63340f"
+    },
+    "selected_batch_actuals": [
+      {
+        "head": "ppo-s6001",
+        "version": 27,
+        "distinct_real_used": 256,
+        "head_used": 7168,
+        "started": "2026-11-29T00:19:46+08:00",
+        "ended": "2026-11-29T00:27:45+08:00",
+        "occupied_pair_wall_s": 479.0,
+        "waiting_for_pair_s": 674.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-ppo-s6001-train-v027"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/ppo-s6001/train-027.json",
+        "event_sha256": "7336d469d45bfb5c1fbc3eec2523626d9f828a4295e022de161ed840e9b7bf36"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 4,
+        "distinct_real_used": 256,
+        "head_used": 1280,
+        "started": "2026-11-29T00:27:46+08:00",
+        "ended": "2026-11-29T00:35:32+08:00",
+        "occupied_pair_wall_s": 466.0,
+        "waiting_for_pair_s": 1018.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v004"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-004.json",
+        "event_sha256": "a3f2cbf55a9637c08f0e306cc5859fe1f0b94876a50217c816e3c51fc5edc85a"
+      },
+      {
+        "head": "ppo-s6001",
+        "version": 28,
+        "distinct_real_used": 256,
+        "head_used": 7424,
+        "started": "2026-11-29T00:53:38+08:00",
+        "ended": "2026-11-29T01:00:41+08:00",
+        "occupied_pair_wall_s": 423.0,
+        "waiting_for_pair_s": 1551.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-ppo-s6001-train-v028"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/ppo-s6001/train-028.json",
+        "event_sha256": "702cf312c27d5e9e2da8fffe5095a34e913cc958ed385e731034d4da86f43899"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 5,
+        "distinct_real_used": 256,
+        "head_used": 1536,
+        "started": "2026-11-29T01:00:48+08:00",
+        "ended": "2026-11-29T01:08:34+08:00",
+        "occupied_pair_wall_s": 466.0,
+        "waiting_for_pair_s": 1513.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v005"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-005.json",
+        "event_sha256": "1d3194c9286f2756672cf97c176a667ca55f950a63f5487263e4e81673dab558"
+      },
+      {
+        "head": "ppo-s6001",
+        "version": 29,
+        "distinct_real_used": 256,
+        "head_used": 7680,
+        "started": "2026-11-29T02:22:22+08:00",
+        "ended": "2026-11-29T02:29:58+08:00",
+        "occupied_pair_wall_s": 456.0,
+        "waiting_for_pair_s": 4897.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-ppo-s6001-train-v029"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/ppo-s6001/train-029.json",
+        "event_sha256": "23f859aaf0789be6c3a4856586a227687226d191daaed5c15bc151ea23268bc4"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 6,
+        "distinct_real_used": 256,
+        "head_used": 1792,
+        "started": "2026-11-29T02:30:02+08:00",
+        "ended": "2026-11-29T02:37:36+08:00",
+        "occupied_pair_wall_s": 454.0,
+        "waiting_for_pair_s": 4885.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v006"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-006.json",
+        "event_sha256": "2b66d41de45c04df9eea063b43a4b76f4da1094d5896e06a73ff02ce8d4801ba"
+      },
+      {
+        "head": "ppo-s6001",
+        "version": 30,
+        "distinct_real_used": 256,
+        "head_used": 7936,
+        "started": "2026-11-29T02:38:30+08:00",
+        "ended": "2026-11-29T02:45:58+08:00",
+        "occupied_pair_wall_s": 448.0,
+        "waiting_for_pair_s": 508.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-ppo-s6001-train-v030"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/ppo-s6001/train-030.json",
+        "event_sha256": "0c507c39c8bc25a59a5dd2216edc262b6760dee10615925d931ae1b60c773f23"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 7,
+        "distinct_real_used": 256,
+        "head_used": 2048,
+        "started": "2026-11-29T02:46:10+08:00",
+        "ended": "2026-11-29T02:53:59+08:00",
+        "occupied_pair_wall_s": 469.0,
+        "waiting_for_pair_s": 509.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v007"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-007.json",
+        "event_sha256": "42af3337b3cbeed3dd320f0aaddc120dc915acce6c7b59f2ac2540f47bb72ebf"
+      },
+      {
+        "head": "ppo-s6001",
+        "version": 31,
+        "distinct_real_used": 256,
+        "head_used": 8192,
+        "started": "2026-11-29T03:03:36+08:00",
+        "ended": "2026-11-29T03:10:56+08:00",
+        "occupied_pair_wall_s": 440.0,
+        "waiting_for_pair_s": 1057.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-ppo-s6001-train-v031"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/ppo-s6001/train-031.json",
+        "event_sha256": "ebd258267badde2c517c45a3284e41f010c88865314d230c9ecd2f3683ea525c"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 8,
+        "distinct_real_used": 256,
+        "head_used": 2304,
+        "started": "2026-11-29T03:10:59+08:00",
+        "ended": "2026-11-29T03:18:57+08:00",
+        "occupied_pair_wall_s": 478.0,
+        "waiting_for_pair_s": 1019.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v008"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-008.json",
+        "event_sha256": "224e4aea2d0e95511fd1f850dff44c45c26584c2300d1054ba04cbaac1cdb14f"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 2,
+        "distinct_real_used": 256,
+        "head_used": 768,
+        "started": "2026-11-29T04:03:39+08:00",
+        "ended": "2026-11-29T04:11:06+08:00",
+        "occupied_pair_wall_s": 447.0,
+        "waiting_for_pair_s": 3153.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v002"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-002.json",
+        "event_sha256": "3134d0d342897bb03a7bcbe3c78c07ba2bf403e589c5c24767e9c9bcd07508ff"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 9,
+        "distinct_real_used": 256,
+        "head_used": 2560,
+        "started": "2026-11-29T04:11:09+08:00",
+        "ended": "2026-11-29T04:18:49+08:00",
+        "occupied_pair_wall_s": 460.0,
+        "waiting_for_pair_s": 3128.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v009"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-009.json",
+        "event_sha256": "1c8eb5db105bbe4ad7b109bb3755530b0795c32b1baf9fb40ff975629b3963c1"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 3,
+        "distinct_real_used": 256,
+        "head_used": 1024,
+        "started": "2026-11-29T04:32:19+08:00",
+        "ended": "2026-11-29T04:40:22+08:00",
+        "occupied_pair_wall_s": 483.0,
+        "waiting_for_pair_s": 1271.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v003"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-003.json",
+        "event_sha256": "934d4d0cd3737c9e3020a40f9c62df96b0e32098454bc563fa92f5499f34f897"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 10,
+        "distinct_real_used": 256,
+        "head_used": 2816,
+        "started": "2026-11-29T04:40:31+08:00",
+        "ended": "2026-11-29T04:48:04+08:00",
+        "occupied_pair_wall_s": 453.0,
+        "waiting_for_pair_s": 1297.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v010"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-010.json",
+        "event_sha256": "9cd3ddff481026aaf514a20a4d88e0a69e464653e43ded52acfb2a1312ba84b3"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 4,
+        "distinct_real_used": 256,
+        "head_used": 1280,
+        "started": "2026-11-29T04:48:17+08:00",
+        "ended": "2026-11-29T04:55:49+08:00",
+        "occupied_pair_wall_s": 452.0,
+        "waiting_for_pair_s": 471.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v004"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-004.json",
+        "event_sha256": "f137eb9688927089b2b4f944af01b0a3718c07e44db490059eb4122270b7a684"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 11,
+        "distinct_real_used": 256,
+        "head_used": 3072,
+        "started": "2026-11-29T04:56:24+08:00",
+        "ended": "2026-11-29T05:03:53+08:00",
+        "occupied_pair_wall_s": 449.0,
+        "waiting_for_pair_s": 496.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v011"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-011.json",
+        "event_sha256": "ac077342069d27c0329c9139f9ef993c127e51233d46c0f09fd6e1f0556c9afc"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 5,
+        "distinct_real_used": 256,
+        "head_used": 1536,
+        "started": "2026-11-29T05:04:07+08:00",
+        "ended": "2026-11-29T05:11:53+08:00",
+        "occupied_pair_wall_s": 466.0,
+        "waiting_for_pair_s": 497.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v005"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-005.json",
+        "event_sha256": "2f906a47af27fb0de8971a4595e7b181d64080f0cd5c8c86d2940a828689c876"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 12,
+        "distinct_real_used": 256,
+        "head_used": 3328,
+        "started": "2026-11-29T05:14:20+08:00",
+        "ended": "2026-11-29T05:22:13+08:00",
+        "occupied_pair_wall_s": 473.0,
+        "waiting_for_pair_s": 624.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v012"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-012.json",
+        "event_sha256": "9a438a74954f941b452a8bff5e90e566c10b362c7ffe055e6eb9f129135392ff"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 6,
+        "distinct_real_used": 256,
+        "head_used": 1792,
+        "started": "2026-11-29T05:22:19+08:00",
+        "ended": "2026-11-29T05:29:59+08:00",
+        "occupied_pair_wall_s": 460.0,
+        "waiting_for_pair_s": 624.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v006"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-006.json",
+        "event_sha256": "2ae042cf6ad57023e6d82af3c0a64ecd4a13cb6115d945cd4a2d992a8ee2141c"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 13,
+        "distinct_real_used": 256,
+        "head_used": 3584,
+        "started": "2026-11-29T05:46:28+08:00",
+        "ended": "2026-11-29T05:54:00+08:00",
+        "occupied_pair_wall_s": 452.0,
+        "waiting_for_pair_s": 1451.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v013"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-013.json",
+        "event_sha256": "ab377058a6ee0c425b869e40d91ef1e6653ffa03960b6324691c540c1fc1c5d8"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 7,
+        "distinct_real_used": 256,
+        "head_used": 2048,
+        "started": "2026-11-29T05:54:02+08:00",
+        "ended": "2026-11-29T06:01:26+08:00",
+        "occupied_pair_wall_s": 444.0,
+        "waiting_for_pair_s": 1439.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v007"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-007.json",
+        "event_sha256": "76ecbd47f371a239a4b3d3d14831045faea3435895f1328eaa61433a74e2345c"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 14,
+        "distinct_real_used": 256,
+        "head_used": 3840,
+        "started": "2026-11-29T06:11:41+08:00",
+        "ended": "2026-11-29T06:19:15+08:00",
+        "occupied_pair_wall_s": 454.0,
+        "waiting_for_pair_s": 1057.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v014"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-014.json",
+        "event_sha256": "a0cfc3e335a5c5f33d4a63408c67494b1be3a4a1c056472127f08f112a41cd3e"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 8,
+        "distinct_real_used": 256,
+        "head_used": 2304,
+        "started": "2026-11-29T06:19:17+08:00",
+        "ended": "2026-11-29T06:27:28+08:00",
+        "occupied_pair_wall_s": 491.0,
+        "waiting_for_pair_s": 1069.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v008"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-008.json",
+        "event_sha256": "e08a627f08845634ecbf78c4924717049694628290ddd389f2eb16eabe1136b1"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 15,
+        "distinct_real_used": 256,
+        "head_used": 4096,
+        "started": "2026-11-29T07:20:12+08:00",
+        "ended": "2026-11-29T07:28:06+08:00",
+        "occupied_pair_wall_s": 474.0,
+        "waiting_for_pair_s": 3655.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v015"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-015.json",
+        "event_sha256": "9d9748613dc35c73c8ded98fb4ad6645ef8b491008970b8d36e4a1b04fd92fc8"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 9,
+        "distinct_real_used": 256,
+        "head_used": 2560,
+        "started": "2026-11-29T07:28:13+08:00",
+        "ended": "2026-11-29T07:35:55+08:00",
+        "occupied_pair_wall_s": 462.0,
+        "waiting_for_pair_s": 3642.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v009"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-009.json",
+        "event_sha256": "8e704ac060924e01ee3a2ca1e2ddb7c7d2dfcc7a73d11bb43cd726214aec115b"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 16,
+        "distinct_real_used": 256,
+        "head_used": 4352,
+        "started": "2026-11-29T07:58:54+08:00",
+        "ended": "2026-11-29T08:06:41+08:00",
+        "occupied_pair_wall_s": 467.0,
+        "waiting_for_pair_s": 1846.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v016"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-016.json",
+        "event_sha256": "42fad83a88fe177b19b3d7a73ca817c818393b1f26ab2831189d959ae64da85a"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 10,
+        "distinct_real_used": 256,
+        "head_used": 2816,
+        "started": "2026-11-29T08:06:43+08:00",
+        "ended": "2026-11-29T08:14:28+08:00",
+        "occupied_pair_wall_s": 465.0,
+        "waiting_for_pair_s": 1847.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v010"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-010.json",
+        "event_sha256": "9d6d99724a4ee89b882e07c9a74da1973cfce5440bb18cea48a517ac1a109d9e"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 17,
+        "distinct_real_used": 256,
+        "head_used": 4608,
+        "started": "2026-11-29T08:18:52+08:00",
+        "ended": "2026-11-29T08:26:41+08:00",
+        "occupied_pair_wall_s": 469.0,
+        "waiting_for_pair_s": 726.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v017"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-017.json",
+        "event_sha256": "775b824d25a2036ddc49cb1cb1932d273d5224b05c6166cf32aa9420024a2acc"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 11,
+        "distinct_real_used": 256,
+        "head_used": 3072,
+        "started": "2026-11-29T08:26:50+08:00",
+        "ended": "2026-11-29T08:34:54+08:00",
+        "occupied_pair_wall_s": 484.0,
+        "waiting_for_pair_s": 740.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v011"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-011.json",
+        "event_sha256": "e00083b61bfa7031c641fe8dd2014f920263800a623a0677beb3ddd294ceb5b0"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 18,
+        "distinct_real_used": 256,
+        "head_used": 4864,
+        "started": "2026-11-29T08:35:01+08:00",
+        "ended": "2026-11-29T08:43:12+08:00",
+        "occupied_pair_wall_s": 491.0,
+        "waiting_for_pair_s": 498.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v018"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-018.json",
+        "event_sha256": "dfd4dc12150db4363b9252181c7246046f6868efd561720faaec52192324392d"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 12,
+        "distinct_real_used": 256,
+        "head_used": 3328,
+        "started": "2026-11-29T08:39:14+08:00",
+        "ended": "2026-11-29T08:47:05+08:00",
+        "occupied_pair_wall_s": 471.0,
+        "waiting_for_pair_s": 256.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v012"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-012.json",
+        "event_sha256": "6a2ab2dd209370cdd50d2a6fc5a891804e9b52d9069fa58df9e72c5f8bc8c1ad"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 19,
+        "distinct_real_used": 256,
+        "head_used": 5120,
+        "started": "2026-11-29T08:43:15+08:00",
+        "ended": "2026-11-29T08:51:15+08:00",
+        "occupied_pair_wall_s": 480.0,
+        "waiting_for_pair_s": 1.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v019"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-019.json",
+        "event_sha256": "cd6bd794270b190671e1603982d295fd851d73f3431a18a1ae69dd928700ee47"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 13,
+        "distinct_real_used": 256,
+        "head_used": 3584,
+        "started": "2026-11-29T08:47:11+08:00",
+        "ended": "2026-11-29T08:55:10+08:00",
+        "occupied_pair_wall_s": 479.0,
+        "waiting_for_pair_s": 1.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v013"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-013.json",
+        "event_sha256": "b210a84526c301f958b3e7e08c2089a19dd9fc1148f59dac61e61a62d588be98"
+      },
+      {
+        "head": "spo-s6001",
+        "version": 20,
+        "distinct_real_used": 256,
+        "head_used": 5376,
+        "started": "2026-11-29T08:51:17+08:00",
+        "ended": "2026-11-29T08:59:12+08:00",
+        "occupied_pair_wall_s": 475.0,
+        "waiting_for_pair_s": 0.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-spo-s6001-train-v020"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/spo-s6001/train-020.json",
+        "event_sha256": "01817dcdbdfb4d627ef75c58a88a202373defe1e81ee0c172292882398b10dfb"
+      },
+      {
+        "head": "e-score-s6003",
+        "version": 1,
+        "distinct_real_used": 256,
+        "head_used": 512,
+        "started": "2026-11-29T08:53:11+08:00",
+        "ended": "2026-11-29T09:01:08+08:00",
+        "occupied_pair_wall_s": 477.0,
+        "waiting_for_pair_s": 1.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6003-train-v001"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6003/train-001.json",
+        "event_sha256": "5839bf0eb8c8f7086746c589f12ec86f571d1372dd437672f741e828de528ff7"
+      },
+      {
+        "head": "e-score-s6002",
+        "version": 14,
+        "distinct_real_used": 256,
+        "head_used": 3840,
+        "started": "2026-11-29T08:55:12+08:00",
+        "ended": "2026-11-29T09:03:03+08:00",
+        "occupied_pair_wall_s": 471.0,
+        "waiting_for_pair_s": 0.0,
+        "physical_lease_ids": [
+          "w61-e61-hybrid-m1-01-e-score-s6002-train-v014"
+        ],
+        "update_receipt": "e61-hybrid-m1-01/e-score-s6002/train-014.json",
+        "event_sha256": "1b2f34caf245b3dbbf719fb0372afbde1a2616fac6d8d74a0db76c5b415e111b"
+      }
+    ],
+    "selected_batch_distribution": {
+      "n": 36,
+      "distinct_events": 9216,
+      "mean_wall_s": 464.6666666666667,
+      "median_wall_s": 466.0,
+      "p90_wall_s": 481.5,
+      "min_wall_s": 423.0,
+      "max_wall_s": 491.0,
+      "median_wait_s": 1018.5,
+      "mean_wait_s": 1317.25,
+      "definition": "Wall clock from granted atomic pair to closed original policy update lease. Report shared queue wait separately."
     }
   },
-  "frozen_8192_heads": 2,
+  "frozen_8192_heads": 3,
   "head_used": {
-    "ppo-s6001": 6912,
-    "spo-s6001": 1024,
+    "ppo-s6001": 8192,
+    "spo-s6001": 5376,
     "e-score-s6001": 1792,
     "e-fisher-s6001": 0,
     "ppo-s6002": 8192,
     "spo-s6002": 8192,
-    "e-score-s6002": 512,
+    "e-score-s6002": 3840,
     "e-fisher-s6002": 0,
     "ppo-s6003": 256,
     "spo-s6003": 256,
-    "e-score-s6003": 256,
+    "e-score-s6003": 512,
     "e-fisher-s6003": 0
   },
   "completed_training_batch_wall_s": [
@@ -146,10 +705,32 @@
     758.0,
     591.0,
     603.0,
+    479.0,
+    423.0,
+    456.0,
+    448.0,
+    440.0,
     848.0,
     807.0,
     607.0,
     616.0,
+    466.0,
+    466.0,
+    454.0,
+    469.0,
+    478.0,
+    460.0,
+    453.0,
+    449.0,
+    473.0,
+    452.0,
+    454.0,
+    474.0,
+    467.0,
+    469.0,
+    491.0,
+    480.0,
+    475.0,
     846.0,
     819.0,
     819.0,
@@ -223,13 +804,28 @@
     621.0,
     823.0,
     832.0,
+    447.0,
+    483.0,
+    452.0,
+    466.0,
+    460.0,
+    444.0,
+    491.0,
+    462.0,
+    465.0,
+    484.0,
+    471.0,
+    479.0,
+    471.0,
     968.0,
     807.0,
-    813.0
+    813.0,
+    477.0
   ],
   "independent_logical_heads": [
-    "ppo-s6001",
-    "spo-s6001"
+    "spo-s6001",
+    "e-score-s6002",
+    "e-score-s6003"
   ],
   "closed_batch_queue_wait_s": [
     0.0,
@@ -259,10 +855,32 @@
     713.0,
     1.0,
     1106.0,
+    674.0,
+    1551.0,
+    4897.0,
+    508.0,
+    1057.0,
     231.0,
     77.0,
     1.0,
     1208.0,
+    1018.0,
+    1513.0,
+    4885.0,
+    509.0,
+    1019.0,
+    3128.0,
+    1297.0,
+    496.0,
+    624.0,
+    1451.0,
+    1057.0,
+    3655.0,
+    1846.0,
+    726.0,
+    498.0,
+    1.0,
+    0.0,
     1.0,
     40.0,
     1.0,
@@ -336,14 +954,28 @@
     1.0,
     729.0,
     65.0,
+    3153.0,
+    1271.0,
+    471.0,
+    497.0,
+    624.0,
+    1439.0,
+    1069.0,
+    3642.0,
+    1847.0,
+    740.0,
+    256.0,
+    1.0,
+    0.0,
     650.0,
     624.0,
-    217.0
+    217.0,
+    1.0
   ],
   "last_hour_occupied_slot_share": {
-    "other_jobs": 0.6925,
-    "training_and_curves": 3.2268805156813722,
-    "frozen_evaluations": 1.898119484318627
+    "other_jobs": 0.0,
+    "training_and_curves": 3.0820219789610968,
+    "frozen_evaluations": 2.436033576594459
   },
   "GPU_material_benchmark": {
     "stage": "full_complete",
@@ -427,12 +1059,12 @@
     ],
     "legacy_render_inside_s_per_sim_s": 0.48640038304943256,
     "paced_media_wall_s_per_sim_s": {
-      "native": 0.4644281864172954,
-      "curve": 0.08047779499130875
+      "native": 0.43181130091411524,
+      "curve": 0.08546722462263782
     },
     "open_native_and_curve_render_physical_s": {
       "native": 0.0,
-      "curve": 80.823999999865
+      "curve": 0.0
     },
     "stage_wall_without_render": {
       "E30": 651.324002623558,
@@ -477,23 +1109,28 @@
     }
   },
   "current_W61_endpoint_window_counts": {
-    "2": 50
+    "2": 50,
+    "3": 7,
+    "4": 471,
+    "6": 161,
+    "5": 298,
+    "1": 28
   },
   "median_historical_active_upload_MiB_s": 7.681406115250756,
-  "estimated_long_asset_GiB": 313.3565603815934,
+  "estimated_long_asset_GiB": 235.03328489038543,
   "scenarios": {
     "4": {
       "effective_slots": 4,
-      "source": "W59 matched all-long occupancy",
+      "source": "W61 current 8192-only windows",
       "independent_head_timeline": {
         "effective_slots": 4,
         "modeled_physical_work_items": {
-          "train": 277,
-          "curve": 28,
-          "native": 141
+          "train": 241,
+          "curve": 24,
+          "native": 108
         },
-        "charged_slot_hours": 357.1545983928915,
-        "mean_physical_slots": 3.3354648655618235,
+        "charged_slot_hours": 197.12083567308525,
+        "mean_physical_slots": 3.4413901624705847,
         "first_8192": "2026-11-28T23:30+08:00",
         "first_long_start": "2026-11-28T23:39+08:00",
         "first_heads": [
@@ -501,42 +1138,42 @@
         ],
         "selected_heads": 12,
         "selected_primary_heads": 9,
-        "all_selected_primary_8192": "2026-12-01T15:36+08:00",
-        "all_selected_training_8192": "2026-12-03T04:12+08:00",
-        "all_primary_8192": "2026-12-01T15:36+08:00",
-        "all_12_training_8192": "2026-12-03T04:12+08:00",
-        "all_long_physics": "2026-12-03T11:26+08:00",
-        "all_physics": "2026-12-03T11:26+08:00",
-        "last_curve_physics": "2026-12-03T04:24+08:00",
-        "all_required_media": "2026-12-03T11:28+08:00",
-        "modeled_finish": "2026-12-03T11:37+08:00",
-        "hours_remaining": 107.26596837669685,
-        "media_and_upload_tail_h": 0.18806086207741626,
+        "all_selected_primary_8192": "2026-11-30T18:10+08:00",
+        "all_selected_training_8192": "2026-12-01T13:58+08:00",
+        "all_primary_8192": "2026-11-30T18:10+08:00",
+        "all_12_training_8192": "2026-12-01T13:58+08:00",
+        "all_long_physics": "2026-12-01T18:21+08:00",
+        "all_physics": "2026-12-01T18:21+08:00",
+        "last_curve_physics": "2026-12-01T14:10+08:00",
+        "all_required_media": "2026-12-01T18:23+08:00",
+        "modeled_finish": "2026-12-01T18:32+08:00",
+        "hours_remaining": 57.464872433267,
+        "media_and_upload_tail_h": 0.185451511237164,
         "head_freeze_dates": {
+          "ppo-s6001": "2026-11-29T03:10+08:00",
           "ppo-s6002": "2026-11-28T23:39+08:00",
           "spo-s6002": "2026-11-28T23:30+08:00",
-          "ppo-s6001": "2026-11-29T01:39+08:00",
-          "spo-s6001": "2026-11-29T21:43+08:00",
-          "e-score-s6001": "2026-11-29T23:00+08:00",
-          "e-score-s6002": "2026-11-30T19:34+08:00",
-          "e-score-s6003": "2026-11-30T20:33+08:00",
-          "ppo-s6003": "2026-12-01T14:52+08:00",
-          "spo-s6003": "2026-12-01T15:36+08:00",
-          "e-fisher-s6001": "2026-12-02T10:11+08:00",
-          "e-fisher-s6002": "2026-12-02T10:52+08:00",
-          "e-fisher-s6003": "2026-12-03T04:12+08:00"
+          "spo-s6001": "2026-11-29T11:14+08:00",
+          "e-score-s6002": "2026-11-29T16:19+08:00",
+          "e-score-s6003": "2026-11-29T22:48+08:00",
+          "e-score-s6001": "2026-11-30T04:56+08:00",
+          "ppo-s6003": "2026-11-30T11:56+08:00",
+          "spo-s6003": "2026-11-30T18:10+08:00",
+          "e-fisher-s6001": "2026-12-01T01:21+08:00",
+          "e-fisher-s6002": "2026-12-01T07:35+08:00",
+          "e-fisher-s6003": "2026-12-01T13:58+08:00"
         }
       },
-      "training_all_slot_hours": 73.19880528644468,
+      "training_all_slot_hours": 61.833726290817616,
       "ongoing_heads_timeline": {
         "effective_slots": 4,
         "modeled_physical_work_items": {
-          "train": 252,
-          "curve": 25,
-          "native": 129
+          "train": 216,
+          "curve": 21,
+          "native": 96
         },
-        "charged_slot_hours": 326.39170902237356,
-        "mean_physical_slots": 3.414873441254452,
+        "charged_slot_hours": 175.4950360164195,
+        "mean_physical_slots": 3.4334851722447537,
         "first_8192": "2026-11-28T23:30+08:00",
         "first_long_start": "2026-11-28T23:39+08:00",
         "first_heads": [
@@ -544,53 +1181,53 @@
         ],
         "selected_heads": 11,
         "selected_primary_heads": 8,
-        "all_selected_primary_8192": "2026-12-01T15:01+08:00",
-        "all_selected_training_8192": "2026-12-02T14:51+08:00",
+        "all_selected_primary_8192": "2026-11-30T12:00+08:00",
+        "all_selected_training_8192": "2026-12-01T07:48+08:00",
         "all_primary_8192": null,
         "all_12_training_8192": null,
-        "all_long_physics": "2026-12-02T23:56+08:00",
-        "all_physics": "2026-12-02T23:56+08:00",
-        "last_curve_physics": "2026-12-02T16:41+08:00",
-        "all_required_media": "2026-12-03T00:00+08:00",
-        "modeled_finish": "2026-12-03T00:16+08:00",
-        "hours_remaining": 95.90931881487616,
-        "media_and_upload_tail_h": 0.3298735917250128,
+        "all_long_physics": "2026-12-01T12:11+08:00",
+        "all_physics": "2026-12-01T12:11+08:00",
+        "last_curve_physics": "2026-12-01T08:00+08:00",
+        "all_required_media": "2026-12-01T12:13+08:00",
+        "modeled_finish": "2026-12-01T12:22+08:00",
+        "hours_remaining": 51.29825008542872,
+        "media_and_upload_tail_h": 0.185451511237164,
         "head_freeze_dates": {
+          "ppo-s6001": "2026-11-29T03:10+08:00",
           "ppo-s6002": "2026-11-28T23:39+08:00",
           "spo-s6002": "2026-11-28T23:30+08:00",
-          "ppo-s6001": "2026-11-29T01:39+08:00",
-          "spo-s6001": "2026-11-29T21:45+08:00",
-          "e-score-s6002": "2026-11-30T03:29+08:00",
-          "e-score-s6003": "2026-11-30T19:37+08:00",
-          "ppo-s6003": "2026-12-01T00:37+08:00",
-          "spo-s6003": "2026-12-01T15:01+08:00",
-          "e-fisher-s6001": "2026-12-01T21:40+08:00",
-          "e-fisher-s6002": "2026-12-02T10:22+08:00",
-          "e-fisher-s6003": "2026-12-02T14:51+08:00"
+          "spo-s6001": "2026-11-29T11:14+08:00",
+          "e-score-s6002": "2026-11-29T16:19+08:00",
+          "e-score-s6003": "2026-11-29T22:40+08:00",
+          "ppo-s6003": "2026-11-30T05:46+08:00",
+          "spo-s6003": "2026-11-30T12:00+08:00",
+          "e-fisher-s6001": "2026-11-30T19:11+08:00",
+          "e-fisher-s6002": "2026-12-01T01:25+08:00",
+          "e-fisher-s6003": "2026-12-01T07:48+08:00"
         }
       },
       "unconditional_full_delivery": null,
       "full_timeline_assumption": "Every stopped head can resume immediately on an accepted original-policy continuation",
-      "remaining_primary_training_net_h": 11.966851397071391,
-      "long_eval_net_h": 66.11971635103112,
-      "actual_long_rate": 0.09115407626173602,
-      "original_and_curve_upper_slot_hours": 19.476927702322797,
-      "parallel_upload_estimated_h": 11.603674040069246,
-      "total_effective_work_h": 89.28864959822299,
-      "from_now_full_allocation_finish": "2026-12-02T17:38+08:00"
+      "remaining_primary_training_net_h": 9.357870370370371,
+      "long_eval_net_h": 29.821825228064064,
+      "actual_long_rate": 0.15290814580016973,
+      "original_and_curve_upper_slot_hours": 15.999808470011214,
+      "parallel_upload_estimated_h": 8.70334300042618,
+      "total_effective_work_h": 49.28020891827127,
+      "from_now_full_allocation_finish": "2026-12-01T10:21+08:00"
     },
     "6": {
       "effective_slots": 6,
-      "source": "W59 matched all-long occupancy",
+      "source": "W61 current 8192-only windows",
       "independent_head_timeline": {
         "effective_slots": 6,
         "modeled_physical_work_items": {
-          "train": 277,
-          "curve": 28,
-          "native": 141
+          "train": 241,
+          "curve": 24,
+          "native": 108
         },
-        "charged_slot_hours": 322.0203737432082,
-        "mean_physical_slots": 5.403770962430897,
+        "charged_slot_hours": 198.51822881894842,
+        "mean_physical_slots": 5.476939846979514,
         "first_8192": "2026-11-28T23:30+08:00",
         "first_long_start": "2026-11-28T23:39+08:00",
         "first_heads": [
@@ -598,42 +1235,42 @@
         ],
         "selected_heads": 12,
         "selected_primary_heads": 9,
-        "all_selected_primary_8192": "2026-11-30T15:31+08:00",
-        "all_selected_training_8192": "2026-12-01T07:07+08:00",
-        "all_primary_8192": "2026-11-30T15:31+08:00",
-        "all_12_training_8192": "2026-12-01T07:07+08:00",
-        "all_long_physics": "2026-12-01T11:56+08:00",
-        "all_physics": "2026-12-01T11:56+08:00",
-        "last_curve_physics": "2026-12-01T07:20+08:00",
-        "all_required_media": "2026-12-01T11:59+08:00",
-        "modeled_finish": "2026-12-01T12:08+08:00",
-        "hours_remaining": 59.77984888973778,
-        "media_and_upload_tail_h": 0.18806086207742434,
+        "all_selected_primary_8192": "2026-11-30T06:02+08:00",
+        "all_selected_training_8192": "2026-11-30T17:58+08:00",
+        "all_primary_8192": "2026-11-30T06:02+08:00",
+        "all_12_training_8192": "2026-11-30T17:58+08:00",
+        "all_long_physics": "2026-11-30T21:19+08:00",
+        "all_physics": "2026-11-30T21:19+08:00",
+        "last_curve_physics": "2026-11-30T18:11+08:00",
+        "all_required_media": "2026-11-30T21:21+08:00",
+        "modeled_finish": "2026-11-30T21:30+08:00",
+        "hours_remaining": 36.43164635093941,
+        "media_and_upload_tail_h": 0.18545151123716802,
         "head_freeze_dates": {
+          "ppo-s6001": "2026-11-29T03:10+08:00",
           "ppo-s6002": "2026-11-28T23:39+08:00",
           "spo-s6002": "2026-11-28T23:30+08:00",
-          "ppo-s6001": "2026-11-29T01:25+08:00",
-          "spo-s6001": "2026-11-29T13:30+08:00",
-          "e-score-s6001": "2026-11-29T13:51+08:00",
-          "e-score-s6002": "2026-11-30T00:56+08:00",
-          "e-score-s6003": "2026-11-30T01:23+08:00",
-          "ppo-s6003": "2026-11-30T10:12+08:00",
-          "spo-s6003": "2026-11-30T15:31+08:00",
-          "e-fisher-s6001": "2026-11-30T21:15+08:00",
-          "e-fisher-s6002": "2026-12-01T02:20+08:00",
-          "e-fisher-s6003": "2026-12-01T07:07+08:00"
+          "spo-s6001": "2026-11-29T10:33+08:00",
+          "e-score-s6002": "2026-11-29T12:57+08:00",
+          "e-score-s6003": "2026-11-29T17:35+08:00",
+          "e-score-s6001": "2026-11-29T21:20+08:00",
+          "ppo-s6003": "2026-11-30T02:11+08:00",
+          "spo-s6003": "2026-11-30T06:02+08:00",
+          "e-fisher-s6001": "2026-11-30T10:09+08:00",
+          "e-fisher-s6002": "2026-11-30T14:44+08:00",
+          "e-fisher-s6003": "2026-11-30T17:58+08:00"
         }
       },
-      "training_all_slot_hours": 73.19880528644468,
+      "training_all_slot_hours": 61.833726290817616,
       "ongoing_heads_timeline": {
         "effective_slots": 6,
         "modeled_physical_work_items": {
-          "train": 252,
-          "curve": 25,
-          "native": 129
+          "train": 216,
+          "curve": 21,
+          "native": 96
         },
-        "charged_slot_hours": 294.2110432381063,
-        "mean_physical_slots": 5.431408642910342,
+        "charged_slot_hours": 176.7371632571867,
+        "mean_physical_slots": 5.462714000381756,
         "first_8192": "2026-11-28T23:30+08:00",
         "first_long_start": "2026-11-28T23:39+08:00",
         "first_heads": [
@@ -641,41 +1278,113 @@
         ],
         "selected_heads": 11,
         "selected_primary_heads": 8,
-        "all_selected_primary_8192": "2026-11-30T10:06+08:00",
-        "all_selected_training_8192": "2026-12-01T01:42+08:00",
+        "all_selected_primary_8192": "2026-11-30T02:08+08:00",
+        "all_selected_training_8192": "2026-11-30T14:05+08:00",
         "all_primary_8192": null,
         "all_12_training_8192": null,
-        "all_long_physics": "2026-12-01T06:31+08:00",
-        "all_physics": "2026-12-01T06:31+08:00",
-        "last_curve_physics": "2026-12-01T01:54+08:00",
-        "all_required_media": "2026-12-01T06:33+08:00",
-        "modeled_finish": "2026-12-01T06:42+08:00",
-        "hours_remaining": 54.356521123697064,
-        "media_and_upload_tail_h": 0.18806086207742434,
+        "all_long_physics": "2026-11-30T17:26+08:00",
+        "all_physics": "2026-11-30T17:26+08:00",
+        "last_curve_physics": "2026-11-30T14:17+08:00",
+        "all_required_media": "2026-11-30T17:28+08:00",
+        "modeled_finish": "2026-11-30T17:37+08:00",
+        "hours_remaining": 32.53881345638671,
+        "media_and_upload_tail_h": 0.18545151123717207,
         "head_freeze_dates": {
+          "ppo-s6001": "2026-11-29T03:10+08:00",
           "ppo-s6002": "2026-11-28T23:39+08:00",
           "spo-s6002": "2026-11-28T23:30+08:00",
-          "ppo-s6001": "2026-11-29T01:25+08:00",
-          "spo-s6001": "2026-11-29T13:31+08:00",
-          "e-score-s6002": "2026-11-29T16:27+08:00",
-          "e-score-s6003": "2026-11-30T00:40+08:00",
-          "ppo-s6003": "2026-11-30T03:30+08:00",
-          "spo-s6003": "2026-11-30T10:06+08:00",
-          "e-fisher-s6001": "2026-11-30T15:38+08:00",
-          "e-fisher-s6002": "2026-11-30T21:12+08:00",
-          "e-fisher-s6003": "2026-12-01T01:42+08:00"
+          "spo-s6001": "2026-11-29T10:33+08:00",
+          "e-score-s6002": "2026-11-29T12:57+08:00",
+          "e-score-s6003": "2026-11-29T17:32+08:00",
+          "ppo-s6003": "2026-11-29T22:18+08:00",
+          "spo-s6003": "2026-11-30T02:08+08:00",
+          "e-fisher-s6001": "2026-11-30T06:15+08:00",
+          "e-fisher-s6002": "2026-11-30T10:51+08:00",
+          "e-fisher-s6003": "2026-11-30T14:05+08:00"
         }
       },
       "unconditional_full_delivery": null,
       "full_timeline_assumption": "Every stopped head can resume immediately on an accepted original-policy continuation",
-      "remaining_primary_training_net_h": 7.977900931380927,
-      "long_eval_net_h": 38.224106792406836,
-      "actual_long_rate": 0.1576775017765364,
-      "original_and_curve_upper_slot_hours": 19.476927702322797,
-      "parallel_upload_estimated_h": 11.603674040069246,
-      "total_effective_work_h": 53.670062290534744,
-      "from_now_full_allocation_finish": "2026-12-01T06:01+08:00"
+      "remaining_primary_training_net_h": 6.238580246913581,
+      "long_eval_net_h": 20.11411567635327,
+      "actual_long_rate": 0.22670646193811375,
+      "original_and_curve_upper_slot_hours": 15.999808470011214,
+      "parallel_upload_estimated_h": 8.70334300042618,
+      "total_effective_work_h": 33.08637146982474,
+      "from_now_full_allocation_finish": "2026-11-30T18:10+08:00"
     }
   },
-  "interpretation": "Full-duration scenarios, with all E30 cases allowed their E60. Curve nodes use their maximum 60 simulated seconds. Slot sharing with remaining A\u2013F jobs, release tail, setup gaps and fluctuating external load can shift the calendar; a natural physical failure ends that episode early. No wall deadlines."
+  "interpretation": "Full-duration scenarios, with all E30 cases allowed their E60. Curve nodes use their maximum 60 simulated seconds. Slot sharing with remaining A\u2013F jobs, release tail, setup gaps and fluctuating external load can shift the calendar; a natural physical failure ends that episode early. No wall deadlines.",
+  "measured_frozen_long_windows": {
+    "1": {
+      "windows": 28,
+      "wall_s": 737.5190918445587,
+      "aggregate_physical_s": 37.00000000122827,
+      "aggregate_sim_s_per_wall_s": 0.05016819281069741
+    },
+    "2": {
+      "windows": 50,
+      "wall_s": 1312.3543584346771,
+      "aggregate_physical_s": 97.50000000025472,
+      "aggregate_sim_s_per_wall_s": 0.07429395831515258
+    },
+    "3": {
+      "windows": 7,
+      "wall_s": 184.4064576625824,
+      "aggregate_physical_s": 20.50000000041629,
+      "aggregate_sim_s_per_wall_s": 0.11116747352701797
+    },
+    "4": {
+      "windows": 471,
+      "wall_s": 12379.981394290924,
+      "aggregate_physical_s": 1893.0000000416337,
+      "aggregate_sim_s_per_wall_s": 0.15290814580017043
+    },
+    "5": {
+      "windows": 298,
+      "wall_s": 7824.201946735382,
+      "aggregate_physical_s": 1452.500000035867,
+      "aggregate_sim_s_per_wall_s": 0.18564193638201237
+    },
+    "6": {
+      "windows": 161,
+      "wall_s": 4225.728688240051,
+      "aggregate_physical_s": 958.0000000212888,
+      "aggregate_sim_s_per_wall_s": 0.2267064619381138
+    }
+  },
+  "closed_long_outcomes": {
+    "physical": 24,
+    "full_movies": 24,
+    "verified_release": 24,
+    "completed_physical_s": 5144.548000117056,
+    "outcomes": {
+      "mechanism_criteria_unmet": 22,
+      "technical_interruption": 2
+    },
+    "per_head": {
+      "ppo-s6001": {
+        "mechanism_criteria_unmet": 6,
+        "technical_interruption": 2
+      },
+      "ppo-s6002": {
+        "mechanism_criteria_unmet": 8
+      },
+      "spo-s6002": {
+        "mechanism_criteria_unmet": 8
+      }
+    },
+    "technical": [
+      {
+        "id": "w61-e-final-ppo-s6001-v032-b-recovered-u1",
+        "physical_s": 58.23399999989096,
+        "error": "s1_w54_f_r52_backend.ControllerNumericalFailure: wbc: maximum iterations reached at physical time 58.234000"
+      },
+      {
+        "id": "w61-e-final-ppo-s6001-v032-a-short-u2",
+        "physical_s": 70.31400000008712,
+        "error": "s1_w54_f_r52_backend.ControllerNumericalFailure: wbc: maximum iterations reached at physical time 70.314000"
+      }
+    ]
+  }
 }
