@@ -11,6 +11,7 @@ import subprocess
 import sys
 import time
 
+from independent_timeline import pair_capacity
 import dispatch_learning as previous
 import resume_learning_batch as recovery
 from dispatch_learning import campaign, pool
@@ -199,7 +200,7 @@ def third_permitted(jobs,resources,speed):
         favorable=max(median(x["event_ratio"] for x in matched),median(x["physics_ratio"] for x in matched))>1.
     else:
         favorable=True
-    return len(ours)>=2 and not nontraining and enough and favorable, nontraining,matched
+    return len(ours)>=2 and not nontraining and enough and favorable, nontraining,matched,enough
 
 
 def quiesce(pid):
@@ -334,8 +335,13 @@ def run(old_pid):
                 speed.last=None
             else:
                 speed.record(jobs,resources)
-            third,other,matched=third_permitted(jobs,resources,speed)
-            target=3 if third else 2
+            third,other,matched,enough=third_permitted(jobs,resources,speed)
+            capacity=pool.current_capacity()
+            target=3 if third else min(2,capacity//2)
+            if capacity>6:
+                occupied_other=sum(len(j.get("slots",())) for j in jobs if j["state"]=="running" and not identify(j))
+                target=pair_capacity(capacity,bool(other),occupied_other)
+                if not enough:target=min(target,max(2,len(active)))
             # The earlier dispatcher had already released this numerical episode's logical
             # position before the author directed continuation of its still-valid actor.
             # Restore the original head while preserving all acquired leases and the FIFO physics pool.
@@ -348,7 +354,7 @@ def run(old_pid):
             ready=sorted((h for h in seated if h not in active and not heads[h]["frozen"] and not heads[h]["terminal"]),
                          key=lambda h:(not heads[h]["numerical_continuation"],heads[h]["ready_at"],seated.index(h)))
             for h in ready:
-                limit=3 if heads[h]["numerical_continuation"] else target
+                limit=min(capacity//2,max(3,target)) if heads[h]["numerical_continuation"] else target
                 if len(active)>=limit:continue
                 v=heads[h]["version"]
                 name=head_job(h,v)+("-solver-continuation" if heads[h]["numerical_continuation"] else "")
@@ -362,7 +368,7 @@ def run(old_pid):
                 children[name]=start_pair(h,heads[h])
                 active[h]=name
             atomic_json(LIVE,dict(study=campaign.STUDY,feeder_pid=os.getpid(),sampled_unix=time.time(),
-                manager_lock_transferred=own_lock,logical_positions=seated,current_max_pairs=target,
+                manager_lock_transferred=own_lock,logical_positions=seated,current_max_pairs=target,effective_physical_capacity=capacity,
                 training_admissions=active,heads=heads,primary_used=sum(heads[h]["used"] for h in PRIMARY),
                 ablation_used=sum(heads[h]["used"] for h in ABLATION),other_physical_demand=other,
                 resources=resources,matched_throughput=matched,curve_ready_directory=str(CURVES)))
@@ -376,14 +382,14 @@ def run(old_pid):
             time.sleep(3)
 
 
-def replace_independent(pid, memory_calibration=False):
+def replace_independent(pid, memory_calibration=False, slot_policy=False):
     old=pid_record(pid)
     if not old or not any(Path(a).name==SELF.name for a in old["argv"]) or Path(f"/proc/{pid}/cwd").resolve()!=ROOT:
         raise ValueError("Specified old server PID is not the independent E admission feeder")
     # tmux can resume its foreground process between two polls for T. For the
     # memory-only admission handoff use the feeder's ordinary idle point and
     # detach check. Its start_pair always starts real leases in their own session.
-    if memory_calibration:
+    if memory_calibration or slot_policy:
         while (Path(f"/proc/{pid}/wchan").read_text().strip()!="hrtimer_nanosleep"):
             time.sleep(.05)
     else:
@@ -406,11 +412,14 @@ def replace_independent(pid, memory_calibration=False):
     if memory_calibration:
         snap.update(normal_pair_ram_gib=TRAIN_PAIR_RAM_GIB,recovery_pair_ram_gib=RECOVERY_PAIR_RAM_GIB,
                     memory_evidence="../w61-e-cpu-exact-v1/paired-memory.json")
-    dest=SMALL/("independent-dispatch-memory.json" if memory_calibration else "independent-dispatch-numerical-recovery.json")
+    if slot_policy:
+        snap.update(effective_slot_target=pool.current_capacity(),capacity_receipt=str(pool.POOL/"capacity-target.json"))
+    dest=SMALL/("independent-dispatch-width.json" if slot_policy else
+                "independent-dispatch-memory.json" if memory_calibration else "independent-dispatch-numerical-recovery.json")
     atomic_json(dest,snap)
     if pid_record(pid)["start_ticks"]!=old["start_ticks"]:raise RuntimeError("Admission owner changed during handoff")
     os.kill(pid,signal.SIGTERM)
-    if not memory_calibration:os.kill(pid,signal.SIGCONT)
+    if not (memory_calibration or slot_policy):os.kill(pid,signal.SIGCONT)
     while (p:=pid_record(pid)) and p["start_ticks"]==old["start_ticks"] and p["state"]!="Z":time.sleep(.1)
     run(None)
 
@@ -420,6 +429,7 @@ if __name__=="__main__":
     p.add_argument("--takeover",type=int)
     p.add_argument("--replace-independent",type=int)
     p.add_argument("--memory-calibration",action="store_true")
+    p.add_argument("--slot-policy",action="store_true")
     a=p.parse_args()
-    if a.replace_independent:replace_independent(a.replace_independent,a.memory_calibration)
+    if a.replace_independent:replace_independent(a.replace_independent,a.memory_calibration,a.slot_policy)
     else:run(a.takeover)

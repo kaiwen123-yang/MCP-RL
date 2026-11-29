@@ -232,9 +232,19 @@ def run(legacy,after_current=False):
     heads={}; physics={}; uploads={}; retry={}; previous=None; signature=None
     summary_path=LEDGER/"parallel-progress.json"
     with ExitStack() as stack:
-        service=stack.enter_context((WORK/"dispatcher.lock").open("a"))
+        takeover=WORK/"expanded-owner-transition.json"
+        service_name="expanded-dispatcher.lock" if takeover.is_file() else "dispatcher.lock"
+        service=stack.enter_context((WORK/service_name).open("a"))
         fcntl.flock(service,fcntl.LOCK_EX if after_current else fcntl.LOCK_EX|fcntl.LOCK_NB)
-        workers=stack.enter_context(ThreadPoolExecutor(max_workers=6))
+        if takeover.is_file():
+            # The preceding owner releases the global evaluator authority on
+            # entering executor shutdown. Its old leases finish in their original pane.
+            authority=stack.enter_context((RUN/"final-evaluator.lock").open("a"))
+            fcntl.flock(authority,fcntl.LOCK_EX)
+            ownership.update(acquired=True,expanded_dispatcher_pid=os.getpid(),finished=now())
+            atomic_json(WORK/"ownership.json",ownership)
+        ceiling=native.read(lease.POOL/"capacity.json").get("trial_ceiling",6)
+        workers=stack.enter_context(ThreadPoolExecutor(max_workers=ceiling))
         sender=stack.enter_context(ThreadPoolExecutor(max_workers=1))
         while True:
             ready_heads(heads)
@@ -322,7 +332,7 @@ def run(legacy,after_current=False):
             others=sum(r["slots_requested"] for r in active if r["state"]=="waiting" and not r["job"].startswith(PREFIX))
             queued=sum(r["state"]=="waiting" and r["job"].startswith(PREFIX) for r in active)
             in_transit=sum(e.name not in by_name for e in physics)
-            capacity=min(6,native.read(lease.POOL/"capacity.json")["physical_slots"])
+            capacity=lease.current_capacity()
             # One standby at a full pool establishes a fair place for the first new
             # checkpoint; additional admissions consume only actual spare slots.
             offers=max(0,max(1,capacity-reserved-others)-queued-in_transit)
@@ -341,7 +351,7 @@ def run(legacy,after_current=False):
             end=all_counts["verified"]+all_counts["E30_did_not_qualify"]+all_counts["technical_interruption"]+all_counts["terminal_without_8192"]==len(episodes)
             snapshot=dict(shanghai=now(),pid=os.getpid(),registered_long=96,primary_long=72,ablation_long=24,
                 long=long,all_cases=all_counts,checkpoint_heads_8192=sum(k[2]==32 for k in heads),
-                legacy_pid=pid,legacy_active=is_serial(pid,ticks),single_dispatch_owner=owns,capacity=capacity,
+                legacy_pid=pid,legacy_active=is_serial(pid,ticks),single_dispatch_owner=owns,capacity=capacity,capacity_override=str(lease.POOL/"capacity-target.json"),
                 active_pool={r["job"]:r["slots"] for r in active if r["state"]=="running"},
                 other_waiting_slots=others,resources=hardware,evaluations={e.name:s for e,s in states.items() if s!="awaiting_8192"},
                 completed=end and long["verified"]==96,all_96_verified=long["verified"]==96,
