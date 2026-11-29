@@ -86,6 +86,6 @@ def demand(resources):
         scratch_gib=resources['scratch_free_gib']-scratch_claim-cfg['spare_scratch_gib'])
     fits=any(all(spare[k]>=v for k,v in d.items()) for d in possible)
     return dict(occupied=occupied,waiting={j['job']:j['slots_requested'] for j in waiting},other_ready_training_heads=unassigned,ready_frozen=ready,
-                potential_extra=potential,spare_after_other_projects_and_reserves=spare,
+                potential_extra=potential,additional_demands=[dict(v) for v in {tuple(sorted(d.items())) for d in possible}],spare_after_other_projects_and_reserves=spare,
                 feasible_extra=bool(fits and resources['io_pressure_pct']<=cfg['max_io_pressure_pct'] and resources['scratch_free_inodes']>=cfg['spare_inodes']),
                 shared_resources=resources)

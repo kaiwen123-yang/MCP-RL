@@ -81,6 +81,10 @@ def main():
                      any(r['waiting'] for r in trailing))
             underfilled=(phase=='trial' and whole.get('seconds',0)>=600 and cur.get('seconds',0)<TRIAL_SECONDS and
                          whole.get('full_occupancy_fraction',1)<.55 and (eligible<2 or any(v['waiting'] for v in trailing)))
+            # A reduction changes *future admissions*. Do not charge pressure
+            # from the still-draining higher population to the lower target again.
+            lower_observed=(phase!='resource_hold' or
+                            (len(trailing)>=5 and all(v['occupied']<=width for v in trailing)))
             if (limited or underfilled) and width>best:
                 rejected[str(width)]=dict(at=snap['shanghai'],mix=cur.get('average_physical_slots_by_kind',{}),
                     ratio=whole_ratio,external_cpu=whole['resource_means']['total_cpu_cores']-whole['mean_occupied'],
@@ -89,7 +93,7 @@ def main():
                 if action:save(OUT/f'trial-{width}-{int(policy["since"])}.json',dict(status='resource_limited',trial_width=width,reference_width=best,
                     full_width_comparison=comparison,whole_interval_ratio=whole_ratio,whole_baseline=reference_whole,whole_trial=whole,
                     full_target=cur,selection=action,resources=res))
-            elif pressure and width>6:
+            elif pressure and width>6 and lower_observed:
                 lower=max(6,min(best,width-2));action=change(lower,lower,'resource_hold','Sustained shared pressure; stop admitting above the lower target and drain in place.',{'prior_target':width})
                 if action and whole.get('seconds',0)>0:
                     retry=dict(at=snap['shanghai'],mix=cur.get('average_physical_slots_by_kind',{}),
@@ -125,7 +129,15 @@ def main():
                            independent_half_ratios=half_ratios,baseline=short(base),trial=cur,whole_baseline=reference_whole,whole_trial=whole,whole_interval_ratio=whole_ratio,resources=res,selection=action)
                     save(OUT/f'trial-{width}-{int(policy["since"])}.json',z)
             elif phase in ('accepted','resource_hold') and width==best and width+2<=ceiling and eligible>=2 and res['feasible_extra'] and res['occupied']>=width:
-                if width in accepted and cur.get('seconds',0)>=90 and not pressure:
+                def available_for_real_request(sample):
+                    s=sample['resources']
+                    return (s['io_pressure_pct']<=cfg['max_io_pressure_pct'] and
+                        any(s['quota_cores']-s['total_cpu_cores']>=cfg['spare_cpu']+d['cores'] and
+                            s['available_ram_gib']>=cfg['spare_ram_gib']+d['ram_gib'] and
+                            s['free_gpu_mib']>=cfg['spare_gpu_mib']+d['gpu_mib']
+                            for d in res['additional_demands']))
+                stable_room=(len(trailing)>=5 and sum(available_for_real_request(v) for v in trailing)>=.7*len(trailing))
+                if width in accepted and cur.get('seconds',0)>=90 and not pressure and stable_room and lower_observed:
                     old=rejected.get(str(width+2));allow=True
                     if old:
                         mix=cur.get('average_physical_slots_by_kind',{})
