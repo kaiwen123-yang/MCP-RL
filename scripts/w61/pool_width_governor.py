@@ -1,11 +1,11 @@
 """Select productive W61 slot widths from the common physical ledger, without preempting jobs."""
-import fcntl,json,os,time
+import fcntl,json,os,time,sys
 from collections import deque
 from statistics import mean,median
 from pathlib import Path
 from pool_width_policy import (lease,POOL,OUT,WORK,read,save,frozen_rates,change,demand)
 from pool_width_observer import SAMPLES,OVERRIDE,RUN
-from pool_width_metrics import measured,compare
+from pool_width_metrics import measured,compare,realized
 
 STATUS=WORK/'width-assessment.json'
 PUBLISHED=OUT/'width-selection.json'
@@ -17,8 +17,12 @@ def short(summary):
 
 def main():
     with (WORK/'governor.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        fcntl.flock(lock,fcntl.LOCK_EX if "--after-current" in sys.argv else fcntl.LOCK_EX|fcntl.LOCK_NB)
         rates=frozen_rates();cfg=read(POOL/'capacity.json')
+        if not OVERRIDE.exists() and PUBLISHED.exists():
+            previous=read(PUBLISHED);restore=previous['accepted']
+            save(OVERRIDE,dict(target=restore,accepted=restore,phase='accepted',since=time.time(),at=lease.stamp(),
+                               reason='Recovered the last confirmed resource setting from its compact receipt'))
         legacy=read(OUT/'ten-slot-comparison.json')['widths']
         accepted={int(k):v for k,v in legacy.items()}
         if PUBLISHED.exists():
@@ -43,6 +47,11 @@ def main():
             batch=list(rows);snap=batch[-1];policy=read(OVERRIDE);width=policy['target'];best=policy['accepted']
             cur=measured(batch,width,rates,since=policy['since']-1)
             base=accepted.get(best);comparison=compare(base,cur) if base and cur.get('seconds') else None
+            whole=realized(batch,width,rates,since=policy['since']-1)
+            reference_whole=realized(batch,best,rates)
+            if reference_whole.get('seconds',0)<90 and (OUT/f'all-time-width-{best}.json').exists():reference_whole=read(OUT/f'all-time-width-{best}.json')
+            whole_ratio=(whole['equivalent_slot_seconds_per_wall_s']/reference_whole['equivalent_slot_seconds_per_wall_s']
+                         if whole.get('seconds',0)>0 and reference_whole.get('equivalent_slot_seconds_per_wall_s',0)>0 else None)
             res=demand(snap['resources']);ceiling=cfg['trial_ceiling']
             eligible=res['potential_extra'];phase=policy['phase'];action=None
             trailing=[r for r in batch if r['time']>=snap['time']-70 and r['target']==width]
@@ -52,7 +61,21 @@ def main():
                 pressure=(sum(v['available_ram_gib']<cfg['spare_ram_gib'] or v['free_gpu_mib']<cfg['spare_gpu_mib']
                               or v['io_pressure_pct']>cfg['max_io_pressure_pct'] or v['total_cpu_cores']>v['quota_cores']-cfg['spare_cpu']
                               for v in obs)>=len(obs)-1 or trailing[-1]['oom_kill']>trailing[0]['oom_kill'])
-            if pressure and width>6:
+            # A briefly full tier can look fast while its full shift delivers less.
+            # Retain the tested lower width during such co-tenancy, then re-evaluate
+            # only on a changed workload or sustained resource relief.
+            limited=(phase=='trial' and whole_ratio is not None and whole['seconds']>=420 and
+                     whole['full_occupancy_fraction']<.55 and whole_ratio<.985 and
+                     any(r['waiting'] for r in trailing))
+            if limited and width>best:
+                rejected[str(width)]=dict(at=snap['shanghai'],mix=cur.get('average_physical_slots_by_kind',{}),
+                    ratio=whole_ratio,external_cpu=whole['resource_means']['total_cpu_cores']-whole['mean_occupied'],
+                    available_ram=whole['resource_means']['available_ram_gib'],constraint='realized throughput under shared load')
+                action=change(best,best,'resource_hold','The entire wider interval progressed more slowly and could not sustain its requested occupancy. Drain to the last proven tier.')
+                if action:save(OUT/f'trial-{width}-{int(policy["since"])}.json',dict(status='resource_limited',trial_width=width,reference_width=best,
+                    full_width_comparison=comparison,whole_interval_ratio=whole_ratio,whole_baseline=reference_whole,whole_trial=whole,
+                    full_target=cur,selection=action,resources=res))
+            elif pressure and width>6:
                 lower=max(6,min(best,width-2));action=change(lower,lower,'resource_hold','Sustained shared pressure; stop admitting above the lower target and drain in place.',{'prior_target':width})
             elif phase=='trial' and comparison and cur['seconds']>=TRIAL_SECONDS:
                 raw=comparison['raw_aggregate_ratio'];net=comparison['normalized_work_ratio']
@@ -64,10 +87,11 @@ def main():
                              for v in windows if v['seconds']>=45]
                 enough_segments=len(half_ratios)==2
                 status='continue'
-                if enough_segments and net>=MARGIN and min(half_ratios)>=.94 and (matched is None or matched>=.70):
+                if enough_segments and net>=MARGIN and min(half_ratios)>=.94 and (whole_ratio is None or whole_ratio>=1.015) and (matched is None or matched>=.70):
                     status='accepted'
                     accepted[width]=cur
                     ref_name=f'full-width-{width}.json';save(OUT/ref_name,cur);references[str(width)]=ref_name
+                    save(OUT/f'all-time-width-{width}.json',whole)
                     action=change(width,width,'accepted','Higher measured throughput on real work with protected resource headroom.')
                 elif cur['seconds']>=480 and (net<1.025 or (matched is not None and matched<.70)):
                     status='declined'
@@ -76,7 +100,7 @@ def main():
                     action=change(best,best,'accepted','No sustained marginal throughput gain in the measured mix; excess live jobs keep their slots to natural exit.')
                 if action:
                     z=dict(status=status,reference_width=best,trial_width=width,comparison=comparison,
-                           independent_half_ratios=half_ratios,baseline=short(base),trial=cur,resources=res,selection=action)
+                           independent_half_ratios=half_ratios,baseline=short(base),trial=cur,whole_baseline=reference_whole,whole_trial=whole,whole_interval_ratio=whole_ratio,resources=res,selection=action)
                     save(OUT/f'trial-{width}-{int(policy["since"])}.json',z)
             elif phase in ('accepted','resource_hold') and width==best and width+2<=ceiling and eligible>=2 and res['feasible_extra'] and res['occupied']>=width:
                 if width in accepted and cur.get('seconds',0)>=90 and not pressure:
@@ -86,14 +110,18 @@ def main():
                         # A previously negative tier is reconsidered only under
                         # genuinely different work or co-tenant pressure.
                         distance=sum(abs(mix.get(k,0)-old['mix'].get(k,0)) for k in set(mix)|set(old['mix']))
-                        allow=(distance>=4 or res['shared_resources']['available_ram_gib']>=old['available_ram']+8 or
-                               res['shared_resources']['total_cpu_cores']-width<=old['external_cpu']-3)
+                        sustained=[v['resources'] for v in batch if v['target']==width and v['time']>=snap['time']-180]
+                        ext=mean(v['total_cpu_cores'] for v in sustained)-width if sustained else float('inf')
+                        ram=mean(v['available_ram_gib'] for v in sustained) if sustained else 0.
+                        relief=(ext<=old['external_cpu']-2.5 and ram>=cfg['spare_ram_gib']+5)
+                        allow=(len(sustained)>=15 and (relief or (distance>=4 and ext<=old['external_cpu']-1.)))
+
                     if allow:
                         action=change(width+2,width,'trial','Real registered or eligible work remains and measured cgroup/VRAM/disk headroom permits the next tier.')
             effective=read(OVERRIDE)
             actuals={str(k):short(v) for k,v in accepted.items()}
             status=dict(as_of=snap['shanghai'],target=effective['target'],accepted=effective['accepted'],phase=effective['phase'],
-                current_occupied=res['occupied'],peak_observed=max(v['occupied'] for v in batch),
+                current_occupied=res['occupied'],peak_observed=max(v['occupied'] for v in batch),whole_trial=whole,whole_interval_ratio=whole_ratio,
                 resources=res,latest_active_tier=short(cur),comparison_to_accepted=comparison,accepted_measurements=actuals,
                 reference_files=references,declined=rejected,
                 rules=dict(minimum_stable_trial_s=TRIAL_SECONDS,normalized_gain=MARGIN,

@@ -92,6 +92,33 @@ def compare(base,trial):
         normalized_work_ratio=trial['equivalent_slot_seconds_per_wall_s']/base['equivalent_slot_seconds_per_wall_s'],
         resident_clocks=common('streams',24.),same_resident_and_phase=common('phases',24.))
 
+def realized(rows,width,rates,since=0,until=float('inf')):
+    """Actual progress over the entire time a cap was offered, including idle or partially occupied periods.
+
+    Count only stream increments seen at both ends of a sampling interval.
+    New and exiting streams' unsampled fractions are conservatively omitted.
+    """
+    total=0.;occupied=0.;full=0.;phys=defaultdict(float);events=defaultdict(float);mix=defaultdict(float)
+    shared=[];first=None;last=None
+    for a,b in zip(rows,rows[1:]):
+        dt=b['time']-a['time']
+        if a['target']!=width or b['target']!=width or a['time']<since or b['time']>until or not 0<dt<45:continue
+        total+=dt;occupied+=dt*(a['occupied']+b['occupied'])/2
+        if a['occupied']==width and b['occupied']==width:full+=dt
+        first=first or a['shanghai'];last=b['shanghai'];shared.append(b['resources'])
+        for name in a['streams'].keys()&b['streams'].keys():
+            x,y=a['streams'][name],b['streams'][name];kind=y['kind']
+            ds=y['physical_s']-x['physical_s'];de=y['events']-x['events']
+            if kind not in rates or ds<0 or de<0:continue
+            mix[kind]+=dt;phys[kind]+=ds;events[kind]+=de
+    if not total:return dict(width=width,seconds=0.)
+    score=sum((events[k] if k=='training' else phys[k])/rates[k] for k in mix)
+    return dict(width=width,seconds=total,start=first,end=last,mean_occupied=occupied/total,full_occupancy_fraction=full/total,
+                sim_s_per_wall_s=sum(phys.values())/total,equivalent_slot_seconds_per_wall_s=score/total,
+                closed_training_events=int(events['training']),physical_s_by_kind=dict(phys),
+                stream_slot_s_by_kind=dict(mix),resource_means={k:mean(s[k] for s in shared) for k in ('total_cpu_cores','available_ram_gib','gpu_util_percent','io_pressure_pct')})
+
+
 if __name__=='__main__':
     import json
     rates=reference_rates();data=records();totals={k:measured(data,k,rates) for k in sorted({a['target'] for a in data})}
