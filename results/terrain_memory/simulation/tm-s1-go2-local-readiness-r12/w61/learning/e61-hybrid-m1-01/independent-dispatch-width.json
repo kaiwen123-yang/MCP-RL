@@ -1,0 +1,123 @@
+{
+  "previous_feeder": {
+    "pid": 427462,
+    "state": "S",
+    "start_ticks": 1192510150,
+    "argv": [
+      "python",
+      "-u",
+      "scripts/w61/dispatch_independent_heads.py",
+      "--replace-independent",
+      "371261",
+      "--memory-calibration"
+    ]
+  },
+  "new_feeder": {
+    "pid": 684263,
+    "state": "R",
+    "start_ticks": 1198339755,
+    "argv": [
+      "python",
+      "-u",
+      "scripts/w61/dispatch_independent_heads.py",
+      "--replace-independent",
+      "427462",
+      "--slot-policy"
+    ]
+  },
+  "old_session": 427462,
+  "detached_leases": [
+    {
+      "pid": 680433,
+      "process_session": 680433,
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "/root/autodl-tmp/MCP-RL-w61-joint/scripts/w61/lease.py",
+        "--runtime",
+        "/root/autodl-tmp/MCP-RL-w61-learning",
+        "--job",
+        "w61-e61-hybrid-m1-01-e-score-s6003-train-v017",
+        "--slots",
+        "2",
+        "--cores",
+        "2",
+        "--ram-gib",
+        "4.75",
+        "--gpu-mib",
+        "1500",
+        "--scratch-gib",
+        "1.0",
+        "--",
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "/root/autodl-tmp/MCP-RL-w61-learning/scripts/w61/learning/campaign.py",
+        "paired",
+        "E-score",
+        "6003",
+        "17",
+        "train"
+      ]
+    },
+    {
+      "pid": 677826,
+      "process_session": 677826,
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "/root/autodl-tmp/MCP-RL-w61-joint/scripts/w61/lease.py",
+        "--runtime",
+        "/root/autodl-tmp/MCP-RL-w61-learning",
+        "--job",
+        "w61-e61-hybrid-m1-01-e-score-s6002-train-v029",
+        "--slots",
+        "2",
+        "--cores",
+        "2",
+        "--ram-gib",
+        "4.75",
+        "--gpu-mib",
+        "1500",
+        "--scratch-gib",
+        "1.0",
+        "--",
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "/root/autodl-tmp/MCP-RL-w61-learning/scripts/w61/learning/campaign.py",
+        "paired",
+        "E-score",
+        "6002",
+        "29",
+        "train"
+      ]
+    }
+  ],
+  "live_scientific_processes": [
+    {
+      "job": "w61-e61-hybrid-m1-01-e-score-s6002-train-v029",
+      "owner_pid": 677826,
+      "pid": 681868,
+      "state": "running",
+      "slots": [
+        6,
+        7
+      ]
+    },
+    {
+      "job": "w61-e61-hybrid-m1-01-e-score-s6003-train-v017",
+      "owner_pid": 680433,
+      "pid": 683500,
+      "state": "running",
+      "slots": [
+        8,
+        9
+      ]
+    }
+  ],
+  "replaces_admission_only": true,
+  "changed_scientific_files": [],
+  "scheduler_sha256": "0ae54803af0ce9075d7fc3b9b66e455626a0d0cba1c5e940d2e70066a70a6736",
+  "continuation_wrapper_sha256": "ee0088b1a9afce80331eed8295dfdaf800321bbcc6d45f8a1b5fa4d1bb46ff67",
+  "handed_over_unix": 1795926032.7448206,
+  "solver_recovery": "Only saved finite WBC/MPC max-iterations episodes. Preserve all complete events and real bootstrap, cut open decision. Fresh preassigned reset under the same actor, different QP fingerprint, existing finite episode bound. Other hard failures terminate normally.",
+  "effective_slot_target": 10,
+  "capacity_receipt": "/root/autodl-tmp/MCP-RL-w61-joint/work/w61/pool/capacity-target.json"
+}
