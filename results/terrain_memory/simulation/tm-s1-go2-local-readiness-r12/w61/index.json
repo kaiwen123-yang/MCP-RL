@@ -1,5 +1,5 @@
 {
-  "observed_shanghai": "2026-11-29T13:46:12+08:00",
+  "observed_shanghai": "2026-11-29T13:51:25+08:00",
   "contract": "experiments/terrain_memory/s1-w61-research-contract.json",
   "W59": "c8378beae4be371eb4f104782b75e5d295b6f59a",
   "W59_handoff": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json",
@@ -8,7 +8,7 @@
     "gait": "9e711ae664a88c7cbce34b3ac5c978c5ef05c393",
     "mpc": "9121be0bbf38f7b7ee2a7c5006aa31950e0940a2",
     "wbc": "51c60840cc21bd561ae390b3793c8744ed88433e",
-    "learning": "03c4c048ef26ee2f5bab00c075eda8db14cff467"
+    "learning": "7ba5a1f61c1f5a9392c4102621390e8878dcd60b"
   },
   "F_runtime": "0a400893e40d129807be490340914fd67429b72f",
   "F_pairs": 48,
@@ -40,11 +40,11 @@
       "imagined": 0
     },
     "e-score-s6003": {
-      "used": 5632,
-      "updates": 22,
-      "requested": 5632,
-      "actor_steps": 22,
-      "critic_updates": 352,
+      "used": 5888,
+      "updates": 23,
+      "requested": 5888,
+      "actor_steps": 23,
+      "critic_updates": 368,
       "imagined": 0
     },
     "ppo-s6001": {
@@ -102,23 +102,23 @@
       "imagined": 0
     }
   },
-  "E_used": 50176,
+  "E_used": 50432,
   "E_target": 73728,
   "E_extra_geometry_ablation": {
     "e-fisher-s6001": {
-      "used": 1024,
-      "updates": 4,
-      "requested": 1024,
-      "actor_steps": 4,
-      "critic_updates": 64,
+      "used": 1280,
+      "updates": 5,
+      "requested": 1280,
+      "actor_steps": 5,
+      "critic_updates": 80,
       "imagined": 0
     },
     "e-fisher-s6002": {
-      "used": 1024,
-      "updates": 4,
-      "requested": 1024,
-      "actor_steps": 4,
-      "critic_updates": 64,
+      "used": 1280,
+      "updates": 5,
+      "requested": 1280,
+      "actor_steps": 5,
+      "critic_updates": 80,
       "imagined": 0
     },
     "e-fisher-s6003": {
@@ -133,15 +133,15 @@
   "frozen_final": {
     "registered": 96,
     "ready_8192_heads": 5,
-    "physical_closed": 34,
+    "physical_closed": 35,
     "full_video_closed": 34,
-    "awaiting_full_video": 0,
+    "awaiting_full_video": 1,
     "remote_receipts": 32,
     "reported_outcomes": {
-      "technical_interruption": 4,
+      "technical_interruption": 5,
       "mechanism_criteria_unmet": 30
     },
-    "actual_simulated_seconds": 6902.810000155573,
+    "actual_simulated_seconds": 7013.144000156989,
     "compact_progress": "learning/e61-hybrid-m1-01/final-evaluation/parallel-progress.json",
     "completed": false
   },
@@ -156,9 +156,9 @@
     "batch_distinct": 256,
     "receipt": "learning/e61-hybrid-m1-01/independent-dispatch.json",
     "current_admissions": {
-      "e-score-s6003": "w61-e61-hybrid-m1-01-e-score-s6003-train-v022",
-      "e-fisher-s6001": "w61-e61-hybrid-m1-01-e-fisher-s6001-train-v004",
-      "e-fisher-s6002": "w61-e61-hybrid-m1-01-e-fisher-s6002-train-v004"
+      "e-fisher-s6003": "w61-e61-hybrid-m1-01-e-fisher-s6003-train-v003",
+      "spo-s6003": "w61-e61-hybrid-m1-01-spo-s6003-train-v006",
+      "e-score-s6003": "w61-e61-hybrid-m1-01-e-score-s6003-train-v023"
     },
     "admission_owner": 684263,
     "manager_lock_transferred": true
@@ -316,8 +316,9 @@
     }
   },
   "physical_pool": {
-    "ended": 478,
-    "running": 9
+    "ended": 482,
+    "running": 7,
+    "waiting": 1
   },
   "physical_capacity": {
     "target": 12,
@@ -342,31 +343,24 @@
     "w61-e-final-e-score-s6002-v032-b-recovered-u2": [
       6
     ],
-    "w61-e-final-e-score-s6002-v032-b-short-u2": [
-      13
-    ],
-    "w61-e61-hybrid-m1-01-e-score-s6003-train-v022": [
+    "w61-e61-hybrid-m1-01-e-fisher-s6003-train-v003": [
       1,
-      9
+      7
     ],
-    "w61-e61-hybrid-m1-01-e-fisher-s6001-train-v004": [
+    "w61-e61-hybrid-m1-01-spo-s6003-train-v006": [
       3,
       4
-    ],
-    "w61-e61-hybrid-m1-01-e-fisher-s6002-train-v004": [
-      5,
-      11
     ]
   },
   "resources": {
-    "total_cpu_cores": 13.742709694433188,
+    "total_cpu_cores": 22.168719644215187,
     "quota_cores": 25.0,
-    "available_ram_gib": 46.49094772338867,
-    "free_gpu_mib": 59597,
-    "gpu_util_percent": 21,
-    "io_pressure_pct": 1.1,
-    "scratch_free_gib": 349.38571548461914,
-    "scratch_free_inodes": 1472559760
+    "available_ram_gib": 20.60543441772461,
+    "free_gpu_mib": 61349,
+    "gpu_util_percent": 41,
+    "io_pressure_pct": 1.02,
+    "scratch_free_gib": 347.9329376220703,
+    "scratch_free_inodes": 1472557695
   },
   "storage": {
     "historical_process": {
