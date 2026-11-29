@@ -19,6 +19,13 @@ class Task:
     stage: str = ""
 
 
+def pair_capacity(width,nontraining,occupied_other):
+    """Logical admissions; the shared kernel lease still controls every real slot."""
+    if width<=6:return min(width//2,2 if nontraining else 3)
+    reserve=max(2,occupied_other) if nontraining else 0
+    return min(width//2,max(2,(width-reserve)//2))
+
+
 def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_flight,
              curves_done, curve_wall, native_jobs, done_native, native_wall, render_rate,
              asset_bytes, upload_rate, long_rate, nominal_render_backlog=0., upload_backlog=0., curve_bytes_per_s=0., initial_ready=None):
@@ -71,7 +78,7 @@ def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_
         if primary_end is None and all(v[h]>=last for h in primary):primary_end=clock
         outstanding=list(queue)+[t[2] for t in running]
         nontrain=bool(native_ready or curve_ready or any(x.kind!="train" for x in outstanding))
-        pairs=min(width//2, 2 if nontrain else 3)
+        pairs=pair_capacity(width,nontrain,sum(item[2].slots for item in running if item[2].kind!="train"))
         logical=[h for h in logical if v[h]<last]
         for h in heads:
             if len(logical)>=pairs:break
