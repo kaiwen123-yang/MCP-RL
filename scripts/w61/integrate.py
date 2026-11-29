@@ -10,7 +10,7 @@ sys.path.insert(0,str(ROOT/'scripts'))
 from w61.joint.plant import write
 from w61.joint.results import rows as joint_rows
 from w61.joint.deliver import RUN as F_STUDY,COMPACT as F_OUT
-from w61.lease import resources
+from w61.lease import resources, current_capacity
 BASE=ROOT.parent
 REL=Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61')
 WORK=ROOT/'work/w61/joint'
@@ -142,6 +142,14 @@ def step(force=False):
                 F_eval=len(rows['unseen']),F_factorial=len(rows['factorial']), F_release=rows['originals_verified']//4,
                 E={k:(v['used']//2048,bool(v['updates']),bool(v.get('terminal'))) for k,v in formal.items()},
                 ablation={k:v['used']//2048 for k,v in abl.items()}, storage=list(storage),H_products=nH//10)
+    width_dir=ROOT/REL/'capacity-20261129'
+    public_width=width_dir/'width-selection.json'
+    width_state=read(public_width) if public_width.is_file() else {}
+    slot_limit=current_capacity()
+    slot_policy=dict(target=slot_limit,accepted=width_state.get('accepted',6),
+                     peak_observed=width_state.get('peak_observed',sum(map(len,active.values()))),
+                     receipt='capacity-20261129/width-selection.json',session='w61-physical-width')
+    marker['live_width']=(slot_limit,slot_policy['accepted'],slot_policy['peak_observed'])
     marker['frozen_final']=frozen
     marker['second_speed_study']=speed
     marker['cpu_sampling']=(cpu.get('binary_sha256'),bool(cpu.get('first_formal_lease')),bool(cpu.get('first_formal_update')))
@@ -158,7 +166,7 @@ def step(force=False):
         W59='c8378beae4be371eb4f104782b75e5d295b6f59a',W59_handoff='results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json',
         branches=lanes,F_runtime=rows['runtime'],F_pairs=rows['training_pairs'],F_training_real_queries=rows['training_real_queries'],
         F_joint_updates=rows['actual_simultaneous_two_head_updates'],F_unseen_frozen_heads=len(rows['unseen']),F_factorial_queries=len(rows['factorial']),
-        formal_E= formal,E_used=used,E_target=73728,E_extra_geometry_ablation=abl,frozen_final=frozen,independent_head_dispatch=independent,material_collector_batching=packet,exact_cpu_sampler=cpu,second_execution_study=speed,physical_pool=counts,leased_slots=active,resources=snap,
+        formal_E= formal,E_used=used,E_target=73728,E_extra_geometry_ablation=abl,frozen_final=frozen,independent_head_dispatch=independent,material_collector_batching=packet,exact_cpu_sampler=cpu,second_execution_study=speed,physical_pool=counts,physical_capacity=slot_policy,leased_slots=active,resources=snap,
         storage=storage,release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/tm-s1-go2-local-readiness-r12-w61',
         runtime_policy=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False),
         run_commands={'F':'python -m w61.joint.train schedule under W61_F_RUNTIME_COMMIT with the registered single-slot leases',
@@ -166,6 +174,8 @@ def step(force=False):
             'raw_publication':'scripts/w61/joint/deliver.py and lane release receipts','integrator':'python scripts/w61/integrate.py --watch'}))
     paths.extend([str(dst.relative_to(ROOT)),str((F_OUT/'result.json').relative_to(ROOT))])
     paths.extend(str(p.relative_to(ROOT)) for p in (F_OUT/'originals').glob('*.json'))
+    paths.extend(str(p.relative_to(ROOT)) for p in width_dir.glob('*.json'))
+    paths.append('experiments/terrain_memory/w61/joint/resource-pool.json')
     if event not in LOG.read_text():
         changed=git('log','--no-merges','-12','--format=%h %s',remote+'..HEAD').splitlines()
         lines=['','### '+event+' · '+now.strftime('%Y-%m-%d %H:%M 上海'),
@@ -173,7 +183,7 @@ def step(force=False):
         if changed:lines+=['本次整合的实现及实际证据包括 '+ ' / '.join(changed)+ '。']
         lines+=['E 正式九头训练累计使用 '+str(used)+' / 73,728 个去重真实事件。已结束更新的 requested 为 '+str(sum(r['requested'] for r in formal.values()))+'，累计接受 actor 步 '+str(sum(r['actor_steps'] for r in formal.values()))+'，critic 更新 '+str(sum(r['critic_updates'] for r in formal.values()))+'，想象事件 '+str(sum(r['imagined'] for r in formal.values()))+'。单头 used 为 '+', '.join(k+' '+str(r['used']) for k,r in formal.items())+'。无几何附加臂单计。',
                 'F 已完成 '+str(rows['training_pairs'])+' 对相同实测支撑的正负候选，实际独立查询 '+str(rows['training_real_queries'])+' 次、查询物理子步 '+str(rows['training_real_query_substeps'])+'。同一轮 A 与 C 参数均发生非零变化的更新 '+str(rows['actual_simultaneous_two_head_updates'])+' 次。独立未见材料查询完成的冻结头 '+str(len(rows['unseen']))+'/12，2×2 完整结果数 '+str(len(rows['factorial']))+'/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU '+format(rows['summed_rollout_cpu_hours'],'.3f')+' 核时。',
-                '物理池此刻占用 '+str(sum(map(len,active.values())))+'/6 槽，等待 '+str(counts.get('waiting',0))+' 项。cgroup 实测 '+format(snap['total_cpu_cores'],'.1f')+'/25 核，可用 RAM '+format(snap['available_ram_gib'],'.1f')+' GiB，GPU 利用率 '+str(snap['gpu_util_percent'])+'%，空余显存 '+str(snap['free_gpu_mib'])+' MiB，scratch 空间 '+format(snap['scratch_free_gib'],'.1f')+' GiB。此处为共享设备同时刻读数。']
+                '物理池此刻占用 '+str(sum(map(len,active.values())))+'/'+str(slot_limit)+' 槽，实测确认宽度 '+str(slot_policy['accepted'])+'，等待 '+str(counts.get('waiting',0))+' 项。cgroup 实测 '+format(snap['total_cpu_cores'],'.1f')+'/25 核，可用 RAM '+format(snap['available_ram_gib'],'.1f')+' GiB，GPU 利用率 '+str(snap['gpu_util_percent'])+'%，空余显存 '+str(snap['free_gpu_mib'])+' MiB，scratch 空间 '+format(snap['scratch_free_gib'],'.1f')+' GiB。此处为共享设备同时刻读数。']
         if frozen:
             lines+=['96 条冻结材料长回合按各头的 8192 节点并行调度。目前 '+str(frozen['ready_8192_heads'])+
                     ' 个头达到节点，已核验原件 '+str(frozen['remote_receipts'])+'/96。已有原始终止类型 '+

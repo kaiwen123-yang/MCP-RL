@@ -248,19 +248,21 @@ H = F_joint + λE E[J_E^T W J_E] + λ0 I。
 
 结果分通过、机制不达标、物理/材料失败、数值失败、存储/基础设施中断、运行中、未运行。技术中断保留真实已闭合样本；断开的 bootstrap 与正常终止分开，不能伪造任务终点。
 
-## 10. 算力与并行：六研发线，六物理槽，按瓶颈组合
+<a id="10-算力与并行六研发线六物理槽按瓶颈组合"></a>
+
+## 10. 算力与并行，六研发线共享动态物理槽
 
 ### 10.1 资源策略
 
-25 vCPU/96 GB 显存是机器配置，启动前查实际可用 CPU/RAM/显存/磁盘和其他项目。六路总吞吐增益已有 W59 实测，若当前余量支持即可用六物理槽，不把两槽当永久上限；若 RAM/IO 无余量，先降低新准入而不是抢占其他项目。
+D57 的 cgroup 共享配额为 25 核和 120 GiB 内存。2026-11-29 起，按用户授权从六槽实测基准开始，逐级比较八槽、十槽及更高宽度。准入同时检查其他项目实际 CPU 用量、可用内存、显存、I/O 和各在途原件的磁盘承诺。现场宽度读取同一物理池的 capacity-target.json。
 
-双 collector campaign 原子取得两槽，六槽最多三个 campaign；单流评价占一槽，可混合装箱。native 材料 worker 与数学/求解线程都计入 CPU 配额。禁止六条研发线各自创建独立六槽池。共享调度器与租约由 F 的唯一整合者管理，当前其他项目任务不归它终止。
+双 collector 原子取得两槽，单流评价占一槽，槽外渲染和上传独立计时。w61-physical-width 记录真实工作进展，在有已登记或具备条件的工作时比较下一档。退档后高编号的在途槽仍计入占用，任务自然结束后才归还。CPU 亲和组用于放置进程，配额及原件储备继续按实际消耗核算。初始主合同中的六槽及冻结身份清单中的六槽字段记录首轮调度版本，当前容量由[资源配置](../experiments/terrain_memory/w61/joint/resource-pool.json)和[实际选择](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/capacity-20261129/width-selection.json)接续。
 
 同时推进的典型组合：
 
 | 资源池 | 可并行工作 | 准入依据 |
 |---|---|---|
-| 物理六槽 | 三个双 collector；或两 campaign + 两个冻结评价 | 总有效吞吐、每流推进、RAM、IO、其他项目余量 |
+| 共享物理槽 | 资源允许的独立训练对、冻结长回合与学习曲线 | 总有效吞吐、每流推进、RAM、IO、其他项目余量 |
 | GPU 批量池 | A 材料/WM、C 候选/求解、E 小网络更新 | 实测显存与计算重叠，不以占满显存为目标 |
 | CPU 开发/保存状态 | B 轨道、D 数值/理论、F 评价/整合 | 显式预算与有限 workers，不抢物理关键线程 |
 | 上传与交付 | 原件分块、hash/远端核验 | 磁盘余量和IO优先级，异步不阻塞已闭合采样 |
@@ -271,7 +273,7 @@ H = F_joint + λE E[J_E^T W J_E] + λ0 I。
 
 E 线以每个训练头自己的 8,192 distinct real used 回执和冻结权重 SHA256 为释放条件。该头的 A/B × short/recovered × U1/U2 共八条未见材料长回合独立进入现有共享池。九个正式头给出 72 条，三个 E-Fisher 消融头给出 24 条。48 条 short 各 168 物理秒，48 条 recovered 各 288 物理秒。原路线 A/B 的 E30 各自启动，只有同模型、同 case 的 E30 通过才释放相应 E60。零策略参照与 2,048/4,096/8,192 学习曲线都按原协议单计。
 
-训练双 collector 原子占两个物理槽，冻结评测每条占一个，所有线路合计上限六槽。新评测有余量时可独立填满六槽。只有一个空槽且队首是资源可行的双 collector 时，为它凑齐下一槽。准入使用 cgroup CPU/RAM、GPU 余量、I/O 压力和在途原件的磁盘额度。每条物理任务有唯一租约。完整视频随原控制和物理日志保留，上传在物理租约释放后进行。正式评测沿用原 native evaluator 与归一化、材料、路线、扰动、时长和终止规则。
+首日以六槽启动。当前训练双 collector 原子占两个物理槽，冻结评测每条占一个，新评测按统一实测宽度和真实余量准入。仅剩一槽且有在跑的双槽任务将成对释放时，可先接入已登记的单路评测。准入使用 cgroup CPU/RAM、GPU 余量、I/O 压力和在途原件的磁盘额度。每条物理任务有唯一租约。完整视频随原控制和物理日志保留，上传在物理租约释放后进行。正式评测沿用原 native evaluator 与归一化、材料、路线、扰动、时长和终止规则。
 
 [评测身份清单](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/e61-hybrid-m1-01/final-evaluation/parallel-plan.json) · [实际进度](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/e61-hybrid-m1-01/final-evaluation/parallel-progress.json) · [实测吞吐与预计工期](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/e61-hybrid-m1-01/final-evaluation/parallel-throughput-estimate.json)
 
