@@ -62,6 +62,11 @@ def main():
                          if whole.get('seconds',0)>0 and reference_whole.get('equivalent_slot_seconds_per_wall_s',0)>0 else None)
             res=demand(snap['resources']);ceiling=cfg['trial_ceiling']
             eligible=res['potential_extra'];phase=policy['phase'];action=None
+            single_gap=(res['occupied']==width-1 and not res['ready_frozen'] and
+                        all(n==2 for n in res['waiting'].values()) and
+                        (bool(res['waiting']) or bool(res['other_ready_training_heads'])))
+            next_width=width+(1 if single_gap else 2)
+
             trailing=[r for r in batch if r['time']>=snap['time']-70 and r['target']==width]
             pressure=False
             if len(trailing)>=5:
@@ -94,7 +99,7 @@ def main():
                     full_width_comparison=comparison,whole_interval_ratio=whole_ratio,whole_baseline=reference_whole,whole_trial=whole,
                     full_target=cur,selection=action,resources=res))
             elif pressure and width>6 and lower_observed:
-                lower=max(6,min(best,width-2));action=change(lower,lower,'resource_hold','Sustained shared pressure; stop admitting above the lower target and drain in place.',{'prior_target':width})
+                lower=best if phase=='trial' and best<width else max((w for w in accepted if w<width),default=6);action=change(lower,lower,'resource_hold','Sustained shared pressure; stop admitting above the lower target and drain in place.',{'prior_target':width})
                 if action and whole.get('seconds',0)>0:
                     retry=dict(at=snap['shanghai'],mix=cur.get('average_physical_slots_by_kind',{}),
                         ratio=whole_ratio,external_cpu=whole['resource_means']['total_cpu_cores']-whole['mean_occupied'],
@@ -128,7 +133,7 @@ def main():
                     z=dict(status=status,reference_width=best,trial_width=width,comparison=comparison,
                            independent_half_ratios=half_ratios,baseline=short(base),trial=cur,whole_baseline=reference_whole,whole_trial=whole,whole_interval_ratio=whole_ratio,resources=res,selection=action)
                     save(OUT/f'trial-{width}-{int(policy["since"])}.json',z)
-            elif phase in ('accepted','resource_hold') and width==best and width+2<=ceiling and eligible>=2 and res['feasible_extra'] and res['occupied']>=width:
+            elif phase in ('accepted','resource_hold') and width==best and next_width<=ceiling and eligible>=2 and res['feasible_extra'] and (res['occupied']>=width or single_gap):
                 def available_for_real_request(sample):
                     s=sample['resources']
                     return (s['io_pressure_pct']<=cfg['max_io_pressure_pct'] and
@@ -137,8 +142,8 @@ def main():
                             s['free_gpu_mib']>=cfg['spare_gpu_mib']+d['gpu_mib']
                             for d in res['additional_demands']))
                 stable_room=(len(trailing)>=5 and sum(available_for_real_request(v) for v in trailing)>=.7*len(trailing))
-                if width in accepted and cur.get('seconds',0)>=90 and not pressure and stable_room and lower_observed:
-                    old=rejected.get(str(width+2));allow=True
+                if width in accepted and (cur.get('seconds',0)>=90 or (single_gap and whole['seconds']>=90)) and not pressure and stable_room and lower_observed:
+                    old=rejected.get(str(next_width));allow=True
                     if old:
                         mix=cur.get('average_physical_slots_by_kind',{})
                         # A previously negative tier is reconsidered only under
@@ -151,7 +156,7 @@ def main():
                         allow=(len(sustained)>=15 and (relief or (distance>=4 and ext<=old['external_cpu']-1.)))
 
                     if allow:
-                        action=change(width+2,width,'trial','Real registered or eligible work remains and measured cgroup/VRAM/disk headroom permits the next tier.')
+                        action=change(next_width,width,'trial','Use an existing single vacancy plus one added slot for a real atomic pair.' if single_gap else 'Real registered or eligible work remains and sustained cgroup/VRAM/disk headroom permits the next tier.')
             effective=read(OVERRIDE)
             actuals={str(k):short(v) for k,v in accepted.items()}
             status=dict(as_of=snap['shanghai'],target=effective['target'],accepted=effective['accepted'],phase=effective['phase'],

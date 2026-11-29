@@ -49,7 +49,7 @@ def frozen_rates():
 def change(target,accepted,phase,reason,extra=None):
     with (POOL/'admission.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX);path=(POOL/'capacity.json').resolve();cfg=read(path);old=read(monitor.OVERRIDE)
-        if target<2 or target>cfg['trial_ceiling'] or target%2:raise ValueError('Width outside quota-bounded atomic-pair tiers')
+        if target<2 or target>cfg['trial_ceiling']:raise ValueError('Width outside the real CPU quota and disjoint layout')
         legacy=[v for v in read(OUT/'registration.json')['pre_expansion_waiters'] if (j:=read(POOL/'jobs'/(v['job']+'.json')))['state']=='waiting' and j['owner_pid']==v['owner_pid']]
         if target>cfg['legacy_compatible_width'] and legacy:return None
         if target<old['target'] and legacy:return None

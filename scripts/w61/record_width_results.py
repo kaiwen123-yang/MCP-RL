@@ -34,7 +34,7 @@ def capture():
     for seg in stages:
         width=seg[0]['target'];full=measured(seg,width,rates);whole=realized(seg,width,rates)
         if not whole['seconds']:continue
-        old=next((r for r in reversed(result) if r['target']==width-2 and r['full']['seconds']>=100),None)
+        old=max((r for r in result if r['target']<width and r['full']['seconds']>=100),key=lambda r:(r['target'],r['last']),default=None)
         comp=compare(old['full'],full) if old and full['seconds'] else None
         result.append(dict(target=width,first=seg[0]['shanghai'],last=seg[-1]['shanghai'],whole=whole,full=full,
              peak_occupied=max(r['occupied'] for r in seg),common_comparison_to_previous_tier=comp,concurrent_workers=witnessed(seg,width)))
