@@ -1,5 +1,5 @@
 {
-  "observed_shanghai": "2026-11-29T10:41:51+08:00",
+  "observed_shanghai": "2026-11-29T10:45:06+08:00",
   "contract": "experiments/terrain_memory/s1-w61-research-contract.json",
   "W59": "c8378beae4be371eb4f104782b75e5d295b6f59a",
   "W59_handoff": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json",
@@ -69,7 +69,13 @@
       "requested": 256,
       "actor_steps": 14,
       "critic_updates": 16,
-      "imagined": 0
+      "imagined": 0,
+      "terminal": {
+        "job": "w61-e61-hybrid-m1-01-ppo-s6003-train-v001",
+        "role": "train",
+        "returncode": 1,
+        "independent": true
+      }
     },
     "spo-s6001": {
       "used": 8192,
@@ -142,14 +148,13 @@
   "independent_head_dispatch": {
     "logical_heads": [
       "e-score-s6002",
-      "e-score-s6003",
-      "ppo-s6003"
+      "e-score-s6003"
     ],
     "batch_distinct": 256,
     "receipt": "learning/e61-hybrid-m1-01/independent-dispatch.json",
     "current_admissions": {
-      "ppo-s6003": "w61-e61-hybrid-m1-01-ppo-s6003-train-v001",
-      "e-score-s6003": "w61-e61-hybrid-m1-01-e-score-s6003-train-v013"
+      "e-score-s6003": "w61-e61-hybrid-m1-01-e-score-s6003-train-v013",
+      "e-score-s6002": "w61-e61-hybrid-m1-01-e-score-s6002-train-v026"
     },
     "admission_owner": 427462,
     "manager_lock_transferred": true
@@ -307,7 +312,7 @@
     }
   },
   "physical_pool": {
-    "ended": 426,
+    "ended": 427,
     "running": 4,
     "waiting": 2
   },
@@ -315,27 +320,27 @@
     "w61-e-final-spo-s6001-v032-a-short-u1": [
       3
     ],
-    "w61-e61-hybrid-m1-01-ppo-s6003-train-v001": [
-      0,
-      2
-    ],
     "w61-e61-hybrid-m1-01-spo-s6001-evaluate-v032": [
       4,
       5
     ],
     "w61-e-final-spo-s6001-v032-b-e30-nominal": [
       1
+    ],
+    "w61-e61-hybrid-m1-01-e-score-s6003-train-v013": [
+      0,
+      2
     ]
   },
   "resources": {
-    "total_cpu_cores": 9.132865901154172,
+    "total_cpu_cores": 9.009435017458129,
     "quota_cores": 25.0,
-    "available_ram_gib": 13.694496154785156,
-    "free_gpu_mib": 73717,
-    "gpu_util_percent": 5,
+    "available_ram_gib": 13.558406829833984,
+    "free_gpu_mib": 73005,
+    "gpu_util_percent": 7,
     "io_pressure_pct": 0.0,
-    "scratch_free_gib": 395.45544815063477,
-    "scratch_free_inodes": 1472062084
+    "scratch_free_gib": 395.2105407714844,
+    "scratch_free_inodes": 1472061664
   },
   "storage": {
     "historical_process": {
