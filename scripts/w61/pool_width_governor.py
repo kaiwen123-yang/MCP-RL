@@ -36,7 +36,12 @@ def main():
             references[str(w)]=name
         rejected=read(PUBLISHED).get('declined',{}) if PUBLISHED.is_file() else {}
         for p in sorted(OUT.glob('resource-hold-*.json')):
-            case=read(p);rejected[str(case['trial_width'])]=case['retry_context']
+            case=read(p);w=case['trial_width'];ref=accepted.get(w)
+            if ref and ref.get('end','')>=case['retry_context']['at']:continue
+            rejected[str(w)]=case['retry_context']
+        for w,ref in accepted.items():
+            if str(w) in rejected and ref.get('end','')>=rejected[str(w)]['at']:
+                rejected.pop(str(w))
         rows=deque(maxlen=1500);offset=0;last_publish=0.;last_key=None
         while True:
             with SAMPLES.open('rb') as f:
@@ -50,8 +55,9 @@ def main():
             cur=measured(batch,width,rates,since=policy['since']-1)
             base=accepted.get(best);comparison=compare(base,cur) if base and cur.get('seconds') else None
             whole=realized(batch,width,rates,since=policy['since']-1)
-            reference_whole=realized(batch,best,rates)
-            if reference_whole.get('seconds',0)<90 and (OUT/f'all-time-width-{best}.json').exists():reference_whole=read(OUT/f'all-time-width-{best}.json')
+            prior_profile=OUT/f'all-time-width-{best}.json'
+            reference_whole=read(prior_profile) if prior_profile.exists() else realized(batch,best,rates)
+
             whole_ratio=(whole['equivalent_slot_seconds_per_wall_s']/reference_whole['equivalent_slot_seconds_per_wall_s']
                          if whole.get('seconds',0)>0 and reference_whole.get('equivalent_slot_seconds_per_wall_s',0)>0 else None)
             res=demand(snap['resources']);ceiling=cfg['trial_ceiling']
@@ -63,17 +69,23 @@ def main():
                 pressure=(sum(v['available_ram_gib']<cfg['spare_ram_gib'] or v['free_gpu_mib']<cfg['spare_gpu_mib']
                               or v['io_pressure_pct']>cfg['max_io_pressure_pct'] or v['total_cpu_cores']>v['quota_cores']-cfg['spare_cpu']
                               for v in obs)>=len(obs)-1 or trailing[-1]['oom_kill']>trailing[0]['oom_kill'])
+            if len(trailing)>=5 and 'cpu_usage_usec' in trailing[0] and 'cpu_usage_usec' in trailing[-1]:
+                interval=trailing[-1]['time']-trailing[0]['time']
+                average_cpu=(trailing[-1]['cpu_usage_usec']-trailing[0]['cpu_usage_usec'])/1e6/interval
+                pressure=pressure or average_cpu>snap['resources']['quota_cores']-cfg['spare_cpu']
             # A briefly full tier can look fast while its full shift delivers less.
             # Retain the tested lower width during such co-tenancy, then re-evaluate
             # only on a changed workload or sustained resource relief.
             limited=(phase=='trial' and whole_ratio is not None and whole['seconds']>=420 and
                      whole['full_occupancy_fraction']<.55 and whole_ratio<.985 and
                      any(r['waiting'] for r in trailing))
-            if limited and width>best:
+            underfilled=(phase=='trial' and whole.get('seconds',0)>=600 and cur.get('seconds',0)<TRIAL_SECONDS and
+                         whole.get('full_occupancy_fraction',1)<.55 and (eligible<2 or any(v['waiting'] for v in trailing)))
+            if (limited or underfilled) and width>best:
                 rejected[str(width)]=dict(at=snap['shanghai'],mix=cur.get('average_physical_slots_by_kind',{}),
                     ratio=whole_ratio,external_cpu=whole['resource_means']['total_cpu_cores']-whole['mean_occupied'],
-                    available_ram=whole['resource_means']['available_ram_gib'],constraint='realized throughput under shared load')
-                action=change(best,best,'resource_hold','The entire wider interval progressed more slowly and could not sustain its requested occupancy. Drain to the last proven tier.')
+                    available_ram=whole['resource_means']['available_ram_gib'],constraint='realized throughput or sustained occupancy under shared load')
+                action=change(best,best,'resource_hold','The wider interval lacked sustained occupancy or measured net gain under current headroom. Drain to the last proven tier.')
                 if action:save(OUT/f'trial-{width}-{int(policy["since"])}.json',dict(status='resource_limited',trial_width=width,reference_width=best,
                     full_width_comparison=comparison,whole_interval_ratio=whole_ratio,whole_baseline=reference_whole,whole_trial=whole,
                     full_target=cur,selection=action,resources=res))
@@ -99,7 +111,7 @@ def main():
                 status='continue'
                 if enough_segments and net>=MARGIN and min(half_ratios)>=.94 and (whole_ratio is None or whole_ratio>=1.015) and (matched is None or matched>=.70):
                     status='accepted'
-                    accepted[width]=cur
+                    accepted[width]=cur;rejected.pop(str(width),None)
                     ref_name=f'full-width-{width}.json';save(OUT/ref_name,cur);references[str(width)]=ref_name
                     save(OUT/f'all-time-width-{width}.json',whole)
                     action=change(width,width,'accepted','Higher measured throughput on real work with protected resource headroom.')
@@ -145,6 +157,6 @@ def main():
                 save(PUBLISHED,status);last_key=key;last_publish=time.time()
                 print(status['as_of'],'target',effective['target'],'accepted',effective['accepted'],'actual',res['occupied'],'work',round(cur.get('equivalent_slot_seconds_per_wall_s',0),3), action and action['reason'],flush=True)
             final=RUN/'parallel-final/live.json'
-            if final.exists() and read(final).get('completed') and not res['occupied']:break
+            if final.exists() and (read(final).get('completed') or read(final).get('settled_with_blockers')) and not res['occupied'] and not res['waiting']:break
             time.sleep(16)
 if __name__=='__main__':main()

@@ -61,15 +61,15 @@ def snapshot():
     return dict(time=time.time(),shanghai=lease.stamp(),target=target,
         occupied=sum(len(j['slots']) for j in running),jobs={j['job']:j['slots'] for j in running},
         waiting={j['job']:j['slots_requested'] for j in waiting},streams=streams,
-        resources=r,pressure=pressures,oom_kill=int(mem['oom_kill']),cpu_throttled_us=int(cpu.get('throttled_usec',0)))
+        resources=r,pressure=pressures,oom_kill=int(mem['oom_kill']),cpu_usage_usec=int(cpu['usage_usec']),cpu_throttled_us=int(cpu.get('throttled_usec',0)))
 def sample():
     WORK.mkdir(parents=True,exist_ok=True)
     with (WORK/'monitor.lock').open('a') as lock:
-        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        fcntl.flock(lock,fcntl.LOCK_EX if "--after-current" in sys.argv else fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
             x=snapshot()
             with SAMPLES.open('a') as out:out.write(json.dumps(x,separators=(',',':'))+'\n')
             final=RUN/'parallel-final/live.json'
-            if final.is_file() and read(final).get('completed') and not x['jobs'] and not x['waiting']:return
+            if final.is_file() and (read(final).get('completed') or read(final).get('settled_with_blockers')) and not x['jobs'] and not x['waiting']:return
             time.sleep(8)
 if __name__=='__main__':sample()
