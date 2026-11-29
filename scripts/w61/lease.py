@@ -46,14 +46,27 @@ def resources():
                 scratch_free_gib=shutil.disk_usage(POOL).free/GIB, scratch_free_inodes=os.statvfs(POOL).f_favail)
 
 
+def current_capacity(config=None):
+    if config is None:config=json.loads((POOL/"capacity.json").read_text())
+    selection=POOL/"capacity-target.json"
+    if not selection.is_file():return config["physical_slots"]
+    return min(json.loads(selection.read_text())["target"],config.get("trial_ceiling",config["physical_slots"]))
+
+
 def claim(args):
     with (POOL/"admission.lock").open("a") as gate, ExitStack() as held:
         fcntl.flock(gate, fcntl.LOCK_EX)
         config = json.loads((POOL/"capacity.json").read_text())
+        limit=current_capacity(config)
+        layout=config.get("cpu_groups")
+        if layout is None:
+            layout=[config["cpu_ids"][3*n:3*n+3] for n in range(config["physical_slots"])]
         locks, reserved = [], [0., 0., 0.]
         occupied_by_job={}
         scratch_claim = 0.
-        for n in range(config["physical_slots"]):
+        # Account for every running lease, including a higher numbered slot
+        # draining after a narrower target. Its locks and reservations remain real.
+        for n in range(len(layout)):
             lock = (POOL/f"slot-{n}.lock").open("a+")
             try:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -73,15 +86,20 @@ def claim(args):
                     scratch_claim += owner.get("demand",{}).get("scratch_gib",1.)/owner["slots_requested"]
                 lock.close()
             else:
-                held.enter_context(lock)
-                locks.append((n,lock))
+                if n>=limit:lock.close()
+                else:
+                    held.enter_context(lock)
+                    locks.append((n,lock))
+        free_count=max(0,min(len(locks),limit-sum(occupied_by_job.values())))
         snap = resources()
+        snap.update(physical_slot_target=limit,physical_slots_occupied=sum(occupied_by_job.values()),
+                    assignable_physical_slots=free_count)
         snap["scratch_claims_gib"] = scratch_claim
         available_cpu = snap["quota_cores"]-snap["total_cpu_cores"]-config["spare_cpu"]-reserved[0]
         available_ram = snap["available_ram_gib"]-config["spare_ram_gib"]-reserved[1]
         available_gpu = snap["free_gpu_mib"]-config["spare_gpu_mib"]-reserved[2]
         available_disk = snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_claim
-        if not locks or snap["io_pressure_pct"]>config["max_io_pressure_pct"] or snap["scratch_free_inodes"]<config["spare_inodes"]:
+        if not free_count or snap["io_pressure_pct"]>config["max_io_pressure_pct"] or snap["scratch_free_inodes"]<config["spare_inodes"]:
             return None, snap
         waiting=[]
         for row in (POOL/"jobs").glob("*.json"):
@@ -95,27 +113,28 @@ def claim(args):
         if not waiting:
             return None,snap
         _,first,width=min(waiting)
-        if first!=args.job or len(locks)<width:
+        if first!=args.job or free_count<width:
             # A currently running atomic pair releases two physical slots together.
             # A free single can do eligible work now; the old waiting pair keeps
             # priority as soon as two slots are available. With only singleton
             # holders, retain the vacancy to assemble the pair as before.
             running_pair=next((name for name,count in occupied_by_job.items() if count==2),None)
             singles=sorted(job for job in waiting if job[2]==1)
-            backfill=(len(locks)==1 and width==2 and args.slots==1 and running_pair and singles and singles[0][1]==args.job)
+            backfill=(free_count==1 and width==2 and args.slots==1 and running_pair and singles and singles[0][1]==args.job)
             if not backfill:
-                if len(locks)<width:snap["assembling_pair"]=first
+                if free_count<width:snap["assembling_pair"]=first
                 return None,snap
             snap["single_vacancy_used"]=dict(oldest_pair=first,already_running_atomic_pair=running_pair,
                                              available_physical_slots=1,used_by_single=args.job)
+        chosen=locks[:args.slots]
+        groups=[layout[n] for n,_ in chosen]
         granted_cores=args.cores
         if getattr(args,"max_column_workers",1)>1:
             # The genuine two-collector job still takes exactly two flocks. Choose
             # in-process helper cores only from the freshly measured remaining quota.
-            width=args.max_column_workers if available_cpu>=args.max_column_workers*args.slots else 1
+            width=args.max_column_workers if available_cpu>=args.max_column_workers*args.slots and all(len(g)>=args.max_column_workers for g in groups) else 1
             granted_cores=max(args.cores,width*args.slots)
             snap.update(column_workers_per_collector=width,granted_cpu_cores=granted_cores)
-        chosen = locks[:args.slots]
         for n, lock in chosen:
             lock.seek(0)
             lock.truncate()
@@ -126,7 +145,7 @@ def claim(args):
         # Preserve exactly the selected locks until the entire child group returns.
         for _, lock in locks[args.slots:]:
             lock.close()
-        return (held.pop_all(), chosen, config["cpu_ids"]), snap
+        return (held.pop_all(), chosen, groups), snap
 
 
 def material_execution(args, command, previous):
@@ -245,10 +264,9 @@ def main(args):
             if leased:
                 break
             time.sleep(12)
-        holding, chosen, cpu_ids = leased
+        holding, chosen, groups = leased
         with holding:
             ids = [n for n,_ in chosen]
-            groups = [cpu_ids[3*n:3*n+3] for n in ids]
             cpus = ",".join(str(c) for group in groups for c in group)
             fd = tuple(handle.fileno() for _,handle in chosen)
             env = dict(os.environ, W61_SLOTS=",".join(map(str,ids)), W61_PAIR_CPUS=json.dumps(groups),
