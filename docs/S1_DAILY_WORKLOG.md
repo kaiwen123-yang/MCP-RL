@@ -5691,3 +5691,17 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 4 个有效槽情景用 471 个本轮正式冻结并发窗口的 12379.98 个墙钟秒、1893.0 个合计物理秒计算。每墙钟秒推进 0.15291 个物理秒。预计下个 8192 为 spo-s6001，时间 2026-11-29T11:14+08:00；可推进的 88 条长回合物理收尾 2026-12-01T12:11+08:00，相关视频与原件交付 2026-12-01T12:22+08:00。
 E-score/6001 v007 在 33.370 s 触及原材料支撑载荷域限，used 仍为 1,792，关联的 8 条保留登记。可推进的 88 条已核验 24 条，剩余 64 条，按全时限和共享资源持续性估算。本次仅更新既有排程及唯一工作记录。逐批来源及 24 条结果汇总见 learning/e61-hybrid-m1-01/final-evaluation/parallel-throughput-estimate.json。
 
+
+### 20261129/w61/execution-6a58a7f0f83eb · 2026-11-29 09:12 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning 095d21c5，F 正式训练使用 0a400893e40d。
+E 正式九头训练累计使用 37376 / 73,728 个去重真实事件。已结束更新的 requested 为 37376，累计接受 actor 步 1593，critic 更新 2336，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 4096, e-score-s6003 768, ppo-s6001 8192, ppo-s6002 8192, ppo-s6003 256, spo-s6001 5632, spo-s6002 8192, spo-s6003 256。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 6/6 槽，等待 1 项。cgroup 实测 8.5/25 核，可用 RAM 18.0 GiB，GPU 利用率 33%，空余显存 68703 MiB，scratch 空间 401.9 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 3 个头达到节点，已核验原件 24/96。已有原始终止类型 {"technical_interruption": 2, "mechanism_criteria_unmet": 22}，累计 5144.55 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 spo-s6001, e-score-s6002, e-score-s6003，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 1.302 倍。冻结头按各自锁定的物理后端执行。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
