@@ -22,6 +22,8 @@ CPU_STUDY=E.parent/"w61-e-cpu-exact-v1"
 CPU_SELECTION=POOL.parent/"e-cpu-execution.json"
 SECOND_SELECTION=POOL.parent/"e-physics-execution-v2.json"
 MEDIA_SELECTION=E.parent/"w61-e-execution-speed-v2/media-selection.json"
+WIDTH_SELECTION=POOL.parent/"width-study-20261129/width-assessment.json"
+WIDTH_TARGET=POOL.parent/"capacity-target.json"
 SH=ZoneInfo("Asia/Shanghai")
 
 
@@ -314,7 +316,30 @@ def estimate():
         b=min(now.timestamp(),datetime.fromisoformat(j["ended"]).timestamp()) if "ended" in j else now.timestamp()
         k="training_and_curves" if j["job"].startswith("w61-e61-hybrid-m1-01-") else ("frozen_evaluations" if j["job"].startswith("w61-e-final-") else "other_jobs")
         share[k]+=max(0.,b-a)*j["slots_requested"]/3600
-    for width in (4,6):
+    width_status=read(WIDTH_SELECTION) if WIDTH_SELECTION.is_file() else {}
+    observed_widths=width_status.get("accepted_measurements",{})
+    confirmed=int(width_status.get("accepted",6))
+    scenario_widths=sorted({4,6,*[int(k) for k,v in observed_widths.items() if int(k)>6 and v.get("seconds",0)>0]})
+    initial=[]
+    for job in source_jobs:
+        if job["state"] not in ("running","waiting"):continue
+        n=job["job"];order=datetime.fromisoformat(job.get("started") or job["registered"]).timestamp()
+        if n.startswith("w61-e-final-"):
+            initial.append(dict(kind="native",name=n,state=job["state"],order=order));continue
+        if not n.startswith("w61-e61-hybrid-m1-01-"):continue
+        item=n.removeprefix("w61-e61-hybrid-m1-01-").removesuffix("-solver-continuation")
+        if "-train-v" in item:
+            h,v=item.rsplit("-train-v",1);initial.append(dict(kind="train",head=h,version=int(v),state=job["state"],order=order))
+        elif "-evaluate-v" in item:
+            h,v=item.rsplit("-evaluate-v",1);v=int(v);remaining_cases=[]
+            for case in ("A","B"):
+                directory=WORK.parent/h/f"evaluate-{v:03d}-{case}"
+                completed=any(directory.glob("*/result.json"))
+                clocks=sorted(directory.glob("*/live.json"))
+                sec=read(clocks[-1]).get("physical_s",0.) if clocks else 0.
+                remaining_cases.append(0. if completed else max(0.,1.-sec/60.))
+            initial.append(dict(kind="curve",head=h,version=v,state=job["state"],order=order,remaining_fraction=max(remaining_cases)))
+    for width in scenario_widths:
         # Use actual matched W61 endpoint windows when available; otherwise the measured
         # same-width W59 material-route cohort supplies the parallel-rate proxy.
         live=speeds_live.get(width,[])
@@ -322,20 +347,37 @@ def estimate():
         if duration>=180 and sum(v["physical_s"] for v in live)>0:
             rate=sum(v["physical_s"] for v in live)/duration
             source="W61 current 8192-only windows"
-        else:
+        elif str(width) in windows:
             rate=windows[str(width)]["aggregate_sim_s_per_wall_s"]
             source="W59 matched all-long occupancy"
+        else:
+            obs=observed_widths[str(width)]
+            long_slot_s=obs["seconds"]*obs.get("average_physical_slots_by_kind",{}).get("long",0.)
+            mixed_per_slot=obs.get("physical_s_by_kind",{}).get("long",0.)/long_slot_s if long_slot_s>=180 else None
+            mature=speeds_live.get(6,[])
+            six_rate=(sum(z["physical_s"] for z in mature)/sum(z["seconds"] for z in mature)
+                      if mature else windows["6"]["aggregate_sim_s_per_wall_s"])
+            per_slot=min(six_rate/6,mixed_per_slot) if mixed_per_slot else six_rate/6
+            rate=width*per_slot
+            source=("Mixed W61 full-width resident long clocks, per-lane throughput capped at measured six-long rate; projected all-long occupancy"
+                    if mixed_per_slot else "Measured six-long per-lane throughput extended to this width; no mature long cohort at this width")
+        obs=observed_widths.get(str(width),{}) if width>6 else {}
+        train_slot_s=obs.get("seconds",0)*obs.get("average_physical_slots_by_kind",{}).get("training",0.)
+        ev=obs.get("training_events",0);observed_batch=128*train_slot_s/ev if train_slot_s>=360 and ev>=128 else None
+        width_batch=max(batch_wall,observed_batch) if observed_batch else batch_wall
+        adjusted_inflight={key:width_batch-max(0.,batch_wall-used_wall) for key,used_wall in projection_inflight.items()}
+        width_train_slot_h=(sum(budget-v for v in training.values())/batch*width_batch-sum(min(s,width_batch) for s in adjusted_inflight.values()))*2/3600
         long_hours=long_sim/rate/3600
         bundle_hours=frozen_bytes/median(upload_rates)/3600
         # A slot-hour is charged to exactly one task. This scenario lets subsequent
         # training overlap with eligible frozen heads; it does not allocate six slots twice.
-        compute=train_slot_h/width+nominal_slot_hours/width+long_hours
+        compute=width_train_slot_h/width+nominal_slot_hours/width+long_hours
         primary_left=sum(budget-training[f"{m.lower()}-s{s}"] for m in hybrid["methods"] for s in hybrid["seeds"])
-        primary_h=primary_left/batch*batch_wall*2/width/3600
+        primary_h=primary_left/batch*width_batch*2/width/3600
         def project(selected_heads,selected_native):
             return simulate(now=now,width=width,heads=selected_heads,seats=current_seats,
                 versions={h:training[h]//batch for h in selected_heads},nodes=[i//batch for i in curves],
-                last=budget//batch,batch_wall={h:batch_wall for h in selected_heads},in_flight=dict(projection_inflight),initial_ready=ready,
+                last=budget//batch,batch_wall={h:width_batch for h in selected_heads},in_flight=dict(adjusted_inflight),initial_ready=ready,existing_leases=initial,
                 curves_done=curves_done,curve_wall=60*curve_ratio,native_jobs=selected_native,done_native=done_native,
                 native_wall=nominal_native_wall,render_rate=render_rates,asset_bytes=byte_budget,
                 upload_rate=median(upload_rates),long_rate=rate,
@@ -359,7 +401,7 @@ def estimate():
                 result["head_freeze_dates"].update({h:datetime.fromtimestamp(t,SH).isoformat(timespec="minutes") for h,t in eligible.items()})
                 result["first_8192"]=datetime.fromtimestamp(earliest,SH).isoformat(timespec="minutes")
                 result["first_heads"]=[h for h,t in eligible.items() if t==earliest]
-        forecasts[str(width)]=dict(effective_slots=width,source=source,independent_head_timeline=timeline,training_all_slot_hours=train_slot_h,
+        forecasts[str(width)]=dict(effective_slots=width,source=source,independent_head_timeline=timeline,training_all_slot_hours=width_train_slot_h,projected_pair_wall_s=width_batch,observed_mixed_pair_wall_proxy_s=observed_batch,
             ongoing_heads_timeline=ongoing,unconditional_full_delivery=None if stopped else timeline["modeled_finish"],
             full_timeline_assumption="Every stopped head can resume immediately on an accepted original-policy continuation" if stopped else "All streams advance",
             remaining_primary_training_net_h=primary_h,long_eval_net_h=long_hours,actual_long_rate=rate,
@@ -368,6 +410,8 @@ def estimate():
     return dict(as_of_shanghai=now.isoformat(timespec="seconds"),scope="nine formal and three E-Fisher heads, all 96 long episodes plus original qualifications/learning curve nodes, incremental publication",
         primary_used=sum(training[f"{m.lower()}-s{s}"] for m in hybrid["methods"] for s in hybrid["seeds"]),
         registered_long=plan["long_count"],remaining_long=long_count,full_horizon_physical_s=long_sim,
+        physical_capacity=dict(accepted=confirmed,target=width_status.get("target",6),peak_observed=width_status.get("peak_observed",6),
+            operating_evidence="w61/capacity-20261129/width-selection.json",observed_widths=observed_widths,scenarios=scenario_widths),
         stopped_heads=stopped,long_episodes_waiting_on_stopped_heads=blocked_long,
         long_episodes_on_other_heads=plan["long_count"]-blocked_long,
         exact_cpu_execution=dict(selected=bool(selection),batch_source=batch_source,full_pair_speed=full_speed,
@@ -385,7 +429,7 @@ def estimate():
         render_separate_from_physics=dict(original_references=reference_data,legacy_render_inside_s_per_sim_s=legacy_render,
             paced_media_wall_s_per_sim_s=render_rates,open_native_and_curve_render_physical_s=render_pending,
             stage_wall_without_render=native_wall,curve_upload_proxy_bytes_per_phys_s=curve_bytes_per_phys),
-        first_head_and_pipeline_method="Coupled event projection: one ordered chain per head, 256 used per atomic pair, frozen/curve tasks become eligible at that head's own nodes. Each E30 precedes only its E60; native and curve movies plus uploads progress on separate lanes. Four/six are effective E capacities, not guarantees of future external load.",
+        first_head_and_pipeline_method="Coupled event projection: one ordered chain per head, 256 used per atomic pair, frozen/curve tasks become eligible at that head's own nodes. Each E30 precedes only its E60; native and curve movies plus uploads progress on separate lanes. Widths are effective capacities subject to other projects and to actual registered work. Wider all-long rates are explicitly marked as projections until same-width frozen windows exist.",
         material_backend_projection="Batch timing uses production pairs or the complete 128+128 CPU comparison after admission. The independently measured A/E30 ratio projects future short qualifications. Long route timings retain the same-width measured baseline until real frozen W61 windows exist.",
         E30_reference_physical_s=ref["physical_s"],E30_reference_wall_s=reference_wall,
         W61_reference_windows=observed_reference,historical_complete_long_episodes=len(material),historical_raw_clock_log=str(old_clocks),
@@ -439,6 +483,7 @@ def watch(after_current=False):
                  selection.get("registered_shanghai"),selection.get("native_enabled"),terminal_heads,
                  SECOND_SELECTION.stat().st_mtime if SECOND_SELECTION.is_file() else None,
                  MEDIA_SELECTION.stat().st_mtime if MEDIA_SELECTION.is_file() else None,
+                 WIDTH_TARGET.stat().st_mtime if WIDTH_TARGET.is_file() else None,
                  mat.get("stage"),len(mat.get("measurements",{})),
                  status["long"].get("verified",0),tuple(sorted((n,int(sec>=180),int(sec//1800)) for n,sec in sizes.items())))
             if key!=signature:

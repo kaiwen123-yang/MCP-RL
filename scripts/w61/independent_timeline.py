@@ -28,7 +28,7 @@ def pair_capacity(width,nontraining,occupied_other):
 
 def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_flight,
              curves_done, curve_wall, native_jobs, done_native, native_wall, render_rate,
-             asset_bytes, upload_rate, long_rate, nominal_render_backlog=0., upload_backlog=0., curve_bytes_per_s=0., initial_ready=None):
+             asset_bytes, upload_rate, long_rate, nominal_render_backlog=0., upload_backlog=0., curve_bytes_per_s=0., initial_ready=None, existing_leases=None):
     """Submit head continuations, one paired curve and independent single native episodes.
 
     The widths are scenarios for the capacity available to this E study. Existing
@@ -63,15 +63,45 @@ def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_
             if v[h]>=node and key not in curves:
                 curves.add(key);curve_ready.append(key)
 
+    def native_task(t):
+        h,stage=t["head"],t["stage"];physical=t["duration"]
+        is_long=stage in ("short","recovered")
+        wall=physical*width/long_rate if is_long else t.get("nominal_full_wall_s",native_wall[stage])*(physical/int(stage[1:]))
+        native_enqueued.add(t["id"]);assigned[h]+=1
+        if is_long:first_long_offered.add(h)
+        return Task("native",h,t["id"],1,wall,physical,t.get("recorded_horizon",physical)*render_rate["native"],
+                    asset_bytes.get(stage,0.)/upload_rate,t["case"],stage)
+
     ready_at={h:(initial_ready or {}).get(h,0.) for h in heads}
-    # Already running paired leases occupy physical slots at the snapshot.
-    # When projecting a smaller effective width, start its oldest running pairs first.
-    running_heads=[h for h,version in in_flight if h in v and v[h]==version]
-    running_heads.sort(key=lambda h:-in_flight[h,v[h]])
-    for h in running_heads[:width//2]:
-        node=v[h];remaining=max(1.,batch_wall[h]-in_flight.pop((h,node)))
-        queue.append(Task("train",h,str(node),2,remaining));trains.add(h)
-        if h not in logical:logical.append(h)
+    # Place real in-progress work before subsequent submissions, including
+    # singleton native cases. Smaller-width scenarios drain the oldest first.
+    if existing_leases is None:
+        existing_leases=[dict(kind="train",head=h,version=n,state="running",order=-elapsed)
+                         for (h,n),elapsed in in_flight.items()]
+    for record in sorted(existing_leases,key=lambda z:(z["state"]!="running",z["order"])):
+        kind=record["kind"]
+        if kind=="native":
+            t=native_by_id.get(record["name"])
+            if t is None or t["id"] in done or t["id"] in native_enqueued:continue
+            task=native_task(t)
+        else:
+            h,node=record["head"],record["version"]
+            if h not in v:continue
+            if kind=="train":
+                if h in trains or v[h]!=node or node>=last:continue
+                task=Task("train",h,str(node),2,max(1.,batch_wall[h]-in_flight.pop((h,node),0.)))
+                trains.add(h)
+                if h not in logical:logical.append(h)
+            else:
+                if (h,node) in curves:continue
+                curves.add((h,node));curves_out+=1
+                task=Task("curve",h,str(node),2,max(1.,curve_wall*record.get("remaining_fraction",1.)),
+                          120.,120.*render_rate["curve"],120.*curve_bytes_per_s/upload_rate)
+        if record["state"]=="running" and task.slots<=free:
+            free-=task.slots;serial+=1
+            if task.stage in ("short","recovered"):physics_started.setdefault(task.head,0.)
+            heappush(running,(task.wall,serial,task))
+        else:queue.append(task)
     for h in heads:scan_curves(h)
     scan_native()
     while True:
@@ -102,14 +132,7 @@ def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_
                 j=native_by_id[k];new_long=j["stage"] in ("short","recovered") and j["head"] not in first_long_offered
                 return (assigned[j["head"]],0 if new_long else 1,native_ready[k])
             name=min(native_ready,key=order)
-            t=native_by_id[name];del native_ready[name];native_enqueued.add(name)
-            if t["stage"] in ("short","recovered"):first_long_offered.add(t["head"])
-            h,stage=t["head"],t["stage"];physical=t["duration"]
-            long=stage in ("short","recovered")
-            wall=physical*width/long_rate if long else t.get("nominal_full_wall_s",native_wall[stage])*(physical/int(stage[1:]))
-            queue.append(Task("native",h,name,1,wall,physical,t.get("recorded_horizon",physical)*render_rate["native"],
-                              asset_bytes.get(stage,0.)/upload_rate,t["case"],stage))
-            assigned[h]+=1
+            del native_ready[name];queue.append(native_task(native_by_id[name]))
         while queue:
             if queue[0].slots<=free:
                 task=queue.popleft()
@@ -130,7 +153,7 @@ def simulate(*, now, width, heads, seats, versions, nodes, last, batch_wall, in_
             h=task.head;v[h]+=1;trains.remove(h);ready_at[h]=clock;scan_curves(h)
             if v[h]>=last:eligible[h]=clock
         elif task.kind=="curve":
-            curves_out=0;last_curve_end=clock
+            curves_out-=1;last_curve_end=clock
         else:
             done.add(task.name)
             if task.stage in ("short","recovered"):latest_long_end=clock
