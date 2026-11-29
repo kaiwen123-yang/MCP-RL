@@ -1,23 +1,27 @@
 {
-  "shanghai": "2026-11-29T18:44:39+08:00",
+  "shanghai": "2026-11-29T18:47:01+08:00",
   "pid": 685397,
   "registered_long": 96,
   "primary_long": 72,
   "ablation_long": 24,
   "long": {
     "verified": 48,
-    "awaiting_8192": 40,
+    "awaiting_8192": 32,
+    "submitted": 1,
+    "ready": 7,
     "running": 8
   },
   "all_cases": {
     "verified": 77,
-    "awaiting_8192": 60,
+    "awaiting_8192": 48,
+    "ready": 10,
+    "submitted": 1,
+    "waiting_for_E30": 2,
     "publication_pending": 1,
     "running": 8,
-    "waiting": 1,
-    "ready": 1
+    "waiting": 1
   },
-  "checkpoint_heads_8192": 7,
+  "checkpoint_heads_8192": 8,
   "legacy_pid": 275707,
   "legacy_active": false,
   "single_dispatch_owner": true,
@@ -32,10 +36,6 @@
     ],
     "w61-e-final-spo-s6003-v032-a-recovered-u1": [
       3
-    ],
-    "w61-e61-hybrid-m1-01-e-fisher-s6002-train-v031": [
-      10,
-      11
     ],
     "w61-e-final-spo-s6003-v032-b-short-u1": [
       5
@@ -59,14 +59,14 @@
   },
   "other_waiting_slots": 0,
   "resources": {
-    "total_cpu_cores": 14.65712593283631,
+    "total_cpu_cores": 12.627194849552586,
     "quota_cores": 25.0,
-    "available_ram_gib": 9.898601531982422,
-    "free_gpu_mib": 46342,
-    "gpu_util_percent": 36,
-    "io_pressure_pct": 2.77,
-    "scratch_free_gib": 291.75046157836914,
-    "scratch_free_inodes": 1473406792
+    "available_ram_gib": 21.560077667236328,
+    "free_gpu_mib": 50208,
+    "gpu_util_percent": 17,
+    "io_pressure_pct": 2.91,
+    "scratch_free_gib": 291.32152938842773,
+    "scratch_free_inodes": 1473406499
   },
   "evaluations": {
     "w61-e-final-ppo-s6001-v000-a-e30-nominal": "verified",
@@ -133,6 +133,18 @@
     "w61-e-final-e-score-s6002-v032-b-short-u2": "verified",
     "w61-e-final-e-score-s6002-v032-a-e60-nominal": "verified",
     "w61-e-final-e-score-s6002-v032-b-e60-nominal": "verified",
+    "w61-e-final-e-fisher-s6002-v032-a-e30-nominal": "ready",
+    "w61-e-final-e-fisher-s6002-v032-b-e30-nominal": "ready",
+    "w61-e-final-e-fisher-s6002-v032-a-short-u1": "submitted",
+    "w61-e-final-e-fisher-s6002-v032-a-recovered-u1": "ready",
+    "w61-e-final-e-fisher-s6002-v032-b-recovered-u1": "ready",
+    "w61-e-final-e-fisher-s6002-v032-b-short-u1": "ready",
+    "w61-e-final-e-fisher-s6002-v032-a-short-u2": "ready",
+    "w61-e-final-e-fisher-s6002-v032-a-recovered-u2": "ready",
+    "w61-e-final-e-fisher-s6002-v032-b-recovered-u2": "ready",
+    "w61-e-final-e-fisher-s6002-v032-b-short-u2": "ready",
+    "w61-e-final-e-fisher-s6002-v032-a-e60-nominal": "waiting_for_E30",
+    "w61-e-final-e-fisher-s6002-v032-b-e60-nominal": "waiting_for_E30",
     "w61-e-final-spo-s6003-v032-a-e30-nominal": "verified",
     "w61-e-final-spo-s6003-v032-b-e30-nominal": "publication_pending",
     "w61-e-final-spo-s6003-v032-a-short-u1": "running",
