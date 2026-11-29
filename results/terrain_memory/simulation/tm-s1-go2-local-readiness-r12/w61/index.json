@@ -1,5 +1,5 @@
 {
-  "observed_shanghai": "2026-11-29T10:23:53+08:00",
+  "observed_shanghai": "2026-11-29T10:33:17+08:00",
   "contract": "experiments/terrain_memory/s1-w61-research-contract.json",
   "W59": "c8378beae4be371eb4f104782b75e5d295b6f59a",
   "W59_handoff": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json",
@@ -8,7 +8,7 @@
     "gait": "9e711ae664a88c7cbce34b3ac5c978c5ef05c393",
     "mpc": "9121be0bbf38f7b7ee2a7c5006aa31950e0940a2",
     "wbc": "51c60840cc21bd561ae390b3793c8744ed88433e",
-    "learning": "f90d4e1a98678c021200209d5e0bc968ce8f87c9"
+    "learning": "bae873d21e2fdeb0da886356e24b11936f055307"
   },
   "F_runtime": "0a400893e40d129807be490340914fd67429b72f",
   "F_pairs": 48,
@@ -32,19 +32,19 @@
       }
     },
     "e-score-s6002": {
-      "used": 6144,
-      "updates": 24,
-      "requested": 6144,
-      "actor_steps": 24,
-      "critic_updates": 384,
+      "used": 6400,
+      "updates": 25,
+      "requested": 6400,
+      "actor_steps": 25,
+      "critic_updates": 400,
       "imagined": 0
     },
     "e-score-s6003": {
-      "used": 2816,
-      "updates": 11,
-      "requested": 2816,
-      "actor_steps": 11,
-      "critic_updates": 176,
+      "used": 3072,
+      "updates": 12,
+      "requested": 3072,
+      "actor_steps": 12,
+      "critic_updates": 192,
       "imagined": 0
     },
     "ppo-s6001": {
@@ -72,11 +72,11 @@
       "imagined": 0
     },
     "spo-s6001": {
-      "used": 7680,
-      "updates": 30,
-      "requested": 7680,
-      "actor_steps": 480,
-      "critic_updates": 480,
+      "used": 8192,
+      "updates": 32,
+      "requested": 8192,
+      "actor_steps": 512,
+      "critic_updates": 512,
       "imagined": 0
     },
     "spo-s6002": {
@@ -96,7 +96,7 @@
       "imagined": 0
     }
   },
-  "E_used": 43520,
+  "E_used": 44544,
   "E_target": 73728,
   "E_extra_geometry_ablation": {
     "e-fisher-s6001": {
@@ -126,7 +126,7 @@
   },
   "frozen_final": {
     "registered": 96,
-    "ready_8192_heads": 3,
+    "ready_8192_heads": 4,
     "physical_closed": 24,
     "full_video_closed": 24,
     "awaiting_full_video": 0,
@@ -141,16 +141,16 @@
   },
   "independent_head_dispatch": {
     "logical_heads": [
-      "spo-s6001",
       "e-score-s6002",
-      "e-score-s6003"
+      "e-score-s6003",
+      "ppo-s6003"
     ],
     "batch_distinct": 256,
     "receipt": "learning/e61-hybrid-m1-01/independent-dispatch.json",
     "current_admissions": {
-      "spo-s6001": "w61-e61-hybrid-m1-01-spo-s6001-train-v030",
-      "e-score-s6003": "w61-e61-hybrid-m1-01-e-score-s6003-train-v011",
-      "e-score-s6002": "w61-e61-hybrid-m1-01-e-score-s6002-train-v024"
+      "e-score-s6003": "w61-e61-hybrid-m1-01-e-score-s6003-train-v012",
+      "e-score-s6002": "w61-e61-hybrid-m1-01-e-score-s6002-train-v025",
+      "ppo-s6003": "w61-e61-hybrid-m1-01-ppo-s6003-train-v001"
     },
     "admission_owner": 427462,
     "manager_lock_transferred": true
@@ -308,32 +308,32 @@
     }
   },
   "physical_pool": {
-    "ended": 419,
-    "running": 3
+    "ended": 423,
+    "running": 3,
+    "waiting": 3
   },
   "leased_slots": {
-    "w61-e61-hybrid-m1-01-spo-s6001-train-v030": [
-      1,
-      3
-    ],
-    "w61-e61-hybrid-m1-01-e-score-s6003-train-v011": [
+    "w61-e61-hybrid-m1-01-e-score-s6003-train-v012": [
       0,
       2
     ],
-    "w61-e61-hybrid-m1-01-e-score-s6002-train-v024": [
+    "w61-e61-hybrid-m1-01-e-score-s6002-train-v025": [
       4,
       5
+    ],
+    "w61-e-final-spo-s6001-v032-a-e30-nominal": [
+      1
     ]
   },
   "resources": {
-    "total_cpu_cores": 16.448909049467407,
+    "total_cpu_cores": 8.024880956999326,
     "quota_cores": 25.0,
-    "available_ram_gib": 16.929920196533203,
-    "free_gpu_mib": 68979,
-    "gpu_util_percent": 6,
-    "io_pressure_pct": 1.57,
-    "scratch_free_gib": 397.0882453918457,
-    "scratch_free_inodes": 1472066047
+    "available_ram_gib": 6.984367370605469,
+    "free_gpu_mib": 73909,
+    "gpu_util_percent": 2,
+    "io_pressure_pct": 0.01,
+    "scratch_free_gib": 396.1387062072754,
+    "scratch_free_inodes": 1472062997
   },
   "storage": {
     "historical_process": {
