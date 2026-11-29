@@ -1,0 +1,78 @@
+{
+  "study": "e61-hybrid-m1-01",
+  "runtime_revision": "W61-E-engineering-v2+CPU-exact-276263249217-world-0c5850f9db50",
+  "role": "evaluate",
+  "method": "SPO",
+  "seed": 6003,
+  "version": 8,
+  "requested_per_case": null,
+  "cases": [
+    {
+      "status": "observed",
+      "case": "A",
+      "episodes": [
+        {
+          "run": "e61-hybrid-m1-01-spo-s6003-evaluate-v008-A-e000",
+          "reason": "success",
+          "requested": 118,
+          "observed": 118,
+          "open_cut": 0,
+          "physical_s": 39.837999999933835,
+          "physical_steps": 199190,
+          "wall_s": 506.2790161948651,
+          "cpu_h": 0.1405735241277778,
+          "max_rss_gib": 1.6966323852539062,
+          "cuda_peak_allocated_bytes": 9953792,
+          "progress": 0.9760859263357129,
+          "complete": true,
+          "physical_failure": false,
+          "absolute_mechanical_work_J": 646.4417238962958,
+          "force_peak_percentiles": [
+            69.95098009381684,
+            112.3334356366219,
+            130.84249100568573
+          ],
+          "control_full_ms_p50_p95_p99": [
+            [
+              4.342280328273773,
+              22.061001509428024
+            ],
+            [
+              44.51499544084072,
+              61.248042434453936
+            ],
+            [
+              49.135078974068165,
+              75.6742736324668
+            ]
+          ],
+          "actor_sha": "d6532109bf14defd845bcdaebc8a56f5a74fa93e8b7cf1f27d9fbbb7938e42a6"
+        }
+      ],
+      "observed": 118
+    },
+    {
+      "status": "technical",
+      "case": "B",
+      "attempt": "e61-hybrid-m1-01-spo-s6003-evaluate-v008-B-e000",
+      "raw": "/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/W61-E-M1-hybrid-v1/e61-hybrid-m1-01/spo-s6003/evaluate-008-B/e61-hybrid-m1-01-spo-s6003-evaluate-v008-B-e000",
+      "observed": 35,
+      "reason": "Traceback (most recent call last):\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/w61/learning/collect.py\", line 205, in collect\n    command=ctl.update(t,data,mission,contact,grf,joint.soft.copy(),info,replan)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w59_f_backend.py\", line 45, in update\n    return super().update(t,data,mission,contact,grf,soft,material_info,replan)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w54_f_r52_backend.py\", line 775, in update\n    return self.wbc(t,data,mq,mission,scheduled,observed,np.asarray(grf),np.asarray(soft),material_info)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w57_f_backend.py\", line 162, in wbc\n    action = super().wbc(t, data, mq, mission, scheduled, observed, grf, soft, material_info)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w54_f_r52_backend.py\", line 633, in wbc\n    pref[leg,2]=self.soft_reference(t,leg,pos[2],max(0.,grf[leg,2]),\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w56_f_r60_backend.py\", line 9, in soft_reference\n    result=super().soft_reference(t,leg,pos_z,measured,target,material_info)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/scripts/s1_w56_f_r58_backend.py\", line 25, in soft_reference\n    increment, detail = normal_reference(ground, boundary,\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/execution-speed-v2/runtime-7671221c2a32ebfd/physics.py\", line 143, in support_reference\n    d1,r1=inverse(target);d0,r0=inverse(measured)\n          ^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/execution-speed-v2/runtime-7671221c2a32ebfd/physics.py\", line 137, in inverse\n    raise StanceReferenceInfeasible(dict(reason='requested_load_exceeds_material_domain',requested_force_N=float(load),dt_s=dt))\ntm02.s1_contact.StanceReferenceInfeasible: requested_load_exceeds_material_domain\n"
+    }
+  ],
+  "slots": "1,7",
+  "groups": [
+    [
+      3,
+      4,
+      5
+    ],
+    [
+      35,
+      27,
+      21
+    ]
+  ],
+  "checkpoint_sha": "e18b04a938b5a90e7e429f130118612804666cb8f9e3e01575e7d0035b6ea5b5",
+  "status": "technical_or_starved"
+}
