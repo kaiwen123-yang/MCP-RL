@@ -1,5 +1,5 @@
 {
-  "observed_shanghai": "2026-11-29T13:33:00+08:00",
+  "observed_shanghai": "2026-11-29T13:39:17+08:00",
   "contract": "experiments/terrain_memory/s1-w61-research-contract.json",
   "W59": "c8378beae4be371eb4f104782b75e5d295b6f59a",
   "W59_handoff": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json",
@@ -114,19 +114,19 @@
       "imagined": 0
     },
     "e-fisher-s6002": {
+      "used": 1024,
+      "updates": 4,
+      "requested": 1024,
+      "actor_steps": 4,
+      "critic_updates": 64,
+      "imagined": 0
+    },
+    "e-fisher-s6003": {
       "used": 768,
       "updates": 3,
       "requested": 768,
       "actor_steps": 3,
       "critic_updates": 48,
-      "imagined": 0
-    },
-    "e-fisher-s6003": {
-      "used": 512,
-      "updates": 2,
-      "requested": 512,
-      "actor_steps": 2,
-      "critic_updates": 32,
       "imagined": 0
     }
   },
@@ -156,8 +156,8 @@
     "batch_distinct": 256,
     "receipt": "learning/e61-hybrid-m1-01/independent-dispatch.json",
     "current_admissions": {
-      "e-fisher-s6002": "w61-e61-hybrid-m1-01-e-fisher-s6002-train-v003",
-      "e-fisher-s6003": "w61-e61-hybrid-m1-01-e-fisher-s6003-train-v002"
+      "spo-s6003": "w61-e61-hybrid-m1-01-spo-s6003-train-v005",
+      "e-score-s6003": "w61-e61-hybrid-m1-01-e-score-s6003-train-v022"
     },
     "admission_owner": 684263,
     "manager_lock_transferred": true
@@ -315,11 +315,12 @@
     }
   },
   "physical_pool": {
-    "ended": 473,
-    "running": 10
+    "ended": 475,
+    "running": 9,
+    "waiting": 1
   },
   "physical_capacity": {
-    "target": 13,
+    "target": 12,
     "accepted": 12,
     "peak_observed": 16,
     "receipt": "capacity-20261129/width-selection.json",
@@ -350,24 +351,20 @@
     "w61-e-final-e-score-s6002-v032-b-short-u2": [
       13
     ],
-    "w61-e61-hybrid-m1-01-e-fisher-s6002-train-v003": [
+    "w61-e61-hybrid-m1-01-spo-s6003-train-v005": [
       4,
       5
-    ],
-    "w61-e61-hybrid-m1-01-e-fisher-s6003-train-v002": [
-      1,
-      9
     ]
   },
   "resources": {
-    "total_cpu_cores": 19.70038199860757,
+    "total_cpu_cores": 19.854900786920066,
     "quota_cores": 25.0,
-    "available_ram_gib": 25.396217346191406,
-    "free_gpu_mib": 36959,
-    "gpu_util_percent": 51,
-    "io_pressure_pct": 0.16,
-    "scratch_free_gib": 354.2133026123047,
-    "scratch_free_inodes": 1472566791
+    "available_ram_gib": 56.65767288208008,
+    "free_gpu_mib": 62426,
+    "gpu_util_percent": 34,
+    "io_pressure_pct": 0.54,
+    "scratch_free_gib": 352.0697708129883,
+    "scratch_free_inodes": 1472564455
   },
   "storage": {
     "historical_process": {
