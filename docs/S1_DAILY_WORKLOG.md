@@ -6,7 +6,7 @@
 <!-- W62 daily readable summaries begin -->
 ### 2026-12-01 上海日结（截至07:11）
 
-当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 13,788、闭合 13,790 个事件，实际入训 14,080 条，接受 actor 更新 355 次、critic 更新 880 次。采集物理时钟日界增量为 19,390,590 步，执行几何另有 713,030 步。
+当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 13,794、闭合 13,796 个事件，实际入训 14,080 条，接受 actor 更新 355 次、critic 更新 880 次。采集物理时钟日界增量为 19,400,590 步，执行几何另有 723,040 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -2702,6 +2702,13 @@ E 本次增加 6 个请求、6 个闭合事件，实际入训 0 条，接受 act
 旧十二目标 A/short/U1 的零 actor 与固定 B0 共完成两个整窗，同一初始机器人、材料、入射与地块，2/2 稳定返回。零 actor 达成 5/12，固定 B0 达成 9/12；逐目标固定 B0 新增 5 个、丢失 1 个，两者均达成 4 个。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
 
 旧十二目标 B/short/U1 的零 actor 与固定 B0 共完成两个整窗，同一初始机器人、材料、入射与地块，2/2 稳定返回。零 actor 达成 5/12，固定 B0 达成 6/12；逐目标固定 B0 新增 4 个、丢失 3 个，两者均达成 2 个。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
+
+
+### 2026-12-01 07:11 上海 · w62/297672a171ea87
+
+E 本次增加 6 个请求、6 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+F 已有 2 轮全部 12 个头完成同一训练条件的正负查询。A/short 达成 24/24 个任务，实有异足对 24 个，符合间隔 24 个，0 条查询未执行成熟 C 决策。B/recovered 达成 0/24 个任务，实有异足对 24 个，符合间隔 0 个，24 条查询未执行成熟 C 决策。18 个非零外层更新中，有 6 个配对的物理成本相等，联合成本差仅来自校准项。每对内部复用同一真实支撑前序。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
 
 <!-- W62 Shanghai events end -->
 
