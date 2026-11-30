@@ -16,6 +16,9 @@ MAT=Path('/root/autodl-tmp/MCP-RL-w61-material/work/w61/material/weights.pt')
 
 def execute(a):
     protocol=read(PROTOCOL)
+    if getattr(a,'heldout',False):
+        from w62.motion.world import heldout_protocol
+        protocol,a.specimen=heldout_protocol(a.case)
     cfg={}
     spec=read(ROOT/'experiments/terrain_memory/w62/motion/methods-v1.json')
     if a.lane=='b':
@@ -87,6 +90,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--out',required=True,type=Path);p.add_argument('--case',choices=['A','B'],required=True)
     p.add_argument('--lane',choices=['b','c'],required=True);p.add_argument('--method',required=True)
+    p.add_argument('--heldout',action='store_true')
     p.add_argument('--gap',choices=['short','recovered'],default='short');p.add_argument('--specimen',type=int)
     p.add_argument('--budget',choices=['candidate','clock'],default='candidate')
     p.add_argument('--visibility',choices=['shared','private','reset'],default='shared')

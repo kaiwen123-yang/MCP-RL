@@ -112,6 +112,28 @@ class ExecutionMPC(FootprintB0):
         return p,dict(prospective_history_lookups=lookups,foreign_area_in_sole_units=foreign,
                       visible_max_residual_m=float(initial.max()))
 
+    def _search(self,problem,ids,seed,count):
+        if self.c_mode!='multistart':
+            return search(problem,self.c_mode,seed,self.c_warm[ids],candidates=8,iterations=count,mode_ids=ids)
+        # Give each restart a different feasible initialization in the same latent chart.
+        # Evaluate one sampled local Jacobian and its checked step under the same true cost.
+        best=None
+        for r in range(count):
+            center=self.c_warm[ids].copy()
+            if r or self.c_budget=='clock':
+                center+=np.random.default_rng(seed+r).normal(0,.35,size=center.shape)
+            trial=search(problem,'local',seed+r,center,candidates=8,iterations=1,mode_ids=ids)
+            if best is None:
+                best=trial
+                continue
+            improved=trial['per_mode_cost']<best['per_mode_cost']
+            winner=(trial if trial['per_mode_cost'].min()<best['per_mode_cost'].min() else best).copy()
+            winner['per_mode_cost']=np.minimum(trial['per_mode_cost'],best['per_mode_cost'])
+            winner['per_mode']=np.where(improved[:,None],trial['per_mode'],best['per_mode'])
+            winner['evaluated_candidates']=trial['evaluated_candidates']+best['evaluated_candidates']
+            best=winner
+        return best
+
     def w62_decide(self,t,mission,mq,grf,mask):
         if self.c_bank is None:
             return 2,TRANSFER.copy()
@@ -123,14 +145,13 @@ class ExecutionMPC(FootprintB0):
         ids=np.flatnonzero(mask)
         serial=len(self.c_calls)+1;t0=time.perf_counter()
         rounds=2 if self.c_budget=='candidate' else 1
-        sol=search(p,self.c_mode,622691+serial*17,self.c_warm[ids],candidates=8,iterations=rounds,mode_ids=ids)
+        sol=self._search(p,ids,622691+serial*17,rounds)
         mean_t=(time.perf_counter()-t0)/rounds
         self.c_warm[ids]=sol['per_mode']
         count=sol['evaluated_candidates'];k=rounds
         while self.c_budget=='clock' and k<3 and time.perf_counter()-self.c_begin+mean_t+.008<.12:
             before=time.perf_counter()
-            sol=search(p,self.c_mode,622691+serial*17+k,self.c_warm[ids],candidates=8,iterations=1,mode_ids=ids,
-                       proposal_state=sol.get('proposal_state'))
+            sol=self._search(p,ids,622691+serial*17+k,1)
             self.c_warm[ids]=sol['per_mode'];count+=sol['evaluated_candidates'];k+=1
             mean_t=time.perf_counter()-before
         m=int(sol['mode']);self.c_choice=(t,sol['force_reference'])
