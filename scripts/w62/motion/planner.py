@@ -24,13 +24,16 @@ class ExecutionMPC(FootprintB0):
         self.c_mode='cpu_qp'
         self.c_history='shared'
         self.c_budget='candidate'
+        self.c_private=None
 
     def update(self,t,data,mission,contact,grf,soft,material_info=None,replan=False):
         self.c_begin=time.perf_counter()
         version=len(self.c_calls)
         if self.c_bank is not None:
             obs=material_info['force_boundary_bottom']
-            self.c_bank.observe(dict(dt=.002,xy=obs[:,:2],bottom=obs[:,2],fz=grf[:,2],soft=soft))
+            row=dict(dt=.002,xy=obs[:,:2],bottom=obs[:,2],fz=grf[:,2],soft=soft)
+            self.c_bank.observe(row)
+            if self.c_private is not None:self.c_private.observe(row)
         answer=super().update(t,data,mission,contact,grf,soft,material_info,replan)
         if len(self.c_calls)!=version:
             self.c_calls[-1]['update_e2e_ms']=1000*(time.perf_counter()-self.c_begin)
@@ -94,18 +97,42 @@ class ExecutionMPC(FootprintB0):
                     for key,a in patch(xy):
                         ix=keys.setdefault(key,len(keys))
                         areas[m,leg,j,ix]=a/.001
-                        item=bank.cells.get(key)
+                        common=bank.cells.get(key)
+                        if common is not None and common.foot!=leg:foreign+=a/.001
+                        view=self.c_private.for_foot(leg) if self.c_private is not None else bank
+                        item=view.cells.get(key)
                         if item is None:continue
                         lookups+=1
-                        if item.foot!=leg:foreign+=a/.001
-                        if self.c_history=='reset' or self.c_history=='private' and item.foot!=leg:continue
+                        if self.c_history=='reset' or self.c_history=='private' and self.c_private is None and item.foot!=leg:continue
                         alpha=bank.tau/(bank.tau+.025)
-                        z=bank.released(item.z,max(0.,bank.time-item.time))
+                        z=view.released(item.z,max(0.,view.time-item.time))
                         initial[m,leg,ix]=float((bank.c[1:]*alpha)@z/(bank.c[0]+(bank.c[1:]*alpha).sum()))*.05
         p.update(feet=points,contact=contact,landed=landed,w62_mode_area=areas,w62_mode_soft=soft,
                  w62_mode_initial=initial,w62_mode_cap=caps,w62_k=scales[None,:,None]*tangents[:,None,:])
         return p,dict(prospective_history_lookups=lookups,foreign_area_in_sole_units=foreign,
                       visible_max_residual_m=float(initial.max()))
+
+    def _search(self,problem,ids,seed,count):
+        if self.c_mode!='multistart':
+            return search(problem,self.c_mode,seed,self.c_warm[ids],candidates=8,iterations=count,mode_ids=ids)
+        # Give each restart a different feasible initialization in the same latent chart.
+        # Evaluate one sampled local Jacobian and its checked step under the same true cost.
+        best=None
+        for r in range(count):
+            center=self.c_warm[ids].copy()
+            if r or self.c_budget=='clock':
+                center+=np.random.default_rng(seed+r).normal(0,.35,size=center.shape)
+            trial=search(problem,'local',seed+r,center,candidates=8,iterations=1,mode_ids=ids)
+            if best is None:
+                best=trial
+                continue
+            improved=trial['per_mode_cost']<best['per_mode_cost']
+            winner=(trial if trial['per_mode_cost'].min()<best['per_mode_cost'].min() else best).copy()
+            winner['per_mode_cost']=np.minimum(trial['per_mode_cost'],best['per_mode_cost'])
+            winner['per_mode']=np.where(improved[:,None],trial['per_mode'],best['per_mode'])
+            winner['evaluated_candidates']=trial['evaluated_candidates']+best['evaluated_candidates']
+            best=winner
+        return best
 
     def w62_decide(self,t,mission,mq,grf,mask):
         if self.c_bank is None:
@@ -118,14 +145,13 @@ class ExecutionMPC(FootprintB0):
         ids=np.flatnonzero(mask)
         serial=len(self.c_calls)+1;t0=time.perf_counter()
         rounds=2 if self.c_budget=='candidate' else 1
-        sol=search(p,self.c_mode,622691+serial*17,self.c_warm[ids],candidates=8,iterations=rounds,mode_ids=ids)
+        sol=self._search(p,ids,622691+serial*17,rounds)
         mean_t=(time.perf_counter()-t0)/rounds
         self.c_warm[ids]=sol['per_mode']
         count=sol['evaluated_candidates'];k=rounds
         while self.c_budget=='clock' and k<3 and time.perf_counter()-self.c_begin+mean_t+.008<.12:
             before=time.perf_counter()
-            sol=search(p,self.c_mode,622691+serial*17+k,self.c_warm[ids],candidates=8,iterations=1,mode_ids=ids,
-                       proposal_state=sol.get('proposal_state'))
+            sol=self._search(p,ids,622691+serial*17+k,1)
             self.c_warm[ids]=sol['per_mode'];count+=sol['evaluated_candidates'];k+=1
             mean_t=time.perf_counter()-before
         m=int(sol['mode']);self.c_choice=(t,sol['force_reference'])
@@ -151,7 +177,7 @@ class ExecutionMPC(FootprintB0):
         super().flush()
         if self.c_executions:
             rows=self.c_executions
-            np.savez_compressed(self.record_dir/f'c-force-map-{self.plan_count:07d}-{len(self.c_calls):04d}.npz',
+            np.savez_compressed(self.record_dir/f'c-force-map-{round(float(rows[0]["time"])/.002):09d}.npz',
                     **{k:np.asarray([r[k] for r in rows]) for k in rows[0]})
             self.c_executions=[]
         if self.c_calls:

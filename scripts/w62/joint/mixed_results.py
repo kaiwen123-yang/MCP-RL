@@ -1,0 +1,101 @@
+"""Report matched physical queries, independent-vs-joint outcomes and frozen component swaps."""
+from collections import Counter,defaultdict
+import json
+from pathlib import Path
+import time
+
+import numpy as np
+
+BASE=Path('/root/autodl-tmp/MCP-RL-w62')
+STORE=BASE/'work/w62/w62-f16-world-response-v4'
+OUT=BASE/'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json'
+
+
+def read(p):return json.loads(p.read_text())
+
+
+def write(path,row):
+    tmp=path.with_suffix('.writing');tmp.write_text(json.dumps(row,separators=(',',':'),allow_nan=False)+'\n');tmp.replace(path)
+
+
+def record(folder,out):
+    key=folder.relative_to(STORE).as_posix()
+    rows=[]
+    for name,c in zip(out.get('query_names',[]),out['queries']):
+        r=read(folder/name/'result.json')
+        h=r['history']
+        rows.append(dict(name=name,material=out['specimen'],case=r['case'],regime=h['gap_class'],
+            n_steps=r['query_steps'],completed=bool(r['completed_query_window']),returned=r['route_returned'],
+            opportunities=h['source_opportunities'],pairs=h['released_pairs'],matches=h['matches'],
+            success=r['success'],reason=r['reason'],active_plans=c.get('active_C_decisions',0),
+            support_rmse_N=c['adaptation']['calibration_rmse_N'],tracking_MAE_N=r['force_tracking_MAE_N'],
+            progress_m=r['progress_m'],home_error_m=r['home_error_m'],slip_m=r['slip_m'],
+            max_Fz_N=r['max_vertical_force_N'],work_J=r['absolute_work_J'],cost=c['joint_cost'],
+            prefix_sha256=c['support_array_digest']))
+    return key,dict(phase=out['phase'],arm=out['arm'],seed=out['seed'],index=out['index'],
+        support_steps=out['support_steps'],support_digest=out.get('physical_support_digest'),
+        status=out['status'],A_updates=out['updates_A'],C_updates=out['updates_C'],queries=rows)
+
+
+def summarize(records):
+    grouped=defaultdict(list);final={};fac={};support=defaultdict(set)
+    for o in records.values():
+        phase,arm,seed=o['phase'],o['arm'],o['seed']
+        grouped[phase,arm,seed].append(o)
+        for r in o['queries']:
+            if phase=='final':final[arm,seed,o['index']]=r
+            if phase=='factorial':fac[seed,o['index'],r['name']]=r
+            if o['support_digest']:support[r['material'],r['case']].add(o['support_digest'])
+    groups={}
+    for (phase,arm,seed),os in grouped.items():
+        rs=[r for o in os for r in o['queries']]
+        groups[f'{phase}/{arm}/{seed}']=dict(outcomes=len(os),signed_pairs=sum(len(o['queries'])==2 for o in os) if phase=='train' else 0,
+             real_queries=len(rs),full_window=sum(r['completed'] for r in rs),tasks_met=sum(r['success'] for r in rs),
+             support_steps=sum(o['support_steps'] for o in os),query_steps=sum(r['n_steps'] for r in rs),
+             source=sum(r['opportunities'] for r in rs),released_pairs=sum(r['pairs'] for r in rs),
+             matched=sum(r['matches'] for r in rs),active_decisions=sum(r['active_plans'] for r in rs),
+             A_block_updates=sum(o['A_updates'] for o in os),C_block_updates=sum(o['C_updates'] for o in os),
+             reasons=dict(Counter(r['reason'] for r in rs)),mean_joint_cost_including_terminal_penalties=None if not rs else float(np.mean([r['cost'] for r in rs])))
+    matched=[];swaps=[]
+    for seed in (6281,6282,6283):
+        for i in range(8):
+            joint=final.get(('simultaneous',seed,i))
+            for arm in ('independent','A_then_C','alternating'):
+                lower=final.get((arm,seed,i))
+                if joint is None or lower is None:continue
+                matched.append(dict(seed=seed,final_index=i,material=joint['material'],case=joint['case'],
+                           method=arm,simultaneous_success=joint['success'],alternative_success=lower['success'],
+                           same_support=joint['prefix_sha256']==lower['prefix_sha256'],
+                           joint_minus_alternative_cost=joint['cost']-lower['cost'],
+                           joint_minus_alternative_progress_m=joint['progress_m']-lower['progress_m']))
+            cells=[fac.get((seed,i,n)) for n in ('A0C0','A1C0','A0C1','A1C1')]
+            if any(r is None for r in cells):continue
+            a,b,c,d=cells
+            swaps.append(dict(seed=seed,final_index=i,material=d['material'],case=d['case'],tasks_met=[r['success'] for r in cells],
+                 same_support=len({r['prefix_sha256'] for r in cells})==1,
+                 cost_11_minus_10_minus_01_plus_00=d['cost']-b['cost']-c['cost']+a['cost'],
+                 progress_11_minus_10_minus_01_plus_00_m=d['progress_m']-b['progress_m']-c['progress_m']+a['progress_m']))
+    return dict(by_head=groups,same_material_and_case_prefix_digests={f'{m}/{c}':sorted(states) for (m,c),states in support.items()},
+        matched_final_comparisons=matched,simultaneous_component_swaps=swaps)
+
+
+def run():
+    OUT.parent.mkdir(parents=True,exist_ok=True)
+    records=read(OUT).get('outcomes',{}) if OUT.exists() else {}
+    while True:
+        incoming=[]
+        for p in sorted(STORE.glob('*/*/*/outcome.json')):
+            k=p.parent.relative_to(STORE).as_posix()
+            if k not in records:incoming.append(p)
+        for p in incoming:
+            k,v=record(p.parent,read(p));records[k]=v
+        if incoming:
+            write(OUT,dict(source_identity='w62-f16-world-response-v4',planned_training_pairs=144,
+                planned_training_queries=288,planned_final_queries=96,planned_factorial_queries=96,
+                completed_outcomes=len(records),groups=summarize(records),outcomes=records))
+        eligibility=STORE/'eligibility.json'
+        if (STORE/'dispatch-complete.json').is_file() or (eligibility.exists() and read(eligibility)['state']=='blocked'):return
+        time.sleep(30)
+
+
+if __name__=='__main__':run()

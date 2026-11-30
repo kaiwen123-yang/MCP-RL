@@ -16,11 +16,19 @@ MAT=Path('/root/autodl-tmp/MCP-RL-w61-material/work/w61/material/weights.pt')
 
 def execute(a):
     protocol=read(PROTOCOL)
+    if getattr(a,'heldout',False):
+        from w62.motion.world import heldout_protocol
+        protocol,a.specimen=heldout_protocol(a.case)
     cfg={}
     spec=read(ROOT/'experiments/terrain_memory/w62/motion/methods-v1.json')
     if a.lane=='b':
         from w62.motion.orbits import FootprintOrbit
-        mixins=[FootprintOrbit]
+        if a.method=='b1_material':
+            from w62.motion.material_orbit import MaterialOrbit
+            mixins=[MaterialOrbit]
+            cfg['visibility']=a.visibility
+        else:
+            mixins=[FootprintOrbit]
         cfg['gait']=a.method
         if a.method in ('w61_decoder','cpg_style'):
             kind='orbit-decoder-v1' if a.method=='w61_decoder' else 'style-cpg-v1'
@@ -52,6 +60,11 @@ def execute(a):
             else:
                 method='spectrum_nnls' if a.a_method=='nnls' else 'response'
                 bank,fit_result=fit(prior,frame,method=method,steps=2)
+            if a.visibility=='private':
+                from w62.motion.leg_memory import PrivateHistories
+                own=PrivateHistories(bank.c,bank.tau)
+                for r in frame:own.observe(r)
+                world.ctl.c_private=own
             import jax
             world.ctl.c_mode=a.method;world.ctl.c_budget=a.budget;world.ctl.c_bank=bank;world.ctl.c_history=a.visibility
             save(out/'planner-install.json',dict(A=fit_result,weights_sha256=hashlib.sha256(MAT.read_bytes()).hexdigest(),
@@ -77,6 +90,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--out',required=True,type=Path);p.add_argument('--case',choices=['A','B'],required=True)
     p.add_argument('--lane',choices=['b','c'],required=True);p.add_argument('--method',required=True)
+    p.add_argument('--heldout',action='store_true')
     p.add_argument('--gap',choices=['short','recovered'],default='short');p.add_argument('--specimen',type=int)
     p.add_argument('--budget',choices=['candidate','clock'],default='candidate')
     p.add_argument('--visibility',choices=['shared','private','reset'],default='shared')
