@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至05:33）
+### 2026-12-01 上海日结（截至05:35）
 
-当天结束控制任务 39 个、B/C 物理查询 53 个。E 当天请求 10,125、闭合 10,129 个事件，实际入训 11,264 条，接受 actor 更新 274 次、critic 更新 704 次。采集物理时钟日界增量为 14,283,310 步，执行几何另有 424,080 步。
+当天结束控制任务 41 个、B/C 物理查询 54 个。E 当天请求 10,193、闭合 10,197 个事件，实际入训 11,264 条，接受 actor 更新 274 次、critic 更新 704 次。采集物理时钟日界增量为 14,378,310 步，执行几何另有 424,080 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）。完整 C0取得 E300（A/B）。
 
@@ -24,11 +24,11 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。676 个资源快照中，共享 cgroup 平均 19.38/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
+共享物理池当日峰值 16 槽。682 个资源快照中，共享 cgroup 平均 19.37/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
-当天纳入 GitHub 核验的资产 322 项、68,858,114,342 字节，累计 383 项。H 补档当天按实际读回释放 D57 空间 49,276,858,368 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 333 项、73,660,834,821 字节，累计 394 项。H 补档当天按实际读回释放 D57 空间 49,276,858,368 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -2288,6 +2288,21 @@ E 本次增加 94 个请求、92 个闭合事件，实际入训 256 条，接受
 旧十二目标 B/U1 的真实终评已在 2.004 s 发布并闭合首个事件。评分地块 [53, -6]，B0 目标 [53, -6]，实际传入策略与控制器的位置为 [1.07, -0.11] m。整个公开目标链的实测一致性为 True。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-public-goal-exposure.json)
 
 控制任务本次结束 w62-d-phase-load-c15c774e77-a-e30（passed，30.000s）。
+
+
+### 2026-12-01 05:35 上海 · w62/b20925a6d4e584
+
+E 本次增加 68 个请求、68 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+旧十二目标 A/U1 的真实终评已在 2.004 s 发布并闭合首个事件。评分地块 [53, -6]，B0 目标 [53, -6]，实际传入策略与控制器的位置为 [1.07, -0.11] m。各环节的公开目标一致。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-public-goal-exposure.json)
+
+旧十二目标 B/U1 的真实终评已在 2.004 s 发布并闭合首个事件。评分地块 [53, -6]，B0 目标 [53, -6]，实际传入策略与控制器的位置为 [1.07, -0.11] m。各环节的公开目标一致。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-public-goal-exposure.json)
+
+控制任务本次结束 w62-bd-library-geometry_phase-67bc295f1b-a-e300（passed，300.000s）、w62-d-phase-load-c15c774e77-b-e30（passed，30.000s）。
+
+matrix-708cc48c16/c-mppi_mean-b-shared-clock-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 0、释放后异足配对 0、达标 0。向外 1.1990 m，回家误差 0.0103 m。首个达标事件 None。
+
+GitHub Release 已核累计 394 项、80672846306 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 eec2eecc，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
