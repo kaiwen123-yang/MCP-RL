@@ -76,11 +76,19 @@ class CommonForceControl(ReducedControl):
         obs=material_info['material_observer']
         if abs(obs.time-t)>1e-9:
             raise ValueError(f'Published observer at {obs.time}, controller at {t}')
-        self.w62_observer=obs
         self.w62_boundary=material_info['force_boundary_bottom'].copy()
         self.w62_feet=published_feet(obs,self.w62_boundary,self.cfg['wbc']['dt_s'])
         self.w62_upper=force_interval(self.w62_feet)
-        return super().update(t,data,mission,contact,grf,soft,material_info,replan)
+        try:
+            return super().update(t,data,mission,contact,grf,soft,material_info,replan)
+        finally:
+            del self.w62_feet
+
+    @property
+    def w62_observer(self):
+        # The base refreshes current_material_info before scheduling/MPC/WBC. Native
+        # observer handles live on the owning joint and must not enter control snapshots.
+        return self.current_material_info['material_observer']
 
     def horizon_force_limits(self, foot_plan):
         """Cap each predicted foot geometry using the current publication, at the 2 ms force clock."""
