@@ -31,17 +31,36 @@ def _github_inventory(window):
     except release_volumes.TransportFailure:return None
 
 
+@lru_cache(maxsize=2048)
+def _github_asset(window,asset_id):
+    from w62 import release_volumes
+    try:return release_volumes.get(f"{release_volumes.API}/releases/assets/{asset_id}",'--jq',release_volumes.ASSET_FIELDS,optional=True)
+    except release_volumes.TransportFailure:return None
+
+
+CONFIRMED={}
+
+
 def verified_publication(delivered):
     from w62 import release_volumes
-    inv=_github_inventory(int(time.monotonic()//20))
-    return inv is not None and release_volumes.verified_receipt(delivered,inv)
+    window=int(time.monotonic()//30)
+    inv=_github_inventory(window)
+    if inv is None or not release_volumes.verified_receipt(delivered,inv):return False
+    accepted={}
+    for a in delivered['assets']:
+        asset_id=a.get('asset_id',a.get('id'))
+        row=_github_asset(window,asset_id)
+        source=inv['assets'][a['name']]
+        if row is None or row['state']!='uploaded' or (row['id'],row['name'],row['size'],row['digest'],row['browser_download_url'])!=(
+                source['id'],source['name'],source['size'],source['digest'],source['browser_download_url']):return False
+        accepted[asset_id]=source
+    CONFIRMED.update(accepted)
+    return True
 
 
 def part_identity(delivered,part):
-    # Legacy receipts may identify a release solely by its verified per-asset URL.
     row=next(a for a in delivered['assets'] if a['name']==part['asset'])
-    inv=_github_inventory(int(time.monotonic()//20))
-    actual=inv['assets'][row['name']]
+    actual=CONFIRMED[row.get('asset_id',row.get('id'))]
     return dict(part,asset_id=actual['id'],release_id=actual['release_id'],release_tag=actual['release_tag'],
                 release=actual['release'],asset_url=actual['browser_download_url'])
 
