@@ -1,0 +1,416 @@
+{
+  "status": "complete",
+  "identity": "w62-A-response-robot-v1",
+  "evidence": "retained W61 fixed-controller rows; robot access, development only, zero new physics; reported coverage is empirical",
+  "model_weights_sha256": "40638329834d37dd12df21a4711424c209d37f8e138c83082841b44f99b749d9",
+  "fit_seed": 6111,
+  "physics_dt_s": 0.0002,
+  "measurement_dt_s": 0.008,
+  "positive_normal_model": "fixed spectrum per episode; viscous states advance in absolute world cells",
+  "inputs": {
+    "/root/autodl-tmp/MCP-RL-w61-material/work/w61/material/w61-a1-forefoot-controls-v1/s612241-ordinary_KV-0-a02": {
+      "material-0000.npz": "cd8dc3659706abadeecd8d653478e7b4cfd1f299c93fbb6ea7d257edcf37cca3",
+      "material-0001.npz": "c8d188fc51a4d744117cd3d3257170501c3a0e227bf8bb53b18adca839b78700"
+    },
+    "/root/autodl-tmp/MCP-RL-w61-material/work/w61/material/w61-a1-forefoot-controls-v1/s612242-ordinary_KV-0": {
+      "material-0000.npz": "60a3a18c74c423a5a8110306a5bc11a479a6632746c017a2c31781575df328f5",
+      "material-0001.npz": "b7fe5f7ad02f5afc8f14c5a1c55ced5f0e09ed699ee169f9fa03c30c6070c68c"
+    },
+    "/root/autodl-tmp/MCP-RL-w61-material/work/w61/material/w61-a1-forefoot-controls-v1/s612243-ordinary_KV-0": {
+      "material-0000.npz": "e8f4da6b3cdc510090a976579cff4ebc61e93eecd5cb5e986787d7cd97920bbe",
+      "material-0001.npz": "ce661cbfdd080078805206e52830b57e053069f87cf2bf39bdfdb3e481f19a4a"
+    }
+  },
+  "results": [
+    {
+      "method": "frozen_PANN",
+      "specimen": 612241,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 21.67561347511081,
+      "query_force_bias_N": -15.63599649371077,
+      "calibration_abs95_N": 17.510704323612348,
+      "heldout_band_coverage": 0.5,
+      "cross_history_rows": null,
+      "wall_s": 0.06313004344701767
+    },
+    {
+      "method": "ordinary_KV",
+      "specimen": 612241,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 10.480288455480128,
+      "query_force_bias_N": 5.616189495087348,
+      "calibration_abs95_N": 7.789940013632511,
+      "heldout_band_coverage": 0.631578947368421,
+      "cross_history_rows": null,
+      "wall_s": 0.0006761252880096436,
+      "coefficients": [
+        1533163.8729465478,
+        28.824630701084963
+      ]
+    },
+    {
+      "method": "spectrum_nnls",
+      "specimen": 612241,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 2.654815771589062,
+      "query_force_bias_N": -1.8050702865060884,
+      "calibration_abs95_N": 0.5708632237555054,
+      "heldout_band_coverage": 0.4368421052631579,
+      "cross_history_rows": 0,
+      "wall_s": 0.052977072075009346,
+      "code": null,
+      "coefficients_MPa": [
+        0.0,
+        132.04398648167574,
+        0.0,
+        1.4210854715202004e-14,
+        350.13025028200127,
+        3048.614929013971,
+        0.0
+      ],
+      "support_force_rmse_N": 0.46870569344119567,
+      "response_singular_values": []
+    },
+    {
+      "method": "embedding",
+      "specimen": 612241,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 20.384460377128782,
+      "query_force_bias_N": -14.697471961264268,
+      "calibration_abs95_N": 16.841251484613863,
+      "heldout_band_coverage": 0.5157894736842106,
+      "cross_history_rows": null,
+      "wall_s": 0.18139322847127914,
+      "code": [
+        0.15193519864452243,
+        -0.7261303413458859,
+        0.5091155209785676
+      ]
+    },
+    {
+      "method": "conditional_lowrank",
+      "specimen": 612241,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 20.323793997808355,
+      "query_force_bias_N": -14.639813914213214,
+      "calibration_abs95_N": 16.940523930311493,
+      "heldout_band_coverage": 0.5210526315789473,
+      "cross_history_rows": null,
+      "wall_s": 0.18187472969293594,
+      "code": [
+        0.6457153749908027,
+        0.4586536029760382,
+        0.36944060043793503
+      ]
+    },
+    {
+      "method": "world_response",
+      "specimen": 612241,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 20.427322594463053,
+      "query_force_bias_N": -14.7133230920619,
+      "calibration_abs95_N": 17.023719666152466,
+      "heldout_band_coverage": 0.5210526315789473,
+      "cross_history_rows": 0,
+      "wall_s": 0.12165024317800999,
+      "code": [
+        0.727124214202706,
+        0.31284188666658563,
+        0.4275055317445588
+      ],
+      "coefficients_MPa": [
+        648.3497308772957,
+        410.13593333031423,
+        810.337127851057,
+        333.7181867232149,
+        649.5880674642647,
+        249.31062230710867,
+        187.52047448281132
+      ],
+      "support_force_rmse_N": 13.537234691796852,
+      "response_singular_values": [
+        1.247655906100353,
+        0.04445347229330665,
+        0.00010532464887221426
+      ]
+    },
+    {
+      "method": "frozen_PANN",
+      "specimen": 612242,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 4.698943913254887,
+      "query_force_bias_N": -1.9972283101352248,
+      "calibration_abs95_N": 0.4469670364261489,
+      "heldout_band_coverage": 0.39473684210526316,
+      "cross_history_rows": null,
+      "wall_s": 0.06057804636657238
+    },
+    {
+      "method": "ordinary_KV",
+      "specimen": 612242,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 16.76892552356288,
+      "query_force_bias_N": 7.603243544526047,
+      "calibration_abs95_N": 14.38396298925521,
+      "heldout_band_coverage": 0.7263157894736842,
+      "cross_history_rows": null,
+      "wall_s": 0.0005490109324455261,
+      "coefficients": [
+        983640.3706597637,
+        547.7082851066939
+      ]
+    },
+    {
+      "method": "spectrum_nnls",
+      "specimen": 612242,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 3.1935296763278203,
+      "query_force_bias_N": -2.1613877429314394,
+      "calibration_abs95_N": 1.4658239721484216,
+      "heldout_band_coverage": 0.5105263157894737,
+      "cross_history_rows": 0,
+      "wall_s": 0.03725268505513668,
+      "code": null,
+      "coefficients_MPa": [
+        354.30445339266834,
+        45.62482277049594,
+        386.3208791288805,
+        264.5964351513675,
+        1872.264428523157,
+        0.0,
+        0.0
+      ],
+      "support_force_rmse_N": 0.2198482303819102,
+      "response_singular_values": []
+    },
+    {
+      "method": "embedding",
+      "specimen": 612242,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 5.174801407921297,
+      "query_force_bias_N": -3.2253951800716023,
+      "calibration_abs95_N": 2.8781992392362907,
+      "heldout_band_coverage": 0.5,
+      "cross_history_rows": null,
+      "wall_s": 0.16873529739677906,
+      "code": [
+        0.11358332667654478,
+        -0.5433239190867152,
+        0.3784312940984871
+      ]
+    },
+    {
+      "method": "conditional_lowrank",
+      "specimen": 612242,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 5.47869733959188,
+      "query_force_bias_N": -3.679490581424357,
+      "calibration_abs95_N": 3.4416134126384987,
+      "heldout_band_coverage": 0.5210526315789473,
+      "cross_history_rows": null,
+      "wall_s": 0.16998963803052902,
+      "code": [
+        0.42479009114988964,
+        0.29930287892764507,
+        0.24475286544584496
+      ]
+    },
+    {
+      "method": "world_response",
+      "specimen": 612242,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 5.018563091296786,
+      "query_force_bias_N": -3.3199084183943124,
+      "calibration_abs95_N": 3.0341997288795173,
+      "heldout_band_coverage": 0.5210526315789473,
+      "cross_history_rows": 0,
+      "wall_s": 0.09374942258000374,
+      "code": [
+        0.5184222365140019,
+        0.219849748989835,
+        0.30660749568660756
+      ],
+      "coefficients_MPa": [
+        588.2034297382346,
+        411.9238742878572,
+        783.6620536408491,
+        328.56860144631094,
+        616.5117139555337,
+        218.56222168591034,
+        183.22269563964767
+      ],
+      "support_force_rmse_N": 4.339063265216262,
+      "response_singular_values": [
+        2.212782676758818,
+        0.09243114688425509,
+        0.00019190650393145165
+      ]
+    },
+    {
+      "method": "frozen_PANN",
+      "specimen": 612243,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 9.875356148596168,
+      "query_force_bias_N": -7.144679777416868,
+      "calibration_abs95_N": 8.285578829380437,
+      "heldout_band_coverage": 0.5263157894736842,
+      "cross_history_rows": null,
+      "wall_s": 0.05903039500117302
+    },
+    {
+      "method": "ordinary_KV",
+      "specimen": 612243,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 13.53229308168268,
+      "query_force_bias_N": 7.553067866123,
+      "calibration_abs95_N": 11.082618088271762,
+      "heldout_band_coverage": 0.6842105263157895,
+      "cross_history_rows": null,
+      "wall_s": 0.0008084382861852646,
+      "coefficients": [
+        1154005.8563135013,
+        192.5156940229137
+      ]
+    },
+    {
+      "method": "spectrum_nnls",
+      "specimen": 612243,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 0.474781669685666,
+      "query_force_bias_N": -0.018724776652399956,
+      "calibration_abs95_N": 0.4023817355848727,
+      "heldout_band_coverage": 0.7263157894736842,
+      "cross_history_rows": 0,
+      "wall_s": 0.03874196857213974,
+      "code": null,
+      "coefficients_MPa": [
+        904.7578640292079,
+        0.0,
+        3.552713678800501e-15,
+        169.6426693014305,
+        1728.5636596683105,
+        0.0,
+        -1.1368683772161603e-13
+      ],
+      "support_force_rmse_N": 0.40363551246368357,
+      "response_singular_values": []
+    },
+    {
+      "method": "embedding",
+      "specimen": 612243,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 9.894938802336172,
+      "query_force_bias_N": -6.935253470995945,
+      "calibration_abs95_N": 8.795882441256007,
+      "heldout_band_coverage": 0.5578947368421052,
+      "cross_history_rows": null,
+      "wall_s": 0.1629094611853361,
+      "code": [
+        0.15060752656442059,
+        -0.6407919980599761,
+        0.44861705555554277
+      ]
+    },
+    {
+      "method": "conditional_lowrank",
+      "specimen": 612243,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 10.441299389653832,
+      "query_force_bias_N": -7.281308876729639,
+      "calibration_abs95_N": 9.342593523617118,
+      "heldout_band_coverage": 0.5631578947368421,
+      "cross_history_rows": null,
+      "wall_s": 0.16082753613591194,
+      "code": [
+        0.5225645709419727,
+        0.3756996366357107,
+        0.2962396464440943
+      ]
+    },
+    {
+      "method": "world_response",
+      "specimen": 612243,
+      "fit_frames": 30,
+      "calibration_frames": 15,
+      "query_frames": 95,
+      "measured_soft_foot_samples": 190,
+      "query_force_rmse_N": 9.997085431365772,
+      "query_force_bias_N": -6.930935962859532,
+      "calibration_abs95_N": 8.980675675255938,
+      "heldout_band_coverage": 0.5631578947368421,
+      "cross_history_rows": 0,
+      "wall_s": 0.09175070933997631,
+      "code": [
+        0.6317919184584165,
+        0.27912731242308864,
+        0.3677089781814603
+      ],
+      "coefficients_MPa": [
+        621.7716883358573,
+        410.03253314554405,
+        799.8968158297337,
+        330.78575581546465,
+        636.1002740234883,
+        234.9029499810463,
+        185.56470321330414
+      ],
+      "support_force_rmse_N": 7.916873019049181,
+      "response_singular_values": [
+        1.7961618220783648,
+        0.07117743617428095,
+        0.00016400014903677226
+      ]
+    }
+  ]
+}

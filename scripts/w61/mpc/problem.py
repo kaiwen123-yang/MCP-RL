@@ -105,7 +105,11 @@ def _world_euler_rate(rpy, omega):
 def rollout(p, z, mode, scenario):
     # z is sampled before tanh; prior and actual proposal densities use these
     # identical coordinates. Clipped actuator outputs never acquire Gaussian density.
-    k = p['stiffness'][scenario]
+    local = 'w62_mode_area' in p
+    k = p['w62_k'][mode,scenario] if local else p['stiffness'][scenario]
+    area = p['w62_mode_area'][mode] if local else p['area']
+    soft_geometry = p['w62_mode_soft'][mode] if local else p['soft']
+    initial_delta = p['w62_mode_initial'][mode] if local else p['initial_delta']
     d = 400.
     kleg = 24000.
     side = jnp.array([1., -1., 1., -1.])
@@ -114,8 +118,8 @@ def rollout(p, z, mode, scenario):
         x, delta, prev = carry
         on = p['contact'][mode, t]
         idx = p['landed'][mode, t].astype(jnp.int32)
-        areas = p['area'][jnp.arange(4), idx]
-        soft = p['soft'][jnp.arange(4), idx] & p['compliant'][scenario]
+        areas = area[jnp.arange(4), idx]
+        soft = soft_geometry[jnp.arange(4), idx] & p['compliant'][scenario]
         points = p['feet'][mode,t]
         a = end[0] + (end[1]-end[0])*(t/(H-1))
         f0 = p['mass'] * jnp.maximum(0., 9.81 + 45.*(p['height']-x[5])-8.*x[11]) / on.sum()
@@ -123,15 +127,15 @@ def rollout(p, z, mode, scenario):
         # Reference impedance uses a *common*, fixed material belief. This
         # command is causal state feedback, not a different open-loop decision
         # using the hidden scenario. Nominal inverse KV adds command feedforward.
-        mapped_soft = p['soft'][jnp.arange(4),idx]
+        mapped_soft = soft_geometry[jnp.arange(4),idx]
         # KV with a virgin reference state; the rollout itself retains history.
         compliance = jnp.sum(p['belief']*p['compliant']/(p['stiffness']+d/DT))
         command = desired*(1./kleg + mapped_soft*compliance)
-        free = delta/(1.+k*DT/d)
+        free = delta/(1.+(k[:,None] if local else k)*DT/d)
         # Per-sole monotone balance with one common displacement at all
         # intersecting cells. Active-set iteration solves the piecewise-linear
         # traction equation, never an average of independently inverted columns.
-        stiffness=k+d/DT
+        stiffness=(k[:,None] if local else k)+d/DT
         def balance(_, disp):
             active = (disp[:,None] > free) & (areas>0.)
             slopes = stiffness*areas*active
@@ -148,7 +152,10 @@ def rollout(p, z, mode, scenario):
         # itself. The final constrained load obeys the same constitutive equation.
         affine_lim = jnp.where(jt>0.,(p['bias']-p['lo'])/jnp.maximum(jt,1.e-12),
                                (p['hi']-p['bias'])/jnp.maximum(-jt,1.e-12))
-        fz = jnp.where(on,jnp.minimum(trial_z,affine_lim.min(1)),0.)
+        force_limit = affine_lim.min(1)
+        if local:
+            force_limit = jnp.minimum(force_limit, p['w62_mode_cap'][mode,t])
+        fz = jnp.where(on,jnp.minimum(trial_z,force_limit),0.)
         force = fz[:,None]*direction
         def inverse(_, current):
             active=(current[:,None]>=free-1.e-12) & (areas>0)
@@ -169,7 +176,7 @@ def rollout(p, z, mode, scenario):
                                  ((force-prev)*jnp.sqrt(1.e-4/H)).ravel()))
         tau=p['bias']-jt*fz[:,None]
         return (xnext,delta,force),(residual,xnext,force,tau,command,final_disp,delta.max(axis=1))
-    initial=(p['x'],p['initial_delta'],p['prev'])
+    initial=(p['x'],initial_delta,p['prev'])
     return jax.lax.scan(advance,initial,jnp.arange(H))[1]
 
 

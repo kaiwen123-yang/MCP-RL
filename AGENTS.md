@@ -1,4 +1,13 @@
-# 当前入口：W61 已复核，W62 六线成组研究已规划（2026-11-30）
+# 当前入口 · W62 在 D57 执行中
+
+继续本项目时，先看 [W62 实际运行索引](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json) 和 [上海每日工作记录](docs/S1_DAILY_WORKLOG.md)，再核 D57 的工作树、tmux、PID、物理时钟及共享池租约。保留在跑的 W61、W62 和独立归档任务。W62 各头、资格与评价使用各自的冻结身份，复用现有调度器续接已经就绪的后继。
+
+11 月 30 日审查提交 `e2da000d` 保存了 W62 的启动前预算。此后的共同控制器 C0 与消元对照均各自通过 A/B 原 E30、E60。E 五法的三个学习种子均完成首个正式配对更新，每头实际使用 256 条，合计 3,840 条。F 的 B 案短间隔开发结果保留在 v3，后继 v4 在同一世界格登记 A 案短间隔与 B 案恢复间隔。各版本真实物理、训练、未运行项及资格以索引的最新回执为准。
+
+共用动态物理池，双 collector 原子申请两槽，单物理评估占一槽。新后台保留原科学工作量和自然终止，墙钟截止为空。GitHub 原件由 D57 直传并核验；另行授权的 H 补档按逐项读回、源身份和后继依赖回执执行。进度统一写入既有每日文件。
+
+## 2026-11-30 审查与计划发布时的入口
+
 
 先读 [W61完整复核](docs/S1_W61_REVIEW_20261130.md)、[W62研究计划](docs/S1_W62_RESEARCH_PLAN.md)、[启动提示词](docs/S1_W62_START_PROMPT.md)、[机器合同](experiments/terrain_memory/s1-w62-research-contract.json)、[当前交接](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W61-review/handoff.json)和[每日记录](docs/S1_DAILY_WORKLOG.md)。本入口覆盖下方各历史“当前/待执行”；历史运行仍遵守各自冻结合同。
 

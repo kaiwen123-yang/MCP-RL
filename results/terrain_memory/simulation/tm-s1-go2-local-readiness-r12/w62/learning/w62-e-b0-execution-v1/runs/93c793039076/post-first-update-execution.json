@@ -1,0 +1,1331 @@
+{
+  "methods": [
+    "E-nominal",
+    "E-exec"
+  ],
+  "freeze_version": 1,
+  "used_before_rollout_per_head": 256,
+  "summary": {
+    "matched_physical_prefixes": 6,
+    "equal_sampled_first_modes": 6,
+    "changed_first_SI_action": 6,
+    "comparable_transfer_first_actions": 4,
+    "within_sole_first_transfer_at_100ms": 4,
+    "sole_first_transfer_100ms_WBC_force_delta_range_N": [
+      0.015779394656419754,
+      0.06693892180919647
+    ],
+    "sole_first_transfer_100ms_measured_force_delta_range_N": [
+      0.016948701813817024,
+      0.06662610918283463
+    ],
+    "sole_first_transfer_100ms_motor_position_delta_range_rad": [
+      0.00037594776949845254,
+      0.0011693460401147604
+    ],
+    "all_350ms_includes_later_decisions": true
+  },
+  "scope": "First existing on-policy rollout after the first matched update, all 3 registered random seeds x both original training cases. Compare the first issue after an identical physical prefix. Later controls are the actual rollouts; offsets after another new action include its effects. These are training conditions. Physical norms are Euclidean over the 12 channels; measured contact forces are taken before applying the command at that tick.",
+  "extra_training_used": 0,
+  "new_physics": 0,
+  "already_acquired_physical_steps": 2185500,
+  "already_closed_events_in_source_trajectories": 1536,
+  "pairs": {
+    "6201/A": {
+      "reference": {
+        "attempt": "w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000",
+        "physics_s": 35.81199999994322,
+        "native_steps": 179060,
+        "first_batch_update_sha256": "1be4235b8064a7017420e5c8aebfe35aedfcbe00d83a6246c3e33f6fc6bc7876",
+        "checkpoint_sha256": "e6fafa6d689707f17be2c1d934692bfbb770055cf3fb3eddb12820dda516cd87",
+        "actor_sha256": "c8fb18a041afbe1d3ecf91e4b1e83f4739483e31cebbf82b7c464e6eb1a72558",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-A/w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000/identity.json",
+            "sha256": "f1bbbdaa2d2e02e2919fa389f9ebd50dcf100c39785b9d9f9cfa3368e11fc125"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-A/w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000/result.json",
+            "sha256": "220101ec80ce2df80f3f9d0864c84bc9e313904b9883151395ebbac3046e33d6"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-A/w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000/events.jsonl",
+            "sha256": "3d049cc9e4b66081fcdc95fd31f89c02bdf4d6ac76ccd83102a05f56ad9b9652"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-A/w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000/exchange.npz",
+            "sha256": "c5f0dff07542c4233bdbfd4571bcdc1f763db531c85ccfd1d8457f8d2d19f9bb"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-A/w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000/trajectory.npz",
+            "sha256": "041b16ac7602c0a13ee02fd3ff7a689950cd568d89601ae65bd42aeeb26a5414"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-A/w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000/swing.json",
+            "sha256": "c66c8ee6fefd25998fe0ab176c24031498c0afc076e259cba37ab22634cc5921"
+          }
+        }
+      },
+      "comparison": {
+        "attempt": "w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000",
+        "physics_s": 35.81399999994321,
+        "native_steps": 179070,
+        "first_batch_update_sha256": "c1930bbaee5ac8cab6cc7e2e6bd012fd71896a7c13a0c47f087b70cb7cacd302",
+        "checkpoint_sha256": "3c22123b677c6232b62963041492bd3f3010636b14f10455344af38df51e9f29",
+        "actor_sha256": "dc4908fc78aabac024933d73dff9ffccf335152e4745651b0e46534cd0dce039",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-A/w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000/identity.json",
+            "sha256": "7e28583785762d6c3018314324d604200b1462758dcf3fab7eacf9ed6202e803"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-A/w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000/result.json",
+            "sha256": "dafb0382b12d06c4ce408e61a618f0d277584d84a2ddf00e959067366edabc98"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-A/w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000/events.jsonl",
+            "sha256": "f511152fdc8fe06a9480e4d36e4648156fdb30b73baba3c5cfae3c15d64048bb"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-A/w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000/exchange.npz",
+            "sha256": "24b8dff3f2f51644ea0329a664ca2498b7d9dfad492a5f57fdadb700863157f6"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-A/w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000/trajectory.npz",
+            "sha256": "2d6196ab6827b4a0439beecfea1f2e1f653727cb86bd7e89759a828fa83a3448"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-A/w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000/swing.json",
+            "sha256": "568dbb43110ae806b133fdb5ea14f1af3d7fbe22de26725dffe40bae0e2f7af5"
+          }
+        }
+      },
+      "equal_external_identity": true,
+      "byte_identical_observation": true,
+      "observation_sha256": "3de0441417513541c135351998548f072c9873d47c72cbbc96966d0ad2a09114",
+      "same_closed_event_start": true,
+      "same_exploration_rng_bytes": true,
+      "rng_state_sha256": "a52689269851786377506c7b2ea3f789d57ab7c9c5ac32fe1c2c085258f6529e",
+      "identical_preissue_control_trace": true,
+      "identical_preissue_exchange_trace": true,
+      "first_issue_s": 2.003999999999812,
+      "first_event_ids": [
+        "w62-e-b0-execution-v1-e-nominal-s6201-v001-A-ep000/00000",
+        "w62-e-b0-execution-v1-e-exec-s6201-v001-A-ep000/00000"
+      ],
+      "next_decision_s": [
+        2.069999999999805,
+        2.069999999999805
+      ],
+      "first_modes": [
+        1,
+        1
+      ],
+      "first_probabilities": [
+        [
+          0.6271598621698655,
+          0.19995601059637783,
+          0.17288411783091043
+        ],
+        [
+          0.6325690398433899,
+          0.19916878692660947,
+          0.16826215891284177
+        ]
+      ],
+      "first_issued_native_units": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.06444389596581458
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.06440273523330688
+        ]
+      ],
+      "issued_action_difference_exec_minus_nominal": [
+        0.0,
+        0.0,
+        0.0,
+        -4.116073250770569e-05
+      ],
+      "native_action_units": [
+        "m",
+        "m",
+        "m",
+        "s"
+      ],
+      "response_at_s": [
+        {
+          "requested_offset_s": 0.02,
+          "actual_control_time_s": 2.0239999294281006,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.0,
+            "constrained_allocation_N": 0.0,
+            "solved_WBC_force_N": 0.0,
+            "mapped_motor_position_rad": 0.0,
+            "measured_contact_force_N": 0.0
+          }
+        },
+        {
+          "requested_offset_s": 0.05,
+          "actual_control_time_s": 2.053999900817871,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.0,
+            "constrained_allocation_N": 0.0,
+            "solved_WBC_force_N": 0.0,
+            "mapped_motor_position_rad": 0.0,
+            "measured_contact_force_N": 0.0
+          }
+        },
+        {
+          "requested_offset_s": 0.1,
+          "actual_control_time_s": 2.1040000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.1384216547012329,
+            "constrained_allocation_N": 0.4608938694000244,
+            "solved_WBC_force_N": 0.46042636036872864,
+            "mapped_motor_position_rad": 0.0015001492574810982,
+            "measured_contact_force_N": 0.3941640853881836
+          }
+        },
+        {
+          "requested_offset_s": 0.2,
+          "actual_control_time_s": 2.2039999961853027,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.004217191599309444,
+            "constrained_allocation_N": 0.003833121620118618,
+            "solved_WBC_force_N": 0.02013435587286949,
+            "mapped_motor_position_rad": 0.000847995572257787,
+            "measured_contact_force_N": 0.01838846318423748
+          }
+        },
+        {
+          "requested_offset_s": 0.35,
+          "actual_control_time_s": 2.3540000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.04336047172546387,
+            "constrained_allocation_N": 0.05919621139764786,
+            "solved_WBC_force_N": 0.058638595044612885,
+            "mapped_motor_position_rad": 0.0006101264734752476,
+            "measured_contact_force_N": 0.3789135813713074
+          }
+        }
+      ],
+      "earliest_executed_difference": {
+        "planned_force_N": {
+          "elapsed_s": 0.07599992370624253,
+          "norm": 0.00017729148385114968
+        },
+        "constrained_allocation_N": {
+          "elapsed_s": 0.07599992370624253,
+          "norm": 0.00017272154218517244
+        },
+        "solved_WBC_force_N": {
+          "elapsed_s": 0.07599992370624253,
+          "norm": 0.00015740955132059753
+        },
+        "mapped_motor_position_rad": {
+          "elapsed_s": 0.07599992370624253,
+          "norm": 5.529640816348547e-07
+        },
+        "measured_contact_force_N": {
+          "elapsed_s": 0.07800001716632554,
+          "norm": 0.00010640050459187478
+        }
+      },
+      "comparable_first_policy_issue": true
+    },
+    "6201/B": {
+      "reference": {
+        "attempt": "w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000",
+        "physics_s": 37.48599999993932,
+        "native_steps": 187430,
+        "first_batch_update_sha256": "1be4235b8064a7017420e5c8aebfe35aedfcbe00d83a6246c3e33f6fc6bc7876",
+        "checkpoint_sha256": "e6fafa6d689707f17be2c1d934692bfbb770055cf3fb3eddb12820dda516cd87",
+        "actor_sha256": "c8fb18a041afbe1d3ecf91e4b1e83f4739483e31cebbf82b7c464e6eb1a72558",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-B/w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000/identity.json",
+            "sha256": "7dc41697164c40530e719debfa4c6244ce0b383c8dbb9e4f3e60e68b0501fa2e"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-B/w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000/result.json",
+            "sha256": "ad96f360d88ac221c20f804a6c26133a9541d2c86bb8a973b3e016adcc605077"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-B/w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000/events.jsonl",
+            "sha256": "2d9dd4e5b376dbe4f0b30b4cf7e8f58cbf79d584f5a2a74486889e025e77dc6c"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-B/w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000/exchange.npz",
+            "sha256": "75f909c51eaee2729295bc13a84f30f25ffef6dda910393c394e161e2c047b4f"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-B/w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000/trajectory.npz",
+            "sha256": "0c872bd37348ef5a9e1ba1fac46877dd42a79a443721d087c0a9864edf863d2f"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-001-B/w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000/swing.json",
+            "sha256": "29b8b65dac03e9f92548b8f3ae21e339cfcbe8b35743654fd1a77f60681c136c"
+          }
+        }
+      },
+      "comparison": {
+        "attempt": "w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000",
+        "physics_s": 37.38999999993954,
+        "native_steps": 186950,
+        "first_batch_update_sha256": "c1930bbaee5ac8cab6cc7e2e6bd012fd71896a7c13a0c47f087b70cb7cacd302",
+        "checkpoint_sha256": "3c22123b677c6232b62963041492bd3f3010636b14f10455344af38df51e9f29",
+        "actor_sha256": "dc4908fc78aabac024933d73dff9ffccf335152e4745651b0e46534cd0dce039",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-B/w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000/identity.json",
+            "sha256": "6d7628b1ed3623a1968fcae72a8a644b41c796e80218ed4b4facc2911ce300c8"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-B/w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000/result.json",
+            "sha256": "9c0861755ff527d1193be404f0a9cf75cd44f15f81e69e5220f5d9284d1d87e6"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-B/w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000/events.jsonl",
+            "sha256": "5c6dcbe6587925d7812b8163ce74a0b449eee37b3be7f71aeb08c473e766e8c7"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-B/w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000/exchange.npz",
+            "sha256": "d1177e71158adb786fe44e83f5cf2b7cc149ec4336e7e2f324e70e5866076f18"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-B/w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000/trajectory.npz",
+            "sha256": "19ca45ba89ffd17a978f133693c3da780ff0ac3b7b2db9daa7b2b18cca921c23"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6201/train-001-B/w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000/swing.json",
+            "sha256": "3fdd489fd7d2410a533d27394b5c0ed73332bcf9ce5190c6a8d9bd1906ff7a60"
+          }
+        }
+      },
+      "equal_external_identity": true,
+      "byte_identical_observation": true,
+      "observation_sha256": "b617d3796ea3ebaffe82152b5ac551447bc203972b85a76e9c1f441e0b3f5dd2",
+      "same_closed_event_start": true,
+      "same_exploration_rng_bytes": true,
+      "rng_state_sha256": "780459d5f024afb70769b76be6ed44802ebd28b96f9486f7df2d400a1c7ef582",
+      "identical_preissue_control_trace": true,
+      "identical_preissue_exchange_trace": true,
+      "first_issue_s": 2.003999999999812,
+      "first_event_ids": [
+        "w62-e-b0-execution-v1-e-nominal-s6201-v001-B-ep000/00000",
+        "w62-e-b0-execution-v1-e-exec-s6201-v001-B-ep000/00000"
+      ],
+      "next_decision_s": [
+        2.3019999999997793,
+        2.3019999999997793
+      ],
+      "first_modes": [
+        0,
+        0
+      ],
+      "first_probabilities": [
+        [
+          0.6271598621698655,
+          0.1999560344329932,
+          0.17288413844030454
+        ],
+        [
+          0.6325690398433899,
+          0.19916878692660947,
+          0.16826215891284177
+        ]
+      ],
+      "first_issued_native_units": [
+        [
+          0.003672729253768921,
+          0.005790109634399414,
+          -6.058996915817261e-05,
+          0.0711627919971943
+        ],
+        [
+          0.003960255861282349,
+          0.005783360749483108,
+          -3.345992788672447e-05,
+          0.07103206738829614
+        ]
+      ],
+      "issued_action_difference_exec_minus_nominal": [
+        0.00028752660751342777,
+        -6.748884916306028e-06,
+        2.713004127144814e-05,
+        -0.00013072460889816673
+      ],
+      "native_action_units": [
+        "m",
+        "m",
+        "m",
+        "s"
+      ],
+      "response_at_s": [
+        {
+          "requested_offset_s": 0.02,
+          "actual_control_time_s": 2.0239999294281006,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.00038333042175509036,
+            "constrained_allocation_N": 0.00039311358705163,
+            "solved_WBC_force_N": 0.0003625364333856851,
+            "mapped_motor_position_rad": 1.3483801239999593e-06,
+            "measured_contact_force_N": 0.00019052610150538385
+          }
+        },
+        {
+          "requested_offset_s": 0.05,
+          "actual_control_time_s": 2.053999900817871,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.2659757137298584,
+            "constrained_allocation_N": 0.20443078875541687,
+            "solved_WBC_force_N": 0.204144686460495,
+            "mapped_motor_position_rad": 0.0006545959040522575,
+            "measured_contact_force_N": 0.2800658643245697
+          }
+        },
+        {
+          "requested_offset_s": 0.1,
+          "actual_control_time_s": 2.1040000915527344,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.029570365324616432,
+            "constrained_allocation_N": 0.03146812319755554,
+            "solved_WBC_force_N": 0.0279682744294405,
+            "mapped_motor_position_rad": 0.0007595983915962279,
+            "measured_contact_force_N": 0.02486558072268963
+          }
+        },
+        {
+          "requested_offset_s": 0.2,
+          "actual_control_time_s": 2.2039999961853027,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.016411729156970978,
+            "constrained_allocation_N": 0.01918213628232479,
+            "solved_WBC_force_N": 0.03975269943475723,
+            "mapped_motor_position_rad": 0.002257554093375802,
+            "measured_contact_force_N": 0.040130000561475754
+          }
+        },
+        {
+          "requested_offset_s": 0.35,
+          "actual_control_time_s": 2.3540000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.27735674381256104,
+            "constrained_allocation_N": 0.18680711090564728,
+            "solved_WBC_force_N": 0.18123848736286163,
+            "mapped_motor_position_rad": 0.0013019157340750098,
+            "measured_contact_force_N": 0.2015741616487503
+          }
+        }
+      ],
+      "earliest_executed_difference": {
+        "planned_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.00038333042175509036
+        },
+        "constrained_allocation_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.00037662385147996247
+        },
+        "solved_WBC_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.0003419535933062434
+        },
+        "mapped_motor_position_rad": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 1.1349731039445032e-06
+        },
+        "measured_contact_force_N": {
+          "elapsed_s": 0.018000074386784526,
+          "norm": 0.00019032835552934557
+        }
+      },
+      "comparable_first_policy_issue": true
+    },
+    "6202/A": {
+      "reference": {
+        "attempt": "w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000",
+        "physics_s": 35.83799999994316,
+        "native_steps": 179190,
+        "first_batch_update_sha256": "362f4f58702adb9d6cd3ec9feff4b51a6ef1f79da73a6d4673ac16af0936d9fb",
+        "checkpoint_sha256": "2193d84cc0e1d26cea4ab4952cddad852ddda0ef5c3ec2a1275563e4ed12bad6",
+        "actor_sha256": "03792f29ce5bae5a5c308e29463e90b6879749095d8ddf2b5a04750da1f88e77",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-A/w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000/identity.json",
+            "sha256": "b8b195ecd493d66f3af27123fbe8f5a7c8fcaba10fdbec879a91fd8e8c36d4db"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-A/w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000/result.json",
+            "sha256": "509bec9eadd683cfea05b8078cc9e067fd20313006e30059addc94a6a35aca14"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-A/w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000/events.jsonl",
+            "sha256": "0f3c96be6f6440b43162cb5e4106d5f70d2c10d9c6744292d031cb6cdddb56fa"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-A/w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000/exchange.npz",
+            "sha256": "33dabced0fe2ad085cc528b4414404ba612c689ef51c44c199690cdcf6e34b82"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-A/w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000/trajectory.npz",
+            "sha256": "8c5a28365fa255e6239e79f1f914897ed782180a4e366558ce16dbd577fcfdf7"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-A/w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000/swing.json",
+            "sha256": "e88e1003d558d8d46e826697b46fcff840836ed41a20de5afb4e8a8c8daf22ce"
+          }
+        }
+      },
+      "comparison": {
+        "attempt": "w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000",
+        "physics_s": 35.9899999999428,
+        "native_steps": 179950,
+        "first_batch_update_sha256": "b4454162172b2360ac2a2feb45758113b50a3771ae63c5768bec220f4a72c17a",
+        "checkpoint_sha256": "5f8d5cfe738d4b821b9b57f0990d1bc75e2b27d03d461c272eb937b947243230",
+        "actor_sha256": "59a4dc6c716b52803552f4d4187ff2d35b1b8c65a9c73a9fdcc997af0232d1be",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-A/w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000/identity.json",
+            "sha256": "faca935c1ab41ba0af59319c5ddf732f5e6a524739b4f69bf3ee6e508e45796a"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-A/w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000/result.json",
+            "sha256": "905589b4c13c92a52c937dc3398056e0d643fa9b37de26a02eec23e121eac4a6"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-A/w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000/events.jsonl",
+            "sha256": "0c40537f19cd24a703110d3e94ce9cc616000d868164305f64a64b99353ec2c4"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-A/w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000/exchange.npz",
+            "sha256": "f0b7c66d9844b2ad6bd6f21ea73a7ca709380b673a8d26dd2d7c1673acf1660c"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-A/w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000/trajectory.npz",
+            "sha256": "6a21aeee07d43fc176e42d6ca9c676b1e5f13feef333074332202650aeab1cf0"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-A/w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000/swing.json",
+            "sha256": "198642fe3f792234c346cab26b5ad41f875be4d299c09551716a67e6e4baf159"
+          }
+        }
+      },
+      "equal_external_identity": true,
+      "byte_identical_observation": true,
+      "observation_sha256": "3de0441417513541c135351998548f072c9873d47c72cbbc96966d0ad2a09114",
+      "same_closed_event_start": true,
+      "same_exploration_rng_bytes": true,
+      "rng_state_sha256": "a454edb15cc4c4b2034c62add8fde6f4a38190d0d1986bd1510405d06f7b4755",
+      "identical_preissue_control_trace": true,
+      "identical_preissue_exchange_trace": true,
+      "first_issue_s": 2.003999999999812,
+      "first_event_ids": [
+        "w62-e-b0-execution-v1-e-nominal-s6202-v001-A-ep000/00000",
+        "w62-e-b0-execution-v1-e-exec-s6202-v001-A-ep000/00000"
+      ],
+      "next_decision_s": [
+        2.2899999999997807,
+        2.2899999999997807
+      ],
+      "first_modes": [
+        0,
+        0
+      ],
+      "first_probabilities": [
+        [
+          0.6338201648356654,
+          0.2056135526088308,
+          0.16056632903960438
+        ],
+        [
+          0.6361136892167102,
+          0.20285197767552826,
+          0.16103435644017175
+        ]
+      ],
+      "first_issued_native_units": [
+        [
+          -0.008655767381191254,
+          -0.0034511522948741913,
+          0.0007155370712280273,
+          0.06418613731861116
+        ],
+        [
+          -0.008749383211135863,
+          -0.003437916487455368,
+          0.0007260223031044006,
+          0.06424345254898071
+        ]
+      ],
+      "issued_action_difference_exec_minus_nominal": [
+        -9.361582994460958e-05,
+        1.3235807418823537e-05,
+        1.0485231876373319e-05,
+        5.731523036955899e-05
+      ],
+      "native_action_units": [
+        "m",
+        "m",
+        "m",
+        "s"
+      ],
+      "response_at_s": [
+        {
+          "requested_offset_s": 0.02,
+          "actual_control_time_s": 2.0239999294281006,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.00014318151806946844,
+            "constrained_allocation_N": 0.055822208523750305,
+            "solved_WBC_force_N": 0.05576878786087036,
+            "mapped_motor_position_rad": 0.00017671598470769823,
+            "measured_contact_force_N": 0.02566567435860634
+          }
+        },
+        {
+          "requested_offset_s": 0.05,
+          "actual_control_time_s": 2.053999900817871,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.1456853747367859,
+            "constrained_allocation_N": 0.005829524714499712,
+            "solved_WBC_force_N": 0.00470395153388381,
+            "mapped_motor_position_rad": 2.3829326892155223e-05,
+            "measured_contact_force_N": 0.005705707240849733
+          }
+        },
+        {
+          "requested_offset_s": 0.1,
+          "actual_control_time_s": 2.1040000915527344,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.00508163683116436,
+            "constrained_allocation_N": 0.006193350534886122,
+            "solved_WBC_force_N": 0.015779394656419754,
+            "mapped_motor_position_rad": 0.00039840323734097183,
+            "measured_contact_force_N": 0.016948701813817024
+          }
+        },
+        {
+          "requested_offset_s": 0.2,
+          "actual_control_time_s": 2.2039999961853027,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.0036654071882367134,
+            "constrained_allocation_N": 0.004346470348536968,
+            "solved_WBC_force_N": 0.007959838956594467,
+            "mapped_motor_position_rad": 0.0006374455988407135,
+            "measured_contact_force_N": 0.008631851524114609
+          }
+        },
+        {
+          "requested_offset_s": 0.35,
+          "actual_control_time_s": 2.3540000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.0280329380184412,
+            "constrained_allocation_N": 0.025449516251683235,
+            "solved_WBC_force_N": 0.024919217452406883,
+            "mapped_motor_position_rad": 0.00029535667272284627,
+            "measured_contact_force_N": 0.020867876708507538
+          }
+        }
+      ],
+      "earliest_executed_difference": {
+        "planned_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.00014318151806946844
+        },
+        "constrained_allocation_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.006309245713055134
+        },
+        "solved_WBC_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.00630347803235054
+        },
+        "mapped_motor_position_rad": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 2.0055260392837226e-05
+        },
+        "measured_contact_force_N": {
+          "elapsed_s": 0.018000074386784526,
+          "norm": 0.006118177901953459
+        }
+      },
+      "comparable_first_policy_issue": true
+    },
+    "6202/B": {
+      "reference": {
+        "attempt": "w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000",
+        "physics_s": 36.391999999941866,
+        "native_steps": 181960,
+        "first_batch_update_sha256": "362f4f58702adb9d6cd3ec9feff4b51a6ef1f79da73a6d4673ac16af0936d9fb",
+        "checkpoint_sha256": "2193d84cc0e1d26cea4ab4952cddad852ddda0ef5c3ec2a1275563e4ed12bad6",
+        "actor_sha256": "03792f29ce5bae5a5c308e29463e90b6879749095d8ddf2b5a04750da1f88e77",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-B/w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000/identity.json",
+            "sha256": "c874b1e612fb68feb8e9ec430541c7d3db669210fd1da697259c30d744635ad8"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-B/w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000/result.json",
+            "sha256": "974c62806411e81343ba8fd432b8f1446514097e096a390a1a2320f00640a861"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-B/w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000/events.jsonl",
+            "sha256": "812a7a308eda6a33922622583241b14482009bd91b9d1705b52bc0e6e23ccd14"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-B/w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000/exchange.npz",
+            "sha256": "9d8c767ad8a04f8d161416d25f76ad01505737f0cbd31f8c45ff643a811562bd"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-B/w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000/trajectory.npz",
+            "sha256": "6e4336bba56c9cffe541fedc338f45566ce45255c75ce6c07b62d6692f6c9e68"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6202/train-001-B/w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000/swing.json",
+            "sha256": "5f826650cb449682cc7ed09ccb17c2c83ad8bf42ee1ec4fab311595a5677cec8"
+          }
+        }
+      },
+      "comparison": {
+        "attempt": "w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000",
+        "physics_s": 36.77999999994096,
+        "native_steps": 183900,
+        "first_batch_update_sha256": "b4454162172b2360ac2a2feb45758113b50a3771ae63c5768bec220f4a72c17a",
+        "checkpoint_sha256": "5f8d5cfe738d4b821b9b57f0990d1bc75e2b27d03d461c272eb937b947243230",
+        "actor_sha256": "59a4dc6c716b52803552f4d4187ff2d35b1b8c65a9c73a9fdcc997af0232d1be",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-B/w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000/identity.json",
+            "sha256": "87f7f598ac292b08d1d4224e704ad3a30af3adba95c7852b555de31ee95d6bcb"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-B/w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000/result.json",
+            "sha256": "0a249ca7bc00d11d0050ecf429a6a7baa2ff0aaaed29fc82bc0e5dc8afd8fa9e"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-B/w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000/events.jsonl",
+            "sha256": "fc7b3c3bd43cd758cc9ddcf988e4c616c8066be02dd7d99f16d2c2388b7b3bfe"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-B/w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000/exchange.npz",
+            "sha256": "0823f4837de85d32ebde4be24cb14745b93423af65faa7b66aeaff2d252079a7"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-B/w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000/trajectory.npz",
+            "sha256": "17bf5db9ce496eb55821065378ef95d7b451b26c7627ee319d66b4d2b075ca77"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6202/train-001-B/w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000/swing.json",
+            "sha256": "44b7bf9d7240e857fe40589b1ac8316b209d50edbb4e2216221c292b1e9ecbe9"
+          }
+        }
+      },
+      "equal_external_identity": true,
+      "byte_identical_observation": true,
+      "observation_sha256": "b617d3796ea3ebaffe82152b5ac551447bc203972b85a76e9c1f441e0b3f5dd2",
+      "same_closed_event_start": true,
+      "same_exploration_rng_bytes": true,
+      "rng_state_sha256": "64fcf6593ce3236763a412f977041f9ec6f1fd4705b32db087fea9212b2ccde0",
+      "identical_preissue_control_trace": true,
+      "identical_preissue_exchange_trace": true,
+      "first_issue_s": 2.003999999999812,
+      "first_event_ids": [
+        "w62-e-b0-execution-v1-e-nominal-s6202-v001-B-ep000/00000",
+        "w62-e-b0-execution-v1-e-exec-s6202-v001-B-ep000/00000"
+      ],
+      "next_decision_s": [
+        2.29399999999978,
+        2.29399999999978
+      ],
+      "first_modes": [
+        2,
+        2
+      ],
+      "first_probabilities": [
+        [
+          0.6338201648356654,
+          0.2056135526088308,
+          0.16056632903960438
+        ],
+        [
+          0.6361136892167102,
+          0.20285197767552826,
+          0.16103435644017175
+        ]
+      ],
+      "first_issued_native_units": [
+        [
+          0.0025852568447589873,
+          6.590563338249921e-05,
+          -0.0014046850204467774,
+          0.06887536466121674
+        ],
+        [
+          0.002702695921063423,
+          3.3870771294459696e-05,
+          -0.0014076604843139648,
+          0.06888620838522912
+        ]
+      ],
+      "issued_action_difference_exec_minus_nominal": [
+        0.00011743907630443586,
+        -3.203486208803952e-05,
+        -2.975463867187396e-06,
+        1.0843724012374323e-05
+      ],
+      "native_action_units": [
+        "m",
+        "m",
+        "m",
+        "s"
+      ],
+      "response_at_s": [
+        {
+          "requested_offset_s": 0.02,
+          "actual_control_time_s": 2.0239999294281006,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.00014190981164574623,
+            "constrained_allocation_N": 0.0004964511608704925,
+            "solved_WBC_force_N": 0.0004925421089865267,
+            "mapped_motor_position_rad": 1.666362777541508e-06,
+            "measured_contact_force_N": 6.880542787257582e-05
+          }
+        },
+        {
+          "requested_offset_s": 0.05,
+          "actual_control_time_s": 2.053999900817871,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.02562617138028145,
+            "constrained_allocation_N": 0.01089022122323513,
+            "solved_WBC_force_N": 0.010861791670322418,
+            "mapped_motor_position_rad": 3.4919979952974245e-05,
+            "measured_contact_force_N": 0.01617206074297428
+          }
+        },
+        {
+          "requested_offset_s": 0.1,
+          "actual_control_time_s": 2.1040000915527344,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.0013987530255690217,
+            "constrained_allocation_N": 0.0019423621706664562,
+            "solved_WBC_force_N": 0.01650255173444748,
+            "mapped_motor_position_rad": 0.00037594776949845254,
+            "measured_contact_force_N": 0.017585474997758865
+          }
+        },
+        {
+          "requested_offset_s": 0.2,
+          "actual_control_time_s": 2.2039999961853027,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.0030865520238876343,
+            "constrained_allocation_N": 0.0030940831638872623,
+            "solved_WBC_force_N": 0.0124497776851058,
+            "mapped_motor_position_rad": 0.0008541028946638107,
+            "measured_contact_force_N": 0.015017412602901459
+          }
+        },
+        {
+          "requested_offset_s": 0.35,
+          "actual_control_time_s": 2.3540000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.13736531138420105,
+            "constrained_allocation_N": 0.08898063004016876,
+            "solved_WBC_force_N": 0.08755038678646088,
+            "mapped_motor_position_rad": 0.00040528722456656396,
+            "measured_contact_force_N": 0.16561347246170044
+          }
+        }
+      ],
+      "earliest_executed_difference": {
+        "planned_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.00014190981164574623
+        },
+        "constrained_allocation_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.00013717979891225696
+        },
+        "solved_WBC_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.0001239834091393277
+        },
+        "mapped_motor_position_rad": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 4.5626822497979447e-07
+        },
+        "measured_contact_force_N": {
+          "elapsed_s": 0.018000074386784526,
+          "norm": 6.47675187792629e-05
+        }
+      },
+      "comparable_first_policy_issue": true
+    },
+    "6203/A": {
+      "reference": {
+        "attempt": "w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000",
+        "physics_s": 35.87599999994307,
+        "native_steps": 179380,
+        "first_batch_update_sha256": "08d0104bf2c17eab237237243bbd426e2d110b0545cd3cce26209c2a1f2c444f",
+        "checkpoint_sha256": "fc6f9a34a8ca501c175dd1db81a903e8f9d5763f2145a776f57399493d0e90cb",
+        "actor_sha256": "eac8006c679f591ec4d93c4f03a3bc9cfe2976f62223f04154a5c4a2b82c2824",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-A/w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000/identity.json",
+            "sha256": "b1f47c4cf06e7ba778c5a4e5a21b3f83addfb8901796c526342b1a3eef060bd2"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-A/w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000/result.json",
+            "sha256": "f695bf6f2c9cf63bf27bba2ad05a2b07d49d3145cae6541ad2e3488118b6a278"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-A/w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000/events.jsonl",
+            "sha256": "c477246f72729c5ed0d5d2d75a0636ea4f2cb04a8e17ee5410c58a5c68fbd042"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-A/w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000/exchange.npz",
+            "sha256": "3c95e6cf1f3d9a413e1833c712f22a63ef4da1160cd8c9bb42b7b82dad5799ca"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-A/w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000/trajectory.npz",
+            "sha256": "d92e12b7b2ea5e758d91bec4cd59670abd8b54753b4a067bb8809edada82f1ad"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-A/w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000/swing.json",
+            "sha256": "5b13b5731a75cc1e8642137c87cd29f4a48b7ebc58ad60344ec26a1591203d6e"
+          }
+        }
+      },
+      "comparison": {
+        "attempt": "w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000",
+        "physics_s": 35.799999999943246,
+        "native_steps": 179000,
+        "first_batch_update_sha256": "045636aef3712de2f74ecabc1f927b1a10aca44d719f57306fd0a6db7fe42283",
+        "checkpoint_sha256": "443568f637364722f94ddc9dd93c5f3d9b8d3ff77a713f4c42b36e1756eb821d",
+        "actor_sha256": "2f4bdfdfb136ac98402eaf2c28492a4e069abc7dc697593fc22f1214937974da",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-A/w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000/identity.json",
+            "sha256": "abd8bb97283963712a83ad785693255402881b0bd5a8e639716c80f9bbe16916"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-A/w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000/result.json",
+            "sha256": "2162d30e13c27cac8c3712f93d61f767bd0234cb06fcb9ebf8fdbbc933dc0d5e"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-A/w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000/events.jsonl",
+            "sha256": "7071b6d46a873ce8304587d15353fbb00cb6524ccd6436fa150010bc382c62e9"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-A/w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000/exchange.npz",
+            "sha256": "2ddca05b6a136a351f633f102e6c4465350421ffbe2da231d063d18f33a2da4f"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-A/w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000/trajectory.npz",
+            "sha256": "9aba7633f9dfc8679cb83ab4e0265e048ad9cf366b254b5a72529fdfeef8da1f"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-A/w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000/swing.json",
+            "sha256": "9931a7322248e0677eae06f37bad0c52621122e19cf73118f85f7ee163f831a0"
+          }
+        }
+      },
+      "equal_external_identity": true,
+      "byte_identical_observation": true,
+      "observation_sha256": "3de0441417513541c135351998548f072c9873d47c72cbbc96966d0ad2a09114",
+      "same_closed_event_start": true,
+      "same_exploration_rng_bytes": true,
+      "rng_state_sha256": "320c52120f7f49dcff42cc1ed5365ba5038eee362ceb4248c735e794e435ca57",
+      "identical_preissue_control_trace": true,
+      "identical_preissue_exchange_trace": true,
+      "first_issue_s": 2.003999999999812,
+      "first_event_ids": [
+        "w62-e-b0-execution-v1-e-nominal-s6203-v001-A-ep000/00000",
+        "w62-e-b0-execution-v1-e-exec-s6203-v001-A-ep000/00000"
+      ],
+      "next_decision_s": [
+        2.079999999999804,
+        2.0819999999998036
+      ],
+      "first_modes": [
+        1,
+        1
+      ],
+      "first_probabilities": [
+        [
+          0.6394068461904238,
+          0.1972778764013337,
+          0.16331523442556253
+        ],
+        [
+          0.6388369885853945,
+          0.1977288896279537,
+          0.16343413405745275
+        ]
+      ],
+      "first_issued_native_units": [
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.07589608812704682
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.07602487793192267
+        ]
+      ],
+      "issued_action_difference_exec_minus_nominal": [
+        0.0,
+        0.0,
+        0.0,
+        0.00012878980487585068
+      ],
+      "native_action_units": [
+        "m",
+        "m",
+        "m",
+        "s"
+      ],
+      "response_at_s": [
+        {
+          "requested_offset_s": 0.02,
+          "actual_control_time_s": 2.0239999294281006,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 7.076973247421847e-07,
+            "constrained_allocation_N": 7.066903435770655e-07,
+            "solved_WBC_force_N": 6.017338591846055e-07,
+            "mapped_motor_position_rad": 3.725290298461914e-09,
+            "measured_contact_force_N": 3.827336513495538e-06
+          }
+        },
+        {
+          "requested_offset_s": 0.05,
+          "actual_control_time_s": 2.053999900817871,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 1.1920928955078125e-07,
+            "constrained_allocation_N": 1.8611544305713323e-07,
+            "solved_WBC_force_N": 1.3328003944934608e-07,
+            "mapped_motor_position_rad": 0.0,
+            "measured_contact_force_N": 2.2549548361894267e-07
+          }
+        },
+        {
+          "requested_offset_s": 0.1,
+          "actual_control_time_s": 2.1040000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.14054615795612335,
+            "constrained_allocation_N": 0.16596141457557678,
+            "solved_WBC_force_N": 0.15869194269180298,
+            "mapped_motor_position_rad": 0.0021910741925239563,
+            "measured_contact_force_N": 0.40981611609458923
+          }
+        },
+        {
+          "requested_offset_s": 0.2,
+          "actual_control_time_s": 2.2039999961853027,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.35566478967666626,
+            "constrained_allocation_N": 0.25316089391708374,
+            "solved_WBC_force_N": 2.388951539993286,
+            "mapped_motor_position_rad": 0.016093995422124863,
+            "measured_contact_force_N": 2.3939027786254883
+          }
+        },
+        {
+          "requested_offset_s": 0.35,
+          "actual_control_time_s": 2.3540000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 1.2909164428710938,
+            "constrained_allocation_N": 1.3419291973114014,
+            "solved_WBC_force_N": 4.476080894470215,
+            "mapped_motor_position_rad": 0.014924142509698868,
+            "measured_contact_force_N": 3.534327983856201
+          }
+        }
+      ],
+      "earliest_executed_difference": {
+        "planned_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 7.076973247421847e-07
+        },
+        "constrained_allocation_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 6.965819920878857e-07
+        },
+        "solved_WBC_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 5.786174597233185e-07
+        },
+        "mapped_motor_position_rad": {
+          "elapsed_s": 0.018000074386784526,
+          "norm": 5.972094641037984e-08
+        },
+        "measured_contact_force_N": {
+          "elapsed_s": 0.018000074386784526,
+          "norm": 3.0982681664681877e-07
+        }
+      },
+      "comparable_first_policy_issue": true
+    },
+    "6203/B": {
+      "reference": {
+        "attempt": "w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000",
+        "physics_s": 37.121999999940165,
+        "native_steps": 185610,
+        "first_batch_update_sha256": "08d0104bf2c17eab237237243bbd426e2d110b0545cd3cce26209c2a1f2c444f",
+        "checkpoint_sha256": "fc6f9a34a8ca501c175dd1db81a903e8f9d5763f2145a776f57399493d0e90cb",
+        "actor_sha256": "eac8006c679f591ec4d93c4f03a3bc9cfe2976f62223f04154a5c4a2b82c2824",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-B/w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000/identity.json",
+            "sha256": "6741ece80a803dc01a13d5f9e96391be23c91f4da5a2f4a55b0d21bb8d788ece"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-B/w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000/result.json",
+            "sha256": "186a9d8ec836ee1b43fa86fc0e89a1eea7761c3a767fdb7ce31ee730a3772ce0"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-B/w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000/events.jsonl",
+            "sha256": "e30dd3178fdb2a0e82082a1f8101541aacedb1033c3720c56e5ba38e4d5b1695"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-B/w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000/exchange.npz",
+            "sha256": "4014d69ab828829b13edf9968bd54589dac56fd47975f92971cbc1b3a701713c"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-B/w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000/trajectory.npz",
+            "sha256": "b85cfc87d9997f5173cd4e3853fbce660b2fd6411ff2a6b924d667ef078a6fbd"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/train-001-B/w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000/swing.json",
+            "sha256": "58584911473096f11f24ac4e3ae796944aef76bbaa8eae439db865515bd75b70"
+          }
+        }
+      },
+      "comparison": {
+        "attempt": "w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000",
+        "physics_s": 36.799999999940916,
+        "native_steps": 184000,
+        "first_batch_update_sha256": "045636aef3712de2f74ecabc1f927b1a10aca44d719f57306fd0a6db7fe42283",
+        "checkpoint_sha256": "443568f637364722f94ddc9dd93c5f3d9b8d3ff77a713f4c42b36e1756eb821d",
+        "actor_sha256": "2f4bdfdfb136ac98402eaf2c28492a4e069abc7dc697593fc22f1214937974da",
+        "episode_end": "budget_truncation",
+        "paths": {
+          "identity.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-B/w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000/identity.json",
+            "sha256": "bff9574d811710e15632f6221bbfafa4984497f932a498032bb5aa855add24d7"
+          },
+          "result.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-B/w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000/result.json",
+            "sha256": "b0998e3e185cc7bdb599da3c75ac11f7a1e8d08f3f15f0cde0ea8ec64959039a"
+          },
+          "events.jsonl": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-B/w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000/events.jsonl",
+            "sha256": "099707cd587f30fe9c49b6475f4d045661bfdba06f1d0b15a6c3fcd5b0e7e2fd"
+          },
+          "exchange.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-B/w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000/exchange.npz",
+            "sha256": "b1ce2c41989bf70031c9a260aab10e58f878e62d9c89457c8ded21c547828c7c"
+          },
+          "trajectory.npz": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-B/w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000/trajectory.npz",
+            "sha256": "2ca12629d6d98c1c2c00d92f4c93c46bb0da97cfdf3d427562e34bab094725eb"
+          },
+          "swing.json": {
+            "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-exec-s6203/train-001-B/w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000/swing.json",
+            "sha256": "1b80aed2d42346b8c605371b02dba61760f13d6ed0cd4d295f2940565739b504"
+          }
+        }
+      },
+      "equal_external_identity": true,
+      "byte_identical_observation": true,
+      "observation_sha256": "b617d3796ea3ebaffe82152b5ac551447bc203972b85a76e9c1f441e0b3f5dd2",
+      "same_closed_event_start": true,
+      "same_exploration_rng_bytes": true,
+      "rng_state_sha256": "30156ba3254689609d8c1eec1ce6772d5534aa2a2a47f9b253ffe5617b84c872",
+      "identical_preissue_control_trace": true,
+      "identical_preissue_exchange_trace": true,
+      "first_issue_s": 2.003999999999812,
+      "first_event_ids": [
+        "w62-e-b0-execution-v1-e-nominal-s6203-v001-B-ep000/00000",
+        "w62-e-b0-execution-v1-e-exec-s6203-v001-B-ep000/00000"
+      ],
+      "next_decision_s": [
+        2.2999999999997796,
+        2.2999999999997796
+      ],
+      "first_modes": [
+        0,
+        0
+      ],
+      "first_probabilities": [
+        [
+          0.6394068461904238,
+          0.1972778764013337,
+          0.16331523442556253
+        ],
+        [
+          0.6388369885853945,
+          0.1977288896279537,
+          0.16343413405745275
+        ]
+      ],
+      "first_issued_native_units": [
+        [
+          0.00824816745519638,
+          -0.008602752685546874,
+          -0.0008681796789169312,
+          0.07735649824142457
+        ],
+        [
+          0.00881145828962326,
+          -0.008587165474891661,
+          -0.0008515922427177429,
+          0.07728170573711396
+        ]
+      ],
+      "issued_action_difference_exec_minus_nominal": [
+        0.000563290834426881,
+        1.5587210655212957e-05,
+        1.6587436199188297e-05,
+        -7.479250431061124e-05
+      ],
+      "native_action_units": [
+        "m",
+        "m",
+        "m",
+        "s"
+      ],
+      "response_at_s": [
+        {
+          "requested_offset_s": 0.02,
+          "actual_control_time_s": 2.0239999294281006,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.0007699390989728272,
+            "constrained_allocation_N": 0.0007937562768347561,
+            "solved_WBC_force_N": 0.000721558986697346,
+            "mapped_motor_position_rad": 2.717414872677182e-06,
+            "measured_contact_force_N": 0.0003924898919649422
+          }
+        },
+        {
+          "requested_offset_s": 0.05,
+          "actual_control_time_s": 2.053999900817871,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.057815372943878174,
+            "constrained_allocation_N": 0.25788944959640503,
+            "solved_WBC_force_N": 0.25762686133384705,
+            "mapped_motor_position_rad": 0.0008248539525084198,
+            "measured_contact_force_N": 0.2903730273246765
+          }
+        },
+        {
+          "requested_offset_s": 0.1,
+          "actual_control_time_s": 2.1040000915527344,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.005984843242913485,
+            "constrained_allocation_N": 0.004652526695281267,
+            "solved_WBC_force_N": 0.06693892180919647,
+            "mapped_motor_position_rad": 0.0011693460401147604,
+            "measured_contact_force_N": 0.06662610918283463
+          }
+        },
+        {
+          "requested_offset_s": 0.2,
+          "actual_control_time_s": 2.2039999961853027,
+          "before_either_next_issue": true,
+          "difference_norms": {
+            "planned_force_N": 0.021331429481506348,
+            "constrained_allocation_N": 0.02393243834376335,
+            "solved_WBC_force_N": 0.07621841132640839,
+            "mapped_motor_position_rad": 0.004109349567443132,
+            "measured_contact_force_N": 0.08032163232564926
+          }
+        },
+        {
+          "requested_offset_s": 0.35,
+          "actual_control_time_s": 2.3540000915527344,
+          "before_either_next_issue": false,
+          "difference_norms": {
+            "planned_force_N": 0.3320716321468353,
+            "constrained_allocation_N": 2.3174054622650146,
+            "solved_WBC_force_N": 2.483644485473633,
+            "mapped_motor_position_rad": 0.018325412645936012,
+            "measured_contact_force_N": 3.5920541286468506
+          }
+        }
+      ],
+      "earliest_executed_difference": {
+        "planned_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.0007699390989728272
+        },
+        "constrained_allocation_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.0007589853485114872
+        },
+        "solved_WBC_force_N": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 0.0006926949718035758
+        },
+        "mapped_motor_position_rad": {
+          "elapsed_s": 0.015999980926701518,
+          "norm": 2.3846805561333895e-06
+        },
+        "measured_contact_force_N": {
+          "elapsed_s": 0.018000074386784526,
+          "norm": 0.0003874424146488309
+        }
+      },
+      "comparable_first_policy_issue": true
+    }
+  }
+}

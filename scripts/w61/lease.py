@@ -31,10 +31,34 @@ def fields(name):
     return dict(line.split() for line in (CG / name).read_text().splitlines())
 
 
-def resources():
-    start, cpu = time.monotonic(), int(fields("cpu.stat")["usage_usec"])
-    time.sleep(.6)
-    cores = (int(fields("cpu.stat")["usage_usec"]) - cpu) / (time.monotonic()-start) / 1e6
+CPU_SAMPLE_S = .6
+
+
+def measure_cpu():
+    start = time.monotonic()
+    cpu = int(fields("cpu.stat")["usage_usec"])
+    time.sleep(CPU_SAMPLE_S)
+    final = int(fields("cpu.stat")["usage_usec"])
+    end = time.monotonic()
+    return dict(cores=(final-cpu)/(end-start)/1e6, sample_s=end-start, end_monotonic=end)
+
+
+def admission_cpu(occupied_by_job):
+    """The shared admission lock serializes this file. Keep the same measured 0.6 s CPU window."""
+    path=POOL/"w62-admission-cpu-window.json"
+    if path.exists():
+        reading=json.loads(path.read_text())
+        age=time.monotonic()-reading["end_monotonic"]
+        if 0<=age<CPU_SAMPLE_S and reading["occupied_by_job"]==occupied_by_job:
+            return reading,age,True
+    reading=measure_cpu()
+    reading["occupied_by_job"]=occupied_by_job
+    write(path,reading)
+    return reading,0.,False
+
+
+def resources(cpu_rate=None):
+    cores=measure_cpu()["cores"] if cpu_rate is None else cpu_rate
     quota, period = (CG / "cpu.max").read_text().split()
     stat = fields("memory.stat")
     available = int((CG/"memory.max").read_text()) - int((CG/"memory.current").read_text()) + int(stat["inactive_file"])
@@ -54,8 +78,10 @@ def current_capacity(config=None):
 
 
 def claim(args):
+    queued=time.monotonic()
     with (POOL/"admission.lock").open("a") as gate, ExitStack() as held:
         fcntl.flock(gate, fcntl.LOCK_EX)
+        lock_wait_s=time.monotonic()-queued
         config = json.loads((POOL/"capacity.json").read_text())
         limit=current_capacity(config)
         layout=config.get("cpu_groups")
@@ -91,7 +117,16 @@ def claim(args):
                     held.enter_context(lock)
                     locks.append((n,lock))
         free_count=max(0,min(len(locks),limit-sum(occupied_by_job.values())))
-        snap = resources()
+        sensing=time.monotonic()
+        if args.job.startswith("w62-"):
+            cpu,age,reused=admission_cpu(occupied_by_job)
+            # RAM, VRAM, IO, scratch and all occupied/reserved slots are read for this claimant.
+            snap=resources(cpu["cores"])
+            snap.update(cpu_measurement_interval_s=cpu["sample_s"],cpu_measurement_age_s=age,
+                        same_occupancy_cpu_window_reused=reused,admission_lock_wait_s=lock_wait_s,
+                        sensor_query_s=time.monotonic()-sensing)
+        else:
+            snap=resources()
         snap.update(physical_slot_target=limit,physical_slots_occupied=sum(occupied_by_job.values()),
                     assignable_physical_slots=free_count)
         snap["scratch_claims_gib"] = scratch_claim
@@ -146,6 +181,53 @@ def claim(args):
         for _, lock in locks[args.slots:]:
             lock.close()
         return (held.pop_all(), chosen, groups), snap
+
+
+def legacy_public_target(args, command, previous):
+    """Pin only this W62 historical-goal evaluation to the registered scorer/actor task input."""
+    if (not args.job.startswith("w62-e-final-") or args.runtime.resolve().name!="93c793039076" or
+            len(command)!=9 or command[1:3]!=["-m","w62.learning.final"] or
+            command[-2] not in ("short","recovered") or command[-1] not in ("U1","U2")):
+        return None
+    import hashlib
+    if previous and previous.get("legacy_public_target"):
+        fixed=previous["legacy_public_target"]
+    else:
+        registration=json.loads((POOL/"w62-e-legacy-public-goal.json").read_text())
+        if Path(registration["training_runtime"]).resolve()!=args.runtime.resolve():
+            raise ValueError("Declared legacy actor runtime differs from the original frozen head")
+        fixed=dict(evaluator=registration["evaluator"],runtime=registration["evaluator_runtime"],
+            entry=registration["entry"],entry_sha256=registration["entry_sha256"],
+            public_world_key=registration["goal_keys"][command[-1]])
+    if hashlib.sha256(Path(fixed["entry"]).read_bytes()).hexdigest()!=fixed["entry_sha256"]:
+        raise ValueError("Registered legacy evaluation entry changed")
+    return fixed
+
+
+
+def original_staged_route(args, command, previous):
+    """Pin earned W62 frozen heads to their registered single/continuous native mission."""
+    if (args.runtime.resolve().name!="93c793039076" or len(command)!=9 or
+            command[1:3]!=["-m","w62.learning.final"] or command[5]!="32" or
+            command[-2] not in ("E30","E60","E300","E600") or command[-1]!="nominal"):
+        return None
+    method,seed=command[3:5]
+    if method not in ("PPO","SPO","E-Fisher","E-nominal","E-exec") or seed not in ("6201","6202","6203"):
+        return None
+    if not args.job.startswith(f"w62-e-final-{method.lower()}-s{seed}-v032-"):
+        return None
+    import hashlib
+    if previous and previous.get("original_staged_route"):
+        fixed=previous["original_staged_route"]
+    else:
+        registration=json.loads((POOL/"w62-e-original-staged-route.json").read_text())
+        if Path(registration["training_runtime"]).resolve()!=args.runtime.resolve():
+            raise ValueError("Native qualification must load its own frozen W62 actor")
+        fixed=dict(evaluator=registration["evaluator"],runtime=registration["evaluator_runtime"],entry=registration["entry"],
+                   entry_sha256=registration["entry_sha256"],mission="long" if command[-2] in ("E300","E600") else "single")
+    if hashlib.sha256(Path(fixed["entry"]).read_bytes()).hexdigest()!=fixed["entry_sha256"]:
+        raise ValueError("Registered native qualification entry changed")
+    return fixed
 
 
 def material_execution(args, command, previous):
@@ -245,6 +327,14 @@ def main(args):
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
         executed=[*command[:2],backend["driver"],*command[2:]] if backend else command
+        legacy=legacy_public_target(args,command,prev)
+        if legacy is not None:
+            executed=[command[0],legacy["entry"],*command[3:]]
+            data.update(legacy_public_target=legacy,executed_command=executed)
+        original=original_staged_route(args,command,prev)
+        if original is not None:
+            executed=[command[0],original["entry"],*command[3:]]
+            data.update(original_staged_route=original,executed_command=executed)
         if backend:
             recorded=prev.get("within_pair_continuation") if prev is not None else None
             registration=POOL/"e-within-pair-execution.json"
