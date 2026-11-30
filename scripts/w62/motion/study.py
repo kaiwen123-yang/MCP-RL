@@ -20,7 +20,12 @@ def execute(a):
     spec=read(ROOT/'experiments/terrain_memory/w62/motion/methods-v1.json')
     if a.lane=='b':
         from w62.motion.orbits import FootprintOrbit
-        mixins=[FootprintOrbit]
+        if a.method=='b1_material':
+            from w62.motion.material_orbit import MaterialOrbit
+            mixins=[MaterialOrbit]
+            cfg['visibility']=a.visibility
+        else:
+            mixins=[FootprintOrbit]
         cfg['gait']=a.method
         if a.method in ('w61_decoder','cpg_style'):
             kind='orbit-decoder-v1' if a.method=='w61_decoder' else 'style-cpg-v1'
