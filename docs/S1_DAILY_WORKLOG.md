@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至05:12）
+### 2026-12-01 上海日结（截至05:13）
 
-当天结束控制任务 33 个、B/C 物理查询 51 个。E 当天请求 9,388、闭合 9,392 个事件，实际入训 10,496 条，接受 actor 更新 271 次、critic 更新 656 次。采集物理时钟日界增量为 13,259,310 步，执行几何另有 424,080 步。
+当天结束控制任务 33 个、B/C 物理查询 51 个。E 当天请求 9,438、闭合 9,442 个事件，实际入训 10,496 条，接受 actor 更新 271 次、critic 更新 656 次。采集物理时钟日界增量为 13,329,310 步，执行几何另有 424,080 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）。完整 C0取得 E300（A/B）。
 
@@ -24,11 +24,11 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。609 个资源快照中，共享 cgroup 平均 19.45/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 2.99%。
+共享物理池当日峰值 16 槽。614 个资源快照中，共享 cgroup 平均 19.45/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 2.99%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
-当天纳入 GitHub 核验的资产 303 项、62,964,082,094 字节，累计 364 项。H 补档当天按实际读回释放 D57 空间 49,175,957,504 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 305 项、63,146,064,656 字节，累计 366 项。H 补档当天按实际读回释放 D57 空间 49,175,957,504 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -2201,6 +2201,13 @@ E 本次增加 208 个请求、206 个闭合事件，实际入训 0 条，接受
 控制任务本次结束 w62-bd-b1_material-base-67bc295f1b-a-e300（passed，300.000s）、w62-d-geometry-load-c15c774e77-b-e30（passed，30.000s）。
 
 matrix-708cc48c16/c-cpu_qp-b-shared-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 5、释放后异足配对 1、达标 0。向外 1.1596 m，回家误差 0.0163 m。首个达标事件 None。
+
+
+### 2026-12-01 05:13 上海 · w62/27a46afa684c64
+
+E 本次增加 50 个请求、50 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+GitHub Release 已核累计 366 项、70158076141 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 1c285563，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
