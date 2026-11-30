@@ -28,12 +28,21 @@ def protected(notice):
             +[Path(x) for x in notice.get('other_protected',[])])
 
 
+@lru_cache(None)
+def missing_case_digest(label,summary):
+    print('H source kept online: reachability case digest missing',label,summary,flush=True)
+
+
 def successor_valid(c):
     files=[*c.get('preserved_successor_inputs',[]),*c.get('A2_dependency_receipts',[])]
     if not all(Path(x['path']).is_file() and sha(Path(x['path']))==x['sha256'] for x in files):return False
     if 'preserved_summary' in c:
         summary=Path(c['preserved_summary'])
-        if not summary.is_file() or sha(summary)!=c['archived_case_sha256'] or read(summary).get('status')!='evaluations_closed':return False
+        expected=c.get('archived_case_sha256')
+        if not expected:
+            missing_case_digest(c['label'],str(summary))
+            return False
+        if not summary.is_file() or sha(summary)!=expected or read(summary).get('status')!='evaluations_closed':return False
     if 'A2_dependency_receipts' in c:
         publications=c['A2_dependency_receipts']
         metric=next((Path(x['path']) for x in publications if Path(x['path']).name=='short-response.json'),None)
