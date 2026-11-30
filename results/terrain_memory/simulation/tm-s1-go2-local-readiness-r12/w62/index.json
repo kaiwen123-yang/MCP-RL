@@ -1,12 +1,12 @@
 {
   "status": "executing",
-  "shanghai": "2026-12-01T00:19:51.169787+08:00",
-  "event_signature": "52cd43a7596392",
+  "shanghai": "2026-12-01T00:21:34.457570+08:00",
+  "event_signature": "d46bc1f9b7aaa0",
   "source_branches": {
     "codex/w62": "9ba52b06735949ac3c576ecdce1513d30c01f6e0",
-    "codex/w62-control": "d4ccf2a55d62e12235f4299e39034225a15d5bc4",
+    "codex/w62-control": "3829c1383bdfbff06e969138d396522278d954ee",
     "codex/w62-motion": "d32b772fc4435c7e9012d91bcb9aaa1f271dc970",
-    "codex/w62-learning": "75f8020b27f5233171d3a8203d4ff8c81dd3c39e"
+    "codex/w62-learning": "d7c41e6e84675fbb4e9687ee87114194632bce3c"
   },
   "actual": {
     "controller_episodes": 12,
@@ -16,15 +16,15 @@
     "motion_support_substeps": 300000,
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
-    "E_real_used": 2304,
-    "E_closed": 2304,
-    "E_requested": 2304,
-    "E_observed": 2304,
+    "E_real_used": 2560,
+    "E_closed": 2560,
+    "E_requested": 2560,
+    "E_observed": 2560,
     "E_excluded": 0,
-    "E_training_substeps": 3237630,
+    "E_training_substeps": 3597640,
     "E_secant_substeps": 0,
-    "E_batches_updated": 9,
-    "E_critic_updates": 144,
+    "E_batches_updated": 10,
+    "E_critic_updates": 160,
     "E_8192": 0,
     "F_support_substeps": 120000,
     "F_development_queries": 4,
@@ -71,13 +71,13 @@
       "motion_support_substeps": 120000,
       "github_assets": 12,
       "github_bytes": 1081357831,
-      "E_real_used": 1536,
-      "E_closed": 1536,
-      "E_requested": 1536,
-      "E_observed": 1536,
-      "E_training_substeps": 2158420,
-      "E_batches_updated": 6,
-      "E_critic_updates": 96
+      "E_real_used": 1792,
+      "E_closed": 1792,
+      "E_requested": 1792,
+      "E_observed": 1792,
+      "E_training_substeps": 2518430,
+      "E_batches_updated": 7,
+      "E_critic_updates": 112
     }
   },
   "controller_episodes": {
@@ -279,7 +279,8 @@
     "E-nominal-6203": 256,
     "PPO-6201": 256,
     "PPO-6202": 256,
-    "PPO-6203": 256
+    "PPO-6203": 256,
+    "SPO-6201": 256
   },
   "F_closed_rounds": {
     "w62-f16-world-response-v3/development/6281/development-00/outcome.json": {
@@ -716,8 +717,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T00:19:40+08:00",
-    "wall": 1796055580.2401185,
+    "at": "2026-12-01T00:21:23+08:00",
+    "wall": 1796055683.1072638,
     "width": 16,
     "slots": {
       "0": "w62-reduced-53a65aa07d-a-e300",
@@ -727,13 +728,15 @@
       "4": "w62-e-history-fixed-b0-s6201-A-456c74e8c3e4",
       "5": "w62-e-streams-spo-s6202-v000-93c793039076",
       "6": "w62-e-history-fixed-b0-s6201-B-456c74e8c3e4",
+      "7": "w62-e-history-zero-actor-s6201-A-456c74e8c3e4",
       "8": "w62-e-streams-spo-s6202-v000-93c793039076",
       "9": "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base",
       "10": "w62-e-streams-spo-s6203-v000-93c793039076",
       "11": "w62-e-streams-spo-s6203-v000-93c793039076",
+      "12": "w62-e-history-zero-actor-s6201-B-456c74e8c3e4",
       "13": "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base",
-      "14": "w62-e-streams-spo-s6201-v000-93c793039076",
-      "15": "w62-e-streams-spo-s6201-v000-93c793039076"
+      "14": "w62-a2-response-case-b-m0-plus-v1",
+      "15": "w62-a2-response-case-b-m1-minus-v1"
     },
     "waiting": {
       "w62-e-final-zero-actor-s6201-v000-a-e60-nominal-93c793039076": {
@@ -964,36 +967,6 @@
         "gpu_mib": 700,
         "scratch_gib": 2.0
       },
-      "w62-a2-response-case-b-m1-minus-v1": {
-        "cores": 1.25,
-        "ram_gib": 2.0,
-        "gpu_mib": 0,
-        "scratch_gib": 0.16
-      },
-      "w62-e-history-zero-actor-s6201-B-456c74e8c3e4": {
-        "cores": 1.0,
-        "ram_gib": 4.0,
-        "gpu_mib": 700,
-        "scratch_gib": 2.5
-      },
-      "w62-e-history-zero-actor-s6201-A-456c74e8c3e4": {
-        "cores": 1.0,
-        "ram_gib": 4.0,
-        "gpu_mib": 700,
-        "scratch_gib": 2.5
-      },
-      "w62-a2-response-case-b-m0-minus-v1": {
-        "cores": 1.25,
-        "ram_gib": 2.0,
-        "gpu_mib": 0,
-        "scratch_gib": 0.16
-      },
-      "w62-a2-response-case-b-m0-plus-v1": {
-        "cores": 1.25,
-        "ram_gib": 2.0,
-        "gpu_mib": 0,
-        "scratch_gib": 0.16
-      },
       "w62-e-final-zero-actor-s6201-v000-b-e60-nominal-93c793039076": {
         "cores": 1.0,
         "ram_gib": 5.0,
@@ -1047,6 +1020,12 @@
         "ram_gib": 2.5,
         "gpu_mib": 0,
         "scratch_gib": 2.0
+      },
+      "w62-e-streams-spo-s6201-v001-93c793039076": {
+        "cores": 2.0,
+        "ram_gib": 5.5,
+        "gpu_mib": 1400,
+        "scratch_gib": 9.0
       },
       "w62-motion-708cc48c16-b-library-a-shared-candidate-response-geometry_phase": {
         "cores": 1.0,
@@ -1104,45 +1083,55 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 17.85246823066074,
+      "total_cpu_cores": 20.05893221404051,
       "quota_cores": 25.0,
-      "available_ram_gib": 59.11042404174805,
-      "free_gpu_mib": 63847,
-      "gpu_util_percent": 7,
+      "available_ram_gib": 55.0904426574707,
+      "free_gpu_mib": 63136,
+      "gpu_util_percent": 9,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 189.84020614624023,
-      "scratch_free_inodes": 1472471886
+      "scratch_free_gib": 189.28316497802734,
+      "scratch_free_inodes": 1472471036
     },
     "clocks": {
       "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": {
-        "sim_s": 11.000000000001041,
-        "updated": 1796055572.502185,
+        "sim_s": 12.99999999999638,
+        "updated": 1796055654.8190687,
         "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-shared-candidate-response-base/query/live.json"
       },
       "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": {
-        "sim_s": 15.999999999989388,
-        "updated": 1796055549.6259072,
+        "sim_s": 18.999999999982396,
+        "updated": 1796055671.455227,
         "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-reset-candidate-response-base/query/live.json"
       },
       "w62-reduced-53a65aa07d-a-e300": {
-        "sim_s": 127.00200000196897,
-        "updated": 1796055576.994238,
+        "sim_s": 129.50200000205194,
+        "updated": 1796055682.5713289,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e300/live.json"
       },
+      "w62-a2-response-case-b-m1-minus-v1": {
+        "sim_s": 0.0020000000000000005,
+        "updated": 1796055681.699321,
+        "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m1-minus-v1/live.json"
+      },
       "w62-reduced-53a65aa07d-b-e300": {
-        "sim_s": 127.00200000196897,
-        "updated": 1796055560.7540443,
+        "sim_s": 129.50200000205194,
+        "updated": 1796055670.0512137,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e300/live.json"
       },
       "w62-c0-d80f11c159-a-e300": {
-        "sim_s": 122.50200000181958,
-        "updated": 1796055576.478232,
+        "sim_s": 125.50200000191917,
+        "updated": 1796055667.835193,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e300/live.json"
       },
       "w62-c0-d80f11c159-b-e300": {
-        "sim_s": 117.5020000016536,
-        "updated": 1796055573.4581964,
+        "sim_s": 122.00200000180298,
+        "updated": 1796055677.099279,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e300/live.json"
+      },
+      "w62-e-history-zero-actor-s6201-B-456c74e8c3e4": {
+        "sim_s": 6.000000000003813,
+        "updated": 1796055632.4268456,
+        "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/reachable-evaluation/456c74e8c3e4/zero-actor-s6201/B/support/live.json"
       },
       "w62-e-history-fixed-b0-s6201-A-456c74e8c3e4": {
         "sim_s": 6.000000000003813,
@@ -1150,23 +1139,33 @@
         "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/reachable-evaluation/456c74e8c3e4/fixed-b0-s6201/A/support/live.json"
       },
       "w62-e-history-fixed-b0-s6201-B-456c74e8c3e4": {
-        "sim_s": 5.000000000001703,
-        "updated": 1796055573.330195,
+        "sim_s": 6.000000000003813,
+        "updated": 1796055585.8103402,
         "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/reachable-evaluation/456c74e8c3e4/fixed-b0-s6201/B/support/live.json"
+      },
+      "w62-e-history-zero-actor-s6201-A-456c74e8c3e4": {
+        "sim_s": 6.000000000003813,
+        "updated": 1796055633.654858,
+        "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/reachable-evaluation/456c74e8c3e4/zero-actor-s6201/A/support/live.json"
+      },
+      "w62-a2-response-case-b-m0-plus-v1": {
+        "sim_s": 0.0020000000000000005,
+        "updated": 1796055680.9473143,
+        "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m0-plus-v1/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-reduced-53a65aa07d-a-e300": 0.025819009835828504,
-      "w62-reduced-53a65aa07d-b-e300": 0.02642113947248605,
-      "w62-e-history-fixed-b0-s6201-A-456c74e8c3e4": 0.09266002434808879,
-      "w62-c0-d80f11c159-b-e300": 0.041311555081892735,
-      "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": 0.024170620131208284,
-      "w62-c0-d80f11c159-a-e300": 0.04812567615572588,
-      "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": 0.02720757185418929
+      "w62-reduced-53a65aa07d-a-e300": 0.022901936937568975,
+      "w62-e-history-zero-actor-s6201-A-456c74e8c3e4": 0.06852998958251123,
+      "w62-reduced-53a65aa07d-b-e300": 0.021341772652159887,
+      "w62-c0-d80f11c159-b-e300": 0.04439507368331762,
+      "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": 0.025538620488188047,
+      "w62-c0-d80f11c159-a-e300": 0.03038128941918432,
+      "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": 0.02430935923226236
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 61,
-    "paired_ratio": 1.0253872853571573
+    "eligible_requests": 47,
+    "paired_ratio": 1.0382978323849423
   },
   "active_physical_leases": [
     {
@@ -2190,9 +2189,9 @@
     },
     {
       "job": "w62-a2-response-case-b-m1-minus-v1",
-      "state": "waiting",
+      "state": "running",
       "owner_pid": 184460,
-      "pid": null,
+      "pid": 234582,
       "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
       "command": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -2215,9 +2214,11 @@
         "--variant",
         "1:-0.75"
       ],
-      "slots": null,
+      "slots": [
+        15
+      ],
       "registered": "2026-11-30T23:25:21+08:00",
-      "started": null
+      "started": "2026-12-01T00:21:16+08:00"
     },
     {
       "job": "w62-reduced-53a65aa07d-b-e300",
@@ -2426,37 +2427,6 @@
       "started": "2026-12-01T00:19:41+08:00"
     },
     {
-      "job": "w62-a2-response-case-b-m0-minus-v1",
-      "state": "waiting",
-      "owner_pid": 184456,
-      "pid": null,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-m",
-        "w62.learning.collect",
-        "--out",
-        "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m0-minus-v1",
-        "--method",
-        "B0-development",
-        "--case",
-        "B",
-        "--role",
-        "development",
-        "--seed",
-        "6201",
-        "--duration",
-        "3.2",
-        "--quota",
-        "9999",
-        "--variant",
-        "0:-0.75"
-      ],
-      "slots": null,
-      "registered": "2026-11-30T23:25:21+08:00",
-      "started": null
-    },
-    {
       "job": "w62-e-streams-spo-s6203-v000-93c793039076",
       "state": "running",
       "owner_pid": 184008,
@@ -2479,9 +2449,9 @@
     },
     {
       "job": "w62-a2-response-case-b-m0-plus-v1",
-      "state": "waiting",
+      "state": "running",
       "owner_pid": 184458,
-      "pid": null,
+      "pid": 234577,
       "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
       "command": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -2504,9 +2474,11 @@
         "--variant",
         "0:0.75"
       ],
-      "slots": null,
+      "slots": [
+        14
+      ],
       "registered": "2026-11-30T23:25:21+08:00",
-      "started": null
+      "started": "2026-12-01T00:21:15+08:00"
     },
     {
       "job": "w62-e-final-zero-actor-s6201-v000-b-e60-nominal-93c793039076",
@@ -2939,7 +2911,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T00:19:35+08:00",
+      "at": "2026-12-01T00:21:06+08:00",
       "pid": 187255,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -3078,10 +3050,6 @@
   "recent_events": [
     {
       "date": "2026-11-30",
-      "marker": "c41b5ed5b8ff8d"
-    },
-    {
-      "date": "2026-11-30",
       "marker": "525922fa3196ee"
     },
     {
@@ -3195,6 +3163,10 @@
     {
       "date": "2026-12-01",
       "marker": "52cd43a7596392"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "d46bc1f9b7aaa0"
     }
   ]
 }
