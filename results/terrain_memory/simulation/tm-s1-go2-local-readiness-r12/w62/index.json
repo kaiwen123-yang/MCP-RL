@@ -303,8 +303,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T04:02:00.775497+08:00",
-  "event_signature": "4782de29478579",
+  "shanghai": "2026-12-01T04:02:08.036587+08:00",
+  "event_signature": "27ecbaca1f02a3",
   "source_branches": {
     "codex/w62": "ced106b549262164d824788e53b072fd11abf754",
     "codex/w62-control": "0118fcc984e5939bd512e12f96cd8d6b148f3884",
@@ -336,12 +336,21 @@
     "F_C_updates": 0,
     "F_development_queries": 12,
     "F_development_query_substeps": 960000,
+    "F_development_observed_queries": 12,
+    "F_development_query_substeps_observed_lower_bound": 960000,
     "F_train_queries": 7,
     "F_train_query_substeps": 560000,
+    "F_train_observed_queries": 11,
+    "F_train_query_substeps_observed_lower_bound": 680000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
+    "F_final_observed_queries": 0,
+    "F_final_query_substeps_observed_lower_bound": 0,
     "F_factorial_queries": 0,
     "F_factorial_query_substeps": 0,
+    "F_factorial_observed_queries": 0,
+    "F_factorial_query_substeps_observed_lower_bound": 0,
+    "F_support_substeps_observed_lower_bound": 450000,
     "A_GPU_updates": 600,
     "A_fit_horizon_rows": 1896,
     "A_paired_validation_substeps": 96000,
@@ -408,7 +417,25 @@
       "E_reachable_successes": 0,
       "E_release_margin_development_substeps": 0,
       "E_control_legacy_substeps": 0,
-      "E_control_legacy_windows_closed": 0
+      "E_control_legacy_windows_closed": 0,
+      "F_support_substeps_observed_lower_bound": 120000,
+      "F_train_pairs": 0,
+      "F_A_updates": 0,
+      "F_C_updates": 0,
+      "F_development_observed_queries": 4,
+      "F_development_query_substeps_observed_lower_bound": 320000,
+      "F_train_queries": 0,
+      "F_train_query_substeps": 0,
+      "F_train_observed_queries": 0,
+      "F_train_query_substeps_observed_lower_bound": 0,
+      "F_final_queries": 0,
+      "F_final_query_substeps": 0,
+      "F_final_observed_queries": 0,
+      "F_final_query_substeps_observed_lower_bound": 0,
+      "F_factorial_queries": 0,
+      "F_factorial_query_substeps": 0,
+      "F_factorial_observed_queries": 0,
+      "F_factorial_query_substeps_observed_lower_bound": 0
     },
     "2026-12-01": {
       "motion_closed": 49,
@@ -456,7 +483,21 @@
       "F_train_queries": 7,
       "F_train_query_substeps": 560000,
       "F_train_pairs": 3,
-      "F_A_updates": 3
+      "F_A_updates": 3,
+      "F_development_observed_queries": 8,
+      "F_development_query_substeps_observed_lower_bound": 640000,
+      "F_train_observed_queries": 11,
+      "F_train_query_substeps_observed_lower_bound": 680000,
+      "F_support_substeps_observed_lower_bound": 330000,
+      "F_C_updates": 0,
+      "F_final_queries": 0,
+      "F_final_query_substeps": 0,
+      "F_final_observed_queries": 0,
+      "F_final_query_substeps_observed_lower_bound": 0,
+      "F_factorial_queries": 0,
+      "F_factorial_query_substeps": 0,
+      "F_factorial_observed_queries": 0,
+      "F_factorial_query_substeps_observed_lower_bound": 0
     }
   },
   "controller_episodes": {
@@ -1782,8 +1823,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T04:02:00+08:00",
-        "observation_end": "2026-12-01T04:02:00+08:00",
+        "observation_start": "2026-12-01T04:02:08+08:00",
+        "observation_end": "2026-12-01T04:02:08+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -2494,12 +2535,14 @@
     "w62-f16-world-response-v2/development/6281/development-00": {
       "phase": "development",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {},
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v2/development/6281/development-01": {
       "phase": "development",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {},
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v3/development/6281/development-00": {
       "phase": "development",
@@ -2507,7 +2550,8 @@
       "query_steps_by_branch": {
         "plus": 80000,
         "minus": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v3/development/6281/development-01": {
       "phase": "development",
@@ -2515,7 +2559,8 @@
       "query_steps_by_branch": {
         "plus": 80000,
         "minus": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/development/6281/development-00": {
       "phase": "development",
@@ -2523,7 +2568,8 @@
       "query_steps_by_branch": {
         "fixed_B0": 80000,
         "fixed_AC": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/development/6281/development-01": {
       "phase": "development",
@@ -2531,7 +2577,8 @@
       "query_steps_by_branch": {
         "fixed_B0": 80000,
         "fixed_AC": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/development/6281/development-02": {
       "phase": "development",
@@ -2539,7 +2586,8 @@
       "query_steps_by_branch": {
         "fixed_B0": 80000,
         "fixed_AC": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/development/6281/development-03": {
       "phase": "development",
@@ -2547,7 +2595,8 @@
       "query_steps_by_branch": {
         "fixed_B0": 80000,
         "fixed_AC": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/A_then_C/6281/train-00": {
       "phase": "train",
@@ -2555,7 +2604,8 @@
       "query_steps_by_branch": {
         "plus": 80000,
         "minus": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/A_then_C/6282/train-00": {
       "phase": "train",
@@ -2563,7 +2613,8 @@
       "query_steps_by_branch": {
         "plus": 80000,
         "minus": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/A_then_C/6283/train-00": {
       "phase": "train",
@@ -2571,29 +2622,46 @@
       "query_steps_by_branch": {
         "plus": 80000,
         "minus": 80000
-      }
+      },
+      "support_observed_lower_bound": 30000
     },
     "w62-f16-world-response-v4/alternating/6281/train-00": {
       "phase": "train",
       "support_steps": 30000,
       "query_steps_by_branch": {
         "plus": 80000
+      },
+      "support_observed_lower_bound": 30000,
+      "observed_query_steps_by_branch": {
+        "minus": 50000
       }
     },
     "w62-f16-world-response-v4/alternating/6282/train-00": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {},
+      "support_observed_lower_bound": 30000,
+      "observed_query_steps_by_branch": {
+        "plus": 25000
+      }
     },
     "w62-f16-world-response-v4/alternating/6283/train-00": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {},
+      "support_observed_lower_bound": 30000,
+      "observed_query_steps_by_branch": {
+        "plus": 25000
+      }
     },
     "w62-f16-world-response-v4/independent/6281/train-00": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {},
+      "support_observed_lower_bound": 30000,
+      "observed_query_steps_by_branch": {
+        "plus": 20000
+      }
     }
   },
   "F_runtime_versions": {
@@ -2666,7 +2734,10 @@
       "checkpoint_sha256": "40638329834d37dd12df21a4711424c209d37f8e138c83082841b44f99b749d9"
     }
   },
-  "F_source": "Each physical F support/query is attributed to its original runtime and phase. See F_runtime_versions, F_actual_physical_runs, F_closed_rounds and F_eligibility.",
+  "F_source": "Each physical F support/query is attributed to its runtime and phase. Closed query counts require candidate/outcome records. Observed lower bounds include open 5 kHz clocks with the common prefix removed from every clone.",
+  "F_day_boundaries": [
+    "joint/day-boundaries/at-20261201T000000.json"
+  ],
   "A2_independent_evidence": {
     "status": "completed",
     "model_sha256": "bb8988c6624f94b23a2732cd7e8655dd1047b4042aca910c2516093a65a8125a",
@@ -4445,8 +4516,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T04:01:37+08:00",
-    "wall": 1796068897.2451663,
+    "at": "2026-12-01T04:02:01+08:00",
+    "wall": 1796068921.13491,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-alternating-6282-00",
@@ -4703,93 +4774,93 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 18.736888034103067,
+      "total_cpu_cores": 22.45490925179148,
       "quota_cores": 25.0,
-      "available_ram_gib": 59.761905670166016,
+      "available_ram_gib": 59.66994857788086,
       "free_gpu_mib": 63258,
-      "gpu_util_percent": 6,
+      "gpu_util_percent": 7,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 295.11803817749023,
-      "scratch_free_inodes": 1472412330
+      "scratch_free_gib": 294.89856719970703,
+      "scratch_free_inodes": 1472412141
     },
     "clocks": {
       "w62-reduced-53a65aa07d-b-e600": {
-        "sim_s": 206.50200000460808,
-        "updated": 1796068894.463202,
+        "sim_s": 207.00200000462468,
+        "updated": 1796068908.5994334,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e600/live.json"
       },
       "w62-reduced-53a65aa07d-a-e600": {
-        "sim_s": 202.5020000044753,
-        "updated": 1796068880.5374022,
+        "sim_s": 203.5020000045085,
+        "updated": 1796068911.895487,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e600/live.json"
       },
       "w62-c0-d80f11c159-a-e600": {
-        "sim_s": 202.0020000044587,
-        "updated": 1796068883.2067473,
+        "sim_s": 203.0020000044919,
+        "updated": 1796068914.4355288,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e600/live.json"
       },
       "w62-c0-d80f11c159-b-e600": {
-        "sim_s": 192.00200000412673,
-        "updated": 1796068888.4391031,
+        "sim_s": 193.50200000417652,
+        "updated": 1796068919.5236118,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e300": {
-        "sim_s": 123.50200000185278,
-        "updated": 1796068881.8420756,
+        "sim_s": 124.50200000188597,
+        "updated": 1796068915.4755456,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e300": {
-        "sim_s": 117.5020000016536,
-        "updated": 1796068892.1031632,
+        "sim_s": 118.5020000016868,
+        "updated": 1796068915.3355434,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 106.50200000128844,
-        "updated": 1796068885.079048,
+        "sim_s": 107.00200000130503,
+        "updated": 1796068904.7553704,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 89.0020000007075,
-        "updated": 1796068890.1551313,
+        "sim_s": 90.0020000007407,
+        "updated": 1796068919.2636075,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e300": {
-        "sim_s": 93.50200000085688,
-        "updated": 1796068895.9832268,
+        "sim_s": 94.50200000089008,
+        "updated": 1796068919.2636075,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e300": {
-        "sim_s": 83.50200000052492,
-        "updated": 1796068879.2207224,
+        "sim_s": 84.50200000055811,
+        "updated": 1796068920.3036244,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 78.50200000035893,
-        "updated": 1796068889.9111273,
+        "sim_s": 79.00200000037553,
+        "updated": 1796068906.2233944,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 61.501999999883346,
-        "updated": 1796068887.8950942,
+        "sim_s": 62.00199999988218,
+        "updated": 1796068905.9873905,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e300/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.036930380484774254,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.026944184241457,
-      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.04300743575983034,
-      "w62-c0-d80f11c159-b-e600": 0.04354362031588967,
-      "w62-reduced-53a65aa07d-a-e600": 0.031063022527777664,
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.024191328767349446,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.03597221122650995,
-      "w62-bd-library-base-67bc295f1b-a-e300": 0.04282672755428197,
-      "w62-bd-library-base-67bc295f1b-b-e300": 0.026419005289712066,
-      "w62-c0-d80f11c159-a-e600": 0.029115757179934407,
-      "w62-reduced-53a65aa07d-b-e600": 0.036367861711797164,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.038252241147443536
+      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.029732287459355432,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.02541125258689029,
+      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.04304337280560246,
+      "w62-c0-d80f11c159-b-e600": 0.04825554801523389,
+      "w62-reduced-53a65aa07d-a-e600": 0.031889702533743944,
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.027636071728911506,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.030651778690402427,
+      "w62-bd-library-base-67bc295f1b-a-e300": 0.0429546239732396,
+      "w62-bd-library-base-67bc295f1b-b-e300": 0.024341026374841795,
+      "w62-c0-d80f11c159-a-e600": 0.03202174254730773,
+      "w62-reduced-53a65aa07d-b-e600": 0.03537010572870559,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.034354254563835354
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 39,
+    "eligible_requests": 0,
     "paired_ratio": null
   },
   "active_physical_leases": [
@@ -6683,10 +6754,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "881000f7de6a30"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "6aa4fca362fbb8"
     },
     {
@@ -6800,6 +6867,10 @@
     {
       "date": "2026-12-01",
       "marker": "4782de29478579"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "27ecbaca1f02a3"
     }
   ]
 }
