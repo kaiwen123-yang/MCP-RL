@@ -1,5 +1,8 @@
 """Publish read-only E acquisition counters for the project's single daily integrator."""
 import argparse
+import hashlib
+import os
+import sys
 from datetime import datetime,timedelta
 from pathlib import Path
 import subprocess
@@ -16,6 +19,10 @@ def main(rev):
     raw=stage/"work/w62/learning"/study
     ledger=stage/RESULT_REL/study
     published=ROOT/RESULT_REL/study/"runs"/rev
+    sources=[Path(__file__),Path(__file__).with_name("counts.py")]
+    def implementation():
+        return [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
+    loaded=implementation()
     day=datetime.now(tz).date()
     while True:
         sample=counts(rev)
@@ -29,6 +36,8 @@ def main(rev):
             sessions=[f"w62-e-{rev}",f"w62-e-reachable-{rev}","w62-e-release-margin"]
             live=any(subprocess.run(["tmux","has-session","-t","="+s],stderr=subprocess.DEVNULL).returncode==0 for s in sessions)
             if not live:break
+        if loaded!=implementation():
+            os.execv(sys.executable,[sys.executable,"-u",str(Path(__file__).resolve()),rev])
         # Wall time is only an observation clock. No experiment receives a stop clock.
         now=datetime.now(tz)
         if now.date()!=when.date():
