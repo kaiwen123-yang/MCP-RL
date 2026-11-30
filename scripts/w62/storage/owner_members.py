@@ -29,8 +29,45 @@ def protected(notice):
 
 
 def successor_valid(c):
-    return all(Path(x['path']).is_file() and sha(Path(x['path']))==x['sha256']
-               for x in c.get('preserved_successor_inputs',[]))
+    files=[*c.get('preserved_successor_inputs',[]),*c.get('A2_dependency_receipts',[])]
+    if not all(Path(x['path']).is_file() and sha(Path(x['path']))==x['sha256'] for x in files):return False
+    if 'preserved_summary' in c:
+        summary=Path(c['preserved_summary'])
+        if not summary.is_file() or sha(summary)!=c['archived_case_sha256'] or read(summary).get('status')!='evaluations_closed':return False
+    if 'A2_dependency_receipts' in c:
+        publications=c['A2_dependency_receipts']
+        metric=next((Path(x['path']) for x in publications if Path(x['path']).name=='short-response.json'),None)
+        if metric is None:return False
+        result=read(metric);source=Path(c['exact_source_directory'])/'trajectory.npz'
+        if result.get('heldout_status')!='completed' or result['fit_sources'].get(str(source))!=c['fit_trajectory_sha256']:return False
+        ck=Path(result['checkpoint'])
+        if not ck.is_file() or sha(ck)!=result['sha256']:return False
+        if any(read(Path(x['path'])).get('status')!='verified' for x in publications if Path(x['path'])!=metric):return False
+    if c.get('archive_path_prefix')=='e-exec-s6202/train-000-A/':
+        # This exceptional raw stream was separately pinned for four actual timing branches.
+        receipt=Path(c['release_receipt']);dest=receipt.parent.parent
+        measured=dest/'release-margin-development.json'
+        proof=receipt.with_name(receipt.name.split('-matched-first-physics-originals')[0]+'-release-margin-development.json')
+        if not measured.is_file() or not proof.is_file() or read(proof).get('status')!='verified':return False
+        branches=read(measured).get('branches',[])
+        if len(branches)!=4 or any(b.get('physical_steps',0)<=0 for b in branches):return False
+    return True
+
+
+def direct_videos(delivered):
+    assets=[a for a in delivered.get('assets',[]) if a['name'].endswith('-full.mp4')]
+    if not assets:return {}
+    by_size={a['size']:a for a in assets}
+    matches={}
+    for src in map(Path,delivered['roots'].values()):
+        files=src.rglob('*.mp4') if src.is_dir() else [src] if src.is_file() and src.suffix.lower()=='.mp4' else []
+        for p in files:
+            if p.is_symlink():continue
+            try: a=by_size.get(p.stat().st_size)
+            except FileNotFoundError:continue
+            if a is not None and sha(p)==a['digest'][7:]:
+                matches[str(p)]=dict(member=a['name'],asset=a['name'],asset_sha256=a['digest'][7:],size=a['size'],sha256=a['digest'][7:])
+    return matches
 
 
 def original_branch_cache(notice_file,package):
@@ -90,17 +127,22 @@ def resolve(c,live_members_func):
         files,objects=content_parts(receipt,d['sha256'],live_members_func)
         return {str(root/k[len(prefix):]):dict(**objects[v['sha256']],sha256=v['sha256'],size=v['size'])
                 for k,v in files.items() if k.startswith(prefix) and len(k)>len(prefix)}
-    prefix=c['archive_member_prefix']
-    has_video=prefix=='episode/ plus the separately published full MP4'
-    if has_video:prefix='episode/'
+    declared=c['archive_member_prefix']
+    prefix,qualifier,description=declared.partition(' plus ')
+    sources=delivered['roots']
+    # Nested paths can identify one closed subdirectory of a shared branch bundle.
+    eligible=False
+    for k,p in sources.items():
+        archive_root=k.rstrip('/')+'/'
+        if prefix.startswith(archive_root):
+            relative=prefix[len(archive_root):].rstrip('/')
+            if (Path(p)/relative).resolve()==root.resolve():eligible=True;break
+    if not eligible:return {}
     members=live_members_func(receipt)
     if not members:
         cached=PROOF/(sha(Path(receipt))+'-direct.json')
         if cached.is_file():members=read(cached)
     selected={f:a for f,a in members.items() if a['member'].startswith(prefix) and Path(f).is_relative_to(root)}
-    if has_video:
-        movie=root/'full-mission-material-overlay.mp4'
-        a=next(x for x in delivered['assets'] if x['name']==delivered['label']+'-full.mp4')
-        selected[str(movie)]=dict(member=a['name'],asset=a['name'],asset_sha256=a['digest'][7:],
-                                  size=a['size'],sha256=a['digest'][7:])
+    if qualifier:
+        selected.update({p:m for p,m in direct_videos(delivered).items() if Path(p).is_relative_to(root)})
     return selected
