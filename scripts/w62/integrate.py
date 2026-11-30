@@ -128,12 +128,14 @@ def step():
     live_e,days_e,e_clocks=measured_e(ROOT/REL,LEARNING)
     e_findings=measured_e_findings(ROOT/REL)
     joint_evidence=component_evidence(ROOT/REL)
+    transport_file=ROOT/REL/'operations/github-transport.json'
+    transport=read(transport_file) if transport_file.is_file() else {}
     eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
     # New scientific events and sealed batches still drive publication. Individual live ticks are sampled separately.
     e_events={k:live_e[k] for k in ('E_collector_batches_released','E_original_evaluations_closed','E_curve_episodes_closed',
         'E_legacy_windows_closed','E_reachable_queries_closed')}
     marker=mark([day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
-                 E_ACCOUNTING,e_events,eligibility,{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
+                 E_ACCOUNTING,e_events,eligibility,transport.get('verified_GitHub_main'),{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
         if git('rev-parse','HEAD')!=git('rev-parse','origin/main'):push()
@@ -157,7 +159,7 @@ def step():
     cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
     snap=dict(status='executing',shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
         daily_entered=daily,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
-        E_accounting_revision=E_ACCOUNTING,
+        E_accounting_revision=E_ACCOUNTING,GitHub_transport_recovery=transport,
         E_acquisition=dict(runtimes=e_clocks,settled_update_receipt_totals=recorded_updates,
             definition="Requested and closed use the actual request and event ledgers. Used requires a sealed optimizer update. Active physics uses the most recent flushed substep clock. Native qualification, curve, reachable protocol and additional secant steps are separate."),
         E_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in e_findings.items()},
@@ -195,6 +197,8 @@ def step():
     for key,r in joint_evidence.items():
         if old.get('component_scientific_evidence',{}).get(key,{}).get('sha256')!=r['sha256']:
             lines += [r['text']+f" [配对执行记录](../{REL.as_posix()}/{r['path']})",'']
+    if transport and transport!=old.get('GitHub_transport_recovery'):
+        lines += [f"GitHub 学术代理在本次故障期间返回 {transport['observed_HTTP_503']} 次 HTTP 503。已在 W62 单一发布工作树使用 D57 直连，正常非强推恢复，发布端回执与独立 GitHub 查询均确认 main 提交 {transport['verified_GitHub_main'][:12]}。实验物理及训练重启数为 {transport['training_or_physics_restarts']}。[网络回执](../{REL.as_posix()}/operations/github-transport.json)",'']
     newx=[k for k in x if k not in old.get('controller_episodes',{})]
     if newx:lines+=['控制任务本次结束 '+ '、'.join(f"{k}（{x[k]['stage']}，{x[k]['s']:.3f}s）" for k in newx)+'。','']
     newm=[k for k in motion if k not in old.get('motion_episodes',{})]

@@ -1,0 +1,24 @@
+{
+  "shanghai": "2026-12-01T01:47:41.161702+08:00",
+  "scope": "sole W62 integration worktree and Git transport",
+  "affected_operations": [
+    "fetch origin main",
+    "non-force push",
+    "ls-remote verification"
+  ],
+  "observed_HTTP_503": 7,
+  "fetch_failures_in_incident": 4,
+  "previous_verified": "5ef1136cc31e0569a8191b2fff4fba8842f0728b",
+  "resolution": "Use the confirmed D57 direct HTTPS path for this publishing worktree after repeated academic-proxy errors. Other worktrees keep their original Git configuration.",
+  "verified_worktree_config": [
+    "git",
+    "config",
+    "--worktree",
+    "http.proxy",
+    ""
+  ],
+  "publisher_worktree": "/root/autodl-tmp/MCP-RL-w62-publish",
+  "verified_GitHub_main": "d0693a1e37ddb4419476ef88806088aa0f2195da",
+  "training_or_physics_restarts": 0,
+  "verification": "Existing publisher non-force push and ls-remote matched, followed by independent authenticated gh API read of main."
+}
