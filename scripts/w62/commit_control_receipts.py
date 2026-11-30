@@ -11,7 +11,7 @@ def git(*args):
     return subprocess.check_output(['git',*map(str,args)],cwd=ROOT)
 
 while True:
-    candidates=list((DATA/'replay-inverse').glob('*.json'))
+    candidates=[*(DATA/'replay-inverse').glob('*.json'),*(DATA/'comparisons').glob('*.json')]
     for p in sorted((DATA/'delivery').glob('*.json')):
         try: info=json.loads(p.read_text())
         except json.JSONDecodeError: continue  # The adjacent publisher is replacing a partial receipt.
