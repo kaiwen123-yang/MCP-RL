@@ -93,9 +93,18 @@ class Publisher:
                 if not closed:
                     continue
                 parts=[("study/formal-freeze.json",self.raw/"formal-freeze.json")]
-                if last_stage==0:
+                first_physics=self.dest/"first-physics-delivery.json"
+                if last_stage==0 and first_physics.exists():
+                    physical_receipt=self.dest/read(first_physics)["receipt"]
+                    model_receipt=self.dest/"delivery"/f"w62-E-{self.revision}-all-fifteen-matched-first-updates.json"
+                    parts.extend([("prior-first-batch/physical-index.json",first_physics),
+                                  ("prior-first-batch/physical-release.json",physical_receipt),
+                                  ("prior-first-batch/model-release.json",model_receipt)])
+                elif last_stage==0:
                     parts.append(("checkpoint/policy-000.pt",head/"policy-000.pt"))
                 for i in range(last_stage,version+1):
+                    if i==0 and first_physics.exists():
+                        continue
                     parts.append((f"updates/train-{i:03d}.json",label_dir/f"train-{i:03d}.json"))
                     for base,relative in ((head,f"policy-{i+1:03d}.pt"),(head,f"used-{i:03d}.json"),(head,f"geometry-{i:03d}"),
                                           (head,f"train-{i:03d}-A"),(head,f"train-{i:03d}-B")):
