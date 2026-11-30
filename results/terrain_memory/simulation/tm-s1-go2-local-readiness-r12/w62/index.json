@@ -1,7 +1,7 @@
 {
   "status": "executing",
-  "shanghai": "2026-12-01T03:05:32.682586+08:00",
-  "event_signature": "56767a0cf66d26",
+  "shanghai": "2026-12-01T03:05:39.980410+08:00",
+  "event_signature": "17ea44179b9fa1",
   "source_branches": {
     "codex/w62": "ced106b549262164d824788e53b072fd11abf754",
     "codex/w62-control": "601c2607b72c54f5bdf17013b66e05fade7b6594",
@@ -17,11 +17,11 @@
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
     "E_real_used": 9216,
-    "E_closed": 9656,
-    "E_requested": 9662,
-    "E_observed": 9656,
+    "E_closed": 9659,
+    "E_requested": 9665,
+    "E_observed": 9659,
     "E_excluded": 0,
-    "E_training_substeps": 13653890,
+    "E_training_substeps": 13666390,
     "E_secant_substeps": 424080,
     "E_batches_updated": 36,
     "E_actor_steps": 187,
@@ -49,10 +49,12 @@
     "H_W61_prior_retired_files": 17142,
     "H_W61_prior_freed_bytes": 161476788224,
     "E_collector_batches_released": 36,
-    "E_original_evaluation_substeps": 6702540,
+    "E_original_evaluation_substeps": 6715040,
     "E_original_evaluations_closed": 8,
     "E_legacy_mechanism_substeps": 0,
     "E_legacy_windows_closed": 0,
+    "E_control_legacy_substeps": 0,
+    "E_control_legacy_windows_closed": 0,
     "E_curve_substeps": 0,
     "E_curve_episodes_closed": 0,
     "E_reachable_support_substeps": 120000,
@@ -101,7 +103,9 @@
       "E_reachable_query_substeps": 0,
       "E_reachable_queries_closed": 0,
       "E_reachable_successes": 0,
-      "E_release_margin_development_substeps": 0
+      "E_release_margin_development_substeps": 0,
+      "E_control_legacy_substeps": 0,
+      "E_control_legacy_windows_closed": 0
     },
     "2026-12-01": {
       "motion_closed": 46,
@@ -110,10 +114,10 @@
       "github_assets": 249,
       "github_bytes": 45148164770,
       "E_real_used": 8448,
-      "E_closed": 7560,
-      "E_requested": 7558,
-      "E_observed": 7560,
-      "E_training_substeps": 10677890,
+      "E_closed": 7563,
+      "E_requested": 7561,
+      "E_observed": 7563,
+      "E_training_substeps": 10690390,
       "E_batches_updated": 33,
       "E_critic_updates": 528,
       "A_paired_validation_substeps": 96000,
@@ -128,7 +132,7 @@
       "E_actor_steps": 184,
       "E_collector_batches_released": 30,
       "E_8192": 0,
-      "E_original_evaluation_substeps": 6102540,
+      "E_original_evaluation_substeps": 6115040,
       "E_original_evaluations_closed": 4,
       "E_legacy_mechanism_substeps": 0,
       "E_legacy_windows_closed": 0,
@@ -143,7 +147,9 @@
       "E_release_margin_development_substeps": 171400,
       "F_support_substeps": 120000,
       "F_development_queries": 8,
-      "F_development_query_substeps": 640000
+      "F_development_query_substeps": 640000,
+      "E_control_legacy_substeps": 0,
+      "E_control_legacy_windows_closed": 0
     }
   },
   "controller_episodes": {
@@ -1375,8 +1381,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T03:05:32+08:00",
-        "observation_end": "2026-12-01T03:05:32+08:00",
+        "observation_start": "2026-12-01T03:05:39+08:00",
+        "observation_end": "2026-12-01T03:05:40+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -1384,9 +1390,9 @@
           }
         ],
         "formal": {
-          "requested": 9662,
-          "closed": 9656,
-          "physical_steps_lower_bound": 13653890,
+          "requested": 9665,
+          "closed": 9659,
+          "physical_steps_lower_bound": 13666390,
           "updates": 36,
           "actor_accepted": 187,
           "critic_updates": 576,
@@ -1402,7 +1408,7 @@
           "ppo-s6201": {
             "requested": 727,
             "closed": 725,
-            "physical_steps_lower_bound": 1023550,
+            "physical_steps_lower_bound": 1026050,
             "updates": 2,
             "actor_accepted": 25,
             "critic_updates": 32,
@@ -1475,9 +1481,9 @@
             "released_batches": 2
           },
           "ppo-s6202": {
-            "requested": 555,
-            "closed": 553,
-            "physical_steps_lower_bound": 793290,
+            "requested": 556,
+            "closed": 554,
+            "physical_steps_lower_bound": 798290,
             "updates": 2,
             "actor_accepted": 12,
             "critic_updates": 32,
@@ -1550,9 +1556,9 @@
             "released_batches": 2
           },
           "ppo-s6203": {
-            "requested": 700,
-            "closed": 698,
-            "physical_steps_lower_bound": 982200,
+            "requested": 702,
+            "closed": 700,
+            "physical_steps_lower_bound": 987200,
             "updates": 2,
             "actor_accepted": 30,
             "critic_updates": 32,
@@ -1629,61 +1635,85 @@
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-a-e30-nominal",
             "steps": 150000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-b-e30-nominal",
             "steps": 150000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-a-e60-nominal",
             "steps": 300000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-b-e60-nominal",
             "steps": 300000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-a-e30-nominal",
             "steps": 150000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-b-e30-nominal",
             "steps": 150000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-a-e60-nominal",
             "steps": 300000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-b-e60-nominal",
             "steps": 300000,
-            "status": "passed"
+            "status": "passed",
+            "evaluator": null,
+            "public_world_key": null,
+            "observed_actor_target": null
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-a-e300-nominal",
-            "steps": 1420010,
+            "steps": 1425010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-b-e300-nominal",
-            "steps": 1390010,
+            "steps": 1392510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-a-e300-nominal",
-            "steps": 1347510,
+            "steps": 1350010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-b-e300-nominal",
-            "steps": 745010,
+            "steps": 747510,
             "status": "running_lower_bound"
           }
         ],
@@ -1854,6 +1884,18 @@
             "terminal": null,
             "interrupted_receipt": null
           }
+        },
+        "additional_legacy_controls": {
+          "zero-actor-s6201": {
+            "registered": 8,
+            "recorded": {},
+            "unstarted": 8
+          },
+          "fixed-b0-s6201": {
+            "registered": 8,
+            "recorded": {},
+            "unstarted": 8
+          }
         }
       }
     },
@@ -1878,6 +1920,10 @@
     "93c793039076/first-matrix": {
       "sha256": "67d04ca805dadb2ca973455c6713033fb3ca83a39c878f3cd5a9dd5a954e214f",
       "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-real-update-matrix.json"
+    },
+    "93c793039076/legacy-goals": {
+      "sha256": "76c10bea04d97e01b2d4a2f70910866f05564d341c1eab2cf0eb5c48a3e3436f",
+      "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-public-goal-registration.json"
     },
     "93c793039076/initial-exposure": {
       "sha256": "4fbf469d875f827aa5b1a3bbbad7d22868802b2acf4593d94cd9ce979c4918b0",
@@ -3721,8 +3767,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T03:04:52+08:00",
-    "wall": 1796065492.7850747,
+    "at": "2026-12-01T03:05:33+08:00",
+    "wall": 1796065533.2246225,
     "width": 16,
     "slots": {
       "0": "w62-e-streams-ppo-s6201-v002-93c793039076",
@@ -4031,45 +4077,45 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 25.005621643924776,
+      "total_cpu_cores": 17.17608644605513,
       "quota_cores": 25.0,
-      "available_ram_gib": 30.50185775756836,
-      "free_gpu_mib": 48858,
-      "gpu_util_percent": 31,
-      "io_pressure_pct": 1.23,
-      "scratch_free_gib": 306.3932876586914,
-      "scratch_free_inodes": 1472441055
+      "available_ram_gib": 38.55659866333008,
+      "free_gpu_mib": 50238,
+      "gpu_util_percent": 11,
+      "io_pressure_pct": 1.65,
+      "scratch_free_gib": 305.92910385131836,
+      "scratch_free_inodes": 1472440259
     },
     "clocks": {
       "w62-reduced-53a65aa07d-b-e600": {
-        "sim_s": 92.00200000080709,
-        "updated": 1796065482.9266307,
+        "sim_s": 94.00200000087348,
+        "updated": 1796065532.8126547,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e600/live.json"
       },
       "w62-reduced-53a65aa07d-a-e600": {
-        "sim_s": 88.0020000006743,
-        "updated": 1796065479.6707683,
+        "sim_s": 89.5020000007241,
+        "updated": 1796065519.1611714,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e600/live.json"
       },
       "w62-c0-d80f11c159-a-e600": {
-        "sim_s": 84.50200000055811,
-        "updated": 1796065480.6187282,
+        "sim_s": 86.00200000060791,
+        "updated": 1796065524.352973,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e600/live.json"
       },
       "w62-c0-d80f11c159-b-e600": {
-        "sim_s": 79.50200000039213,
-        "updated": 1796065488.9463792,
+        "sim_s": 80.50200000042533,
+        "updated": 1796065530.152754,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e600/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-reduced-53a65aa07d-b-e600": 0.03909671156237297,
-      "w62-c0-d80f11c159-a-e600": 0.030511473447639693,
-      "w62-c0-d80f11c159-b-e600": 0.02713674681795363,
-      "w62-reduced-53a65aa07d-a-e600": 0.0368200786095235
+      "w62-reduced-53a65aa07d-b-e600": 0.04009138912606329,
+      "w62-c0-d80f11c159-a-e600": 0.03429806564866775,
+      "w62-c0-d80f11c159-b-e600": 0.02426808965498049,
+      "w62-reduced-53a65aa07d-a-e600": 0.03798391202513592
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 0,
+    "eligible_requests": 48,
     "paired_ratio": null
   },
   "active_physical_leases": [
@@ -6012,10 +6058,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "23d4c4e4362c36"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "0f6d1c7fdbada2"
     },
     {
@@ -6129,6 +6171,10 @@
     {
       "date": "2026-12-01",
       "marker": "56767a0cf66d26"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "17ea44179b9fa1"
     }
   ]
 }
