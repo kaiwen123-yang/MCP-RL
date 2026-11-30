@@ -31,10 +31,34 @@ def fields(name):
     return dict(line.split() for line in (CG / name).read_text().splitlines())
 
 
-def resources():
-    start, cpu = time.monotonic(), int(fields("cpu.stat")["usage_usec"])
-    time.sleep(.6)
-    cores = (int(fields("cpu.stat")["usage_usec"]) - cpu) / (time.monotonic()-start) / 1e6
+CPU_SAMPLE_S = .6
+
+
+def measure_cpu():
+    start = time.monotonic()
+    cpu = int(fields("cpu.stat")["usage_usec"])
+    time.sleep(CPU_SAMPLE_S)
+    final = int(fields("cpu.stat")["usage_usec"])
+    end = time.monotonic()
+    return dict(cores=(final-cpu)/(end-start)/1e6, sample_s=end-start, end_monotonic=end)
+
+
+def admission_cpu(occupied_by_job):
+    """The shared admission lock serializes this file. Keep the same measured 0.6 s CPU window."""
+    path=POOL/"w62-admission-cpu-window.json"
+    if path.exists():
+        reading=json.loads(path.read_text())
+        age=time.monotonic()-reading["end_monotonic"]
+        if 0<=age<CPU_SAMPLE_S and reading["occupied_by_job"]==occupied_by_job:
+            return reading,age,True
+    reading=measure_cpu()
+    reading["occupied_by_job"]=occupied_by_job
+    write(path,reading)
+    return reading,0.,False
+
+
+def resources(cpu_rate=None):
+    cores=measure_cpu()["cores"] if cpu_rate is None else cpu_rate
     quota, period = (CG / "cpu.max").read_text().split()
     stat = fields("memory.stat")
     available = int((CG/"memory.max").read_text()) - int((CG/"memory.current").read_text()) + int(stat["inactive_file"])
@@ -54,8 +78,10 @@ def current_capacity(config=None):
 
 
 def claim(args):
+    queued=time.monotonic()
     with (POOL/"admission.lock").open("a") as gate, ExitStack() as held:
         fcntl.flock(gate, fcntl.LOCK_EX)
+        lock_wait_s=time.monotonic()-queued
         config = json.loads((POOL/"capacity.json").read_text())
         limit=current_capacity(config)
         layout=config.get("cpu_groups")
@@ -91,7 +117,16 @@ def claim(args):
                     held.enter_context(lock)
                     locks.append((n,lock))
         free_count=max(0,min(len(locks),limit-sum(occupied_by_job.values())))
-        snap = resources()
+        sensing=time.monotonic()
+        if args.job.startswith("w62-"):
+            cpu,age,reused=admission_cpu(occupied_by_job)
+            # RAM, VRAM, IO, scratch and all occupied/reserved slots are read for this claimant.
+            snap=resources(cpu["cores"])
+            snap.update(cpu_measurement_interval_s=cpu["sample_s"],cpu_measurement_age_s=age,
+                        same_occupancy_cpu_window_reused=reused,admission_lock_wait_s=lock_wait_s,
+                        sensor_query_s=time.monotonic()-sensing)
+        else:
+            snap=resources()
         snap.update(physical_slot_target=limit,physical_slots_occupied=sum(occupied_by_job.values()),
                     assignable_physical_slots=free_count)
         snap["scratch_claims_gib"] = scratch_claim

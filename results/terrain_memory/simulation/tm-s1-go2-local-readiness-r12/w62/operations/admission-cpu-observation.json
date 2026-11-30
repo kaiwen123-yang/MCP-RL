@@ -1,0 +1,19 @@
+{
+  "source": "W62 actual shared-governor clock samples from the hour immediately before deployment",
+  "first": "2026-12-01T01:53:21+08:00",
+  "last": "2026-12-01T02:52:50+08:00",
+  "intervals": 111,
+  "measured_elapsed_s": 3569.1897542476654,
+  "requested_sampler_sleep_s": 18.0,
+  "actual_sample_gap_s_p50_p95": [
+    31.16888689994812,
+    38.0626175403595
+  ],
+  "time_weighted_occupied_slots": 15.481793407492711,
+  "headroom_and_waiters_slot_hours": 0.32816889140341016,
+  "observed_target_widths": [
+    16
+  ],
+  "semantics": "A resource-eligible waiting ticket and unused slot are cross-sectional observations; they do not establish that all slack was caused by the admission lock.",
+  "change": "New W62 lease processes may share an actual CPU measurement only while the kernel-lock occupancy is identical and the last complete reading is less than one original 0.6 s measurement interval old. Other resources are read per applicant. Previously launched collectors, leases and W61 source worktrees keep their original identities."
+}
