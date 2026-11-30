@@ -193,6 +193,8 @@ def mixed_gate():
             if r['result']['completed_query_window'] and r['result']['route_returned'] and src.get('matches',0):
                 passes[case].append(dict(source=str(q),scope='existing nominal B0 development',matches=src['matches'],
                                          pairs=src['pairs']))
+    save(STORE/'eligibility.json',dict(state='development_in_progress',prior_F_v3_formal_queries=0,
+             prior_nominal_B0_evidence=passes,development_cells=4,formal_queries=0))
     with ThreadPoolExecutor(4) as pool:
         dev=list(pool.map(lambda i:leased('development','development',6281,i),range(4)))
     for i in range(4):
