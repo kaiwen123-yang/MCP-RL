@@ -26,7 +26,7 @@ def sha(p):
 @lru_cache(None)
 def published_members(receipt):
     d=read(receipt)
-    if d.get('status')!='verified' or 'w62-research' not in d['release']:return {}
+    if not owner_members.verified_publication(d):return {}
     sources=[(key,Path(value)) for key,value in d['roots'].items()]
     parts=[a for a in d['assets'] if '-originals-' in a['name'] and a['name'].endswith('.zip')]
     # The same renderer publishes native missions, B0 developments and history shuttles
@@ -40,7 +40,7 @@ def published_members(receipt):
         for group,part in zip(groups,parts,strict=True):
             if source_signature(group)!=part['source_signature'] or not part['digest'].startswith('sha256:'):break
             for member,p in group:
-                members[str(p)]={'member':member,'asset':part['name'],'asset_sha256':part['digest'][7:]}
+                members[str(p)]=owner_members.part_identity(d,{'member':member,'asset':part['name'],'asset_sha256':part['digest'][7:]})
         else:
             return members
     return {}

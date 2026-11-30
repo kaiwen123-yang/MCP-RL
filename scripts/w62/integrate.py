@@ -119,7 +119,11 @@ def fields(previous):
     for p in compact.rglob('delivery/*.json'):
         d=read(p)
         if d.get('status')!='verified':continue
-        for v in d.get('assets',[]):proof[v['name']]=dict(size=v['size'],digest=v['digest'],url=v.get('url',v.get('browser_download_url')))
+        for v in d.get('assets',[]):
+            url=v.get('url',v.get('browser_download_url'))
+            row=dict(size=v['size'],digest=v['digest'],url=url,asset_id=v.get('asset_id',v.get('id')))
+            if v.get('release_id') is not None:row.update(release_id=v['release_id'],release_tag=v['release_tag'])
+            proof[v['name']]=row
     c['github_assets']=len(proof);c['github_bytes']=sum(v['size'] for v in proof.values())
     return c,x,motion,motion_support,E,F,F_clocks,F_versions,a,proof
 
@@ -183,6 +187,8 @@ def step():
         current_f.subtract(previous_f)
         daily[day]={**daily.get(day,{}),**dict(current_f)}
     release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research'
+    volume_file=ROOT/REL/'release-volumes.json'
+    volume_directory=read(volume_file) if volume_file.is_file() else {}
     failed=[k for k,d in x.items() if d['stage']!='passed'];passed=[k for k,d in x.items() if d['stage']=='passed']
     pool_path=WORK/'pool/samples.jsonl'
     pool_day=pool_days(pool_path,old.get('pool_day_accounting',{}))
@@ -211,7 +217,8 @@ def step():
         formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,separate_untrained_legacy_controls=16,
             separate_learned_reachable_protocol=90,separate_untrained_reachable_controls=12,
             F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
-        published_GitHub_assets=proof,release=release,pool=cap,active_physical_leases=live,
+        published_GitHub_assets=proof,release=release,release_catalog=(REL/'release-volumes.json').as_posix(),
+        release_volumes=volume_directory.get('volumes',[]),pool=cap,active_physical_leases=live,
         archive=dict(supplement=arch,prior_W61_batch_manifest=read(H61/'manifest-meta.json'),prior_W61_D57_final=old_h),
         source_root=str(BASE),single_log='docs/S1_DAILY_WORKLOG.md',background=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False))
     atomic(IDX,snap)
