@@ -63,7 +63,7 @@ class Proposal:
                         shift,apex,_=resolved_offset(foot,xy,mq['R'],int(mode),a,ctl.w62_target_xy)
                         duration=a[3];pos=xy[:2]+shift[:2]
                     else:
-                        shift=np.zeros(3);apex=0.;duration=a[0];pos=xy[:2]
+                        shift=np.zeros(3);apex=0.;duration=a[3];pos=xy[:2]
                     h=bank.response(pos,.0006,max(.002,duration),foot,at=bank.time+.15)
                     # Both a delayed reload and subsequent recovery enter the model under the same candidate.
                     later=bank.response(pos,.0006,max(.002,duration),foot,at=bank.time+.35)
