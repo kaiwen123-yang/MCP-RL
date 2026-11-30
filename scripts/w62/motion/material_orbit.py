@@ -17,6 +17,7 @@ class MaterialOrbit(FootprintOrbit):
         self.private_banks=PrivateHistories(c,p.tau) if self.visibility=='private' else None
         self.belief_tick=0
         self.last_view=None
+        self.issuing_swing=False
 
     def update(self,t,data,mission,contact,grf,soft,material_info=None,replan=False):
         if t>=self.belief_tick*.008-1.e-8:
@@ -57,7 +58,8 @@ class MaterialOrbit(FootprintOrbit):
             options.append((cost,delta,est,deficit))
         ix=min(range(len(options)),key=lambda i:options[i][0])
         _,delta,est,deficit=options[ix]
-        self.last_view=dict(visible_foreign_area=est['cross_fraction'],normalized_residual=est['residual_m']/.0004,
+        if self.issuing_swing:
+            self.last_view=dict(visible_foreign_area=est['cross_fraction'],normalized_residual=est['residual_m']/.0004,
                               support_deficit=deficit,candidate_cost=[s[0] for s in options],selected=ix)
         # Final displacement stays inside the local joint/torque admissible chart
         # already constructed by FootprintOrbit, also for alternative contact points.
@@ -76,6 +78,11 @@ class MaterialOrbit(FootprintOrbit):
         return np.r_[delta*eta,0.],float(np.clip(apex+.002*deficit,-RADIUS[2],RADIUS[2])),guided
 
     def _start_swing(self,t,leg,data,mq,mission,soft,info):
-        super()._start_swing(t,leg,data,mq,mission,soft,info)
+        self.issuing_swing=True
+        self.last_view=None
+        try:
+            super()._start_swing(t,leg,data,mq,mission,soft,info)
+        finally:
+            self.issuing_swing=False
         if self.last_view is not None:
             self.applied_trajectories[-1]['material_proposal']=self.last_view.copy()
