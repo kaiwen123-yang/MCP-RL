@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至07:24）
+### 2026-12-01 上海日结（截至07:27）
 
-当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 14,226、闭合 14,230 个事件，实际入训 15,360 条，接受 actor 更新 360 次、critic 更新 960 次。采集物理时钟日界增量为 20,010,980 步，执行几何另有 743,100 步。
+当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 14,370、闭合 14,374 个事件，实际入训 15,360 条，接受 actor 更新 360 次、critic 更新 960 次。采集物理时钟日界增量为 20,195,980 步，执行几何另有 743,100 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -19,12 +19,13 @@
 - **步态与规划**　A × C 在 A 案已有四个完整配对窗口，2/4 达成预登记任务。按 11−10−01+00 计算，机械功交互项为 -6.25 J，推进量交互项 +0.0078 m，滑移量交互项 +0.0052 m。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/component-interactions.json)
 - **策略**　相同初始参数、真实事件与新 critic 下，三种子的 E-exec 相对 E-nominal 实际 actor 参数更新差为名义步范数的 20.74% 至 23.27%。三个头分别在首批 256 个已观测状态上的贪心模式变化均为零。实际任务收益仍待冻结评价。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-updates/e-exec-vs-nominal-s6203.json)
 - **联合**　F 四法三种子的首轮各自完成，共 12 对、24 条真实 16 s 查询，查询物理 1920000 步。本轮使用训练材料 6272011，入射与间隔为 A/short，完整任务达成 24/24。A、C 实际非零块更新分别为 12/3 次，simultaneous 的三个头中 3 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
+- **原资格与机制对照**　E 原资格的四条未训练 E300 均跑满 300 s，共 6,000,000 个物理步。此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。新身份 36eb46b98647 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。登记前已开始的冻结学习头原路线评价为 0。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。1,024 个资源快照中，共享 cgroup 平均 19.53/25 核，可回收后 RAM 最低 4.46 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 4.01%。
+共享物理池当日峰值 16 槽。1,034 个资源快照中，共享 cgroup 平均 19.52/25 核，可回收后 RAM 最低 4.46 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 4.01%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -2763,6 +2764,13 @@ H 盘补档已回读并实际释放 64640 项、66906152960 字节；原 W61 批
 E 本次增加 52 个请求、52 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 F 本次新增 0 个闭合训练对、3 条结束的真实训练查询，A/C 非零更新 0/0 次，未见与四格查询 0/0 条。
+
+
+### 2026-12-01 07:27 上海 · w62/7805966d5a1d9f
+
+E 本次增加 144 个请求、144 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+E 原资格的四条未训练 E300 均跑满 300 s，共 6,000,000 个物理步。此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。新身份 36eb46b98647 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。登记前已开始的冻结学习头原路线评价为 0。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json)
 
 <!-- W62 Shanghai events end -->
 

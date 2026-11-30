@@ -283,13 +283,13 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T07:24:25.579505+08:00",
-  "event_signature": "549965e0639d09",
+  "shanghai": "2026-12-01T07:27:37.475844+08:00",
+  "event_signature": "7805966d5a1d9f",
   "source_branches": {
     "codex/w62": "ebff61243b41a0e5ceb9e7fda37341fd522cbb63",
     "codex/w62-control": "eef70d5c4a04d954aa662e52be4cd9fa8f8c7280",
     "codex/w62-motion": "aeeb96a17a7be5f5d608146b2a452c97850d09f7",
-    "codex/w62-learning": "aeffbd7635495d762b651c3f819fb5600ecc3229"
+    "codex/w62-learning": "5492622ff8bfcf13a4fe31b15d9a1401b2b3d9f8"
   },
   "actual": {
     "controller_episodes": 61,
@@ -300,11 +300,11 @@
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
     "E_real_used": 16128,
-    "E_closed": 16326,
-    "E_requested": 16330,
-    "E_observed": 16326,
+    "E_closed": 16470,
+    "E_requested": 16474,
+    "E_observed": 16470,
     "E_excluded": 0,
-    "E_training_substeps": 22986980,
+    "E_training_substeps": 23171980,
     "E_secant_substeps": 743100,
     "E_batches_updated": 63,
     "E_actor_steps": 363,
@@ -321,7 +321,7 @@
     "F_train_queries": 52,
     "F_train_query_substeps": 4160000,
     "F_train_observed_queries": 56,
-    "F_train_query_substeps_observed_lower_bound": 4205000,
+    "F_train_query_substeps_observed_lower_bound": 4310000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
     "F_final_observed_queries": 0,
@@ -430,10 +430,10 @@
       "github_assets": 473,
       "github_bytes": 127853607369,
       "E_real_used": 15360,
-      "E_closed": 14230,
-      "E_requested": 14226,
-      "E_observed": 14230,
-      "E_training_substeps": 20010980,
+      "E_closed": 14374,
+      "E_requested": 14370,
+      "E_observed": 14374,
+      "E_training_substeps": 20195980,
       "E_batches_updated": 60,
       "E_critic_updates": 960,
       "A_paired_validation_substeps": 96000,
@@ -473,7 +473,7 @@
       "F_development_observed_queries": 8,
       "F_development_query_substeps_observed_lower_bound": 640000,
       "F_train_observed_queries": 56,
-      "F_train_query_substeps_observed_lower_bound": 4205000,
+      "F_train_query_substeps_observed_lower_bound": 4310000,
       "F_support_substeps_observed_lower_bound": 960000,
       "F_C_updates": 6,
       "F_final_queries": 0,
@@ -525,11 +525,18 @@
         "text": "F 四法三种子的首轮各自完成，共 12 对、24 条真实 16 s 查询，查询物理 1920000 步。本轮使用训练材料 6272011，入射与间隔为 A/short，完整任务达成 24/24。A、C 实际非零块更新分别为 12/3 次，simultaneous 的三个头中 3 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。",
         "path": "joint/f16-mixed-results.json",
         "sha256": "45b5738db2c314383f62e5543b2dd7f2937ebacc7b99f13005e14aae1c9dc2af"
+      },
+      "原资格与机制对照": {
+        "rank": 0,
+        "id": "93c793039076/original-staged-correction",
+        "text": "E 原资格的四条未训练 E300 均跑满 300 s，共 6,000,000 个物理步。此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。新身份 36eb46b98647 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。登记前已开始的冻结学习头原路线评价为 0。",
+        "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json",
+        "sha256": "cd0a355a5d1843032965951a1339cb14448f3bac39782989417819d2296b6f15"
       }
     }
   },
   "pool_day_accounting": {
-    "offset": 9380797,
+    "offset": 9463243,
     "days": {
       "2026-11-30": {
         "samples": 93,
@@ -541,8 +548,8 @@
         "max_gpu_util_pct": 57
       },
       "2026-12-01": {
-        "samples": 1024,
-        "sum_total_cores": 20002.943821087683,
+        "samples": 1034,
+        "sum_total_cores": 20182.43596342171,
         "peak_slots": 16,
         "min_available_ram_GiB": 4.456768035888672,
         "min_free_gpu_MiB": 35932,
@@ -3947,8 +3954,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T07:24:25+08:00",
-        "observation_end": "2026-12-01T07:24:25+08:00",
+        "observation_start": "2026-12-01T07:27:37+08:00",
+        "observation_end": "2026-12-01T07:27:37+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -3956,9 +3963,9 @@
           }
         ],
         "formal": {
-          "requested": 16330,
-          "closed": 16326,
-          "physical_steps_lower_bound": 22986980,
+          "requested": 16474,
+          "closed": 16470,
+          "physical_steps_lower_bound": 23171980,
           "updates": 63,
           "actor_accepted": 363,
           "critic_updates": 1008,
@@ -3972,9 +3979,9 @@
         },
         "heads": {
           "ppo-s6201": {
-            "requested": 1145,
-            "closed": 1143,
-            "physical_steps_lower_bound": 1615420,
+            "requested": 1226,
+            "closed": 1224,
+            "physical_steps_lower_bound": 1717920,
             "updates": 4,
             "actor_accepted": 53,
             "critic_updates": 64,
@@ -4122,9 +4129,9 @@
             "released_batches": 3
           },
           "ppo-s6203": {
-            "requested": 1105,
-            "closed": 1103,
-            "physical_steps_lower_bound": 1565690,
+            "requested": 1168,
+            "closed": 1166,
+            "physical_steps_lower_bound": 1648190,
             "updates": 4,
             "actor_accepted": 57,
             "critic_updates": 64,
@@ -4614,7 +4621,7 @@
       "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-real-update-matrix.json"
     },
     "93c793039076/original-staged-correction": {
-      "sha256": "01bb32dbcecfbeb8d28394ee94fab3db7920adc17c8f0fd87ef4d98406efad65",
+      "sha256": "cd0a355a5d1843032965951a1339cb14448f3bac39782989417819d2296b6f15",
       "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json"
     },
     "93c793039076/legacy-goals": {
@@ -5209,7 +5216,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 70000,
-        "minus": 20000
+        "minus": 45000
       }
     },
     "w62-f16-world-response-v4/A_then_C/6283/train-02": {
@@ -5221,7 +5228,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 75000,
-        "minus": 15000
+        "minus": 40000
       }
     },
     "w62-f16-world-response-v4/A_then_C/6282/train-02": {
@@ -5233,7 +5240,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 70000,
-        "minus": 5000
+        "minus": 30000
       }
     },
     "w62-f16-world-response-v4/alternating/6281/train-02": {
@@ -5245,7 +5252,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 70000,
-        "minus": 5000
+        "minus": 35000
       }
     }
   },
@@ -8025,8 +8032,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T07:24:12+08:00",
-    "wall": 1796081052.5593805,
+    "at": "2026-12-01T07:27:23+08:00",
+    "wall": 1796081243.0056345,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-A_then_C-6282-02",
@@ -8253,66 +8260,66 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 18.37467520927047,
+      "total_cpu_cores": 18.637878785431823,
       "quota_cores": 25.0,
-      "available_ram_gib": 14.477020263671875,
-      "free_gpu_mib": 53070,
-      "gpu_util_percent": 5,
-      "io_pressure_pct": 1.69,
-      "scratch_free_gib": 206.97675704956055,
-      "scratch_free_inodes": 1472309762
+      "available_ram_gib": 17.875709533691406,
+      "free_gpu_mib": 52570,
+      "gpu_util_percent": 0,
+      "io_pressure_pct": 1.92,
+      "scratch_free_gib": 205.78203201293945,
+      "scratch_free_inodes": 1472309210
     },
     "clocks": {
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 56.001999999896164,
-        "updated": 1796081040.1487434,
+        "sim_s": 61.00199999988451,
+        "updated": 1796081241.4944143,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 42.00199999992879,
-        "updated": 1796081044.2287824,
+        "sim_s": 50.50199999990898,
+        "updated": 1796081240.0624042,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 54.50199999989966,
-        "updated": 1796081039.4247365,
+        "sim_s": 59.50199999988801,
+        "updated": 1796081231.6343431,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e600": {
-        "sim_s": 66.00199999994398,
-        "updated": 1796081049.9568367,
+        "sim_s": 75.50200000025934,
+        "updated": 1796081242.6384227,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e600": {
-        "sim_s": 84.00200000054151,
-        "updated": 1796081047.3088117,
+        "sim_s": 92.00200000080709,
+        "updated": 1796081242.3544207,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e600": {
-        "sim_s": 58.0019999998915,
-        "updated": 1796081047.3848124,
+        "sim_s": 63.501999999878684,
+        "updated": 1796081238.0223894,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e600": {
-        "sim_s": 84.50200000055811,
-        "updated": 1796081052.4568603,
+        "sim_s": 91.50200000079049,
+        "updated": 1796081242.0944188,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 69.50200000006016,
-        "updated": 1796081051.5408518,
+        "sim_s": 77.50200000032574,
+        "updated": 1796081237.6263866,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.03399477750320787,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.03586765837792913,
-      "w62-bd-library-base-67bc295f1b-b-e600": 0.02419643766559989,
-      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.03043554932728478,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.024375737793479988,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.0401731638630714,
-      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.023518115787414293,
-      "w62-bd-library-base-67bc295f1b-a-e600": 0.038651452185170534
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.049348238668414,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.025998144831416697,
+      "w62-bd-library-base-67bc295f1b-b-e600": 0.038034103980371554,
+      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.04510974015122946,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.024654653255496962,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.033994856856438584,
+      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.042300876226665354,
+      "w62-bd-library-base-67bc295f1b-a-e600": 0.0593819901353083
     },
     "last_change_unix": 1796052843.2695196,
     "eligible_requests": 34,
@@ -9375,7 +9382,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T07:24:07+08:00",
+      "at": "2026-12-01T07:27:13+08:00",
       "pid": 330681,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -10258,10 +10265,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "ce3d1389c02ebb"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "0f33b99c465be7"
     },
     {
@@ -10375,6 +10378,10 @@
     {
       "date": "2026-12-01",
       "marker": "549965e0639d09"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "7805966d5a1d9f"
     }
   ]
 }
