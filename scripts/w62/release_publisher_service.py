@@ -48,7 +48,13 @@ def retire_old(pid,lane):
     root=ROOTS[lane]
     while process_state(p) not in (None,'Z','X'):
         args=[os.fsdecode(a) for a in (p/'cmdline').read_bytes().split(b'\0') if a]
-        if (p/'cwd').resolve()!=root or ENTRY[lane] not in args:
+        embedded=any(Path(a).name=='release_publisher_service.py' for a in args)
+        if embedded:
+            receipt=BASE/'MCP-RL-w62/work/w62/release-volumes/services'/(lane+'.json')
+            current=json.loads(receipt.read_text())
+            matches=lane in args and current['pid']==pid and current['entry']==ENTRY[lane]
+        else:matches=ENTRY[lane] in args
+        if (p/'cwd').resolve()!=root or not matches:
             raise ValueError('Publisher PID or command changed; inspect its current ownership')
         # These two native loops sleep only outside a completed scan or during interrupted
         # transfer handling. A partial receipt, live child, open payload or native pack excludes handoff.
