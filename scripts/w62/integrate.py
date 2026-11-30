@@ -16,6 +16,7 @@ from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_
 from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence
 
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'scripts'))
 BASE=Path('/root/autodl-tmp/MCP-RL-w62')
 CONTROL=BASE.with_name(BASE.name+'-control')
 MOTION=BASE.with_name(BASE.name+'-motion')/'work/w62/motion'
@@ -43,6 +44,22 @@ def atomic(p,d):
 
 def git(*args):
     return subprocess.check_output(['git','-C',str(ROOT),*args],text=True).strip()
+
+
+def authoritative_main():
+    # The GitHub Git database is also used by this repository's verified D57 W61 publisher.
+    from publish_s1_w59_git import api
+    return api('/git/ref/heads/main','.object.sha')
+
+
+def remote_parent():
+    sha=authoritative_main()
+    if subprocess.run(['git','-C',str(ROOT),'cat-file','-e',sha+'^{commit}'],
+                      stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode:
+        git('fetch','-q','--no-tags','origin','main')
+        sha=authoritative_main()
+        git('cat-file','-e',sha+'^{commit}')
+    return sha
 
 
 def mark(d):
@@ -106,8 +123,8 @@ def fields(previous):
 
 
 def step():
-    git('fetch','-q','--no-tags','origin','main')
-    for ref in ('origin/main',*BRANCHES):
+    upstream=remote_parent()
+    for ref in (upstream,*BRANCHES):
         git('merge','-q','--no-edit',ref)
     copy_outputs()
     old=read(IDX) if IDX.exists() else {}
@@ -138,7 +155,7 @@ def step():
                  E_ACCOUNTING,e_events,eligibility,transport.get('verified_GitHub_main'),{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
-        if git('rev-parse','HEAD')!=git('rev-parse','origin/main'):push()
+        if git('rev-parse','HEAD')!=upstream:push()
         return
     prior=old.get('actual',{});delta={k:v-prior.get(k,0) for k,v in c.items() if v!=prior.get(k,0)}
     e_reconciled=bool(e_clocks and old and old.get('E_accounting_revision')!=E_ACCOUNTING)
@@ -246,14 +263,34 @@ def step():
 
 
 def push():
-    git('-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main')
     rev=git('rev-parse','HEAD')
-    remote=git('ls-remote','origin','refs/heads/main').split()[0]
+    command=['git','-C',str(ROOT),'-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main']
+    result=subprocess.run(command,text=True,capture_output=True)
+    if result.stderr:print(result.stderr.strip(),flush=True)
+    remote=authoritative_main()
+    route='native Git push / authenticated GitHub ref verification'
+    if result.returncode and remote!=rev:
+        # An unknown acknowledgement can already be incorporated into a concurrent fast-forward.
+        incorporated=subprocess.run(['git','-C',str(ROOT),'merge-base','--is-ancestor',rev,remote],
+                                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
+        transient=('error: 503','error: 502','error: 504','gnutls','connection reset','empty reply','timed out','unexpected eof')
+        if not incorporated:
+            if not any(term in result.stderr.lower() for term in transient):
+                raise subprocess.CalledProcessError(result.returncode,command)
+            parent=remote_parent()
+            # Enforce the same full parent chain and never transfer a divergent branch.
+            git('merge-base','--is-ancestor',parent,rev)
+            from w61.publish import publish as publish_git_database
+            publish_git_database(rev)
+            route='verified GitHub Git database replay and fast-forward'
+            remote=authoritative_main()
     if remote!=rev:
-        git('fetch','-q','--no-tags','origin','main')
-        git('merge-base','--is-ancestor',rev,'origin/main')
-    atomic(WORK/'main-receipt.json',dict(commit=rev,observed_remote=remote,shanghai=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()))
-    print('verified',rev,flush=True)
+        parent=remote_parent()
+        git('merge-base','--is-ancestor',rev,parent)
+        remote=parent
+    atomic(WORK/'main-receipt.json',dict(commit=rev,observed_remote=remote,route=route,
+        shanghai=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()))
+    print('verified',rev,route,flush=True)
 
 
 if __name__=='__main__':

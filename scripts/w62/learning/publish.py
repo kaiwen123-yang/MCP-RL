@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import time
 
 from s1_w59_learner_critic import atomic_json,file_digest
@@ -138,6 +139,9 @@ class Publisher:
                 self.publish(label,files,Path(read(media)["path"]) if media.exists() else None)
         from w62.learning.retirable import extend
         extend(self)
+        if (self.dest/"curve-metrics").is_dir():
+            from w62.learning.curve_figure import draw
+            draw(self)
         self.commit("matched closed evaluations and exact eligible original paths")
 
 
@@ -145,7 +149,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     args=parser.parse_args()
-    implementations=[Path(__file__),Path(__file__).with_name("retirable.py"),Path(__file__).with_name("outcome.py")]
+    implementations=[Path(__file__)]+[Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
