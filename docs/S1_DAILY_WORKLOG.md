@@ -6,7 +6,7 @@
 <!-- W62 daily readable summaries begin -->
 ### 2026-12-01 上海日结（截至07:11）
 
-当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 13,782、闭合 13,784 个事件，实际入训 14,080 条，接受 actor 更新 355 次、critic 更新 880 次。采集物理时钟日界增量为 19,380,590 步，执行几何另有 703,030 步。
+当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 13,788、闭合 13,790 个事件，实际入训 14,080 条，接受 actor 更新 355 次、critic 更新 880 次。采集物理时钟日界增量为 19,390,590 步，执行几何另有 713,030 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -24,7 +24,7 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。983 个资源快照中，共享 cgroup 平均 19.54/25 核，可回收后 RAM 最低 4.46 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 4.01%。
+共享物理池当日峰值 16 槽。984 个资源快照中，共享 cgroup 平均 19.54/25 核，可回收后 RAM 最低 4.46 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 4.01%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -2693,6 +2693,15 @@ E 本次增加 92 个请求、92 个闭合事件，实际入训 0 条，接受 a
 旧十二目标未训练对照 fixed-b0-s6201 在 B 案 short/U1 完成 168.000 s，身体穿越 23 次，稳定回家为是。按原分母 6/12 达标。其余目标中 0 个没有源足加载、6 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/fixed-b0-s6201/w62-e-final-fixed-b0-s6201-v000-b-short-u1-physical.json)
 
 GitHub Release 已核累计 516 项、129450723802 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 6998cbd3，发布进程会核对远端 main。
+
+
+### 2026-12-01 07:11 上海 · w62/30105619030e5a
+
+E 本次增加 6 个请求、6 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+旧十二目标 A/short/U1 的零 actor 与固定 B0 共完成两个整窗，同一初始机器人、材料、入射与地块，2/2 稳定返回。零 actor 达成 5/12，固定 B0 达成 9/12；逐目标固定 B0 新增 5 个、丢失 1 个，两者均达成 4 个。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
+
+旧十二目标 B/short/U1 的零 actor 与固定 B0 共完成两个整窗，同一初始机器人、材料、入射与地块，2/2 稳定返回。零 actor 达成 5/12，固定 B0 达成 6/12；逐目标固定 B0 新增 4 个、丢失 3 个，两者均达成 2 个。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
 
 <!-- W62 Shanghai events end -->
 
