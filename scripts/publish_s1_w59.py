@@ -109,7 +109,8 @@ def publish_parts(label, paths, video, router):
         remote = assets.get(name,{})
         if (previous and previous.get('source_signature')==signature
                 and remote.get('digest')==previous['digest'] and remote.get('size')==previous['size']
-                and remote.get('state')=='uploaded'):
+                and remote.get('state')=='uploaded'
+                and (not router or remote['id']==previous.get('asset_id'))):
             if router:
                 previous=dict(previous,release=remote['release'],release_id=remote['release_id'],release_tag=remote['release_tag'])
             return previous, None, signature, None
