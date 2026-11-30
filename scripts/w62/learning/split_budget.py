@@ -111,6 +111,8 @@ def run_head(item):
 def run():
     if not (RUN/"formal-freeze.json").is_file():
         raise ValueError("Missing actual W62 qualification")
+    from w62.learning.seed_state import main as freeze_initial_streams
+    freeze_initial_streams()
     items=[(m,s) for s in SPEC["learning_seeds"] for m in SPEC["training_methods"]]
     with (RUN/"manager.lock").open("a") as lock, ThreadPoolExecutor(len(items)) as workers:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

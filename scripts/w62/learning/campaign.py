@@ -192,6 +192,9 @@ def head_loop(item):
 def run():
     if not (RUN/"formal-freeze.json").is_file():
         raise ValueError("The common X/B0 physical identity has not been frozen")
+    for seed in SPEC["learning_seeds"]:
+        for method in SPEC["training_methods"]:
+            prepare(method,seed)
     items=[(m,s) for s in SPEC["learning_seeds"] for m in SPEC["training_methods"]]
     with (RUN/"manager.lock").open("a") as lock, ThreadPoolExecutor(len(items)) as workers:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
