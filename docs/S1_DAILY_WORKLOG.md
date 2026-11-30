@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至05:44）
+### 2026-12-01 上海日结（截至05:45）
 
-当天结束控制任务 42 个、B/C 物理查询 54 个。E 当天请求 10,481、闭合 10,485 个事件，实际入训 11,264 条，接受 actor 更新 274 次、critic 更新 704 次。采集物理时钟日界增量为 14,790,100 步，执行几何另有 424,080 步。
+当天结束控制任务 42 个、B/C 物理查询 55 个。E 当天请求 10,526、闭合 10,531 个事件，实际入训 11,264 条，接受 actor 更新 274 次、critic 更新 704 次。采集物理时钟日界增量为 14,848,080 步，执行几何另有 424,080 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）。完整 C0取得 E300（A/B）。
 
@@ -24,11 +24,11 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。709 个资源快照中，共享 cgroup 平均 19.41/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
+共享物理池当日峰值 16 槽。715 个资源快照中，共享 cgroup 平均 19.40/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
-当天纳入 GitHub 核验的资产 335 项、73,833,539,879 字节，累计 396 项。H 补档当天按实际读回释放 D57 空间 49,365,934,080 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 346 项、78,904,533,395 字节，累计 407 项。H 补档当天按实际读回释放 D57 空间 49,365,934,080 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -2319,6 +2319,15 @@ H 盘补档已回读并实际释放 59658 项、53796675584 字节；原 W61 批
 E 本次增加 158 个请求、158 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 控制任务本次结束 w62-bd-library-geometry_phase-67bc295f1b-b-e300（passed，300.000s）。
+
+
+### 2026-12-01 05:45 上海 · w62/9027b9d7145738
+
+E 本次增加 45 个请求、46 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+matrix-708cc48c16/c-local-b-shared-clock-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 3、释放后异足配对 0、达标 0。向外 1.1398 m，回家误差 0.0156 m。首个达标事件 None。
+
+GitHub Release 已核累计 407 项、85916544880 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 38bf7002，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
