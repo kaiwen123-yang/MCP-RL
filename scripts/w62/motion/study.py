@@ -52,6 +52,11 @@ def execute(a):
             else:
                 method='spectrum_nnls' if a.a_method=='nnls' else 'response'
                 bank,fit_result=fit(prior,frame,method=method,steps=2)
+            if a.visibility=='private':
+                from w62.motion.leg_memory import PrivateHistories
+                own=PrivateHistories(bank.c,bank.tau)
+                for r in frame:own.observe(r)
+                world.ctl.c_private=own
             import jax
             world.ctl.c_mode=a.method;world.ctl.c_budget=a.budget;world.ctl.c_bank=bank;world.ctl.c_history=a.visibility
             save(out/'planner-install.json',dict(A=fit_result,weights_sha256=hashlib.sha256(MAT.read_bytes()).hexdigest(),

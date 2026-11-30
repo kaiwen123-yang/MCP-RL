@@ -24,13 +24,16 @@ class ExecutionMPC(FootprintB0):
         self.c_mode='cpu_qp'
         self.c_history='shared'
         self.c_budget='candidate'
+        self.c_private=None
 
     def update(self,t,data,mission,contact,grf,soft,material_info=None,replan=False):
         self.c_begin=time.perf_counter()
         version=len(self.c_calls)
         if self.c_bank is not None:
             obs=material_info['force_boundary_bottom']
-            self.c_bank.observe(dict(dt=.002,xy=obs[:,:2],bottom=obs[:,2],fz=grf[:,2],soft=soft))
+            row=dict(dt=.002,xy=obs[:,:2],bottom=obs[:,2],fz=grf[:,2],soft=soft)
+            self.c_bank.observe(row)
+            if self.c_private is not None:self.c_private.observe(row)
         answer=super().update(t,data,mission,contact,grf,soft,material_info,replan)
         if len(self.c_calls)!=version:
             self.c_calls[-1]['update_e2e_ms']=1000*(time.perf_counter()-self.c_begin)
@@ -94,13 +97,15 @@ class ExecutionMPC(FootprintB0):
                     for key,a in patch(xy):
                         ix=keys.setdefault(key,len(keys))
                         areas[m,leg,j,ix]=a/.001
-                        item=bank.cells.get(key)
+                        common=bank.cells.get(key)
+                        if common is not None and common.foot!=leg:foreign+=a/.001
+                        view=self.c_private.for_foot(leg) if self.c_private is not None else bank
+                        item=view.cells.get(key)
                         if item is None:continue
                         lookups+=1
-                        if item.foot!=leg:foreign+=a/.001
-                        if self.c_history=='reset' or self.c_history=='private' and item.foot!=leg:continue
+                        if self.c_history=='reset' or self.c_history=='private' and self.c_private is None and item.foot!=leg:continue
                         alpha=bank.tau/(bank.tau+.025)
-                        z=bank.released(item.z,max(0.,bank.time-item.time))
+                        z=view.released(item.z,max(0.,view.time-item.time))
                         initial[m,leg,ix]=float((bank.c[1:]*alpha)@z/(bank.c[0]+(bank.c[1:]*alpha).sum()))*.05
         p.update(feet=points,contact=contact,landed=landed,w62_mode_area=areas,w62_mode_soft=soft,
                  w62_mode_initial=initial,w62_mode_cap=caps,w62_k=scales[None,:,None]*tangents[:,None,:])
