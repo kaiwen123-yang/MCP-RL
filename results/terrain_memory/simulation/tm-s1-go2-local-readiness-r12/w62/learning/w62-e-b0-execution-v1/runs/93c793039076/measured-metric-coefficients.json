@@ -1,0 +1,170 @@
+{
+  "source_event": "w62-e-dev-93c7930390-m0-minus/00000",
+  "mode_number_order": [
+    "transfer",
+    "hold",
+    "targeted transfer"
+  ],
+  "normalization": {
+    "nominal": "issued duration, C2 foot path offsets and support wrench references at the specified future phases",
+    "execution": "12 mapped actuator position commands in radians divided by 0.10 and 12 post-WBC force components in newtons divided by bodyweight/4; each group scaled to RMS, equal weights across five offsets",
+    "diagnostic": "actual integrated actuator torque, measured contact force, active contact and actual foot positions"
+  },
+  "sample_times_s": [
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.35
+  ],
+  "definition": "Fisher/score kept separate. At fixed categorical mass p and fixed selected chart the Hessian of the centered response deviation along the sampled raw-action unit direction is p times the squared response slope. Ratios are within the same declared feature metric.",
+  "interpretation": "One matched early rigid-support state and one direction per mode. This measures how the trust metric weights directions, before observing formal update efficiency or return.",
+  "sources": {
+    "E-nominal": {
+      "measurement_sha256": "b5fac02f34a3959265ac100dc9e3ba84f155361bbff48e0d7677c3d7d09017dc",
+      "modes": [
+        {
+          "mode": 0,
+          "mass": 0.6400000045322861,
+          "direction": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_diagonal_curvature": 1.8702460403355088
+        },
+        {
+          "mode": 1,
+          "mass": 0.1999999939858436,
+          "direction": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "local_diagonal_curvature": 0.05078121242857397
+        },
+        {
+          "mode": 2,
+          "mass": 0.15999999098683926,
+          "direction": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_diagonal_curvature": 0.4675614804339544
+        }
+      ],
+      "hold_to_nominal_transfer_curvature_ratio": 0.027152156097849125
+    },
+    "E-exec": {
+      "measurement_sha256": "20ad5a7d61469ec13f395af73081c824facaceece50d5cac6de9e12da7b0a03b",
+      "modes": [
+        {
+          "mode": 0,
+          "mass": 0.6400000045322861,
+          "direction": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_diagonal_curvature": 0.03666882418865996,
+          "per_time_command_and_force_energy": [
+            [
+              1.631579649159497e-08,
+              9.62949634239431e-09
+            ],
+            [
+              4.861784902890705e-08,
+              1.3605659823210232e-08
+            ],
+            [
+              0.007354380847304795,
+              0.00010582299720299211
+            ],
+            [
+              0.04161552399422601,
+              7.348945492783602e-05
+            ],
+            [
+              0.006868338677572515,
+              0.001277393248999244
+            ]
+          ]
+        },
+        {
+          "mode": 1,
+          "mass": 0.1999999939858436,
+          "direction": [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ],
+          "local_diagonal_curvature": 0.06005197637651104,
+          "per_time_command_and_force_energy": [
+            [
+              1.5639341686475142e-12,
+              5.657678733426713e-13
+            ],
+            [
+              7.701247067603025e-13,
+              3.5148543450276754e-14
+            ],
+            [
+              0.00766779700032221,
+              0.004796870833377395
+            ],
+            [
+              0.04183079319032608,
+              0.018858540613840007
+            ],
+            [
+              0.13827220581813965,
+              0.08883368345266468
+            ]
+          ]
+        },
+        {
+          "mode": 2,
+          "mass": 0.15999999098683926,
+          "direction": [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "local_diagonal_curvature": 0.009167205465836232,
+          "per_time_command_and_force_energy": [
+            [
+              1.631579649159497e-08,
+              9.62949634239431e-09
+            ],
+            [
+              4.861784902890705e-08,
+              1.3605659823210232e-08
+            ],
+            [
+              0.007354380847304795,
+              0.00010582299720299211
+            ],
+            [
+              0.04161552399422601,
+              7.348945492783602e-05
+            ],
+            [
+              0.006868338677572515,
+              0.001277393248999244
+            ]
+          ]
+        }
+      ],
+      "hold_to_nominal_transfer_curvature_ratio": 1.637684810059507
+    }
+  },
+  "physical_steps_new": 0,
+  "formal_used_new": 0
+}
