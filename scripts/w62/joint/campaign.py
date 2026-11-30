@@ -87,7 +87,7 @@ def worker(kind,arm,seed,index):
         save(result,dict(phase=kind,arm=arm,seed=seed,index=index,specimen=mat,queries=[],support_steps=w.joint.physics_steps,
             status='support_interrupted',reason=w.stop,error=w.error,updates_A=0,updates_C=0));return
     prefix=hashlib.sha256()
-    with np.load(folder/'support-end.npz') as z:
+    with np.load(folder/'support'/'support-end.npz') as z:
         for key in sorted(z):prefix.update(key.encode());prefix.update(z[key].tobytes())
     rng=np.random.default_rng(np.random.SeedSequence([seed,62,index,2]))
     scene_query_seed=int(np.random.default_rng(np.random.SeedSequence([mat,62,3])).integers(2**31))
@@ -129,7 +129,7 @@ def worker(kind,arm,seed,index):
 
 
 def leased(kind,arm,seed,index):
-    name=f'w62-f16-v2-{kind}-{arm}-{seed}-{index:02d}'
+    name=f'w62-f16-v3-{kind}-{arm}-{seed}-{index:02d}'
     cmd=[sys.executable,str(BASE/'scripts/w61/lease.py'),'--runtime',str(ROOT),'--job',name,'--slots','1',
          '--cores','1.4','--ram-gib','2.6','--scratch-gib','1.8' if kind=='factorial' else '.95','--',
          sys.executable,'-u','-m','w62.joint.campaign','work',kind,arm,str(seed),str(index)]
