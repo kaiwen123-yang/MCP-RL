@@ -2,6 +2,7 @@
 import argparse
 import fcntl
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -144,6 +145,8 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     args=parser.parse_args()
+    implementations=[Path(__file__),Path(__file__).with_name("retirable.py")]
+    loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -157,5 +160,8 @@ if __name__=="__main__":
                                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
                 if running.returncode:
                     break
+            if loaded!=[file_digest(p) for p in implementations]:
+                # Completed uploads and their server digest receipts precede an administrative publisher update.
+                os.execv(sys.executable,[sys.executable,"-u","-m","w62.learning.publish",args.revision])
             time.sleep(45)
 
