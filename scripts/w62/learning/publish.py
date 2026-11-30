@@ -78,6 +78,8 @@ class Publisher:
         self.commit("closed physics and training receipts")
         from w62.learning.postupdate_execution import publish_prefixes
         publish_prefixes(self)
+        from w62.learning.reachable_media import move_items
+        move_items(self)
         dev=self.ledger/"b0-e-development.json"
         if dev.exists():
             for rec in read(dev)["episodes"]:
@@ -161,7 +163,9 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     args=parser.parse_args()
-    implementations=[Path(__file__)]+[Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py","legacy_video.py")]
+    implementations=[Path(__file__),Path(delivery.__file__),Path(delivery.release.__file__)]+[
+        Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py",
+                                              "legacy_video.py","postupdate_execution.py","reachable_media.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:

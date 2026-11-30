@@ -1,16 +1,16 @@
 """Render complete support and query sequences for each frozen history intervention, then publish originals."""
-import argparse
 import json
 from pathlib import Path
 import subprocess
-import time
+import os
+import sys
 
 import mujoco
 import numpy as np
 from PIL import Image,ImageDraw
 
 from s1_w59_learner_critic import atomic_json,file_digest
-from w62.learning.publish import Publisher,read
+from w62.learning.campaign import read
 from w62.learning.collect import BASE,SOURCE_REL
 
 
@@ -93,14 +93,5 @@ def move_items(worker):
 
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser()
-    p.add_argument("revision")
-    a=p.parse_args()
-    worker=Publisher(a.revision)
-    while True:
-        move_items(worker)
-        if (worker.ledger/"training-lifecycle.json").exists():
-            state=subprocess.run(["tmux","has-session","-t","=w62-e-reachable-"+a.revision],stderr=subprocess.DEVNULL)
-            if state.returncode:break
-        time.sleep(45)
-
+    # Older administrative invocations and the main evaluation lane share one writer and upload lock.
+    os.execv(sys.executable,[sys.executable,"-u","-m","w62.learning.publish",*sys.argv[1:]])
