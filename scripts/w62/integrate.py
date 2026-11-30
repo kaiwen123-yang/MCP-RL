@@ -280,8 +280,13 @@ def step():
                      f"含校准项的目标 {plus['joint_cost']:.6f}/{minus['joint_cost']:.6f}。")
                 if plus.get("active_C_decisions") is not None and minus.get("active_C_decisions") is not None:
                     text+=f"已激活 C 决策 {plus['active_C_decisions']}/{minus['active_C_decisions']} 次。"
+                attribution=round_result.get("pair_cost_attribution",{})
+                if attribution:
+                    text+=f"优化器实际采用 {attribution['optimizer_objective']}，正减负差 {attribution['plus_minus_optimizer_loss']:.7g}。"
+                elif round_result.get("optimizer_losses") and len(round_result["optimizer_losses"])==2:
+                    objective=round_result["optimizer_losses"];text+=f"优化器输入的正减负差 {objective[0]-objective[1]:.7g}。"
                 if plus['physical_cost']==minus['physical_cost'] and plus['joint_cost']!=minus['joint_cost']:
-                    text+="本对的物理成本完全相同，目标之差来自材料校准项。"
+                    text+="本对的物理成本相同，联合成本之差来自材料校准项。"
                 lines+=[text,""]
     if delta.get('github_assets') or not old:
         lines += [f"GitHub Release 已核累计 {len(proof)} 项、{c['github_bytes']} 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 {git('rev-parse','--short','HEAD')}，发布进程会核对远端 main。",'']
