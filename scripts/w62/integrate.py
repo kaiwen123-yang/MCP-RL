@@ -13,6 +13,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
+from round_accounting import motion_epochs,joint_rounds,short_model_summary
 
 ROOT=Path(__file__).resolve().parents[2]
 BASE=Path('/root/autodl-tmp/MCP-RL-w62')
@@ -60,24 +61,18 @@ def copy_outputs():
                 shutil.copyfile(p,dst)
 
 
-def fields():
+def fields(previous):
     compact=ROOT/REL
-    c=Counter(); x={}; motion={};F={};E={};proof={}
+    c=Counter(); x=dict(previous.get("controller_episodes",{})); E={}; proof={}
     for p in sorted((CONTROL/'work/w62').glob('runtime-*/work/w62-results/*/episodes/*.json')):
         if p.name.endswith('-resolved.json') or p.name=='index.json':continue
         d=read(p)
         if not d.get('attempt') or 'simulation_s' not in d:continue
         x[d['attempt']]=dict(stage=d.get('stage_status'),reason=d.get('reason'),s=d['simulation_s'],source=str(p))
     c['controller_episodes']=len(x);c['controller_substeps']=sum(round(d['s']/.0002) for d in x.values())
-    for p in sorted(MOTION.glob('**/query/result.json')):
-        d=read(p)
-        if 'history' not in d:continue
-        path=str(p.relative_to(MOTION)); h=d['history']
-        motion[path]=dict(case=d['case'],completed=d['completed_query_window'],result=d['reason'],steps=d['query_steps'],
-            progress=d['progress_m'],home_error=d['home_error_m'],sources=h['source_opportunities'],pairs=h['released_pairs'],
-            matches=h['matches'],first_match=next((v for v in h['pairs'] if v['matched']),None),source=str(p))
+    motion,motion_support=motion_epochs(compact,MOTION,previous)
     c['motion_closed']=len(motion);c['motion_query_substeps']=sum(d['steps'] for d in motion.values())
-    c['motion_support_substeps']=sum(read(p)['physical_steps'] for p in MOTION.glob('**/support/support-result.json'))
+    c['motion_support_substeps']=sum(motion_support.values())
     epaths=list((compact/'learning').glob('*/runs/*'))
     for er in epaths:
         p=er/'b0-e-development.json'
@@ -96,18 +91,8 @@ def fields():
             if isinstance(a.get(k0),(int,float)):c['E_actor_steps']+=int(a[k0]);break
         if isinstance(a.get('critic_updates'),(int,float)):c['E_critic_updates']+=a['critic_updates']
     c['E_8192']=sum(v==8192 for v in E.values())
-    for p in sorted(WORK.glob('w62-f16-world-response-v*/*/*/*/support/support-result.json')):
-        c['F_support_substeps']+=read(p)['physical_steps']
-    for p in sorted(WORK.glob('w62-f16-world-response-v*/*/*/*/*/candidate.json')):
-        d=read(p);phase=p.parents[1].name.split('-')[0]
-        c['F_'+phase+'_queries']+=1;c['F_'+phase+'_query_substeps']+=d['query_steps']
-    for p in sorted(WORK.glob('w62-f16-world-response-v*/*/*/*/outcome.json')):
-        r=read(p)
-        F[str(p.relative_to(WORK))]=dict(status=r['status'],arm=r['arm'],seed=r['seed'],phase=r['phase'],
-              idx=r['index'],queries=len(r['queries']),updates_A=r['updates_A'],updates_C=r['updates_C'])
-        if r['phase']=='train':
-            c['F_train_pairs']+=int(len(r['queries'])==2)
-            c['F_A_updates']+=r['updates_A'];c['F_C_updates']+=r['updates_C']
+    F,F_clocks,F_versions,F_counts=joint_rounds(WORK,previous)
+    c.update(F_counts)
     af=compact/'material/short-response.json'
     a=read(af) if af.is_file() else {}
     c['A_GPU_updates']=a.get('updates',0);c['A_fit_horizon_rows']=a.get('fit_rows',0)
@@ -117,7 +102,7 @@ def fields():
         if d.get('status')!='verified':continue
         for v in d.get('assets',[]):proof[v['name']]=dict(size=v['size'],digest=v['digest'],url=v.get('url',v.get('browser_download_url')))
     c['github_assets']=len(proof);c['github_bytes']=sum(v['size'] for v in proof.values())
-    return c,x,motion,E,F,a,proof
+    return c,x,motion,motion_support,E,F,F_clocks,F_versions,a,proof
 
 
 def step():
@@ -125,7 +110,8 @@ def step():
     for ref in ('origin/main',*BRANCHES):
         git('merge','-q','--no-edit',ref)
     copy_outputs()
-    c,x,motion,e,f,a,proof=fields()
+    old=read(IDX) if IDX.exists() else {}
+    c,x,motion,motion_support,e,f,f_clocks,f_versions,a,proof=fields(old)
     now=datetime.now(ZoneInfo('Asia/Shanghai'))
     day=now.date().isoformat()
     arch=read(ARCH/'state.json') if (ARCH/'state.json').exists() else {}
@@ -135,7 +121,6 @@ def step():
     c['H_new_batch_freed_bytes']=sum(r[3] for r in totals)
     c['H_W61_prior_retired_files']=sum(r[1] for r in old_h.get('counts',[]) if r[0]=='removed')
     c['H_W61_prior_freed_bytes']=sum(r[3] for r in old_h.get('counts',[]) if r[0]=='removed')
-    old=read(IDX) if IDX.exists() else {}
     pool=read(WORK/'pool/state.json')
     # Update on scientific/delivery events; stable clocks remain in the live sampler.
     branches={b:git('rev-parse',b) for b in BRANCHES}
@@ -175,7 +160,9 @@ def step():
         E_acquisition=dict(runtimes=e_clocks,settled_update_receipt_totals=recorded_updates,
             definition="Requested and closed use the actual request and event ledgers. Used requires a sealed optimizer update. Active physics uses the most recent flushed substep clock. Native qualification, curve, reachable protocol and additional secant steps are separate."),
         E_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in e_findings.items()},
-        F_source='work/w62/w62-f16-world-response-v3; early v1 failed at Torch interop, v2 had real support then failed before query on a misplaced path',
+        motion_support_by_case=motion_support,F_actual_physical_runs=f_clocks,F_runtime_versions=f_versions,
+        F_source="Each physical F support/query is attributed to its original runtime and phase. See F_runtime_versions, F_actual_physical_runs, F_closed_rounds and F_eligibility.",
+        A2_independent_evidence=(dict(status=a['heldout_status'],model_sha256=a.get('sha256'),evaluation_substeps=a.get('evaluation_real_steps')) if a else {}),
         formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
         published_GitHub_assets=proof,release=release,pool=cap,active_physical_leases=live,
         archive=dict(supplement=arch,prior_W61_batch_manifest=read(H61/'manifest-meta.json'),prior_W61_D57_final=old_h),
@@ -213,6 +200,17 @@ def step():
                 'A 采用世界格恢复状态和正的法向谱，仅从可测足底位移/载荷估计。三种机器人材料上，spectrum NNLS 的独立查询 RMSE 为 2.655、3.194、0.475 N，新方法为 20.427、5.019、9.997 N。冻结 PANN、KV、embedding、条件低秩均保存在同一比较中。训练端实测新短模型用 1,896 个时间点与时域组合做 600 个 GPU 更新，尚无长时域梯度资格。','',
                 'B0 完整六条开发合计 96,000 物理子步，E 的定向执行几何另做 70,680 步。开发视频以 25 fps 保存全窗；控制 E30 以 30 fps 保存 901 帧，首末 PTS 0 与 30 s，关键帧、测力、机身位置可按 control/attempts 回溯。上轮文献落实于本轮等式消元、可达力约束、拓扑内搜索与有限步适配。','',
                 'D57 原进程核查确认 W61 无在跑物理锁；PID 685397 为终评调度、466864 为媒体、695585 为整合，H 归档独立，另有 dog-and-arm 在用 GPU。W61 于23:15发布的7/8槽是共享池瞬时量，其中含 W62，不增加 W61 训练或证明 W61 复训。','']
+    if a.get('heldout_status')=='completed' and old.get('A2_independent_evidence',{}).get('status')!='completed':
+        lines += [short_model_summary(a)+' [实际记录](../'+REL.as_posix()+'/material/short-response.json)','']
+    newversions=sorted(set(f_versions)-set(old.get('F_runtime_versions',{})))
+    if newversions:
+        lines += ['F 已登记的独立运行身份为 '+ '、'.join(f"{n}（源码 {f_versions[n]['sha'][:12]}）" for n in newversions)+'。每个身份的开发、训练、未见实例评价与四格查询分别留存。','']
+    for key,r in sorted(eligibility.items()):
+        if old.get('F_eligibility',{}).get(key)!=r:
+            lines += [f"F 运行 {key.split('/')[0]} 的放行状态为 {r.get('state','pending')}。证据窗口 {len(r.get('opportunity_sources',[]))} 条，原资格和未运行分母保留。",'']
+    for path,round_result in sorted(f.items()):
+        if path in old.get('F_closed_rounds',{}):continue
+        lines += [f"F 的 {path.split('/')[0]}、{round_result['phase']}、{round_result['arm']} 种子 {round_result['seed']} 第 {round_result['idx']} 项闭合。真实 query {round_result['queries']} 个、{round_result.get('real_query_substeps',0)} 个子步，完成整窗 {round_result.get('completed_windows',0)} 个，机制命中 {round_result.get('query_matches',0)} 个，A/C 块更新分别 {round_result['updates_A']}/{round_result['updates_C']} 次。",'']
     if delta.get('github_assets') or not old:
         lines += [f"GitHub Release 已核累计 {len(proof)} 项、{c['github_bytes']} 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 {git('rev-parse','--short','HEAD')}，发布进程会核对远端 main。",'']
     if delta.get('H_new_batch_freed_bytes') or delta.get('H_W61_prior_freed_bytes') or not old:
@@ -243,6 +241,11 @@ def push():
 
 
 if __name__=='__main__':
+    sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),
+             Path(__file__).parent/'learning/live_accounting.py',Path(__file__).parent/'learning/counts.py']
+    def implementation():
+        return [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
+    launched=implementation()
     with (WORK/'github-integrator.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
@@ -250,4 +253,7 @@ if __name__=='__main__':
             except subprocess.CalledProcessError as e:
                 if git('ls-files','-u'):raise
                 print('Git transport or concurrent publication',e,flush=True)
+            if implementation()!=launched:
+                # A merged accounting change takes effect between complete steps under the same single-writer service.
+                os.execv(sys.executable,[sys.executable,'-u',str(Path(__file__).resolve())])
             time.sleep(92)
