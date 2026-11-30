@@ -33,6 +33,10 @@ def package(phase):
         members={'result.json':OUT/('value-role-fork-'+phase+'.json'),'measured/fork-rows.npz':STORE/(phase+'-fork-rows.npz'),
                  'protocol.json':ROOT/'experiments/terrain_memory/w62/material/value-role-paired-F.json',
                  'prior-readout-release.json':OUT/'delivery/w62-A2-E-value-primary.json'}
+        if phase=="v4":
+            members.update({"secondary/observed-effective-action.json":OUT/"value-role-effective-action.json",
+                            "secondary/frozen-outputs.npz":STORE/"effective-action-outputs.npz",
+                            "secondary/protocol.json":ROOT/"experiments/terrain_memory/w62/material/value-role-effective-action.json"})
     asset=STORE/('w62-A2-E-terminal-value-'+phase+'.zip')
     with zipfile.ZipFile(asset,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=5) as z:
         for name,p in sorted(members.items()):
