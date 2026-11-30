@@ -31,13 +31,30 @@ def motion_epochs(compact,source,previous):
     return records,support
 
 
-def joint_rounds(work,previous):
+def joint_rounds(work,previous,compact=None):
     clocks=dict(previous.get("F_actual_physical_runs",{}))
     rounds=dict(previous.get("F_closed_rounds",{}))
     runtimes={}
     def clock(job):
         key=str(job.relative_to(work))
         return clocks.setdefault(key,dict(phase=job.name.split("-")[0],support_steps=0,query_steps_by_branch={}))
+    if compact is not None:
+        summary=compact/"joint/f16-mixed-results.json"
+        if summary.exists():
+            frozen=read(summary)
+            for relative,o in frozen["outcomes"].items():
+                job=work/frozen["source_identity"]/relative
+                c=clock(job);c["support_steps"]=o["support_steps"]
+                for query in o["queries"]:
+                    c["query_steps_by_branch"][query["name"]]=query["n_steps"]
+                key=str((job/"outcome.json").relative_to(work))
+                if key not in rounds:
+                    rounds[key]=dict(status=o["status"],arm=o["arm"],seed=o["seed"],phase=o["phase"],idx=o["index"],
+                         queries=len(o["queries"]),updates_A=o["A_updates"],updates_C=o["C_updates"],
+                         completed_windows=sum(bool(q["completed"]) for q in o["queries"]),
+                         successful_queries=sum(bool(q["success"]) for q in o["queries"]),
+                         query_matches=sum(q["matches"] for q in o["queries"]),real_query_substeps=sum(q["n_steps"] for q in o["queries"]),
+                         material=o["queries"][0]["material"] if o["queries"] else None,source=str(summary))
     for p in sorted(work.glob("w62-f16-world-response-v*/runtime.json")):
         r=read(p);spec=r["config"]
         runtimes[p.parent.name]=dict(sha=r["source"],execution_tree=r["root"],identity=spec["identity"],
@@ -68,7 +85,11 @@ def joint_rounds(work,previous):
             completed_windows=sum(bool(q.get("completed")) for q in o["queries"]),
             successful_queries=sum(bool(q.get("success")) for q in o["queries"]),
             query_matches=sum(q.get("matches",0) for q in o["queries"]),
-            real_query_substeps=sum(q["query_steps"] for q in o["queries"]))
+            real_query_substeps=sum(q["query_steps"] for q in o["queries"]),
+            support_digest=o.get("physical_support_digest"),
+            measured_branches={name:{k:q.get(k) for k in ("physical_cost","calibration_cost","joint_cost","completed","success","reason","query_steps",
+                   "source_opportunities","matches","case","gap_regime","route_returned","active_C_decisions","physical_progress_m")}
+                for name,q in zip(o.get("query_names",[]),o["queries"])})
     counters=Counter({"F_support_substeps":0,"F_train_pairs":0,"F_A_updates":0,"F_C_updates":0})
     for stage in ("development","train","final","factorial"):
         counters["F_"+stage+"_queries"]=0
