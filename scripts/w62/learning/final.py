@@ -19,7 +19,7 @@ HERE=Path(__file__).resolve().parent
 SELF=Path(__file__).resolve()
 CONFIG=ROOT/"experiments/terrain_memory/w61/learning/final-evaluator.json"
 PLAN=json.loads(CONFIG.read_text())
-DATA=RUN/"final-originals"
+DATA=(RUN/"final-originals").resolve()
 LEDGER=RESULT/"final-evaluation"
 BACKEND=ROOT/"scripts/s1_w62_e_backend.py"
 
@@ -34,7 +34,7 @@ def ident(method,seed,version,case,kind,condition):
 def native(method,seed,version,case,kind,condition):
     name=ident(method,seed,version,case,kind,condition)
     root=LEDGER/head(method,seed)
-    ck=RUN/head(method,seed)/f"policy-{version:03d}.pt"
+    ck=(RUN/head(method,seed)/f"policy-{version:03d}.pt").resolve()
     source_ref=f"w59-b3-{case.lower()}-original-e30-a01"
     original=read(BASE/BASE_REL/"w59/episodes"/(source_ref+"-resolved.json"))
     source=read(BASE/SOURCE_REL/"jobs"/source_ref/"execution-contract.json")
@@ -59,9 +59,18 @@ def native(method,seed,version,case,kind,condition):
             target_strip_x_m=[cell[0]*.02,(cell[0]+1)*.02],target_strip_y_m=[cell[1]*.02,(cell[1]+1)*.02],
             center_park_x_m=xy[0],body_reversal_x_m=[xy[0]-.4,xy[0]+.4])
         c["w57"]["mechanism"]=task
+        c["w54_f"].setdefault("w62",{})["target_world_key"]=list(cell)
     c["w57"]["task_mode"]=mode
     frozen=dict(study=STUDY,method=method,learning_seed=seed,version=version,case=case,
         checkpoint=str(ck),actor_file_sha256=file_digest(ck),condition=scenario,control=("fixed" if method=="Fixed-B0" else ""))
+    if scenario is not None:
+        registration=ROOT/"experiments/terrain_memory/w62/learning/legacy-public-target.json"
+        public=read(registration)
+        if c["w54_f"]["w62"]["target_world_key"]!=public["task_to_world_key"][condition]:
+            raise ValueError("Published historical task location disagrees with the registered condition")
+        frozen.update(legacy_public_goal=public["identity"],public_target_world_key=list(cell),
+                      public_target_xy_m=xy,registration_sha256=file_digest(registration),
+                      legacy_evaluator_sha256=file_digest(SELF))
     c["w59"].update(learner_config=None,arm="B3",w62_final=frozen)
     c["w54_f"]["w59"]=c["w59"]
     build="W62-E-frozen-"+stable_digest([frozen,file_digest(CONFIG),file_digest(BACKEND)])[:20]
@@ -116,6 +125,17 @@ def native(method,seed,version,case,kind,condition):
         case_key=c["case_key"],physical_s=result["simulation_s"],return_credit=(result.get("w62_frozen_actor") or {}).get("original_task_credit"),
         success=result.get("success"),reason=result.get("reason"),error=result.get("error"),qualification=result.get("qualification"),
         mechanism=result.get("mechanism"),raw=str(DATA/name),physical_samples=result.get("physical_samples",0),used_training_events=0)
+    if scenario is not None:
+        events=DATA/name/"events.jsonl"
+        observed=set()
+        if events.is_file():
+            for text in events.read_text().splitlines():
+                event=json.loads(text)
+                tgt=event["response_context"].get("target")
+                if tgt is not None:observed.add(tuple(tgt))
+        physical.update(evaluator_identity=frozen["legacy_public_goal"],public_target_world_key=list(cell),
+            public_target_xy_m=xy,observed_actor_target_xy_m=[list(v) for v in sorted(observed)],
+            actual_public_goal_observed=tuple(xy) in observed,execution_receipt_sha256=frozen["legacy_evaluator_sha256"])
     atomic_json(root/(name+"-physical.json"),physical)
     return result
 
