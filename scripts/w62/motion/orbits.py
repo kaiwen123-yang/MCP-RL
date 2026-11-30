@@ -24,7 +24,7 @@ class FootprintOrbit(FootprintB0):
     def w62_decide(self,t,mission,mq,grf,mask):
         self.last_full_force=grf[:,2].copy()
         pair=self.next_pair
-        if self.orbit_role=='b1':
+        if self.orbit_role in ('b1','b1_material'):
             # Touchdown time error adjusts the next release; the inherited gate owns actual release.
             lag=float(np.mean(self.event_bias[pair,2]))
             delay=TRANSFER[3]+np.clip(lag,-RADIUS[3],RADIUS[3])
