@@ -1,0 +1,13 @@
+{
+  "id":"W62-B0-history-shuttle-dev-v1",
+  "support_s":6.0,"initial_stand_s":2.0,"query_s":16.0,
+  "query_turn_s":5.5,"goal_out_x_m":2.0,"far_progress_min_m":0.70,"home_radius_m":0.12,
+  "heading":"Fixed forward orientation; reverse translation along the approached strip, do not rotate a planted sole. Original long-route qualifications use their original heading and separate evaluator.",
+  "source_leg":1,"target_leg":3,"world_key":[60,-7],"cell_m":0.02,"sole_area_m2":0.001,
+  "predeclared_gap_s":{"short":[0.0,3.0],"recovered":[6.0,16.0]},
+  "criteria":"Query world key and feet fixed in advance. FR load, positive force, released cell, immediate subsequent RR reload, nonzero exact footprint intersection at first or last loaded source position; retain all failures. Count query-only opportunities. Finishing requires reaching the displacement threshold then returning near the support endpoint by 16 s.",
+  "support":"Common fixed heading, original W44 frozen speed policy on CPU, original M1 observer, footprint mode with nominal parameters, original plant physics. Store the previous completed 10 ticks and foot force on 2ms support clock.",
+  "development_cases":{"A":{"yaw_rad":0.0,"vy":0.0},"B":{"yaw_rad":-0.08726646259971647,"vy":0.0}},
+  "eligibility":"Only development evidence here. An asset used to revise this task stays development. No final material instance is read while selecting reachable cells or protocol.",
+  "legacy_targets_immutable":true,"deadline":null,"wall_deadline_enabled":false,"kill_on_conversation_end":false
+}
