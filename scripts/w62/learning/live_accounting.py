@@ -17,7 +17,9 @@ def metrics(item):
     f=item["formal"]
     native=item["native"]
     original=[r for r in native if r["id"].rsplit("-",2)[-2] in ("e30","e60","e300","e600")]
-    legacy=[r for r in native if r not in original]
+    history_windows=[r for r in native if r not in original]
+    legacy_controls=[r for r in history_windows if r["id"].startswith(("w62-e-final-zero-actor-","w62-e-final-fixed-b0-"))]
+    legacy=[r for r in history_windows if r not in legacy_controls]
     new=item["reachable"]
     curves=item.get("curves",[])
     return Counter(dict(E_requested=f["requested"],E_observed=f["closed"],E_closed=f["closed"],E_real_used=f["used"],
@@ -28,6 +30,8 @@ def metrics(item):
         E_original_evaluation_substeps=sum(r["steps"] or 0 for r in original),
         E_original_evaluations_closed=sum(r["status"]!="running_lower_bound" for r in original),
         E_legacy_mechanism_substeps=sum(r["steps"] or 0 for r in legacy),E_legacy_windows_closed=sum(r["status"]!="running_lower_bound" for r in legacy),
+        E_control_legacy_substeps=sum(r["steps"] or 0 for r in legacy_controls),
+        E_control_legacy_windows_closed=sum(r["status"]!="running_lower_bound" for r in legacy_controls),
         E_curve_substeps=sum(r["steps"] or 0 for r in curves),E_curve_episodes_closed=sum(r["status"]!="running_lower_bound" for r in curves),
         E_reachable_support_substeps=sum(r["support_steps"] for r in new),E_reachable_query_substeps=sum(r["query_steps"] for r in new),
         E_reachable_queries_closed=sum(r["completed_queries"] for r in new),E_reachable_successes=sum(r["successes"] for r in new),
@@ -57,7 +61,7 @@ def live(compact,learning):
         daily[datetime.fromisoformat(result["observation_start_shanghai"]).date().isoformat()].update(delta)
         identities[runtime]=dict(observation_start=result["observation_start_shanghai"],observation_end=result["observation_end_shanghai"],
             day_boundaries=boundaries,formal=result["formal"],heads=result["heads"],native=result["native"],
-            reachable=result["reachable"],curves=result.get("curves",[]),legacy_mechanism=result.get("legacy_mechanism",{}))
+            reachable=result["reachable"],curves=result.get("curves",[]),legacy_mechanism=result.get("legacy_mechanism",{}),additional_legacy_controls=result.get("additional_legacy_controls",{}))
     return actual,daily,identities
 
 
@@ -71,6 +75,12 @@ def science(compact):
         if p.exists():
             d=read(p);s=d["totals"]
             put(tag+"/first-matrix",p,f"E 的五法与三学习种子均已完成首批。{d['updates']} 个正式头各实际使用 {d['used_per_head']} 个独立采集的事件，共 {s['used']} 条，接受 actor 更新 {s['actor_steps']} 次、critic 更新 {s['critic_steps']} 次。正式采集 {s['physics_steps']} 个物理步，执行响应分支另有 {s['response_steps']} 步。相同学习种子与 A/B 案例的六组中，五法各自完整轨迹的文件摘要均一致。")
+        p=directory/"legacy-public-goal-registration.json"
+        if p.exists():
+            d=read(p);goals=d["goal_keys"]
+            put(tag+"/legacy-goals",p,f"旧十二目标评估器在首个长窗前登记了任务目标接线修正。U1/U2 的原评分地块分别为 {goals['U1']}/{goals['U2']}，"
+                f"执行器的既有 B0 输入现接收同一公开目标。登记前已启动旧长窗 {d['legacy_windows_previously_launched']} 条。学习头预登记 {d['learned_windows_registered']} 条，"
+                f"零 actor 与固定动作的同条件基线另列 {d['untrained_controls_registered']} 条，修订评估源码 {d['evaluator'][:12]}。")
         p=directory/"initial-target-mode-exposure.json"
         if p.exists():
             d=read(p); selected=[r for r in d["events"] if r["mode"]==2]
