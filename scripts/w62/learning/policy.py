@@ -37,7 +37,7 @@ class MixedPolicy(nn.Module):
         super().__init__()
         self.register_buffer("active", torch.as_tensor(active, dtype=torch.float32))
         self.modes, self.dims = self.active.shape
-        self.inputs = NS + 2 * self.modes + 1
+        self.inputs = NS + 3 + 2 * self.modes + 1
         self.net = network(self.inputs,self.modes*(1+self.dims))
         with torch.no_grad():
             self.net[-1].bias[:self.modes].copy_(torch.as_tensor(prior).log())

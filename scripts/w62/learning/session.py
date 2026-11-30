@@ -45,7 +45,9 @@ class EventSession(OriginalSettlement):
         if self.last_mode>=0:
             prev[self.last_mode] = 1.
         elapsed = 0. if self.last_start is None else t-self.last_start
-        return torch.tensor(np.r_[core,prev,elapsed,admissible(ctl,self.last_mode)],dtype=torch.float32)
+        xy=ctl.w62_target_xy
+        target=np.r_[np.asarray(xy),1.] if xy is not None else np.zeros(3)
+        return torch.tensor(np.r_[core,target,prev,elapsed,admissible(ctl,self.last_mode)],dtype=torch.float32)
 
     @torch.no_grad()
     def decide(self,ctl,t,mission,mq,grf):
