@@ -177,7 +177,7 @@ def head_loop(item):
         r=RESULT/label/f"train-{v:03d}.json"
         if not r.exists():
             cmd=[sys.executable,"-m","w62.learning.campaign","pair",method,str(seed),str(v)]
-            rc=leased(f"w62-e-{STUDY}-{label}-v{v:03d}",2,cmd,5.5,1.5)
+            rc=leased(f"w62-e-{STUDY}-{label}-v{v:03d}",2,cmd,5.5,9.)
             if rc or not r.exists():
                 return dict(head=label,status="technical",version=v,returncode=rc)
         result=read(r)

@@ -4,25 +4,15 @@ import numpy as np
 from s1_w54_f_r52_backend import curve,quintic,skew
 from s1_w59_f_backend import FController as W59
 from w62_common import CommonForceControl
-from w62.motion.b0 import FootprintB0,resolved_offset
-
-ACTIVE=[[1.,1.,1.,1.],[0.,0.,0.,1.],[1.,1.,1.,1.]]
-
+from w62.motion.b0 import FootprintB0, SPEC as B0, action_map, resolved_offset
 
 def active_fields():
-    return ACTIVE
+    return B0["active"]
 
 
 def mode_prior():
     # Distinct zero-actor and fixed-targeted baselines share the actor action authority.
     return [.64,.20,.16]
-
-
-def action_map(mode,raw):
-    u=np.tanh(np.asarray(raw,dtype=float))
-    if mode==1:
-        return np.array([0.,0.,0.,.075+.025*u[3]])
-    return np.array([.022*u[0],.015*u[1],.004*u[2],.07+.02*u[3]])
 
 
 def admissible(ctl,last_mode):
@@ -95,26 +85,10 @@ def nominal_response(ctx,mode,raw,times):
 
 
 class FController(FootprintB0,CommonForceControl,W59):
-    def __init__(self,*args,**kwargs):
-        super().__init__(*args,**kwargs)
-        self.e62_mode=None
-        self.e62_action=np.zeros(4)
-        self.e62_swings=[]
-
     def w62_decide(self,t,mission,mq,grf,mask):
-        self.plan_publication=self.timing_query_plan(t,mq,mission)
         if not np.array_equal(np.asarray(mask,dtype=bool),admissible(self,self.session.last_mode).astype(bool)):
             raise ValueError("B0 and policy eligibility differ at a real contact boundary")
-        mode,physical=self.session.decide(self,t,mission,mq,grf)
-        if mode is not None:
-            self.e62_mode=mode
-            self.e62_action=np.asarray(physical).copy()
-        return mode,physical
-
-    def _start_swing(self,t,leg,data,mq,mission,soft,material_info):
-        super()._start_swing(t,leg,data,mq,mission,soft,material_info)
-        self.e62_swings.append(dict(time_s=t,leg=int(leg),mode=self.e62_mode,issued=self.e62_action.tolist(),
-                                   landing=self.swing[leg]["landing"].tolist()))
+        return self.session.decide(self,t,mission,mq,grf)
 
     def flush(self):
         # The W62 collector writes the compact 500 Hz control and 5 kHz physical exchange.
