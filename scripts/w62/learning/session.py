@@ -85,7 +85,7 @@ class EventSession(OriginalSettlement):
             mode=chosen if obs[-self.actor.modes+chosen]>.5 else 0
             raw=torch.full((self.actor.dims,),float(target[1]) if len(target)>1 else 0.)
         elif self.args.variant=="fixed":
-            mode,raw=0,torch.zeros(self.actor.dims)
+            mode,raw=2,torch.zeros(self.actor.dims)
         else:
             mode=int(lp[0].argmax())
             raw=mu[0,mode]

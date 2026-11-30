@@ -153,9 +153,9 @@ def collect(a):
             if replan:
                 joint.latest_plan=ctl.latest_plan
             data.ctrl[:]=command
-            requested=np.asarray(ctl.trajectory_action,dtype=float)
+            requested=np.asarray(ctl.e62_action,dtype=float)
             allocation=ctl.w62_allocation
-            exchange.append(np.r_[t,ctl.policy_mode if ctl.policy_mode is not None else -1,requested,
+            exchange.append(np.r_[t,ctl.e62_mode if ctl.e62_mode is not None else -1,requested,
                 ctl.last_plan["forces"][0].ravel(),np.asarray(allocation["target"]).ravel(),
                 np.asarray(ctl.w62_wbc_force).ravel(),command,grf.ravel()])
 
@@ -214,7 +214,7 @@ def collect(a):
     torch.save(session.rng.get_state(),out/"rng-end.pt")
     np.savez_compressed(out/"trajectory.npz",control=np.asarray(trace,np.float32),
         fields="t,post_t,qpos19,qvel18,u12,torque12,foot_xyz12,grf12,planned_force12,contact4,planned_contact4,material_mask4,peak_Fz")
-    atomic_json(out/"swing.json",ctl.applied_trajectories)
+    atomic_json(out/"swing.json",ctl.e62_swings)
     result=dict(**where,reason=reason,error=error,physical_s=t,physical_steps=joint.physics_steps,requested=session.requests,
         observed=len(session.rows),used=0,open_cut=session.cut,progress=joint.legal_route.progress,
         branch_start_s=session.branch_started_s,terminal_kind=termination(reason,error),
@@ -223,7 +223,7 @@ def collect(a):
         control_full_ms_p50_p95_p99=np.percentile(timing,[50,95,99],axis=0).tolist() if timing else [],
         wall_s=time.monotonic()-start,cpu_h=(time.process_time()-cpu)/3600,max_rss_gib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss/1024**2,
         cuda_peak_allocated_bytes=torch.cuda.max_memory_allocated(),stance_holds=sum(row["mode"]==1 for row in session.rows),
-        issued_swings=len(ctl.applied_trajectories),terminal_phase=mission.phase,physical_go2=True)
+        issued_swings=len(ctl.e62_swings),terminal_phase=mission.phase,physical_go2=True)
     joint.flush()
     joint.events_file.close()
     joint.failures_file.close()
