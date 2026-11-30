@@ -67,8 +67,9 @@ def live(compact,learning):
 
 def science(compact):
     facts={}
-    def put(key,path,message):
-        facts[key]=dict(path=str(path.relative_to(compact)),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),text=message)
+    def put(key,path,message,record=None):
+        payload=path.read_bytes() if record is None else json.dumps(record,sort_keys=True,ensure_ascii=False).encode()
+        facts[key]=dict(path=str(path.relative_to(compact)),sha256=hashlib.sha256(payload).hexdigest(),text=message)
     for directory in sorted((compact/"learning").glob("*/runs/*")):
         tag=directory.name
         p=directory/"first-real-update-matrix.json"
@@ -85,10 +86,11 @@ def science(compact):
         if p.exists():
             r=read(p)
             for key,v in r["observed"].items():
+                agreement="一致" if v["declared_goal_matches_complete_chain"] else "存在差异"
                 put(tag+"/legacy-actual-goal/"+key,p,
                     f"旧十二目标 {key} 的真实终评已在 {v['start_s']:.3f} s 发布并闭合首个事件。评分地块 {v['scored_key']}，"
                     f"B0 目标 {v['configured_B0_world_key']}，实际传入策略与控制器的位置为 {v['controller_target_xy_m']} m。"
-                    f"整个公开目标链的实测一致性为 {v['declared_goal_matches_complete_chain']}。")
+                    f"各环节的公开目标{agreement}。",record=v)
         p=directory/"initial-target-mode-exposure.json"
         if p.exists():
             d=read(p); selected=[r for r in d["events"] if r["mode"]==2]
