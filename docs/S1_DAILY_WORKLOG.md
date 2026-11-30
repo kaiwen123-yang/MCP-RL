@@ -1102,6 +1102,19 @@ D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 01:50 上海 · w62/94bcdbd2f291f1
+
+这一事件累计记录 27 个通过的控制任务、2 个未通过的控制任务。E 正式入训 6400/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"E_closed": 12, "E_requested": 12, "E_observed": 12, "E_training_substeps": 7500}。当天累计 {"motion_closed": 33, "motion_query_substeps": 2640000, "motion_support_substeps": 900000, "github_assets": 148, "github_bytes": 20139953730, "E_real_used": 5632, "E_closed": 4877, "E_requested": 4881, "E_observed": 4877, "E_training_substeps": 6949640, "E_batches_updated": 22, "E_critic_updates": 352, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 17, "controller_substeps": 7950000, "H_new_batch_retired_files": 6696, "H_new_batch_freed_bytes": 10872291328, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 143, "E_collector_batches_released": 19, "E_8192": 0, "E_original_evaluation_substeps": 1200000, "E_original_evaluations_closed": 4, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 171400}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub 学术代理在本次故障期间返回 7 次 HTTP 503。已在 W62 单一发布工作树使用 D57 直连，正常非强推恢复，发布端回执与独立 GitHub 查询均确认 main 提交 d0693a1e37dd。实验物理及训练重启数为 0。[网络回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/github-transport.json)
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.75/25 核，可回收后 RAM 余量 75.71 GiB，GPU 空余 45941 MiB、全机利用率 15%，IO pressure 1.14%，scratch 余 315.5 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。

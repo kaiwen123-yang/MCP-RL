@@ -1,7 +1,7 @@
 {
   "status": "executing",
-  "shanghai": "2026-12-01T01:50:48.005423+08:00",
-  "event_signature": "1500ed90e0a1c1",
+  "shanghai": "2026-12-01T01:50:54.734517+08:00",
+  "event_signature": "94bcdbd2f291f1",
   "source_branches": {
     "codex/w62": "9ba52b06735949ac3c576ecdce1513d30c01f6e0",
     "codex/w62-control": "a15995836134493f011daff310774cc27b38b5e1",
@@ -17,11 +17,11 @@
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
     "E_real_used": 6400,
-    "E_closed": 6961,
-    "E_requested": 6973,
-    "E_observed": 6961,
+    "E_closed": 6973,
+    "E_requested": 6985,
+    "E_observed": 6973,
     "E_excluded": 0,
-    "E_training_substeps": 9918140,
+    "E_training_substeps": 9925640,
     "E_secant_substeps": 212040,
     "E_batches_updated": 25,
     "E_actor_steps": 146,
@@ -110,10 +110,10 @@
       "github_assets": 148,
       "github_bytes": 20139953730,
       "E_real_used": 5632,
-      "E_closed": 4865,
-      "E_requested": 4869,
-      "E_observed": 4865,
-      "E_training_substeps": 6942140,
+      "E_closed": 4877,
+      "E_requested": 4881,
+      "E_observed": 4877,
+      "E_training_substeps": 6949640,
       "E_batches_updated": 22,
       "E_critic_updates": 352,
       "A_paired_validation_substeps": 96000,
@@ -967,11 +967,35 @@
     }
   },
   "E_accounting_revision": "w62-independent-acquisition-and-optimizer-v1",
+  "GitHub_transport_recovery": {
+    "shanghai": "2026-12-01T01:47:41.161702+08:00",
+    "scope": "sole W62 integration worktree and Git transport",
+    "affected_operations": [
+      "fetch origin main",
+      "non-force push",
+      "ls-remote verification"
+    ],
+    "observed_HTTP_503": 7,
+    "fetch_failures_in_incident": 4,
+    "previous_verified": "5ef1136cc31e0569a8191b2fff4fba8842f0728b",
+    "resolution": "Use the confirmed D57 direct HTTPS path for this publishing worktree after repeated academic-proxy errors. Other worktrees keep their original Git configuration.",
+    "verified_worktree_config": [
+      "git",
+      "config",
+      "--worktree",
+      "http.proxy",
+      ""
+    ],
+    "publisher_worktree": "/root/autodl-tmp/MCP-RL-w62-publish",
+    "verified_GitHub_main": "d0693a1e37ddb4419476ef88806088aa0f2195da",
+    "training_or_physics_restarts": 0,
+    "verification": "Existing publisher non-force push and ls-remote matched, followed by independent authenticated gh API read of main."
+  },
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T01:50:48+08:00",
-        "observation_end": "2026-12-01T01:50:48+08:00",
+        "observation_start": "2026-12-01T01:50:54+08:00",
+        "observation_end": "2026-12-01T01:50:54+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -979,9 +1003,9 @@
           }
         ],
         "formal": {
-          "requested": 6973,
-          "closed": 6961,
-          "physical_steps_lower_bound": 9918140,
+          "requested": 6985,
+          "closed": 6973,
+          "physical_steps_lower_bound": 9925640,
           "updates": 25,
           "actor_accepted": 146,
           "critic_updates": 400,
@@ -1025,9 +1049,9 @@
             "released_batches": 2
           },
           "e-fisher-s6201": {
-            "requested": 578,
-            "closed": 576,
-            "physical_steps_lower_bound": 827900,
+            "requested": 580,
+            "closed": 578,
+            "physical_steps_lower_bound": 830400,
             "updates": 2,
             "actor_accepted": 2,
             "critic_updates": 32,
@@ -1055,9 +1079,9 @@
             "released_batches": 2
           },
           "e-exec-s6201": {
-            "requested": 425,
-            "closed": 423,
-            "physical_steps_lower_bound": 602530,
+            "requested": 428,
+            "closed": 426,
+            "physical_steps_lower_bound": 605030,
             "updates": 1,
             "actor_accepted": 1,
             "critic_updates": 16,
@@ -1085,8 +1109,8 @@
             "released_batches": 2
           },
           "spo-s6202": {
-            "requested": 366,
-            "closed": 364,
+            "requested": 368,
+            "closed": 366,
             "physical_steps_lower_bound": 520520,
             "updates": 1,
             "actor_accepted": 16,
@@ -1130,9 +1154,9 @@
             "released_batches": 2
           },
           "e-exec-s6202": {
-            "requested": 333,
-            "closed": 331,
-            "physical_steps_lower_bound": 480520,
+            "requested": 335,
+            "closed": 333,
+            "physical_steps_lower_bound": 483020,
             "updates": 1,
             "actor_accepted": 1,
             "critic_updates": 16,
@@ -1160,8 +1184,8 @@
             "released_batches": 2
           },
           "spo-s6203": {
-            "requested": 338,
-            "closed": 336,
+            "requested": 340,
+            "closed": 338,
             "physical_steps_lower_bound": 496220,
             "updates": 1,
             "actor_accepted": 16,
@@ -1205,8 +1229,8 @@
             "released_batches": 2
           },
           "e-exec-s6203": {
-            "requested": 325,
-            "closed": 323,
+            "requested": 326,
+            "closed": 324,
             "physical_steps_lower_bound": 476220,
             "updates": 1,
             "actor_accepted": 1,
@@ -4612,10 +4636,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "78f5ec3e6e91cb"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "1f1735dbc7f3b6"
     },
     {
@@ -4729,6 +4749,10 @@
     {
       "date": "2026-12-01",
       "marker": "1500ed90e0a1c1"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "94bcdbd2f291f1"
     }
   ]
 }
