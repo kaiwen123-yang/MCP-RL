@@ -1787,6 +1787,21 @@ D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 21
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 03:38 上海 · w62/f836bfa505c780
+
+这一事件累计记录 39 个通过的控制任务、3 个未通过的控制任务。E 正式入训 11008/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 2, "github_bytes": 180651431}。当天累计 {"motion_closed": 47, "motion_query_substeps": 3760000, "motion_support_substeps": 1350000, "github_assets": 275, "github_bytes": 55061983388, "E_real_used": 10240, "E_closed": 8912, "E_requested": 8904, "E_observed": 8912, "E_training_substeps": 12570050, "E_batches_updated": 40, "E_critic_updates": 640, "A_paired_validation_substeps": 96000, "E_secant_substeps": 424080, "controller_episodes": 30, "controller_substeps": 10998070, "H_new_batch_retired_files": 47368, "H_new_batch_freed_bytes": 45576884224, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 270, "E_collector_batches_released": 37, "E_8192": 0, "E_original_evaluation_substeps": 7200000, "E_original_evaluations_closed": 8, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 171400, "F_support_substeps": 120000, "F_development_queries": 8, "F_development_query_substeps": 640000, "E_control_legacy_substeps": 0, "E_control_legacy_windows_closed": 0}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+A × C 在 A 案已有四个完整配对窗口，2/4 达成预登记任务。按 11−10−01+00 计算，机械功交互项为 -6.25 J，推进量交互项 +0.0078 m，滑移量交互项 +0.0052 m。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/component-interactions.json)
+
+GitHub Release 已核累计 336 项、62073994873 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 515ee2ab，发布进程会核对远端 main。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 19.57/25 核，可回收后 RAM 余量 69.52 GiB，GPU 空余 53827 MiB、全机利用率 4%，IO pressure 2.77%，scratch 余 302.2 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
