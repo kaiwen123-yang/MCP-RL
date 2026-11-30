@@ -208,6 +208,8 @@ def launch(rows):
     shutil.copyfile(Path(__file__),dest/'closed_policy.py')
     shutil.copyfile(Path(__file__).with_name('raw_policy.py'),dest/'raw_policy.py')
     shutil.copyfile(Path(__file__).with_name('owner_members.py'),dest/'owner_members.py')
+    router=Path(__file__).with_name('release_volume_identity.py')
+    shutil.copyfile(router if router.is_file() else CONTROL/'scripts/w62/release_volumes.py',dest/'release_volume_identity.py')
     shutil.copyfile(Path(__file__).with_name('disturbance_closure.py'),dest/'disturbance_closure.py')
     (dest/'dependencies.py').write_text("from pathlib import Path\nfrom closed_policy import retirement_evidence as check\ndef retirement_evidence(meta,connection):return check(Path(__file__).resolve().parent)\n")
     names=sorted(row['path'] for row in rows)

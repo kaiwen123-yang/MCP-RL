@@ -24,16 +24,27 @@ def write(p,value):
     tmp.replace(p)
 
 
+@lru_cache(None)
+def _release_api():
+    # The source selector and every retirement batch keep the Git-revision-pinned
+    # Release verifier. Direct analysis from a checkout uses that checkout's source.
+    if Path(__file__).with_name('release_volume_identity.py').is_file():
+        import release_volume_identity
+        return release_volume_identity
+    from w62 import release_volumes
+    return release_volumes
+
+
 @lru_cache(maxsize=2)
 def _github_inventory(window):
-    from w62 import release_volumes
+    release_volumes=_release_api()
     try:return release_volumes.snapshot()
     except release_volumes.TransportFailure:return None
 
 
 @lru_cache(maxsize=2048)
 def _github_asset(window,asset_id):
-    from w62 import release_volumes
+    release_volumes=_release_api()
     try:return release_volumes.get(f"{release_volumes.API}/releases/assets/{asset_id}",'--jq',release_volumes.ASSET_FIELDS,optional=True)
     except release_volumes.TransportFailure:return None
 
@@ -42,7 +53,7 @@ CONFIRMED={}
 
 
 def verified_publication(delivered):
-    from w62 import release_volumes
+    release_volumes=_release_api()
     window=int(time.monotonic()//30)
     inv=_github_inventory(window)
     if inv is None or not release_volumes.verified_receipt(delivered,inv):return False
