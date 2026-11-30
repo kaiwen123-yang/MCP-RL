@@ -22,7 +22,8 @@ def main():
     owner=Path('/root/autodl-tmp/MCP-RL-w61-learning/work/w61/learning/W61-E-M1-hybrid-v1/e61-hybrid-m1-01/final-originals')
     settings=json.loads((ROOT/'experiments/terrain_memory/s1-w55-f-r55.json').read_text())['qp']
     data=[]
-    files=sorted(raw.glob('*/episode/w55-f/*-P.npz'))+list((owner/missing/'w55-f').glob('failed-wbc-*-P.npz'))
+    restored=ROOT/'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/original-w61-116p634'
+    files=sorted(raw.glob('*/episode/w55-f/*-P.npz'))+list(restored.glob('failed-wbc-*-P.npz'))
     for path in files:
         stem=path.name[:-6]
         directory=path.parent

@@ -1,0 +1,163 @@
+{
+  "schema": "w62-task-dynamics-v1",
+  "methods": [
+    "base",
+    "eso",
+    "geometry",
+    "phase",
+    "geometry_phase"
+  ],
+  "cases": [
+    "A",
+    "B"
+  ],
+  "stages": [
+    "E30",
+    "conditional_E60"
+  ],
+  "disturbances": {
+    "nominal": {},
+    "load": {
+      "hanging_mass_kg": 0.9,
+      "load_offset_body_m": [
+        0.08,
+        0.07,
+        0.03
+      ]
+    },
+    "friction": {
+      "floor_friction": 0.3
+    },
+    "delay-bias": {
+      "command_delay_ticks": 1,
+      "position_bias_rad": [
+        0.008,
+        0.0,
+        0.0,
+        -0.008,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "combined": {
+      "hanging_mass_kg": 0.65,
+      "load_offset_body_m": [
+        0.05,
+        -0.08,
+        0.03
+      ],
+      "floor_friction": 0.32,
+      "command_delay_ticks": 1,
+      "position_bias_rad": [
+        0.0,
+        0.009,
+        -0.012,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "perturbation_onset": "first phase after initial_stand",
+  "source_perturbations_sha256": "acd8d747c093bbc67cd67f677ef73d53733091621afdd62a5f888e39b89c18dd",
+  "chart_blend_s": 0.018,
+  "slip_transition_m_s": 0.02,
+  "friction_utilization_for_sliding": 0.8,
+  "phase_basis_source": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/wbc/phase-design-v1/basis.json",
+  "phase_basis_sha256": "7b62d1adac7925a20eb18d96845b6abadb9239d6dae6702fc1c69880e08b18e7",
+  "frozen_w61_periodic": {
+    "design_run": "fixed-design",
+    "design_result": {
+      "file": "w61_gait_rollout.py",
+      "sha256": "6a112c217e8af5779de4005a50abd478bedfa9380a95ee2d8763e3f8430edc96",
+      "commit": "6c2b83f48b227f69655a85a82e7f9ca8e1a0b054"
+    },
+    "form": "two-harmonic generalized trunk acceleration residual, rank-two periodic basis",
+    "design_intervals": 7,
+    "used_samples": 1662,
+    "bound": [
+      0.2,
+      0.2,
+      0.5633811647073514,
+      2.514746276320319,
+      1.637558622542471,
+      0.5818660049994764
+    ],
+    "periodic": [
+      [
+        0.002441854795193689,
+        -0.012781452639081023,
+        -0.014699501676743465,
+        -1.3529761036072485,
+        0.046294507871849695,
+        0.027672740518469467
+      ],
+      [
+        -0.013538784410328101,
+        0.00880988025444812,
+        -0.04502812501084479,
+        -0.37065612846905227,
+        -0.15977155847560506,
+        -0.060699746971660765
+      ],
+      [
+        0.014778415283587039,
+        -0.011251771646579097,
+        0.04581680768104562,
+        0.1971544358335497,
+        0.17695406127735278,
+        0.0687010492788046
+      ],
+      [
+        0.002851986154084084,
+        -0.002053372270768131,
+        0.009082532113498349,
+        0.05302032838663751,
+        0.033964848449367965,
+        0.013081776380302591
+      ]
+    ],
+    "singular_values": [
+      0.5687272942320555,
+      0.27924069468643065,
+      0.1631519589502324,
+      0.0209284370991386
+    ]
+  },
+  "method_terms": {
+    "base": [],
+    "eso": [
+      "aperiodic"
+    ],
+    "geometry": [
+      "feasible_partial_decoupling"
+    ],
+    "phase": [
+      "aperiodic",
+      "two_harmonics"
+    ],
+    "geometry_phase": [
+      "feasible_partial_decoupling",
+      "aperiodic",
+      "two_harmonics"
+    ]
+  },
+  "physiology": "Unmodified original stage evaluator. Delay/bias is applied only to the command port. Load/friction act on existing plant; no estimator truth input.",
+  "budgets": {
+    "nominal_and_perturbed_E30_planned": 50,
+    "E60_conditional_max": 50,
+    "cross_module_factorial": "B0D0/B0D1/B1D0/B1D1 with D1 geometry_phase"
+  }
+}
