@@ -634,6 +634,21 @@ D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 25
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 00:57 上海 · w62/bb680ec9e5a005
+
+这一事件累计记录 17 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 2, "controller_substeps": 300000, "github_assets": 8, "github_bytes": 980277692}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 360000, "github_assets": 64, "github_bytes": 7146635625, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 7, "controller_substeps": 1050000, "H_new_batch_retired_files": 5, "H_new_batch_freed_bytes": 57634816}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-b1_material-geometry_phase-67bc295f1b-b-e30（passed，30.000s）、w62-bd-library-base-67bc295f1b-a-e30（passed，30.000s）。
+
+GitHub Release 已核累计 125 项、14158647110 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 59d41a3e，发布进程会核对远端 main。
+
+D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 21.09/25 核，可回收后 RAM 余量 17.35 GiB，GPU 空余 42395 MiB、全机利用率 18%，IO pressure 0.0%，scratch 余 175.3 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
