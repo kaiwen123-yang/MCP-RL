@@ -1,0 +1,338 @@
+"""One D57 namespace for W62 GitHub assets, with per-asset upload and capacity leases."""
+from contextlib import contextmanager
+from datetime import datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import time
+from urllib.parse import quote, unquote, urlparse
+from zoneinfo import ZoneInfo
+
+REPO = 'kaiwen123-yang/MCP-RL'
+PRIMARY = 'w62-research'
+PRIMARY_ID = 463527757
+LIMIT = 1000
+ORIGIN = 'https://github.com/' + REPO
+API = 'repos/' + REPO
+ADMIN = Path('/root/autodl-tmp/MCP-RL-w62-control')
+WORK = Path('/root/autodl-tmp/MCP-RL-w62/work/w62/release-volumes')
+PUBLIC_REL = Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/release-volumes.json')
+INDEX = ADMIN / PUBLIC_REL
+ASSET_FIELDS = '{id,name,state,size,digest,browser_download_url,updated_at,uploader:.uploader.login}'
+RELEASE_FIELDS = '{id,tag_name,html_url,target_commitish}'
+
+
+class TransportFailure(RuntimeError):
+    pass
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def write(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp=path.with_name(path.name+'.pending-'+str(os.getpid()))
+    tmp.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'))+'\n')
+    tmp.replace(path)
+
+
+def timestamp():
+    return datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds')
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return 'sha256:'+hashlib.file_digest(stream,'sha256').hexdigest()
+
+
+def tag(number):
+    return PRIMARY if number==1 else f'{PRIMARY}-{number:03d}'
+
+
+def valid_tag(name):
+    if name==PRIMARY:return True
+    m=re.fullmatch(re.escape(PRIMARY)+r'-([0-9]{3,})',name)
+    return bool(m and int(m[1])>=2 and tag(int(m[1]))==name)
+
+
+def name_key(name):
+    return hashlib.sha256(name.encode()).hexdigest()
+
+
+@contextmanager
+def lock(kind, name='shared'):
+    folder=WORK/kind
+    folder.mkdir(parents=True,exist_ok=True)
+    with (folder/(name_key(name)+'.lock')).open('a+b') as handle:
+        fcntl.flock(handle,fcntl.LOCK_EX)
+        yield handle
+
+
+def network(route, args, fds=()):
+    # Hold the per-name flock in an uploading gh child too, including if its parent exits.
+    cmd=['bash','-c','source scripts/autodl_network.sh "$1" >/dev/null && shift && exec gh "$@"','w62-release',route,*map(str,args)]
+    return subprocess.run(cmd,cwd=ADMIN,capture_output=True,text=True,pass_fds=tuple(fds),
+                          env={**os.environ,'GH_PROMPT_DISABLED':'1'})
+
+
+def transient(error):
+    return any(t in error.lower() for t in ('eof','timed out','timeout','connection reset','connection refused',
+        'network is unreachable','error connecting','http 500','http 502','http 503','http 504'))
+
+
+def get(endpoint, *flags, optional=False, lines=False):
+    args=['api','-H','Cache-Control: no-cache',endpoint,*flags]
+    for route in ('direct','academic','clash'):
+        row=network(route,args)
+        if not row.returncode:
+            return [json.loads(line) for line in row.stdout.splitlines() if line] if lines else json.loads(row.stdout)
+        if optional and 'HTTP 404' in row.stderr:return None
+        if not transient(row.stderr):raise RuntimeError(row.stderr.strip())
+    raise TransportFailure(row.stderr.strip())
+
+
+def release_meta(number,optional=False):
+    wanted=tag(number)
+    row=get(API+'/releases/tags/'+wanted,'--jq',RELEASE_FIELDS,optional=optional)
+    if row is None:return None
+    if row['tag_name']!=wanted or row['html_url']!=ORIGIN+'/releases/tag/'+wanted or (number==1 and row['id']!=PRIMARY_ID):
+        raise ValueError('Unexpected release identity for '+wanted)
+    return dict(number=number,tag=wanted,id=row['id'],url=row['html_url'],target=row['target_commitish'])
+
+
+def asset_rows(volume):
+    return get(f"{API}/releases/{volume['id']}/assets?per_page=100",'--paginate','--jq','.[] | '+ASSET_FIELDS+' | @json',lines=True)
+
+
+def reconcile_catalog(volumes):
+    topology=[{k:v[k] for k in ('number','tag','id','url','target')} for v in volumes]
+    old=read(INDEX) if INDEX.exists() else {}
+    if old.get('volumes')!=topology:
+        write(INDEX,dict(schema='w62_github_release_volumes_v1',repository=REPO,primary=topology[0]['url'],
+            registered_at=timestamp(),maximum_assets_per_release=LIMIT,volumes=topology,
+            scientific_index='index.json',asset_identity_fields=['asset_id','release_id','release_tag','size','digest','url'],
+            allocation='Per necessary asset. Existing names remain on their original release; a successor is created only after GitHub reports 1000 assets on the current release.'))
+
+
+def snapshot_locked(force=False):
+    path=WORK/'inventory.json'
+    if path.exists() and not force:
+        inv=read(path)
+        # Reservations and recovered uploads are shared even between full API inventories.
+        if time.time()-inv['checked_unix']<25:
+            return inv
+    volumes=[];meta=release_meta(1);assets={}
+    while meta is not None:
+        if volumes and meta['target']!=volumes[0]['target']:
+            raise ValueError('W62 volume has a different target commit: '+meta['tag'])
+        rows=asset_rows(meta)
+        meta['observed_count']=len(rows)
+        for r in rows:
+            if r['name'] in assets:raise ValueError('Asset name occurs on multiple W62 releases: '+r['name'])
+            r.update(release_id=meta['id'],release_tag=meta['tag'],release=meta['url'])
+            assets[r['name']]=r
+        volumes.append(meta)
+        meta=release_meta(len(volumes)+1,optional=True)
+    inv=dict(checked_unix=time.time(),volumes=volumes,assets=assets)
+    write(path,inv);reconcile_catalog(volumes)
+    return inv
+
+
+def snapshot(force=False):
+    with lock('capacity'):
+        return snapshot_locked(force)
+
+
+def existing_assets():
+    inv=snapshot()
+    primary=inv['volumes'][0]
+    return dict(databaseId=primary['id'],tagName=primary['tag'],url=primary['url'],targetCommitish=primary['target']),inv['assets']
+
+
+def create_successor(inv):
+    current=inv['volumes'][-1]
+    if current['observed_count']<LIMIT:raise ValueError('Creation requires an actually full current release')
+    number=current['number']+1; label=tag(number);primary=inv['volumes'][0]
+    body=('Continuation of W62 Go2 terrain-memory originals from D57. '
+          f'[Primary release]({primary["url"]}). '
+          f'[Volume index]({ORIGIN}/blob/main/{PUBLIC_REL.as_posix()}).')
+    args=['api','--method','POST',API+'/releases','-f',f'tag_name={label}','-f',f'target_commitish={primary["target"]}',
+          '-f',f'name=W62 Go2 research originals, volume {number}','-f','body='+body,
+          '-F','draft=false','-F','prerelease=false','-f','make_latest=false','--jq',RELEASE_FIELDS]
+    for route in ('direct','academic','clash'):
+        response=network(route,args)
+        # A dropped response after POST may already have created this exact tag.
+        actual=release_meta(number,optional=True)
+        if actual:
+            if actual['target']!=primary['target']:raise ValueError('New volume target identity mismatch')
+            return actual
+        if not response.returncode or not transient(response.stderr):raise RuntimeError('Volume creation not confirmed: '+response.stderr.strip())
+    raise TransportFailure('GitHub has not confirmed new W62 release '+label)
+
+
+def live_claims(volume, known, skip):
+    names=set()
+    for p in (WORK/'claims').glob('*.json'):
+        c=read(p)
+        if c['name']==skip or c['release_id']!=volume['id'] or c['name'] in known:continue
+        marker=WORK/'names'/(name_key(c['name'])+'.lock')
+        with marker.open('a+b') as held:
+            try:fcntl.flock(held,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:names.add(c['name'])
+    return names
+
+
+def reserve(name,size,checksum):
+    while True:
+        with lock('capacity'):
+            inv=snapshot_locked()
+            row=inv['assets'].get(name)
+            if row:return row,None
+            v=inv['volumes'][-1];known=inv['assets']
+            overlap=live_claims(v,known,name)
+            if v['observed_count']+len(overlap)>=LIMIT:
+                # A local reservation alone never causes creation of another release.
+                inv=snapshot_locked(True); row=inv['assets'].get(name)
+                if row:return row,None
+                v=inv['volumes'][-1];overlap=live_claims(v,inv['assets'],name)
+                if v['observed_count']>=LIMIT:
+                    create_successor(inv)
+                    inv=snapshot_locked(True);v=inv['volumes'][-1];overlap=live_claims(v,inv['assets'],name)
+            if v['observed_count']+len(overlap)<LIMIT:
+                write(WORK/'claims'/(name_key(name)+'.json'),dict(name=name,size=size,digest=checksum,release_id=v['id'],release_tag=v['tag'],pid=os.getpid(),at=timestamp()))
+                return None,v
+        time.sleep(2)
+
+
+def uploaded(raw,volume,name,size,checksum):
+    if (raw['name']!=name or raw['state']!='uploaded' or raw['size']!=size or raw.get('digest')!=checksum):
+        raise ValueError(f'GitHub asset {raw["id"]} differs from the expected size, digest, name or completion state: {name}')
+    u=urlparse(raw['browser_download_url'])
+    if u.scheme!='https' or u.hostname!='github.com' or unquote(u.path)!=f'/{REPO}/releases/download/{volume["tag"]}/{name}':
+        raise ValueError('Verified asset has an unexpected release URL: '+name)
+    return dict(name=name,size=size,digest=checksum,url=raw['browser_download_url'],asset_id=raw['id'],
+                release=volume['url'],release_id=volume['id'],release_tag=volume['tag'],verified_unix_s=time.time())
+
+
+def other_native_upload(name):
+    for cmdline in Path('/proc').glob('[0-9]*/cmdline'):
+        try:argv=[os.fsdecode(s) for s in cmdline.read_bytes().split(b'\0') if s]
+        except (PermissionError,FileNotFoundError,ProcessLookupError):continue
+        if not argv or Path(argv[0]).name!='gh':continue
+        if 'upload' in argv and any(Path(a).name==name for a in argv):return True
+        if any('/assets?name='+quote(name,safe='') in a for a in argv):return True
+    return False
+
+
+def retire_failed_starter(row,name,size,checksum):
+    """Preserve an interrupted, same-account starter. All live native transfers retain their name."""
+    while other_native_upload(name):time.sleep(2)
+    fresh=get(f"{API}/releases/assets/{row['id']}",'--jq',ASSET_FIELDS,optional=True)
+    if fresh is None or fresh['state']!='starter' or fresh['name']!=name:return
+    age=time.time()-datetime.fromisoformat(fresh['updated_at'].replace('Z','+00:00')).timestamp()
+    if age<30:
+        time.sleep(min(30,30-age+.1));return
+    claim_path=WORK/'claims'/(name_key(name)+'.json')
+    claim=read(claim_path) if claim_path.exists() else {}
+    if (claim.get('name'),claim.get('size'),claim.get('digest'),claim.get('release_id'))!=(name,size,checksum,row['release_id']):
+        # This worker has no matching provenance for a legacy or external starter. Wait for its
+        # owner to finish; a timestamp alone cannot authorize changing another upload's name.
+        time.sleep(3)
+        return
+    if fresh.get('digest') or fresh['size'] not in (0,size) or fresh['uploader']!=REPO.split('/')[0]:
+        raise ValueError('Unfinished remote asset identity requires reconciliation: '+name)
+    renamed=f"{Path(name).stem}-incomplete-upload-{row['id']}{Path(name).suffix}"
+    response=network('direct',['api','--method','PATCH',f"{API}/releases/assets/{row['id']}",'-f','name='+renamed,'--jq',ASSET_FIELDS])
+    proof=get(f"{API}/releases/assets/{row['id']}",'--jq',ASSET_FIELDS)
+    if proof['name']==name and proof['state']=='uploaded':return
+    if proof['name']!=renamed:raise RuntimeError('GitHub did not confirm preservation of interrupted starter: '+response.stderr.strip())
+    write(WORK/'interruptions'/f"{row['id']}.json",dict(original=name,remote=proof,release_id=row['release_id'],expected_sha256=checksum,expected_size=size))
+
+
+def remember(raw,volume):
+    with lock('capacity'):
+        p=WORK/'inventory.json'
+        inv=read(p)
+        r=dict(raw,release_id=volume['id'],release_tag=volume['tag'],release=volume['url'])
+        if raw['name'] not in inv['assets']:
+            for v in inv['volumes']:
+                if v['id']==volume['id']:v['observed_count']+=1
+        inv['assets'][raw['name']]=r
+        write(p,inv)
+
+
+def publish_file(path,name=None):
+    path=Path(path);name=name or path.name
+    if not name or Path(name).name!=name:raise ValueError('GitHub release requires one asset filename')
+    n=path.stat().st_size
+    if n>=2**31:raise ValueError(f'Asset exceeds GitHub per-file size: {name}')
+    checksum=digest(path)
+    with lock('names',name) as guard:
+        # A stale, interrupted claim or a legacy uploader may have succeeded without its receipt.
+        if (WORK/'claims'/(name_key(name)+'.json')).is_file() or other_native_upload(name):snapshot(True)
+        routes=iter(('direct','academic','clash'))
+        while True:
+            r,volume=reserve(name,n,checksum)
+            if r is not None:
+                v=dict(id=r['release_id'],tag=r['release_tag'],url=r['release'])
+                fresh=get(f"{API}/releases/assets/{r['id']}",'--jq',ASSET_FIELDS,optional=True)
+                if fresh is None or fresh['name']!=name:
+                    snapshot(True);continue
+                if fresh['state']=='starter':
+                    retire_failed_starter(r,name,n,checksum);snapshot(True);continue
+                return uploaded(fresh,v,name,n,checksum)
+            route=next(routes,None)
+            if route is None:raise TransportFailure('No D57 transfer route confirmed the asset: '+name)
+            endpoint=f"https://uploads.github.com/{API}/releases/{volume['id']}/assets?name={quote(name,safe='')}"
+            send=network(route,['api','--method','POST',endpoint,'-H','Content-Type: application/octet-stream',
+                                '--input',path,'--jq',ASSET_FIELDS],(guard.fileno(),))
+            if not send.returncode:
+                reported=json.loads(send.stdout)
+                final=get(f"{API}/releases/assets/{reported['id']}",'--jq',ASSET_FIELDS)
+                result=uploaded(final,volume,name,n,checksum);remember(final,volume)
+                claim=WORK/'claims'/(name_key(name)+'.json')
+                claim.unlink(missing_ok=True)
+                return result
+            # Before another transfer, query all volumes for an accepted upload, an uncommitted
+            # starter or a saturated release. A conflict in name or bytes is never overwritten.
+            inv=snapshot(True)
+            if name in inv['assets']:continue
+            saturated=next(x for x in inv['volumes'] if x['id']==volume['id'])['observed_count']>=LIMIT
+            if not saturated and not transient(send.stderr):raise RuntimeError(send.stderr.strip())
+
+
+def receipt_volumes(items, primary):
+    unique={}
+    for item in items:
+        u=urlparse(item.get('release') or primary)
+        key=u.path.rsplit('/',1)[-1]
+        if valid_tag(key):
+            unique[key]=dict(tag=key,url=u.geturl(),id=item.get('release_id',PRIMARY_ID if key==PRIMARY else None))
+    return list(unique.values())
+
+
+def verified_receipt(delivered):
+    if delivered.get('status')!='verified':return False
+    assets=delivered.get('assets',[])
+    if not assets:return False
+    try:inv=snapshot()
+    except TransportFailure:return False
+    known={v['id']:v for v in inv['volumes']}
+    urls={v['url'] for v in inv['volumes']}
+    if delivered.get('release') not in urls or delivered.get('primary_release',ORIGIN+'/releases/tag/'+PRIMARY)!=ORIGIN+'/releases/tag/'+PRIMARY:return False
+    for item in assets:
+        row=inv['assets'].get(item['name'])
+        if not row or row['state']!='uploaded' or row['release_id'] not in known:return False
+        v=known[row['release_id']]
+        if row['release']!=v['url'] or row['release_tag']!=v['tag']:return False
+        if (row['id']!=item.get('asset_id',item.get('id')) or row['size']!=item['size'] or row['digest']!=item['digest']
+               or row['browser_download_url']!=item.get('url',item.get('browser_download_url')) or
+               item.get('release_id',v['id'])!=v['id'] or item.get('release_tag',v['tag'])!=v['tag']
+               or item.get('release',v['url'])!=v['url']):return False
+    return True
+

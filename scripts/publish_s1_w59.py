@@ -73,8 +73,16 @@ def bundle_assets(name=None):
 
 
 def publish(label, paths, video=None):
-    # ZIP bytes, asset order and remote verification stay identical to the serial publisher.
-    info, assets = bundle_assets()
+    if TAG=='w62-research':
+        from w62 import release_volumes
+        with release_volumes.lock('labels',label):
+            return publish_parts(label, paths, video, release_volumes)
+    return publish_parts(label, paths, video, None)
+
+
+def publish_parts(label, paths, video, router):
+    # ZIP bytes and member order belong to the original scientific recording.
+    info, assets = router.existing_assets() if router else bundle_assets()
     groups, count = release.groups_for(paths, video, release.PART)
     target = STATE/'delivery'/(label+'.json')
     old = json.loads(target.read_text()) if target.exists() else {}
@@ -85,8 +93,14 @@ def publish(label, paths, video=None):
         parts.append((label+'-full.mp4', None))
 
     def receipt(state):
-        write(target,dict(label=label,release=info['url'],status=state,original_file_count=count,
-                          roots={k:str(v) for k,v in paths},assets=receipts,originals_retained=True))
+        record=dict(label=label,release=info['url'],status=state,original_file_count=count,
+                    roots={k:str(v) for k,v in paths},assets=receipts,originals_retained=True)
+        if router:
+            volumes=router.receipt_volumes(receipts,info['url'])
+            record.update(primary_release=info['url'],release_volumes=volumes)
+            if len(volumes)==1:record['release']=volumes[0]['url']
+            router.write(target,record)
+        else:write(target,record)
 
     def prepare(directory, part):
         name, group = part
@@ -95,7 +109,10 @@ def publish(label, paths, video=None):
         remote = assets.get(name,{})
         if (previous and previous.get('source_signature')==signature
                 and remote.get('digest')==previous['digest'] and remote.get('size')==previous['size']
-                and remote.get('state')=='uploaded'):
+                and remote.get('state')=='uploaded'
+                and (not router or remote['id']==previous.get('asset_id'))):
+            if router:
+                previous=dict(previous,release=remote['release'],release_id=remote['release_id'],release_tag=remote['release_tag'])
             return previous, None, signature, None
         if group is None:
             path = directory/name
@@ -133,7 +150,8 @@ def publish(label, paths, video=None):
                     pending = packer.submit(prepare,directory,parts[i+1])
                 if cached is None:
                     start = time.monotonic()
-                    result = release.transfer(path,name,info,assets,lookup_assets=bundle_assets)
+                    result=(router.publish_file(path,name) if router else
+                            release.transfer(path,name,info,assets,lookup_assets=bundle_assets))
                     end = time.monotonic()
                     result['source_signature'] = signature
                     if packing is not None:
