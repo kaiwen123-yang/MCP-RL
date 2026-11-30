@@ -91,6 +91,26 @@ def science(compact):
                     f"旧十二目标 {key} 的真实终评已在 {v['start_s']:.3f} s 发布并闭合首个事件。评分地块 {v['scored_key']}，"
                     f"B0 目标 {v['configured_B0_world_key']}，实际传入策略与控制器的位置为 {v['controller_target_xy_m']} m。"
                     f"各环节的公开目标{agreement}。",record=v)
+        for path in directory.glob("final-evaluation/*/*-physical.json"):
+            r=read(path);stage=r.get("stage")
+            if stage not in ("short","recovered"):continue
+            m=r.get("mechanism") or {};targets=m.get("targets",[])
+            expected_s=168. if stage=="short" else 288.
+            full=r.get("physical_s") is not None and r["physical_s"]>=expected_s-.00021 and r["stage_status"]!="technical_interruption"
+            head=r.get("head",path.parent.name)
+            label="未训练对照" if head.startswith(("zero-actor-","fixed-b0-")) else "冻结学习头"
+            if not full:
+                put(tag+"/legacy-incomplete/"+path.stem,path,f"旧协议{label} {head} 的 {r.get('case')} 案 {stage}/{r.get('condition')} 登记结果为 {r.get('stage_status')}，"
+                        f"已测仿真时间 {r.get('physical_s')} s。未完成的暴露按原窗口保留。")
+                continue
+            funnel=Counter()
+            for target in targets:
+                level="match" if target.get("achieved") else "pair" if target.get("source_target_pairs",0) else "source" if target.get("source_loads",0) else "absent"
+                funnel[level]+=1
+            put(tag+"/legacy-result/"+path.stem,path,
+                f"旧十二目标{label} {head} 在 {r.get('case')} 案 {stage}/{r.get('condition')} 完成 {r['physical_s']:.3f} s，"
+                f"身体穿越 {m.get('body_traversals')} 次，稳定回家为{'是' if m.get('home_stable') else '否'}。按原分母 {m.get('achieved')}/{m.get('requested')} 达标。"
+                f"其余目标中 {funnel['absent']} 个没有源足加载、{funnel['source']} 个有源足但无对、{funnel['pair']} 个有对仍未达标。")
         p=directory/"initial-target-mode-exposure.json"
         if p.exists():
             d=read(p); selected=[r for r in d["events"] if r["mode"]==2]
