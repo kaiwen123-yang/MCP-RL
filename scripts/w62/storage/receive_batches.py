@@ -1,0 +1,61 @@
+"""Receive each immutable D57 batch into the intended H disk, retaining its independent lookup."""
+import ctypes
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+ROOT=Path('H:/MPC+RL')
+MASTER=ROOT/'00_catalog/migration-20261130-w62-closed'
+SRC=ROOT/'00_catalog/migration-20261130-project-process'
+REMOTE='/root/autodl-tmp/.mcp-rl-w62-closed-20261130'
+SSH=['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=12','autodl-d57']
+
+def media():
+    label=ctypes.create_unicode_buffer(260);serial=ctypes.c_ulong()
+    return (ctypes.windll.kernel32.GetVolumeInformationW('H:\\',label,260,ctypes.byref(serial),None,None,None,0)
+            and label.value=='AI_DATA_8TB' and serial.value==0x6063F4DA)
+
+def receive(batch):
+    tag='migration-20261130-w62-closed-'+batch.split('-')[1]
+    out=ROOT/'00_catalog'/tag
+    if (out/'final.json').is_file():
+        ack=subprocess.run(SSH+['test -f '+REMOTE+'/'+batch+'/H-client-final.json'])
+        if ack.returncode==0:return
+    tools=out/'tools';tools.mkdir(exist_ok=True,parents=True)
+    for path in [ROOT/'99_transfer_logs'/tag,ROOT/'90_incoming'/tag,ROOT/'40_support_evidence'/tag.removeprefix('migration-')/'videos']:
+        path.mkdir(exist_ok=True,parents=True)
+    program=(SRC/'tools/receive_process.py').read_text(encoding='utf-8-sig')
+    program=program.replace("TAG='migration-20261130-project-process'",'TAG='+repr(tag)).replace(
+        "PAY=ROOT/'40_support_evidence/20261130-project-process'","PAY=ROOT/'40_support_evidence'/TAG.removeprefix('migration-')").replace(
+        "REMOTE='/root/autodl-tmp/.mcp-rl-project-process-20261130'",'REMOTE='+repr(REMOTE+'/'+batch))
+    program=program.replace("for name in ('migration-20261128-w61-cold'", "for name in [*(p.name for p in (ROOT/'00_catalog').glob('migration-20261130-*') if (p/'final.json').is_file() and p.name!=TAG),'migration-20261128-w61-cold'").replace("'migration-20261122'):","'migration-20261122']:")
+    # Small rolling batches benefit from indexed lookup in the previous content-addressed catalogs.
+    program=program.replace("query='select h,n,archive,member from objects not indexed'","query='select h,n,archive,member from objects where h in ('+','.join('?' for _ in needed)+')' if len(needed)<=500 else 'select h,n,archive,member from objects not indexed'").replace('in c.execute(query):','in c.execute(query,tuple(needed) if "?" in query else ()):')
+    program=program.replace("('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json')","('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json','candidate-provenance.json')")
+    code=tools/'receive_process.py';code.write_text(program,encoding='utf-8')
+    (out/'读取原件.py').write_bytes((SRC/'读取原件.py').read_bytes())
+    log=ROOT/'99_transfer_logs'/tag/'receiver.log'
+    with log.open('a',encoding='utf-8') as stream:
+        ret=subprocess.run([sys.executable,'-u',str(code)],stdout=stream,stderr=subprocess.STDOUT)
+    if ret.returncode:
+        detail=log.read_text(encoding='utf-8',errors='replace')[-2200:]
+        # Resume only a lost SSH/media transfer at the already verified pack boundary.
+        if not media() or any(x in detail.lower() for x in ('connection closed','timed out','broken pipe','connection reset','interrupted ssh stream','network is unreachable')):
+            return
+        raise RuntimeError(detail)
+
+if __name__=='__main__':
+    while True:
+        if not media():
+            time.sleep(15);continue
+        query=subprocess.run(SSH+['cat '+REMOTE+'/state.json'],capture_output=True,text=True)
+        if query.returncode==0:
+            data=json.loads(query.stdout)
+            batch=data['current']
+            if batch and re.fullmatch(r'batch-[0-9]{4,}',batch):receive(batch)
+            (MASTER/'source-state.json').write_text(json.dumps(data,indent=2),encoding='utf-8')
+        time.sleep(15)
+
