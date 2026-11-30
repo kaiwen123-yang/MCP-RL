@@ -125,7 +125,7 @@ def component_evidence(compact):
                 f"F 混合任务的开发材料 {fixed['material']}、{fixed['case']} 案 {fixed['regime']} 条件下，固定 B0 与固定 A+C {label}。"
                 f"两支真实查询分别运行 {fixed['n_steps']}/{learned['n_steps']} 步，指定 source 机会 {fixed['opportunities']}/{learned['opportunities']}，"
                 f"释放后异足对 {fixed['pairs']}/{learned['pairs']}，预登记间隔匹配 {fixed['matches']}/{learned['matches']}。"
-                f"A+C 在真实查询中执行 {learned['active_plans']} 次已激活决策。")
+                f"A+C 在真实查询中执行 {learned['active_plans']} 次已激活决策。两支的整窗机械功分别为 {fixed['work_J']:.2f}/{learned['work_J']:.2f} J，同一协议成本为 {fixed['cost']:.4f}/{learned['cost']:.4f}。")
         for key,head_result in sorted(data.get("groups",{}).get("by_head",{}).items()):
             if not key.startswith("train/") or head_result.get("signed_pairs",0)!=12:continue
             keep("F/"+data["source_identity"]+"/"+key,head_result,
@@ -151,4 +151,27 @@ def component_evidence(compact):
              f"E 原路线四条 E60 在真实到家终止处结算，四条 E30 在窗口末截断。用 A 案 {native['E60_fit_A_event_rows']} 个事件拟合读出，"
              f"B 案两条真实完整策略轨迹有 {native['E60_test_B_event_rows']} 个嵌套事件。匹配的未训练价值输出 RMSE 为 {measured:.5f}，因果观测读出为 {causal:.5f}。"
              f"自然物理失败终点有 {native['observed_true_physical_failure_terminals']} 个，失败风险的区分仍无此处证据。")
+    for version in ("v3","v4"):
+        source=compact/f"material/value-role-fork-{version}.json"
+        if not source.exists():continue
+        v=read(source)
+        stages=v["by_landmark_equal_start_calibration"]
+        data={k:{name:stages[k][name]["return_calibration"]["RMSE"] for name in ("causal_state_action","causal_plus_frozen_A2")}
+              for k in ("common_prebranch","first_issued")}
+        first=data["common_prebranch"];issued=data["first_issued"]
+        keep("A2/paired-terminal/"+version,dict(model=v["frozen_readout_sha256"],pairs=v["evaluated_common_starts"],scores=data),
+             f"在 F {version} 的 {v['evaluated_common_starts']} 个共同支撑起点、{v['real_queries_with_scores']} 个真实未来分支上，"
+             f"整窗回报在分支前的 RMSE 为因果基线 {first['causal_state_action']:.4f}、加入 A2 后 {first['causal_plus_frozen_A2']:.4f}。"
+             f"首次发布动作时分别为 {issued['causal_state_action']:.4f}/{issued['causal_plus_frozen_A2']:.4f}。这次复用了 {v['reused_query_steps']} 个实际查询子步，新增真实物理 {v['new_physical_steps']} 步。")
+    source=compact/"material/value-role-effective-action.json"
+    if source.exists():
+        v=read(source);later=[r for r in v["comparisons"] if r["version"]=="v4"]
+        changed=[r for r in later if r["localization"]=="different_issued_action"]
+        identical=[r for r in later if r["localization"]=="identical_entire_issued_sequence"]
+        if changed:
+            times="、".join(f"{r['effective_actions'][0]['t']:.3f}" for r in changed)
+            differences="、".join(f"{r['realized_second_minus_first']:.4f}" for r in changed)
+            keep("A2/first-effective-action",dict(kernel=v["kernel_sha256"],outcomes=v["localization_counts"],times=times),
+                 f"F v4 的短间隔两对在前五次发布中取得相同命令，首次实际分岔时刻为 {times} s，两条整窗回报差为 {differences}。"
+                 f"恢复间隔的 {len(identical)} 对在整个查询的命令序列相同。首条动作相同的窗口仅提供条件回报校准，局部梯度结论需相应动力学证据。")
     return evidence
