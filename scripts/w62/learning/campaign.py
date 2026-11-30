@@ -159,6 +159,8 @@ def paired(method,seed,version):
 
 
 def leased(name,slots,command,ram,scratch):
+    revision=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","--short=12","HEAD"],text=True).strip()
+    name=name+"-"+revision
     jobs=RUN/"leases"
     jobs.mkdir(parents=True,exist_ok=True)
     args=[sys.executable,str(POOL),"--runtime",str(ROOT),"--job",name,"--slots",str(slots),"--cores",str(slots),
