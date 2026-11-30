@@ -45,10 +45,10 @@ def motion_rows(directory):
         return z["control"][:,:-1].astype(np.float32)
 
 
-def legal_sole_samples(parent):
+def legal_sole_samples(support,query):
     parts=[]
-    for stage in ("support","query"):
-        for path in sorted((parent/stage).glob("material-*.npz")):
+    for directory in (support,query):
+        for path in sorted(directory.glob("material-*.npz")):
             with np.load(path) as z:
                 foot=z["foot"]
                 if len(foot)%40:
@@ -77,8 +77,40 @@ def task_features(trace,index,start_ix,home,target,method,mode,action):
                  [float(method==m) for m in FAMILIES],mode,action]
 
 
-def extract():
-    begin=time.monotonic();torch.set_num_threads(1)
+def response_features(tr,mats,points,prior,weights,model,null):
+    bank=WorldBelief(prior.normal_spectrum(np.zeros(3)),prior.tau);mi=0
+    features={}; mismatch=0
+    for lm,idx,t,ev in points:
+        while mi<len(mats) and mats[mi,0]<=t+1e-7:
+            row=mats[mi];xyz=row[5:17].reshape(4,3);xy=xyz[:,:2]
+            soft=(xy[:,0]>=.8+HALF_SOLE)&(xy[:,0]<=2.2-HALF_SOLE)&(np.abs(xy[:,1])<=.6-HALF_SOLE)
+            mismatch+=int(np.sum(soft!=row[1:5].astype(bool)))
+            bank.observe(dict(dt=.008,soft=soft,xy=xy,bottom=xyz[:,2]))
+            mi+=1
+        prev=tr[idx-1].astype(float);now=tr[idx].astype(float)
+        # In the W62 motion recorder qpos/qvel are pre-control. Previous command
+        # and solved force are from the preceding hold of the same trajectory.
+        pos,vel=now[1:20],now[20:38]
+        feet=now[62:74].reshape(4,3)
+        hz=[]
+        for leg,xy in enumerate(feet[:,:2]):
+            part=bank.response(xy,.0005,.02,leg)
+            hz.extend([1000*part["residual_m"],part["cross_fraction"]])
+        am=np.asarray(ev["action"])/SCALE_A;mode=int(ev["mode"])
+        state=np.r_[pos[2:],vel,prev[38:50]-pos[7:],prev[86:98]/100,prev[74:86]/100,
+                    (feet-pos[:3]).ravel(),hz,now[98:102],np.eye(3)[mode],am,t-ev["time_s"]]
+        inp=np.asarray([np.r_[state,h/1000] for h in MS])
+        xt=torch.as_tensor(inp,dtype=torch.float32)
+        xt=(xt-weights["x_mean"])/weights["x_scale"]
+        with torch.no_grad():
+            response=(model(xt)*weights["y_scale"]+weights["y_mean"]).numpy().ravel()
+            random=(null(xt)*weights["y_scale"]+weights["y_mean"]).numpy().ravel()
+        # Same declared causal state in every readout. Keep family flags outside the cached response.
+        features[lm]=(state,response,random)
+    return features,key(mats),mismatch
+
+
+def frozen_models():
     if sha_file(A2)!=SPEC["frozen_a2_sha256"]:raise ValueError("The frozen A2 weights differ")
     weights=torch.load(A2,map_location="cpu",weights_only=True)
     model=Model(weights["x_mean"].numel(),weights["y_mean"].numel())
@@ -86,6 +118,12 @@ def extract():
     with torch.random.fork_rng(devices=[]):
         torch.manual_seed(6248);null=Model(weights["x_mean"].numel(),weights["y_mean"].numel()).eval()
     prior=SpectrumPrior(MATERIAL,SPEC["fixed_material_prior_seed"])
+    return weights,model,null,prior
+
+
+def extract():
+    begin=time.monotonic();torch.set_num_threads(1)
+    weights,model,null,prior=frozen_models()
     protocol=json.loads((ROOT/"experiments/terrain_memory/w62/motion/history-dev-v1.json").read_text())
     target=(np.asarray(protocol["world_key"])+.5)*CELL
     cohort=[];cache={};xbuf=[];fbuf=[];nbuf=[];labels=[];groups=[];landmarks=[];coverage=[]
@@ -113,37 +151,8 @@ def extract():
             act_i=np.searchsorted([r["time_s"] for r in rows],t+1.e-7,side="right")-1
             if act_i>=0:points.append((lm,idx,t,rows[act_i]))
         if (physical,issued) not in cache:
-            mats=legal_sole_samples(parent)
-            bank=WorldBelief(prior.normal_spectrum(np.zeros(3)),prior.tau);mi=0
-            features={}; mismatch=0
-            for lm,idx,t,ev in points:
-                while mi<len(mats) and mats[mi,0]<=t+1e-7:
-                    row=mats[mi];xyz=row[5:17].reshape(4,3);xy=xyz[:,:2]
-                    soft=(xy[:,0]>=.8+HALF_SOLE)&(xy[:,0]<=2.2-HALF_SOLE)&(np.abs(xy[:,1])<=.6-HALF_SOLE)
-                    mismatch+=int(np.sum(soft!=row[1:5].astype(bool)))
-                    bank.observe(dict(dt=.008,soft=soft,xy=xy,bottom=xyz[:,2]))
-                    mi+=1
-                prev=tr[idx-1].astype(float);now=tr[idx].astype(float)
-                # In the W62 motion recorder qpos/qvel are pre-control. Previous command
-                # and solved force are from the preceding hold of the same trajectory.
-                pos,vel=now[1:20],now[20:38]
-                feet=now[62:74].reshape(4,3)
-                hz=[]
-                for leg,xy in enumerate(feet[:,:2]):
-                    part=bank.response(xy,.0005,.02,leg)
-                    hz.extend([1000*part["residual_m"],part["cross_fraction"]])
-                am=np.asarray(ev["action"])/SCALE_A;mode=int(ev["mode"])
-                state=np.r_[pos[2:],vel,prev[38:50]-pos[7:],prev[86:98]/100,prev[74:86]/100,
-                            (feet-pos[:3]).ravel(),hz,now[98:102],np.eye(3)[mode],am,t-ev["time_s"]]
-                inp=np.asarray([np.r_[state,h/1000] for h in MS])
-                xt=torch.as_tensor(inp,dtype=torch.float32)
-                xt=(xt-weights["x_mean"])/weights["x_scale"]
-                with torch.no_grad():
-                    response=(model(xt)*weights["y_scale"]+weights["y_mean"]).numpy().ravel()
-                    random=(null(xt)*weights["y_scale"]+weights["y_mean"]).numpy().ravel()
-                # Same declared causal state in every readout. Keep family flags outside the cached response.
-                features[lm]=(state,response,random)
-            cache[physical,issued]=(features,key(mats),mismatch)
+            mats=legal_sole_samples(parent/'support',parent/'query')
+            cache[physical,issued]=response_features(tr,mats,points,prior,weights,model,null)
         features,digest,mismatch=cache[physical,issued]
         item["consumed_8ms_measurement_stream_sha256"]=digest
         item["strip_mask_disagreements"]=mismatch
