@@ -14,6 +14,7 @@ POOL=BASE/'MCP-RL-w61-joint/work/w61/pool/jobs'
 sys.path.insert(0,str(CONTROL/'scripts'))
 from s1_w57_release_parts import groups_for,source_signature
 from disturbance_closure import groups as disturbance_groups, nominal_pin
+import owner_members
 
 
 def read(p):return json.loads(Path(p).read_text())
@@ -104,10 +105,13 @@ def owner_documents():
         for p in local.glob('**/retirement-candidates.json'):
             if not p.is_file():continue
             if repo.name=='MCP-RL-w62' and (BASE/'MCP-RL-w62-learning'/p.relative_to(repo)).is_file():continue
-            for candidate in read(p).get('candidates',[]):
+            notice=read(p)
+            protected=owner_members.protected(notice)
+            for candidate in notice.get('candidates',[]):
                 x=dict(candidate)
                 root=Path(x['exact_source_directory'])
                 if not any(root.is_relative_to(base) for base in [BASE/'MCP-RL-w62-learning',BASE/'MCP-RL-w62-motion',BASE/'MCP-RL-w62',CONTROL]):continue
+                if any(root.is_relative_to(held) or held.is_relative_to(root) for held in protected):continue
                 receipt=repo/x['release_receipt']
                 if not receipt.is_file() or x.get('current_downstream_dependencies')!=[] or not x.get('closed_consumers'):continue
                 x.update(release_receipt=str(receipt),local_evidence=str(p))
@@ -131,16 +135,23 @@ def list_candidates():
     published_members.cache_clear()
     rows=[]
     latest_owner_state.cache_clear()
+    owned_members.cache_clear()
     for d in [*evidence_for_control(),*owner_documents()]:
         root=Path(d['exact_source_directory'])
         receipt=Path(d['release_receipt'])
         if (not root.is_dir() or root.is_symlink() or not receipt.is_file() or sha(receipt)!=d['release_receipt_sha256'] or not condition(d)):continue
-        for path,part in published_members(str(receipt)).items():
+        owned=Path(d['local_evidence']).name=='retirement-candidates.json'
+        members=owner_members.resolve(d,published_members) if owned else published_members(str(receipt))
+        release=read(receipt)['release']
+        for path,part in members.items():
             p=Path(path)
-            if not p.is_relative_to(root) or not part['member'].startswith(d['archive_member_prefix']) or not p.is_file() or p.is_symlink():continue
-            if p.suffix in ('.pt','.pth','.safetensors') or p.name.startswith('resume-state'):continue
-            rows.append(dict(path=path,kind='verified_closed_W62_native_source',source=str(receipt),
-                       directory=str(root),owner_notice=d,part=part,release=read(receipt)['release']))
+            if not p.is_relative_to(root) or not p.is_file() or p.is_symlink():continue
+            if not owned and not part['member'].startswith(d['archive_member_prefix']):continue
+            if (p.suffix in ('.pt','.pth','.safetensors') or p.name.startswith('resume-state')) and not (owned and p.name=='rng-end.pt'):continue
+            row=dict(path=path,kind='verified_closed_W62_native_source',source=str(receipt),
+                     directory=str(root),owner_notice=d,part=part,release=release)
+            if 'sha256' in part:row.update(sha256=part['sha256'],size=part['size'])
+            rows.append(row)
     return rows
 
 
@@ -148,15 +159,24 @@ def list_candidates():
 def latest_owner_state(receipt,notice_hash,evidence,root):
     if not Path(receipt).is_file() or sha(receipt)!=notice_hash or not Path(evidence).is_file():return False
     if Path(evidence).name=='retirement-candidates.json':
+        notice=read(evidence)
+        if any(Path(root).is_relative_to(held) or held.is_relative_to(Path(root)) for held in owner_members.protected(notice)):return False
         return any(d.get('exact_source_directory')==root and d.get('current_downstream_dependencies')==[] and
-              d.get('release_receipt_sha256')==notice_hash for d in read(evidence).get('candidates',[]))
+              d.get('release_receipt_sha256')==notice_hash and owner_members.successor_valid(d) for d in notice.get('candidates',[]))
     facts=read(evidence)
     return 'by_method' in facts or all(v['stage_status']=='passed' for v in facts['by_controller'].values())
+
+
+@lru_cache(None)
+def owned_members(evidence,root,rec):
+    entry=next(x for x in read(evidence)['candidates'] if x['exact_source_directory']==root)
+    entry=dict(entry,local_evidence=evidence,release_receipt=rec)
+    return owner_members.resolve(entry,published_members)
 
 
 def valid_row(row):
     d=row['owner_notice'];p=Path(row['path'])
     return (not nominal_pin(p,DATA/'comparisons') and p.is_relative_to(row['directory']) and
             latest_owner_state(row['source'],d['release_receipt_sha256'],d['local_evidence'],row['directory']) and
-            published_members(row['source']).get(row['path'])==row['part'])
+            (owned_members(d['local_evidence'],row['directory'],row['source']) if Path(d['local_evidence']).name=='retirement-candidates.json' else published_members(row['source'])).get(row['path'])==row['part'])
 
