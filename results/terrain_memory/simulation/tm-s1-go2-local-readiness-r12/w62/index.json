@@ -1,7 +1,7 @@
 {
   "status": "executing",
-  "shanghai": "2026-12-01T00:21:34.457570+08:00",
-  "event_signature": "d46bc1f9b7aaa0",
+  "shanghai": "2026-12-01T00:23:18.164446+08:00",
+  "event_signature": "18cc65856fb158",
   "source_branches": {
     "codex/w62": "9ba52b06735949ac3c576ecdce1513d30c01f6e0",
     "codex/w62-control": "3829c1383bdfbff06e969138d396522278d954ee",
@@ -11,8 +11,8 @@
   "actual": {
     "controller_episodes": 12,
     "controller_substeps": 2120520,
-    "motion_closed": 8,
-    "motion_query_substeps": 640000,
+    "motion_closed": 9,
+    "motion_query_substeps": 720000,
     "motion_support_substeps": 300000,
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
@@ -31,7 +31,7 @@
     "F_development_query_substeps": 320000,
     "A_GPU_updates": 600,
     "A_fit_horizon_rows": 1896,
-    "A_paired_validation_substeps": 0,
+    "A_paired_validation_substeps": 96000,
     "github_assets": 73,
     "github_bytes": 8093369316,
     "H_new_batch_retired_files": 11049,
@@ -66,8 +66,8 @@
       "E_critic_updates": 48
     },
     "2026-12-01": {
-      "motion_closed": 6,
-      "motion_query_substeps": 480000,
+      "motion_closed": 7,
+      "motion_query_substeps": 560000,
       "motion_support_substeps": 120000,
       "github_assets": 12,
       "github_bytes": 1081357831,
@@ -77,7 +77,8 @@
       "E_observed": 1792,
       "E_training_substeps": 2518430,
       "E_batches_updated": 7,
-      "E_critic_updates": 112
+      "E_critic_updates": 112,
+      "A_paired_validation_substeps": 96000
     }
   },
   "controller_episodes": {
@@ -232,6 +233,19 @@
       "matches": 0,
       "first_match": null,
       "source": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-private-candidate-response-base/query/result.json"
+    },
+    "matrix-708cc48c16/c-hybrid-b-reset-candidate-response-base/query/result.json": {
+      "case": "B",
+      "completed": true,
+      "result": "task_unmet",
+      "steps": 80000,
+      "progress": 1.1581932450793788,
+      "home_error": 0.00887348856619065,
+      "sources": 6,
+      "pairs": 0,
+      "matches": 0,
+      "first_match": null,
+      "source": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-reset-candidate-response-base/query/result.json"
     },
     "w62-b0-dev-v1-A/query/result.json": {
       "case": "A",
@@ -717,8 +731,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T00:21:23+08:00",
-    "wall": 1796055683.1072638,
+    "at": "2026-12-01T00:22:58+08:00",
+    "wall": 1796055778.376186,
     "width": 16,
     "slots": {
       "0": "w62-reduced-53a65aa07d-a-e300",
@@ -735,8 +749,7 @@
       "11": "w62-e-streams-spo-s6203-v000-93c793039076",
       "12": "w62-e-history-zero-actor-s6201-B-456c74e8c3e4",
       "13": "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base",
-      "14": "w62-a2-response-case-b-m0-plus-v1",
-      "15": "w62-a2-response-case-b-m1-minus-v1"
+      "14": "w62-a2-response-case-b-m2-plus-v1"
     },
     "waiting": {
       "w62-e-final-zero-actor-s6201-v000-a-e60-nominal-93c793039076": {
@@ -907,29 +920,11 @@
         "gpu_mib": 2600,
         "scratch_gib": 1.0
       },
-      "w62-a2-response-case-b-m1-plus-v1": {
-        "cores": 1.25,
-        "ram_gib": 2.0,
-        "gpu_mib": 0,
-        "scratch_gib": 0.16
-      },
       "w62-bd-library-base-67bc295f1b-a-e30": {
         "cores": 1.0,
         "ram_gib": 3.0,
         "gpu_mib": 1300,
         "scratch_gib": 0.9
-      },
-      "w62-a2-response-case-b-m2-plus-v1": {
-        "cores": 1.25,
-        "ram_gib": 2.0,
-        "gpu_mib": 0,
-        "scratch_gib": 0.16
-      },
-      "w62-a2-response-case-b-m2-minus-v1": {
-        "cores": 1.25,
-        "ram_gib": 2.0,
-        "gpu_mib": 0,
-        "scratch_gib": 0.16
       },
       "w62-motion-67bc295f1b-c-multistart-a-candidate": {
         "cores": 1.0,
@@ -1083,49 +1078,49 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 20.05893221404051,
+      "total_cpu_cores": 17.693812369723556,
       "quota_cores": 25.0,
-      "available_ram_gib": 55.0904426574707,
-      "free_gpu_mib": 63136,
-      "gpu_util_percent": 9,
+      "available_ram_gib": 54.60853576660156,
+      "free_gpu_mib": 63847,
+      "gpu_util_percent": 6,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 189.28316497802734,
-      "scratch_free_inodes": 1472471036
+      "scratch_free_gib": 188.85564422607422,
+      "scratch_free_inodes": 1472470408
     },
     "clocks": {
       "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": {
-        "sim_s": 12.99999999999638,
-        "updated": 1796055654.8190687,
+        "sim_s": 14.999999999991719,
+        "updated": 1796055742.1078296,
         "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-shared-candidate-response-base/query/live.json"
       },
       "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": {
-        "sim_s": 18.999999999982396,
-        "updated": 1796055671.455227,
+        "sim_s": 20.999999999977735,
+        "updated": 1796055749.0998836,
         "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-reset-candidate-response-base/query/live.json"
       },
+      "w62-a2-response-case-b-m2-plus-v1": {
+        "sim_s": 1.5019999999998672,
+        "updated": 1796055775.960082,
+        "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m2-plus-v1/live.json"
+      },
       "w62-reduced-53a65aa07d-a-e300": {
-        "sim_s": 129.50200000205194,
-        "updated": 1796055682.5713289,
+        "sim_s": 131.50200000211834,
+        "updated": 1796055763.8599942,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e300/live.json"
       },
-      "w62-a2-response-case-b-m1-minus-v1": {
-        "sim_s": 0.0020000000000000005,
-        "updated": 1796055681.699321,
-        "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m1-minus-v1/live.json"
-      },
       "w62-reduced-53a65aa07d-b-e300": {
-        "sim_s": 129.50200000205194,
-        "updated": 1796055670.0512137,
+        "sim_s": 131.50200000211834,
+        "updated": 1796055758.963958,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e300/live.json"
       },
       "w62-c0-d80f11c159-a-e300": {
-        "sim_s": 125.50200000191917,
-        "updated": 1796055667.835193,
+        "sim_s": 128.00200000200215,
+        "updated": 1796055767.0640178,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e300/live.json"
       },
       "w62-c0-d80f11c159-b-e300": {
-        "sim_s": 122.00200000180298,
-        "updated": 1796055677.099279,
+        "sim_s": 126.00200000193577,
+        "updated": 1796055778.204098,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e300/live.json"
       },
       "w62-e-history-zero-actor-s6201-B-456c74e8c3e4": {
@@ -1147,25 +1142,19 @@
         "sim_s": 6.000000000003813,
         "updated": 1796055633.654858,
         "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/reachable-evaluation/456c74e8c3e4/zero-actor-s6201/A/support/live.json"
-      },
-      "w62-a2-response-case-b-m0-plus-v1": {
-        "sim_s": 0.0020000000000000005,
-        "updated": 1796055680.9473143,
-        "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m0-plus-v1/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-reduced-53a65aa07d-a-e300": 0.022901936937568975,
-      "w62-e-history-zero-actor-s6201-A-456c74e8c3e4": 0.06852998958251123,
-      "w62-reduced-53a65aa07d-b-e300": 0.021341772652159887,
-      "w62-c0-d80f11c159-b-e300": 0.04439507368331762,
-      "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": 0.025538620488188047,
-      "w62-c0-d80f11c159-a-e300": 0.03038128941918432,
-      "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": 0.02430935923226236
+      "w62-reduced-53a65aa07d-a-e300": 0.025034854958236763,
+      "w62-reduced-53a65aa07d-b-e300": 0.022706451008150122,
+      "w62-c0-d80f11c159-b-e300": 0.031536218151016995,
+      "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": 0.025831575724802634,
+      "w62-c0-d80f11c159-a-e300": 0.024091555705767185,
+      "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": 0.022186540368722803
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 47,
-    "paired_ratio": 1.0382978323849423
+    "eligible_requests": 54,
+    "paired_ratio": 1.006974801383895
   },
   "active_physical_leases": [
     {
@@ -1820,38 +1809,6 @@
       "started": null
     },
     {
-      "job": "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base",
-      "state": "running",
-      "owner_pid": 184240,
-      "pid": 227101,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-708cc48c169d",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "scripts/w62/motion/study.py",
-        "--out",
-        "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-reset-candidate-response-base",
-        "--case",
-        "B",
-        "--lane",
-        "c",
-        "--method",
-        "hybrid",
-        "--visibility",
-        "reset",
-        "--budget",
-        "candidate",
-        "--a-method",
-        "response",
-        "--d",
-        "base"
-      ],
-      "slots": [
-        9
-      ],
-      "registered": "2026-11-30T23:25:15+08:00",
-      "started": "2026-12-01T00:12:17+08:00"
-    },
-    {
       "job": "w62-e-final-fixed-b0-s6201-v000-b-e60-nominal-93c793039076",
       "state": "waiting",
       "owner_pid": 206701,
@@ -1918,37 +1875,6 @@
       "started": null
     },
     {
-      "job": "w62-a2-response-case-b-m1-plus-v1",
-      "state": "waiting",
-      "owner_pid": 184462,
-      "pid": null,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-m",
-        "w62.learning.collect",
-        "--out",
-        "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m1-plus-v1",
-        "--method",
-        "B0-development",
-        "--case",
-        "B",
-        "--role",
-        "development",
-        "--seed",
-        "6201",
-        "--duration",
-        "3.2",
-        "--quota",
-        "9999",
-        "--variant",
-        "1:0.75"
-      ],
-      "slots": null,
-      "registered": "2026-11-30T23:25:21+08:00",
-      "started": null
-    },
-    {
       "job": "w62-bd-library-base-67bc295f1b-a-e30",
       "state": "waiting",
       "owner_pid": 207679,
@@ -1972,68 +1898,6 @@
       ],
       "slots": null,
       "registered": "2026-11-30T23:51:08+08:00",
-      "started": null
-    },
-    {
-      "job": "w62-a2-response-case-b-m2-plus-v1",
-      "state": "waiting",
-      "owner_pid": 184465,
-      "pid": null,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-m",
-        "w62.learning.collect",
-        "--out",
-        "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m2-plus-v1",
-        "--method",
-        "B0-development",
-        "--case",
-        "B",
-        "--role",
-        "development",
-        "--seed",
-        "6201",
-        "--duration",
-        "3.2",
-        "--quota",
-        "9999",
-        "--variant",
-        "2:0.75"
-      ],
-      "slots": null,
-      "registered": "2026-11-30T23:25:21+08:00",
-      "started": null
-    },
-    {
-      "job": "w62-a2-response-case-b-m2-minus-v1",
-      "state": "waiting",
-      "owner_pid": 184464,
-      "pid": null,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-m",
-        "w62.learning.collect",
-        "--out",
-        "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m2-minus-v1",
-        "--method",
-        "B0-development",
-        "--case",
-        "B",
-        "--role",
-        "development",
-        "--seed",
-        "6201",
-        "--duration",
-        "3.2",
-        "--quota",
-        "9999",
-        "--variant",
-        "2:-0.75"
-      ],
-      "slots": null,
-      "registered": "2026-11-30T23:25:21+08:00",
       "started": null
     },
     {
@@ -2062,9 +1926,9 @@
     },
     {
       "job": "w62-d-geometry-nominal-c15c774e77-a-e30",
-      "state": "waiting",
+      "state": "running",
       "owner_pid": 184919,
-      "pid": null,
+      "pid": 235926,
       "runtime": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709",
       "command": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -2081,15 +1945,17 @@
         "--level",
         "E30"
       ],
-      "slots": null,
+      "slots": [
+        9
+      ],
       "registered": "2026-11-30T23:25:54+08:00",
-      "started": null
+      "started": "2026-12-01T00:23:13+08:00"
     },
     {
       "job": "w62-d-geometry-nominal-c15c774e77-b-e30",
-      "state": "waiting",
+      "state": "running",
       "owner_pid": 184920,
-      "pid": null,
+      "pid": 235937,
       "runtime": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709",
       "command": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -2106,9 +1972,11 @@
         "--level",
         "E30"
       ],
-      "slots": null,
+      "slots": [
+        14
+      ],
       "registered": "2026-11-30T23:25:54+08:00",
-      "started": null
+      "started": "2026-12-01T00:23:14+08:00"
     },
     {
       "job": "w62-e-response-e-exec-s6201-v000-93c793039076",
@@ -2186,39 +2054,6 @@
       ],
       "registered": "2026-11-30T23:20:55+08:00",
       "started": "2026-11-30T23:20:56+08:00"
-    },
-    {
-      "job": "w62-a2-response-case-b-m1-minus-v1",
-      "state": "running",
-      "owner_pid": 184460,
-      "pid": 234582,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-m",
-        "w62.learning.collect",
-        "--out",
-        "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m1-minus-v1",
-        "--method",
-        "B0-development",
-        "--case",
-        "B",
-        "--role",
-        "development",
-        "--seed",
-        "6201",
-        "--duration",
-        "3.2",
-        "--quota",
-        "9999",
-        "--variant",
-        "1:-0.75"
-      ],
-      "slots": [
-        15
-      ],
-      "registered": "2026-11-30T23:25:21+08:00",
-      "started": "2026-12-01T00:21:16+08:00"
     },
     {
       "job": "w62-reduced-53a65aa07d-b-e300",
@@ -2448,39 +2283,6 @@
       "started": "2026-12-01T00:12:59+08:00"
     },
     {
-      "job": "w62-a2-response-case-b-m0-plus-v1",
-      "state": "running",
-      "owner_pid": 184458,
-      "pid": 234577,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-m",
-        "w62.learning.collect",
-        "--out",
-        "/root/autodl-tmp/MCP-RL-w62/work/w62/response-a2-v1/w62-a2-response-case-b-m0-plus-v1",
-        "--method",
-        "B0-development",
-        "--case",
-        "B",
-        "--role",
-        "development",
-        "--seed",
-        "6201",
-        "--duration",
-        "3.2",
-        "--quota",
-        "9999",
-        "--variant",
-        "0:0.75"
-      ],
-      "slots": [
-        14
-      ],
-      "registered": "2026-11-30T23:25:21+08:00",
-      "started": "2026-12-01T00:21:15+08:00"
-    },
-    {
       "job": "w62-e-final-zero-actor-s6201-v000-b-e60-nominal-93c793039076",
       "state": "waiting",
       "owner_pid": 208461,
@@ -2535,6 +2337,36 @@
       ],
       "slots": null,
       "registered": "2026-11-30T23:57:38+08:00",
+      "started": null
+    },
+    {
+      "job": "w62-motion-708cc48c16-b-fixed-a-shared-candidate-response-base",
+      "state": "waiting",
+      "owner_pid": 235967,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-708cc48c169d",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w62/motion/study.py",
+        "--out",
+        "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/b-fixed-a-shared-candidate-response-base",
+        "--case",
+        "A",
+        "--lane",
+        "b",
+        "--method",
+        "fixed",
+        "--visibility",
+        "shared",
+        "--budget",
+        "candidate",
+        "--a-method",
+        "response",
+        "--d",
+        "base"
+      ],
+      "slots": null,
+      "registered": "2026-12-01T00:23:17+08:00",
       "started": null
     },
     {
@@ -2911,7 +2743,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T00:21:06+08:00",
+      "at": "2026-12-01T00:23:08+08:00",
       "pid": 187255,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -3050,10 +2882,6 @@
   "recent_events": [
     {
       "date": "2026-11-30",
-      "marker": "525922fa3196ee"
-    },
-    {
-      "date": "2026-11-30",
       "marker": "c3af3e67b8bfa0"
     },
     {
@@ -3167,6 +2995,10 @@
     {
       "date": "2026-12-01",
       "marker": "d46bc1f9b7aaa0"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "18cc65856fb158"
     }
   ]
 }
