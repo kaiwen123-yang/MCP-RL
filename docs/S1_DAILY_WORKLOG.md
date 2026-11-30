@@ -559,6 +559,21 @@ D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 00:48 上海 · w62/452f3e203aee9d
+
+这一事件累计记录 13 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 5, "github_bytes": 484177922, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11558912}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 35, "github_bytes": 3955482490, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 3, "controller_substeps": 450000, "H_new_batch_retired_files": 3, "H_new_batch_freed_bytes": 34680832}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 96 项、10967493975 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 fece4721，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11052 项、4465422336 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.46/25 核，可回收后 RAM 余量 42.37 GiB，GPU 空余 41662 MiB、全机利用率 24%，IO pressure 1.93%，scratch 余 179.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
