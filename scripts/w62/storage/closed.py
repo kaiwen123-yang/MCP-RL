@@ -264,8 +264,7 @@ def supervise():
                 target=DATA/'storage'/'H-closed-batches.json'
                 if not target.is_file() or read(target)['completed']!=complete:
                     save(target,dict(asof=now(),completed=complete,receiver_catalog='H:/MPC+RL/00_catalog/migration-20261130-w62-closed'))
-                    subprocess.run(['git','add','--',str(target)],cwd=CONTROL,check=True)
-                    subprocess.run(['git','commit','-qm','Record H readback and file-level W62 process retirement','--',str(target)],cwd=CONTROL,check=True)
+                    # The single control receipt writer commits this atomically completed document.
             time.sleep(30)
 
 

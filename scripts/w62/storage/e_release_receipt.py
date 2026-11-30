@@ -104,11 +104,7 @@ def summarize(commit,output=None):
     previous=read(out) if out.is_file() else {}
     if previous.get('owner_commit')!=commit or previous.get('batches')!=batches or previous.get('D57_outcomes')!=dict(after):
         tmp=out.with_suffix('.pending');tmp.write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');tmp.replace(out)
-        subprocess.run(['git','add','--',str(out)],cwd=CONTROL,check=True)
-        staged=subprocess.run(['git','diff','--cached','--quiet','--',str(out)],cwd=CONTROL)
-        if staged.returncode==1:
-            subprocess.run(['git','commit','-qm','Reconcile release-closed E sources against H readback and live recovery inputs','--',str(out)],cwd=CONTROL,check=True)
-        elif staged.returncode:staged.check_returncode()
+        # The single control receipt writer owns the Git index for storage publications.
         print(json.dumps({k:report[k] for k in ['owner_commit','included_directories','H_verified_original_paths','H_logical_bytes','content_unique_bytes','D57_outcomes','D57_freed_bytes','increment_since_first_45','preserved_E60_predecessors','preserved_first_update_heads']}),flush=True)
     return report
 
