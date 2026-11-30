@@ -131,7 +131,8 @@ def publish_prefixes(worker):
                     if method=="nominal":
                         np.savez_compressed(target/("both-before-first-issue-"+label+".npz"),data=a[:start],fields=fields)
             ep=Path(origin["paths"]["events.jsonl"]["path"])
-            first=ep.open("rb").readline()
+            with ep.open("rb") as stream:
+                first=stream.readline()
             (target/(method+"-first-event.json")).write_bytes(first)
             physics=[];chunks=[]
             for path in sorted((ep.parent/"substeps").glob("*.npz")):
