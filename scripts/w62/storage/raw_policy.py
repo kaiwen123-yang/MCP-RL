@@ -145,6 +145,7 @@ def list_candidates():
         root=Path(d['exact_source_directory'])
         receipt=Path(d['release_receipt'])
         if (not root.is_dir() or root.is_symlink() or not receipt.is_file() or sha(receipt)!=d['release_receipt_sha256'] or not condition(d)):continue
+        if not any(p.is_file() and not p.is_symlink() for p in root.rglob('*')):continue
         owned=Path(d['local_evidence']).name=='retirement-candidates.json'
         members=owner_members.resolve(d,published_members) if owned else published_members(str(receipt))
         release=read(receipt)['release']

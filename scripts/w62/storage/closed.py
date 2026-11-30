@@ -83,12 +83,12 @@ def closed_videos():
     rows=[]
     for rec in (DATA/'delivery').glob('*.json'):
         d=read(rec)
-        if not verified_publication(d):continue
+        if d.get('status')!='verified':continue
         lease=POOL/(d['label']+'.json')
         if not lease.is_file() or read(lease)['state']!='ended':continue
         raw=Path(d['roots']['episode'])
         f=raw/'full-mission-material-overlay.mp4'
-        if not f.is_file() or f.is_symlink():continue
+        if not f.is_file() or f.is_symlink() or not verified_publication(d):continue
         for asset in d['assets']:
             if asset['name']==d['label']+'-full.mp4':
                 rows.append(dict(path=str(f),kind='verified_closed_W62_render',source=str(rec),lease=str(lease),
