@@ -1,0 +1,54 @@
+{
+  "id": "W62-A2-E-terminal-value-v1",
+  "source_baseline": "01f2cfc07cc1ebda2801844f2305f50cdb7b634c",
+  "frozen_a2_sha256": "bb8988c6624f94b23a2732cd7e8655dd1047b4042aca910c2516093a65a8125a",
+  "fixed_material_prior_seed": 6111,
+  "landmark_seconds_after_support": [
+    0,
+    4,
+    8,
+    12
+  ],
+  "horizons_ms": [
+    20,
+    100,
+    350
+  ],
+  "shuttle": {
+    "target": "The negative of the published F physical objective, scored once by the evaluator at query termination. This terminal-payment readout uses no A calibration penalty. At each landmark the return is the same realized terminal payment for that complete episode. Secondary target is the registered route-and-history joint success indicator.",
+    "sources": "Exactly the 36 B/C shuttle observations present in the pinned read-only Git snapshot. All use the declared short gap. Include all eligible task_unmet, physical failure and completed trajectories; explicit accounting for any technically unobserved suffix.",
+    "training": "All nominal development-material episodes, both initial conditions. Training weighting balances A/B then physical trajectories then landmarks; repeated physical paths retain their per-run identities and share one trajectory weight.",
+    "evaluation": "Frozen B-study material and independent entry pairs 6272401/A and 6272402/B. Each material-condition pair gets equal aggregate weight. The already published outcomes were available at design time: this is retrospective transfer, not a newly blind evaluation.",
+    "features": "Prior held command and WBC solution, measured robot and foot state, known strip and raw 8ms legal sole motion accrued since support reset through the landmark, active B0 action and its age, elapsed query phase, observed home displacement/maximum excursion and load, fixed target-relative feet, causal measured target-contact history, declared controller family/settings. No plant e/q, unseen true parameters, future contact, final match or future reward as input.",
+    "baselines": [
+      "training material/condition-balanced constant",
+      "matched nonlinear causal state-action ridge kernel",
+      "same causal input plus equally dimensioned frozen random-response embedding",
+      "same causal input plus frozen model forecasts at 20/100/350ms"
+    ],
+    "kernel": "Train-weighted centering/scaling per observable block. Equal linear/RBF kernel mixture, dimension-normalized squared Euclidean distance, ridge lambda 0.1 against mean-weighted empirical loss. Both extensions equally mix base and response kernels. Independently seeded random model 6248 uses published architecture and training response normalizers. No external-material score tuning.",
+    "metrics": [
+      "cost calibration RMSE/MAE, mean prediction minus observation",
+      "task-success Brier with clipped probabilities and terminal coverage",
+      "per material/entry and per landmark, equally weighted nested physical paths",
+      "within-condition concordance, ties and regret of selecting lowest predicted cost when comparing realized distinct behavior paths; observational mixture ranking only"
+    ],
+    "late_landmarks": "Model and reader never consume simulated state after the landmark. Record forced-early terminals and unavailable landmarks, and aggregate observed-prefix denominator separately."
+  },
+  "route": {
+    "protocol": "Original W62 E zero-actor and fixed-B0 cases A/B at E30/E60. Retrieve only native events.jsonl from verified Release ZIPs. Use true time-weighted E Monte Carlo event returns with exactly registered half-second discount, zero bootstrap only at natural success/physical terminal; an E30 stage pass alone does not imply terminal value.",
+    "comparisons": [
+      "recorded frozen critic at matched encounter",
+      "initial constant-zero prediction",
+      "matched causal readout fitted on A true terminals and scored only on B natural terminals",
+      "existing seed6201/6202/6203 version-001 E-Fisher critic on the exact same states as an off-policy transfer diagnostic; trained on A/B, three seeds do not supply new independent evaluation cases"
+    ],
+    "denominators": "Retain stage pass versus last event terminal vs administrative horizon/truncation, missing/no-event, and any nonphysical interruption. E30 and E60 from the same case/actor share their prefix; do not pool duplicated paths into fit/test or count them as fresh instances."
+  },
+  "new_physical_queries": 0,
+  "formal_E_used": 0,
+  "training_change": false,
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
