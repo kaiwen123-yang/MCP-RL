@@ -163,13 +163,18 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     args=parser.parse_args()
-    implementations=[Path(__file__),Path(delivery.__file__),Path(delivery.release.__file__)]+[
+    from w62 import release_volumes
+    implementations=[Path(__file__),Path(delivery.__file__),Path(delivery.release.__file__),Path(release_volumes.__file__)]+[
         Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py",
                                               "legacy_video.py","postupdate_execution.py","reachable_media.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        atomic_json(job.raw/"publisher-implementation.json",dict(pid=os.getpid(),loaded_unix_s=time.time(),
+            roles=["native, curves and checkpoints","reachable query and support movies","closed original path offers"],
+            implementations={str(p):sha for p,sha in zip(implementations,loaded)},primary_release=release_volumes.PRIMARY))
+        print("Loaded E owner release routing",os.getpid(),loaded[3],flush=True)
         while True:
             job.sync()
             admission=job.ledger/"admission.json"
