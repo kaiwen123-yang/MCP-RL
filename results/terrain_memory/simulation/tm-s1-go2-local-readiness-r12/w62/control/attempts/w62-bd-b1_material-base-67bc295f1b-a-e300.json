@@ -1,0 +1,787 @@
+{
+  "attempt": "w62-bd-b1_material-base-67bc295f1b-a-e300",
+  "source_runtime": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05",
+  "source_commit": "67bc295f1b058816f577a52cd28390b7b2ff2780",
+  "case_key": "870521e956879dd36a335312e77ec8d100b9d2fb3ec03b88a6854ff609b675c3",
+  "stage": {
+    "level": "E300",
+    "task_kind": "continuous_finite",
+    "duration_s": 300,
+    "target_circuits": 5,
+    "route_deadline_s": 270,
+    "far_hold_s": 2,
+    "home_hold_s": 2,
+    "final_hold_s": 2
+  },
+  "case_identity": {
+    "protocol_revision": "staged_evaluation_30_60_300_600_v3_bidirectional_material_route",
+    "group": "PANN_PPO_S5",
+    "seed": 1,
+    "condition": "nominal",
+    "initial_state": {
+      "id": "nominal",
+      "initial_yaw_offset_deg": 0,
+      "initial_base_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_base_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ]
+    },
+    "initial_material": "virgin ReferenceColumns, independent session",
+    "common_configuration_sha256": "d3226eaca2398f796eff14c11914a5a7e692011dcc387957e1674fb06b40611e",
+    "execution_sources": {
+      "s1_go2_r11_runtime.py": "da69b3cc53cd9ae0c489d6bff8a8954ad18a531cc585de2647f8450ab610fe46",
+      "s1_go2_r11_model.py": "c6cc50f9f7e1e0ac315fbdcf257a86e69f97a4c8266cae169c488a4fc8bb8b7b",
+      "s1_go2_joint_material.py": "7bbbac1919a1bdfb39df20be74dd48a09a713869f430352485b842b91ddd28e6",
+      "s1_go2_wb_equilibrium.py": "56ce578557138cd1072a1036252a18785eeadca3b9268562c5ed008fe46bcfa0",
+      "s1_go2_support_reference.py": "6d1e5c0eb9fdb85a7335e8ea4f19e31d4e7b5f310b3d79fdb6225d28d8105060",
+      "s1_go2_legal_route.py": "439d092ce5f4628499b9c06cf4ea262099927d642784f9155cfce686d5e239e8",
+      "run_s1_go2_r12.py": "db69db96fc922be040736864e23a37647d5cdc1e7fbac7c3a878ef2a83c5196f",
+      "run_s1_w57.py": "69c191dea154b90dcc2eabf4b153aba0683ae8892d6fabcfb8930e8aa6e93626",
+      "run_s1_w59_research.py": "b322ec499641a76313b6ff855fec2c627c41505add5a5634dfdc47194a4c30ff",
+      "s1_go2_r11_policy.py": "2389ca42072d7eafb83fea6ef187159ab715facb4d06f28c6d2e5259aba4b43b",
+      "s1_go2_r11_protocol.py": "d424d29f604cfc93f6a19ce9fb56ca66ef559383b6f9b602bf2fd78692a2e30e",
+      "s1_go2_w54_config.py": "96cec331f0dcb2f18c53644c8b4ab63ef3800d48270f69da9d570a2d30ca37c8",
+      "s1_w54_f_r52_backend.py": "2327cb3ebe5fbfaa3298ff016af0659a644ec002f28f979b24721ea0084f17f5",
+      "s1_w55_c_replay.py": "0b59ca801f1ea5196f8a455501cfa63490878699a2bcdf977843b0cb851ae5ae",
+      "s1_w55_f_r53_backend.py": "3959f95390cc3487e795599b4e37d64b48b665c2cd597eda2f3820afbd9f7287",
+      "s1_w55_f_r55_backend.py": "86b1a299fa5698fb6214ea2f49cb3f34d0f87b44109c1b4b2bf45709246a743e",
+      "s1_w56_f_r58_backend.py": "276777c5fcae8c49fd115c3042ae324ea7742e722fa3a9f1e04bf71599a62313",
+      "s1_w56_f_r60_backend.py": "ef11f31a641560e46b294d6759d000f76af6c388507a025d8dd38b9b5d753c75",
+      "s1_w56_window.py": "a0ef1f5d50280d50d52694bb88f6b0c98cc398ce30c5a6017f30e0aa3e33a851",
+      "s1_w57_f_backend.py": "e09c55693edea05e7099d04b5bcc5654527450f5e0077d5baa846fd8227b7719",
+      "s1_w57_material.py": "d9e96debd680e21745eb1e480e525484a035849d0f9d800b581025b514ff602c",
+      "s1_w59_f_backend.py": "a286ccc1723bdcec84b86787d071d56166dcd388af63be43a4c55ef903827fdc",
+      "s1_w59_model_cells.py": "c4b2729fa265cd83d3a05407bf3255c10f0970778ed27dacb7dfb4fadefa491a",
+      "s1_w59_model_fields.py": "bd216ead6aeeef744b987efdf38db97af9da1b242a738441c890bdb316835b17",
+      "s1_w59_snapshots.py": "69526db86abc4798d82ee647d6789a7a294a821de03d5f043801623cbf3c146b",
+      "s1_w60_cpu_observer.py": "dc88e69750a6396a2eea28eca5e1ae3b4f426da0843afb9095d740bf1569b15f",
+      "w61/joint/heads.py": "14fa36f03269b0b8a1f344f22b24694859269afeb322abee8a81faf525a4fa1e",
+      "w61_controlled_orbits.py": "813542080e42f7c806516eef97af4906ef1239d073860d303f150ceef96ecde3",
+      "w61_natural_wbc.py": "4dacbef58ccfae9248917f6e1720ab52997e799ca512126b4c59cc5372b16041",
+      "w61_orbit_decoder.py": "9d42753f41e3e9cc5faa4af566dff3907256928daafa50f812fec96791af29c1",
+      "w61_style_orbit.py": "059a3e033f160cda686c1f20fa9a84d6296d03e23f34ac96803e7ac626dcd236",
+      "w61_support_bridge.py": "c160fccacc4f12ab29d46bd18160e6ecdf0f3128a054759a31c3e6e8de2621c7",
+      "w61_wbc_internal_model.py": "847e0d56da017f84814b02b2f34b7047f4cf2302b28d7cb6e8631b161854a058",
+      "w62/material/belief.py": "9d3099e29af35d391f92453cbef37d98e9debc81a4e6aaacbf10de3555955f41",
+      "w62/motion/b0.py": "1c259db5809f36af1d0b8df612fa57d165b3c3f00cdd89923da5dcd533bdcd20",
+      "w62/motion/leg_memory.py": "a62db5bc5d88c1d2177aa986de087fb759d479fadaa978ee7cdc9c0b8e2fb8eb",
+      "w62/motion/material_orbit.py": "70ee7a4c00bb109499d909dcde7ffd09add2aec982c9102078cd88dab45ea28d",
+      "w62/motion/orbits.py": "32ab9af74c7c274d1fd8c8dcebc2ebb9aa53c546348312074566c179c17a18e2",
+      "w62/qualify.py": "e5ac575b5f2406a64598ab3fa7f1fcfdfd6aac048d43fb62c53e83e3662718e5",
+      "w62_common.py": "3f2e5c4aed3ea58f9c628183b0dac0956ba16319b6f8b23e0c71d5b83f81a69f",
+      "w62_control_backend.py": "c1063303f374f8c68347c5548708c6bc667649b8ad1799e80153e19a03601ab5",
+      "w62_material_force.py": "3456e26f6fe8bb81f7f9420a64748fe5adf7712f120b93c1f0146919b3c69afb",
+      "w62_perturbation.py": "a95b615dae24a2e5c014a73fe3270e5af5cc4e6eb5e2235954d48d9d6221efc6",
+      "w62_reduced.py": "642e283b2dfab1d14ebc6caaf986f3d5a20b7c36294536d814df10e06c2aa828",
+      "w62_task_dynamics.py": "d86cd7542e161d8fc45501ccdbb5fcca379f05e6a42d8f59eefe717572e5eb5a",
+      "s1_go2_r10_observer.py": "fb3651518fa8d30eab51ecdefdad75211c31237787584f18422523434b34260a"
+    },
+    "material_sources": {
+      "src/tm02/__init__.py": "a2b8ef472a11d0c86b5ced29b83989a30571d77c9197f7beefcb986676e9d38c",
+      "src/tm02/evaluate.py": "b0dd0693bf6d5a9874f2666fddcc17421150d8fd5205498fbcd3759e34b7bebc",
+      "src/tm02/figures.py": "6e7dfc0547bfd9f79fd4a795d5e361a17e8edab78b3f3fc1979bffc892d7e362",
+      "src/tm02/material.py": "745e52257c2dcd73d7588a82f74556946e6c51565e41dbee5b2ac41b8dece14c",
+      "src/tm02/memory_data.py": "02cf5f14511a2a42c3d0cd11a56648d4b38f62d2fb1c7139b520416f20f0d6a7",
+      "src/tm02/memory_evaluate.py": "171ec6c3ebe61f4fdf7e1ba0e77c35f7d4948b5bb99d42c4061973d3dfec0a68",
+      "src/tm02/memory_figures.py": "174b3026214a3fbeeda58b846b8f67be98a60dc65689bc912ec1cc37c5b5e9de",
+      "src/tm02/memory_training.py": "8c26be254f5421c9cb0653fcfb3f857f9a813c7f38b05d66e42f39309b48c301",
+      "src/tm02/multihistory.py": "3a4340318f66bd2765f85574e013e4d2c5dd0eab2a1b6fd4c5ed3a54e92066e3",
+      "src/tm02/multihistory_evaluate.py": "c6c88bde32e10ea5c8efb991dafffa8cc2ba626aa2c99fa95593ce11279f29d5",
+      "src/tm02/multihistory_figures.py": "d49397a43831dadb9cdef13fd8292b0b231100345de8fd60baae0a700c649444",
+      "src/tm02/multihistory_revisit.py": "56706712ecd668711b3991001bbe09bd3d2ed24dbdb5bef8a56e65bfb3d4e259",
+      "src/tm02/reference.py": "3102068a86e4e75c3831a297fb8ba5c7c3df355c5b62e64beec400a0a07179ce",
+      "src/tm02/s0.py": "9d561ff7c357ef5db34940915ac9fb428dffb7e027c5ff6889d22b5a8fce92fc",
+      "src/tm02/s0_figures.py": "2a76afd09c4eadeb4533cfdf9e0874e21d841eb056ebfce321f1010ea72d05a9",
+      "src/tm02/s0_results.py": "d8773fca6736ad540288777a766440fb7b58b8442b023f48eb8859a3300db03a",
+      "src/tm02/s1_contact.py": "c62e97d0f079fa9d7f960797731fb4a364af3220ba951af9f0cfe57f93affdc5",
+      "src/tm02/s1_force.py": "af5dcddfe4412a65dd6bedfef9b78bd350389e910a701323f2ff8ff37d706de2",
+      "src/tm02/s1_material.py": "6a6f0dfb28a1249210ee076e0703ac7f834a42c54f50793d88302d408c60fc52",
+      "src/tm02/s1_material_prediction.py": "2b69d886677ee0d58a1929527e4d297fb3ab196f1f3c99670a4d88a38ef16890",
+      "src/tm02/s1_planner.py": "8142626017ccda5735e5d8a8a1bfc038e353040191887adc62614f247f18155f",
+      "src/tm02/s1_prediction.py": "0abd3335c59d6f0d8ee3de2b82b2fde9c75c3a47a84a76c776955686772a3692",
+      "src/tm02/s1_robot.py": "414e89f33414c610cde367ee93bc2bdda83685734ae4d4f671e346c23c13351a",
+      "src/tm02/s1_stance.py": "6adad847dbd3135516c2399b5b176de301f7ae0e88467f13f1cc20ac13e529d9",
+      "src/tm02/s1_transition.py": "4f43ef5622bdee597f8cf37bf686e4758966cf64d641c1fc914d02f696a25e36",
+      "src/tm02/w61_material.py": "d9d0e5adf13839c63ce06ca4609a6d9fd2d61119bf2b4fb07aae54d022d84c01",
+      "src/tm02/w61_material_columns.py": "b712018c4931f86125e605af36aebf1d2f0f08621a59d4f2feb5f62aa018adf7"
+    },
+    "binary_sha256": "c1063303f374f8c68347c5548708c6bc667649b8ad1799e80153e19a03601ab5",
+    "fixed_cap_m_s": null,
+    "checkpoint_sha256": "aa6cf72950e0f15160a15009813b2a6d976e4f4d31c3ebd198436273dd647c15",
+    "normalizer_sha256": "2180314d860dd936b4775c8e325713466f5dd06ce913f917b88d04f93521ff55",
+    "terrain": "tm02_anchor",
+    "job": "w62-bd-b1_material-base-67bc295f1b-a",
+    "stream_id": "w62-bd-b1_material-base-67bc295f1b-a",
+    "controller_build": "S5-w62-bd-b1_material-base-e9c0641fd46a",
+    "controller_artifact": "S5-w62-bd-b1_material-base-e9c0641fd46a",
+    "reward_version": "W38_legal_route_terminal_settlement"
+  },
+  "reason": "stage_passed",
+  "stage_status": "passed",
+  "outcome": "task_complete",
+  "error": null,
+  "detail": null,
+  "clock_s": 300.0000000077119,
+  "physics_substeps": 1500000,
+  "wall_s": 7310.179716059938,
+  "release_before_media": 1796073067.1188512,
+  "pid": 397952,
+  "slots": [
+    4
+  ],
+  "admission": {
+    "total_cpu_cores": 16.577715453623295,
+    "quota_cores": 25.0,
+    "available_ram_gib": 48.79587936401367,
+    "free_gpu_mib": 51694,
+    "gpu_util_percent": 3,
+    "io_pressure_pct": 2.14,
+    "scratch_free_gib": 304.33248138427734,
+    "scratch_free_inodes": 1472438754,
+    "physical_slot_target": 16,
+    "physical_slots_occupied": 15,
+    "assignable_physical_slots": 1,
+    "scratch_claims_gib": 196.0,
+    "single_vacancy_used": {
+      "oldest_pair": "w62-e-streams-spo-s6202-v002-93c793039076",
+      "already_running_atomic_pair": "w62-e-streams-ppo-s6201-v002-93c793039076",
+      "available_physical_slots": 1,
+      "used_by_single": "w62-bd-b1_material-base-67bc295f1b-a-e300"
+    }
+  },
+  "command": [
+    "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+    "scripts/w62/qualify.py",
+    "--case",
+    "A",
+    "--controller",
+    "c0",
+    "--level",
+    "E300",
+    "--gait",
+    "b1_material",
+    "--d-method",
+    "base",
+    "--disturbance",
+    "nominal"
+  ],
+  "video": {
+    "first_pts_s": 0.0,
+    "last_pts_s": 300.0,
+    "time_base": "1/15360",
+    "frames": 9001,
+    "physical_last_s": 300.0000000077119,
+    "stage_final_record_s": 300.0000000077119,
+    "pts_event_samples": [
+      {
+        "frame": 0,
+        "pts_s": 0.0,
+        "physics_s": 0.0,
+        "phase": "initial_stand",
+        "body_xyz_m": [
+          3.4227784781322575e-23,
+          -6.362046133517818e-23,
+          0.29020935793281377
+        ],
+        "measured_normal_N": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "frame": 1,
+        "pts_s": 0.03333333333333333,
+        "physics_s": 0.033999999999999905,
+        "phase": "initial_stand",
+        "body_xyz_m": [
+          -0.00013109142083500772,
+          1.4389291595321491e-05,
+          0.28651018485711915
+        ],
+        "measured_normal_N": [
+          42.219697272077646,
+          41.970069068392384,
+          44.26747930050385,
+          43.95783449065737
+        ]
+      },
+      {
+        "frame": 60,
+        "pts_s": 2.0,
+        "physics_s": 2.0019999999998124,
+        "phase": "outbound",
+        "body_xyz_m": [
+          0.0031750015356466245,
+          -0.0015242241108996103,
+          0.28692834878036033
+        ],
+        "measured_normal_N": [
+          37.13810772491552,
+          38.738603376819746,
+          36.47784542578129,
+          37.387751518436495
+        ]
+      },
+      {
+        "frame": 489,
+        "pts_s": 16.3,
+        "physics_s": 16.301999999988684,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.9268524767616544,
+          -0.0059746966478759845,
+          0.28911096928917585
+        ],
+        "measured_normal_N": [
+          69.88168900633241,
+          0.0,
+          0.0,
+          65.57259301238918
+        ]
+      },
+      {
+        "frame": 557,
+        "pts_s": 18.566666666666666,
+        "physics_s": 18.567999999983403,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.981288381275186,
+          -0.005371601960588236,
+          0.28814139146517487
+        ],
+        "measured_normal_N": [
+          45.669312159106546,
+          46.11254377602452,
+          29.928441560026847,
+          27.465121936245787
+        ]
+      },
+      {
+        "frame": 751,
+        "pts_s": 25.033333333333335,
+        "physics_s": 25.033999999968334,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.995721670759228,
+          -0.008810006745658756,
+          0.2888510824797977
+        ],
+        "measured_normal_N": [
+          0.0,
+          105.96406229293493,
+          93.079196601287,
+          0.0
+        ]
+      },
+      {
+        "frame": 1198,
+        "pts_s": 39.93333333333333,
+        "physics_s": 39.93399999993361,
+        "phase": "return",
+        "body_xyz_m": [
+          0.05954521933048558,
+          0.008401948901770541,
+          0.2891647527739451
+        ],
+        "measured_normal_N": [
+          0.0,
+          106.43219540250993,
+          87.76728238511518,
+          0.0
+        ]
+      },
+      {
+        "frame": 1259,
+        "pts_s": 41.96666666666667,
+        "physics_s": 41.96799999992887,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.016485358670288615,
+          0.0060373271610317,
+          0.2894522044748436
+        ],
+        "measured_normal_N": [
+          44.429958982838464,
+          43.323863018842616,
+          31.227411994983758,
+          30.192642009230678
+        ]
+      },
+      {
+        "frame": 1453,
+        "pts_s": 48.43333333333333,
+        "physics_s": 48.4339999999138,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.004304240915252018,
+          0.008139225568840655,
+          0.29257961783138664
+        ],
+        "measured_normal_N": [
+          74.67363535600387,
+          0.0,
+          0.0,
+          78.25874456821212
+        ]
+      },
+      {
+        "frame": 1884,
+        "pts_s": 62.8,
+        "physics_s": 62.801999999880316,
+        "phase": "outbound",
+        "body_xyz_m": [
+          2.9166906055488697,
+          -0.008590436320784899,
+          0.2917629826339297
+        ],
+        "measured_normal_N": [
+          0.0,
+          70.8208666338682,
+          72.04496908350221,
+          0.0
+        ]
+      },
+      {
+        "frame": 1957,
+        "pts_s": 65.23333333333333,
+        "physics_s": 65.23399999991848,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.9819740793575553,
+          -0.006802877564238386,
+          0.2885582679049524
+        ],
+        "measured_normal_N": [
+          46.707630089684564,
+          46.93422442311488,
+          26.183746877325326,
+          29.252205046294264
+        ]
+      },
+      {
+        "frame": 2151,
+        "pts_s": 71.7,
+        "physics_s": 71.70000000013313,
+        "phase": "return",
+        "body_xyz_m": [
+          2.9954406733352483,
+          -0.008394809698471364,
+          0.29192410745295744
+        ],
+        "measured_normal_N": [
+          98.43520333449169,
+          0.0,
+          0.0,
+          91.1166721417854
+        ]
+      },
+      {
+        "frame": 2601,
+        "pts_s": 86.7,
+        "physics_s": 86.70000000063108,
+        "phase": "return",
+        "body_xyz_m": [
+          0.05388712493812536,
+          0.010537847130699,
+          0.2906044038940386
+        ],
+        "measured_normal_N": [
+          0.0,
+          77.21810706575194,
+          74.99338834641183,
+          0.0
+        ]
+      },
+      {
+        "frame": 2667,
+        "pts_s": 88.9,
+        "physics_s": 88.90000000070411,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.014036570143103295,
+          0.007320651429639349,
+          0.2901380677887419
+        ],
+        "measured_normal_N": [
+          43.190961205473805,
+          41.52370897946072,
+          33.01539974292153,
+          31.434069552862884
+        ]
+      },
+      {
+        "frame": 2862,
+        "pts_s": 95.4,
+        "physics_s": 95.40000000091989,
+        "phase": "outbound",
+        "body_xyz_m": [
+          0.004578854597002319,
+          0.008511013093274108,
+          0.2924049567069569
+        ],
+        "measured_normal_N": [
+          59.863056952206875,
+          20.38496013568746,
+          0.0,
+          62.41023574337823
+        ]
+      },
+      {
+        "frame": 3293,
+        "pts_s": 109.76666666666667,
+        "physics_s": 109.76800000139686,
+        "phase": "outbound",
+        "body_xyz_m": [
+          2.9276360022479215,
+          -0.007509614548083003,
+          0.29071778701845935
+        ],
+        "measured_normal_N": [
+          0.0,
+          75.58683335244868,
+          77.71287436300616,
+          0.0
+        ]
+      },
+      {
+        "frame": 3360,
+        "pts_s": 112.0,
+        "physics_s": 112.00000000147095,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.9832379650587124,
+          -0.006145090116875635,
+          0.28947090723341945
+        ],
+        "measured_normal_N": [
+          45.08471364666858,
+          43.59184700687795,
+          30.984984492782058,
+          29.506273140345453
+        ]
+      },
+      {
+        "frame": 3554,
+        "pts_s": 118.46666666666667,
+        "physics_s": 118.46800000168567,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.996833976781968,
+          -0.006708383017706072,
+          0.29292946032814166
+        ],
+        "measured_normal_N": [
+          97.72138551122855,
+          0.0,
+          0.0,
+          91.46654219383841
+        ]
+      },
+      {
+        "frame": 3557,
+        "pts_s": 118.56666666666666,
+        "physics_s": 118.56800000168899,
+        "phase": "return",
+        "body_xyz_m": [
+          2.9973940844073623,
+          -0.00796353103104876,
+          0.29322091079819756
+        ],
+        "measured_normal_N": [
+          12.720636220783357,
+          57.32740511135551,
+          66.41765602891277,
+          14.96706264553707
+        ]
+      },
+      {
+        "frame": 4009,
+        "pts_s": 133.63333333333333,
+        "physics_s": 133.6340000021891,
+        "phase": "return",
+        "body_xyz_m": [
+          0.059640478878089404,
+          0.009084950087262915,
+          0.29231126182884004
+        ],
+        "measured_normal_N": [
+          60.12224377435347,
+          0.0,
+          0.0,
+          64.11421514728671
+        ]
+      },
+      {
+        "frame": 4074,
+        "pts_s": 135.8,
+        "physics_s": 135.80000000226102,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.015379217041273313,
+          0.00593570462744496,
+          0.28964406053124325
+        ],
+        "measured_normal_N": [
+          45.352061907309334,
+          42.583773729566644,
+          33.044965411906965,
+          27.999881312582524
+        ]
+      },
+      {
+        "frame": 4269,
+        "pts_s": 142.3,
+        "physics_s": 142.3000000024768,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.005121052606596115,
+          0.009315885816947578,
+          0.2896031844240074
+        ],
+        "measured_normal_N": [
+          38.53938327490414,
+          36.044371071208964,
+          38.05936960327955,
+          37.221926540121096
+        ]
+      },
+      {
+        "frame": 4706,
+        "pts_s": 156.86666666666667,
+        "physics_s": 156.8680000029604,
+        "phase": "outbound",
+        "body_xyz_m": [
+          2.927564208190649,
+          -0.009802317120115887,
+          0.29057673789779603
+        ],
+        "measured_normal_N": [
+          0.0,
+          83.50625841762142,
+          81.2013301679086,
+          0.0
+        ]
+      },
+      {
+        "frame": 4773,
+        "pts_s": 159.1,
+        "physics_s": 159.1000000030345,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.9830614529010266,
+          -0.007230033121768721,
+          0.28922336991566827
+        ],
+        "measured_normal_N": [
+          45.16117918092483,
+          43.64459335888712,
+          30.825842696985664,
+          29.531944050881524
+        ]
+      },
+      {
+        "frame": 4967,
+        "pts_s": 165.56666666666666,
+        "physics_s": 165.5680000032492,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.995409625081588,
+          -0.008326341059388223,
+          0.29196237836150185
+        ],
+        "measured_normal_N": [
+          94.21015142456545,
+          0.0,
+          0.0,
+          86.58690266009745
+        ]
+      },
+      {
+        "frame": 5420,
+        "pts_s": 180.66666666666666,
+        "physics_s": 180.66800000375048,
+        "phase": "return",
+        "body_xyz_m": [
+          0.05956928645517546,
+          0.00849281740075435,
+          0.2907192980587962
+        ],
+        "measured_normal_N": [
+          52.497179595124784,
+          18.645240125786533,
+          21.497699769842388,
+          56.68186860948716
+        ]
+      },
+      {
+        "frame": 5480,
+        "pts_s": 182.66666666666666,
+        "physics_s": 182.66800000381687,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.01715826762079491,
+          0.006842230920584862,
+          0.2892022651639899
+        ],
+        "measured_normal_N": [
+          45.26756572086683,
+          43.889163687746404,
+          30.611703208259136,
+          29.40683252547857
+        ]
+      },
+      {
+        "frame": 5674,
+        "pts_s": 189.13333333333333,
+        "physics_s": 189.13400000403152,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.004560241276358506,
+          0.008848265371023466,
+          0.29228977130291195
+        ],
+        "measured_normal_N": [
+          64.36558296814124,
+          13.436148291162898,
+          0.0,
+          66.88695602132658
+        ]
+      },
+      {
+        "frame": 6112,
+        "pts_s": 203.73333333333332,
+        "physics_s": 203.7340000045162,
+        "phase": "outbound",
+        "body_xyz_m": [
+          2.9315535149982246,
+          -0.011298648360445435,
+          0.2908389638343032
+        ],
+        "measured_normal_N": [
+          72.08621494541028,
+          1.0841776104646792,
+          2.179053470569309,
+          74.18574823182483
+        ]
+      },
+      {
+        "frame": 6179,
+        "pts_s": 205.96666666666667,
+        "physics_s": 205.96800000459035,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.9835884193441,
+          -0.007567976023074927,
+          0.28924666087922474
+        ],
+        "measured_normal_N": [
+          45.86612933381385,
+          43.281732137236496,
+          32.51608127421423,
+          27.33113551090975
+        ]
+      },
+      {
+        "frame": 6374,
+        "pts_s": 212.46666666666667,
+        "physics_s": 212.46800000480613,
+        "phase": "return",
+        "body_xyz_m": [
+          2.995187347891102,
+          -0.008834312539883779,
+          0.2898818763926901
+        ],
+        "measured_normal_N": [
+          38.24725434585549,
+          35.90619355149863,
+          37.644632199415156,
+          36.85691201879687
+        ]
+      },
+      {
+        "frame": 6829,
+        "pts_s": 227.63333333333333,
+        "physics_s": 227.6340000053096,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.054142944754361176,
+          0.011711599861911453,
+          0.2892669827222069
+        ],
+        "measured_normal_N": [
+          0.0,
+          103.77481379563746,
+          83.15997565894409,
+          0.0
+        ]
+      },
+      {
+        "frame": 6890,
+        "pts_s": 229.66666666666666,
+        "physics_s": 229.6680000053771,
+        "phase": "complete",
+        "body_xyz_m": [
+          0.015572796626293257,
+          0.007911593497537133,
+          0.289671327447783
+        ],
+        "measured_normal_N": [
+          44.30543054371615,
+          42.48833436991746,
+          32.06101270521878,
+          30.32370038175205
+        ]
+      },
+      {
+        "frame": 9000,
+        "pts_s": 300.0,
+        "physics_s": 300.0000000077119,
+        "phase": "complete",
+        "body_xyz_m": [
+          0.006560447700496703,
+          0.002299744035272996,
+          0.2900453899433225
+        ],
+        "measured_normal_N": [
+          47.101217371822,
+          42.40346176203646,
+          31.672237696056353,
+          28.01039690213273
+        ]
+      }
+    ],
+    "moving_s": 179.93000000421824,
+    "moving_distance_m": 30.12894567984148,
+    "absolute_joint_work_moving_J": 3727.8920054096434,
+    "work_per_traversed_m_J": 123.731246523634,
+    "tracking_ise_moving": 0.2407590875004208,
+    "peak_foot_normal_N": 201.9918459717515,
+    "peak_nonfoot_force_N": 0.0,
+    "bearing_slip_integral_m": 7.00924402637669,
+    "result_stage": "passed",
+    "success": true
+  },
+  "control": {
+    "rows": 150001,
+    "allocation_boundary_solves": 7691,
+    "observed_soft_forces": 81582,
+    "observed_within_common_bound": 81582,
+    "maximum_unbounded_normal_N": 128.27486316410526,
+    "maximum_absolute_wrench_slack": 11.472061160519353,
+    "worst_roundoff_N": 0.00020373758954495003,
+    "d_changed_output_rows": 0,
+    "solver_total_cpu_wall_s": 349.8462609592825
+  },
+  "receipt": "delivery/w62-bd-b1_material-base-67bc295f1b-a-e300.json",
+  "raw": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e300",
+  "result_sha256": "852408d3e61471c6a649a25d7e780cd732fd4689f73992eb58366915b72cc5d5",
+  "resolved_sha256": "1d4b8ec4e391119697fe9c730877b7faab7e770de1411faf205f7f40a381a4ed"
+}
