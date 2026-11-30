@@ -80,7 +80,7 @@ class EventSession(OriginalSettlement):
             mode=int(torch.multinomial(lp[0].exp(),1,generator=self.rng))
             raw=mu[0,mode]+SIGMA*torch.randn(self.actor.dims,generator=self.rng)
         elif self.args.role=="development":
-            target=self.args.variant.split("-")
+            target=self.args.variant.split(":")
             chosen=int(target[0])
             mode=chosen if obs[-self.actor.modes+chosen]>.5 else 0
             raw=torch.full((self.actor.dims,),float(target[1]) if len(target)>1 else 0.)
