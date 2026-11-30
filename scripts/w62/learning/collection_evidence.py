@@ -39,7 +39,7 @@ def summarize(revision,head,version):
         cases.append(dict(case=case,episodes=len(stream["episodes"]),closed=stream["closed"],physics_steps=steps,
             mode_counts=modes.tolist(),transport_wall_s=consumed,forecast_events_where_mode2_could_guide=forecast_opportunity,
             actual_swings=len(guided),actual_target_guided_swings=sum(bool(s["guided"]) for s in guided),
-            actual_nonzero_swing_changes=sum(np.linalg.norm(s["delta_m"])>1.e-8 for s in guided).item(),raw=raw_refs))
+            actual_nonzero_swing_changes=int(sum(np.linalg.norm(s["delta_m"])>1.e-8 for s in guided)),raw=raw_refs))
     out=RESULT/"runs"/revision/"physical-events"/head/f"batch-{version:03d}.json"
     atomic_json(out,dict(head=head,version=version,paired_slots=c["slots"],collection_source_sha256=file_digest(cpath),cases=cases,
              note="Three mode counts refer to closed policy events. Actual guided swings and forecast target reachability are different clocks. The matched learner update receipt alone establishes used training events."))

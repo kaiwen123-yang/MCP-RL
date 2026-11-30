@@ -20,7 +20,8 @@ def analyze(revision,method,seed):
     directory=ROOT/"work/w62/snapshots"/revision/"work/w62/learning"/STUDY
     heads_paths=[directory/(m+"-s"+str(seed)) for m in ("e-fisher",method)]
     ck=[load(d/"policy-001.pt") for d in heads_paths]
-    initial,[*trained]=load(heads_paths[0]/"policy-000.pt"),[]
+    initial=load(heads_paths[0]/"policy-000.pt")
+    trained=[]
     all_rows=[]
     observations=[]
     for d,weights in zip(heads_paths,ck):
