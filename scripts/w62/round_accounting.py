@@ -1,5 +1,7 @@
 """Retain the per-physical-episode identities used by the single W62 integrator."""
 from collections import Counter
+from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import json
 import hashlib
@@ -206,6 +208,8 @@ def component_evidence(compact):
                  dict(rounds=sorted(complete_rounds),strata=strata,nonzero_updates=total,calibration_only=cal_only),
                  f"F 已有 {len(complete_rounds)} 轮全部 12 个头完成同一训练条件的正负查询。"+"。".join(lines)+
                  f"。{total} 个非零外层更新中，有 {cal_only} 个配对的物理成本相等，联合成本差仅来自校准项。每对内部复用同一真实支撑前序。")
+            closed=max(r["lease_end"] for r in data["outcomes"].values() if r["phase"]=="train" and r["index"] in complete_rounds)
+            evidence["F/"+data["source_identity"]+"/completed-rounds-by-history"]["measured_day"]=datetime.fromtimestamp(closed,ZoneInfo("Asia/Shanghai")).date().isoformat()
         for name,r in sorted(data["outcomes"].items()):
             if r["phase"]!="train" or len(r["queries"])!=2:continue
             detail=r.get("pair_cost_attribution",{})

@@ -81,6 +81,13 @@ def science(compact):
         if p.exists():
             d=read(p);s=d["totals"]
             put(tag+"/first-matrix",p,f"E 的五法与三学习种子均已完成首批。{d['updates']} 个正式头各实际使用 {d['used_per_head']} 个独立采集的事件，共 {s['used']} 条，接受 actor 更新 {s['actor_steps']} 次、critic 更新 {s['critic_steps']} 次。正式采集 {s['physics_steps']} 个物理步，执行响应分支另有 {s['response_steps']} 步。相同学习种子与 A/B 案例的六组中，五法各自完整轨迹的文件摘要均一致。")
+        p=directory/"post-first-update-execution.json"
+        if p.exists():
+            d=read(p);u=d["summary"];force=u["sole_first_transfer_100ms_measured_force_delta_range_N"];wbc=u["sole_first_transfer_100ms_WBC_force_delta_range_N"]
+            put(tag+"/post-update-execution",p,f"E-exec 与 E-nominal 各自首批真实更新后，共 {u['matched_physical_prefixes']} 组下一批真实采集具有相同 500 Hz 物理前序、首个因果观测与探索 RNG。"
+                f"{u['equal_sampled_first_modes']}/6 的首个离散模式相同，{u['changed_first_SI_action']}/6 的实际发布连续量不同。"
+                f"其中 {u['within_sole_first_transfer_at_100ms']} 组的首动作是转移，在双方第二次动作前的 100 ms，WBC 力差范数为 {wbc[0]:.4f} 至 {wbc[1]:.4f} N，"
+                f"实测接触力差 {force[0]:.4f} 至 {force[1]:.4f} N。全部 350 ms 值已包含之后发布的动作。此次复用 {d['already_acquired_physical_steps']:,} 个正式训练物理步，新增物理为零。")
         p=directory/"original-staged-route-registration.json"
         if p.exists():
             d=read(p);old=d["previous_original_E300"]
@@ -88,6 +95,7 @@ def science(compact):
                 f"此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。"
                 f"新身份 {d['evaluator'][:12]} 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。"
                 f"登记前已开始的冻结学习头原路线评价为 {d['trained_original_stages_previously_started']}。")
+            facts[tag+"/original-staged-correction"]["measured_day"]=d.get("registered_shanghai","").split("T")[0]
         p=directory/"legacy-public-goal-registration.json"
         if p.exists():
             d=read(p);goals=d["goal_keys"]
