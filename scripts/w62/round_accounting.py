@@ -120,9 +120,9 @@ def component_evidence(compact):
             if "fixed_B0" not in variants or "fixed_AC" not in variants:continue
             fixed,learned=variants["fixed_B0"],variants["fixed_AC"]
             same=fixed["prefix_sha256"]==learned["prefix_sha256"]
-            label="相同真实起点" if same else "两支起点摘要不一致"
+            label="均从同一个真实支撑状态出发" if same else "的支撑起点摘要不同"
             keep("F/"+data["source_identity"]+"/"+name,round_result,
-                f"F 混合任务的开发材料 {fixed['material']}、{fixed['case']} 案 {fixed['regime']} 条件下，固定 B0 与固定 A+C 的{label}。"
+                f"F 混合任务的开发材料 {fixed['material']}、{fixed['case']} 案 {fixed['regime']} 条件下，固定 B0 与固定 A+C {label}。"
                 f"两支真实查询分别运行 {fixed['n_steps']}/{learned['n_steps']} 步，指定 source 机会 {fixed['opportunities']}/{learned['opportunities']}，"
                 f"释放后异足对 {fixed['pairs']}/{learned['pairs']}，预登记间隔匹配 {fixed['matches']}/{learned['matches']}。"
                 f"A+C 在真实查询中执行 {learned['active_plans']} 次已激活决策。")
@@ -131,4 +131,24 @@ def component_evidence(compact):
             keep("F/"+data["source_identity"]+"/"+key,head_result,
                  f"F 的 {key} 已完成 12 个匹配训练对、{head_result['real_queries']} 个当前候选真实查询。完成整窗 {head_result['full_window']} 个，"
                  f"达成完整任务 {head_result['tasks_met']} 个。冻结后的独立实例与组件交换单列。")
+    source=compact/"material/value-role.json"
+    if source.is_file():
+        v=read(source);study=v["shuttle"];scores=study["scores"]
+        baseline=scores["causal_state_action"]["all"]
+        augmented=scores["causal_plus_frozen_A2"]["all"]
+        random=scores["causal_plus_random_response"]["all"]
+        roi=dict(protocol=v["protocol_sha256"],source=study["source_manifest_sha256"],readout=v["frozen_readout_sha256"],
+                 baseline=baseline,augmented=augmented,random=random,train=study["folds"]["train"],test=study["folds"]["test"])
+        keep("A2/terminal-return-increment",roi,
+             f"A2 终端读出的 {study['landmark_observed']}/{study['landmark_requested']} 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 {study['folds']['train']['distinct_physical_episodes']} 条，"
+             f"独立材料与入射验证 {study['heldout_unique_physical_episodes']} 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 {baseline['terminal_return']['RMSE']:.4f}，"
+             f"加入冻结 A2 短响应后为 {augmented['terminal_return']['RMSE']:.4f}，加入匹配随机响应为 {random['terminal_return']['RMSE']:.4f}。"
+             f"任务达成 Brier 分数由 {baseline['success_Brier']:.5f} 至 {augmented['success_Brier']:.5f}，本次独立评价未显示 A2 终端增量。")
+        native=v["original_E"];score=native["score_on_B60"]
+        measured=score["recorded_matched_zero_actor_or_fixed_critic"]["RMSE"]
+        causal=score["causal_observation_readout"]["RMSE"]
+        keep("E/observed-terminal-return",dict(model=v["frozen_readout_sha256"],scores=score,source=native["transferred_critic_identity"]),
+             f"E 原路线四条 E60 在真实到家终止处结算，四条 E30 在窗口末截断。用 A 案 {native['E60_fit_A_event_rows']} 个事件拟合读出，"
+             f"B 案两条真实完整策略轨迹有 {native['E60_test_B_event_rows']} 个嵌套事件。匹配的未训练价值输出 RMSE 为 {measured:.5f}，因果观测读出为 {causal:.5f}。"
+             f"自然物理失败终点有 {native['observed_true_physical_failure_terminals']} 个，失败风险的区分仍无此处证据。")
     return evidence
