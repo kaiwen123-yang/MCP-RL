@@ -70,13 +70,16 @@ class Publisher:
         if dev.exists():
             for rec in read(dev)["episodes"]:
                 d=Path(rec["path"])
+                label="development-"+rec["id"].split(self.revision[:10]+"-")[-1]
+                prior=self.dest/"delivery"/f"w62-E-{self.revision}-{label}.json"
+                if prior.is_file() and read(prior)["status"]=="verified":continue
                 if not d.is_dir():
                     continue
                 media=d/"video.json"
                 if rec["physical_steps"] and not media.exists():
                     render(d)
                 movie=d/"complete.mp4"
-                self.publish("development-"+rec["id"].split(self.revision[:10]+"-")[-1],
+                self.publish(label,
                              [("episode",d),("protocol.json",self.snapshot/"experiments/terrain_memory/w62/learning/e62-study.json"),
                               ("development.json",dev)],movie if movie.exists() else None)
         for label_dir in sorted(self.ledger.glob("*")):
@@ -132,7 +135,9 @@ class Publisher:
                     pp=p.with_name(label+suffix)
                     if pp.exists(): files.append(("native/"+pp.name,pp))
                 self.publish(label,files,Path(read(media)["path"]) if media.exists() else None)
-        self.commit("matched closed evaluations")
+        from w62.learning.retirable import extend
+        extend(self)
+        self.commit("matched closed evaluations and exact eligible original paths")
 
 
 if __name__=="__main__":
