@@ -289,7 +289,11 @@
     "F_head_blockers": [],
     "actual_W62_active_slots": 16,
     "actual_W62_waiting_tickets": 39,
-    "unverified_closed_originals": [],
+    "unverified_closed_originals": [
+      "joint/delivery/w62-f16-v4-train-A_then_C-6281-00.json",
+      "joint/delivery/w62-f16-v4-train-A_then_C-6282-00.json",
+      "joint/delivery/w62-f16-v4-train-A_then_C-6283-00.json"
+    ],
     "supplemental_H": {
       "E_exact_eligible_directories": 80,
       "E_H_verified_directories": 80,
@@ -303,8 +307,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T03:50:02.941614+08:00",
-  "event_signature": "a6873b85457481",
+  "shanghai": "2026-12-01T03:58:44.288778+08:00",
+  "event_signature": "83d392c3dd953d",
   "source_branches": {
     "codex/w62": "ced106b549262164d824788e53b072fd11abf754",
     "codex/w62-control": "0118fcc984e5939bd512e12f96cd8d6b148f3884",
@@ -331,13 +335,13 @@
     "E_critic_updates": 688,
     "E_8192": 0,
     "F_support_substeps": 360000,
-    "F_train_pairs": 0,
-    "F_A_updates": 0,
+    "F_train_pairs": 3,
+    "F_A_updates": 3,
     "F_C_updates": 0,
     "F_development_queries": 12,
     "F_development_query_substeps": 960000,
-    "F_train_queries": 3,
-    "F_train_query_substeps": 240000,
+    "F_train_queries": 7,
+    "F_train_query_substeps": 560000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
     "F_factorial_queries": 0,
@@ -453,8 +457,10 @@
       "F_development_query_substeps": 640000,
       "E_control_legacy_substeps": 0,
       "E_control_legacy_windows_closed": 0,
-      "F_train_queries": 3,
-      "F_train_query_substeps": 240000
+      "F_train_queries": 7,
+      "F_train_query_substeps": 560000,
+      "F_train_pairs": 3,
+      "F_A_updates": 3
     }
   },
   "controller_episodes": {
@@ -1583,6 +1589,51 @@
       "successful_queries": 0,
       "query_matches": 0,
       "real_query_substeps": 160000
+    },
+    "w62-f16-world-response-v4/A_then_C/6281/train-00/outcome.json": {
+      "status": "complete",
+      "arm": "A_then_C",
+      "seed": 6281,
+      "phase": "train",
+      "idx": 0,
+      "queries": 2,
+      "updates_A": 1,
+      "updates_C": 0,
+      "specimen": 6272011,
+      "completed_windows": 2,
+      "successful_queries": 2,
+      "query_matches": 2,
+      "real_query_substeps": 160000
+    },
+    "w62-f16-world-response-v4/A_then_C/6282/train-00/outcome.json": {
+      "status": "complete",
+      "arm": "A_then_C",
+      "seed": 6282,
+      "phase": "train",
+      "idx": 0,
+      "queries": 2,
+      "updates_A": 1,
+      "updates_C": 0,
+      "specimen": 6272011,
+      "completed_windows": 2,
+      "successful_queries": 2,
+      "query_matches": 2,
+      "real_query_substeps": 160000
+    },
+    "w62-f16-world-response-v4/A_then_C/6283/train-00/outcome.json": {
+      "status": "complete",
+      "arm": "A_then_C",
+      "seed": 6283,
+      "phase": "train",
+      "idx": 0,
+      "queries": 2,
+      "updates_A": 1,
+      "updates_C": 0,
+      "specimen": 6272011,
+      "completed_windows": 2,
+      "successful_queries": 2,
+      "query_matches": 2,
+      "real_query_substeps": 160000
     }
   },
   "F_eligibility": {
@@ -1735,8 +1786,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T03:50:02+08:00",
-        "observation_end": "2026-12-01T03:50:02+08:00",
+        "observation_start": "2026-12-01T03:58:44+08:00",
+        "observation_end": "2026-12-01T03:58:44+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -2506,27 +2557,32 @@
       "phase": "train",
       "support_steps": 30000,
       "query_steps_by_branch": {
-        "plus": 80000
+        "plus": 80000,
+        "minus": 80000
       }
     },
     "w62-f16-world-response-v4/A_then_C/6282/train-00": {
       "phase": "train",
       "support_steps": 30000,
       "query_steps_by_branch": {
-        "plus": 80000
+        "plus": 80000,
+        "minus": 80000
       }
     },
     "w62-f16-world-response-v4/A_then_C/6283/train-00": {
       "phase": "train",
       "support_steps": 30000,
       "query_steps_by_branch": {
-        "plus": 80000
+        "plus": 80000,
+        "minus": 80000
       }
     },
     "w62-f16-world-response-v4/alternating/6281/train-00": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {
+        "plus": 80000
+      }
     }
   },
   "F_runtime_versions": {
@@ -4363,8 +4419,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T03:49:58+08:00",
-    "wall": 1796068198.870487,
+    "at": "2026-12-01T03:58:17+08:00",
+    "wall": 1796068697.4765003,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-A_then_C-6281-00",
@@ -4621,90 +4677,90 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 18.001071826602306,
+      "total_cpu_cores": 16.828452171946726,
       "quota_cores": 25.0,
-      "available_ram_gib": 73.08939743041992,
-      "free_gpu_mib": 53613,
-      "gpu_util_percent": 0,
-      "io_pressure_pct": 1.57,
-      "scratch_free_gib": 300.4096794128418,
-      "scratch_free_inodes": 1472417599
+      "available_ram_gib": 75.66805648803711,
+      "free_gpu_mib": 64621,
+      "gpu_util_percent": 7,
+      "io_pressure_pct": 0.0,
+      "scratch_free_gib": 296.63178634643555,
+      "scratch_free_inodes": 1472413690
     },
     "clocks": {
       "w62-reduced-53a65aa07d-b-e600": {
-        "sim_s": 182.50200000381136,
-        "updated": 1796068195.8887286,
+        "sim_s": 200.5020000044089,
+        "updated": 1796068683.2258453,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e600/live.json"
       },
       "w62-reduced-53a65aa07d-a-e600": {
-        "sim_s": 179.50200000371177,
-        "updated": 1796068191.9486465,
+        "sim_s": 198.0020000043259,
+        "updated": 1796068693.1740158,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e600/live.json"
       },
       "w62-c0-d80f11c159-a-e600": {
-        "sim_s": 178.00200000366198,
-        "updated": 1796068187.9165623,
+        "sim_s": 197.0020000042927,
+        "updated": 1796068680.5377991,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e600/live.json"
       },
       "w62-c0-d80f11c159-b-e600": {
-        "sim_s": 169.5020000033798,
-        "updated": 1796068195.4927204,
+        "sim_s": 184.00200000386116,
+        "updated": 1796068688.5379364,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e300": {
-        "sim_s": 97.50200000098967,
-        "updated": 1796068196.8527486,
+        "sim_s": 115.00200000157061,
+        "updated": 1796068697.1780844,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e300": {
-        "sim_s": 92.50200000082368,
-        "updated": 1796068188.6365774,
+        "sim_s": 109.50200000138803,
+        "updated": 1796068693.0540137,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 82.50200000049172,
-        "updated": 1796068191.3526342,
+        "sim_s": 101.50200000112245,
+        "updated": 1796068692.2099993,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 64.50199999989418,
-        "updated": 1796068192.8046644,
+        "sim_s": 82.50200000049172,
+        "updated": 1796068678.029756,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e300": {
-        "sim_s": 68.00200000001037,
-        "updated": 1796068198.448782,
+        "sim_s": 85.50200000059131,
+        "updated": 1796068693.9020283,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e300": {
-        "sim_s": 58.50199999989034,
-        "updated": 1796068187.000543,
+        "sim_s": 78.50200000035893,
+        "updated": 1796068690.7019734,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 54.50199999989966,
-        "updated": 1796068195.3527174,
+        "sim_s": 69.50200000006016,
+        "updated": 1796068685.6938877,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 37.001999999940445,
-        "updated": 1796068184.5204911,
+        "sim_s": 57.00199999989383,
+        "updated": 1796068693.7380254,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e300/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.053901414033007695,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.02546290006328011,
-      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.04217896721090723,
-      "w62-c0-d80f11c159-b-e600": 0.05037508422029029,
-      "w62-reduced-53a65aa07d-a-e600": 0.02969411256170656,
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.024805986474881744,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.040623132672220154,
-      "w62-bd-library-base-67bc295f1b-a-e300": 0.04546461315300966,
-      "w62-bd-library-base-67bc295f1b-b-e300": 0.025196002764212213,
-      "w62-c0-d80f11c159-a-e600": 0.027167435682158007,
-      "w62-reduced-53a65aa07d-b-e600": 0.03560671624509344,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.037906709330811236
+      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.04492016752707807,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.032382862771422674,
+      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.03276483665849852,
+      "w62-c0-d80f11c159-b-e600": 0.0356881797313254,
+      "w62-reduced-53a65aa07d-a-e600": 0.025180872039604542,
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.02681494156547072,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.04154132541471398,
+      "w62-bd-library-base-67bc295f1b-a-e300": 0.0331911448308324,
+      "w62-bd-library-base-67bc295f1b-b-e300": 0.03726273701457963,
+      "w62-c0-d80f11c159-a-e600": 0.02589019201314996,
+      "w62-reduced-53a65aa07d-b-e600": 0.023535652100058688,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.023355352222961208
     },
     "last_change_unix": 1796052843.2695196,
     "eligible_requests": 39,
@@ -4946,29 +5002,6 @@
       "started": null
     },
     {
-      "job": "w62-f16-v4-train-A_then_C-6281-00",
-      "state": "running",
-      "owner_pid": 367314,
-      "pid": 417497,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-u",
-        "-m",
-        "w62.joint.campaign",
-        "work",
-        "train",
-        "A_then_C",
-        "6281",
-        "0"
-      ],
-      "slots": [
-        0
-      ],
-      "registered": "2026-12-01T02:35:18+08:00",
-      "started": "2026-12-01T03:37:58+08:00"
-    },
-    {
       "job": "w62-f16-v4-train-independent-6282-00",
       "state": "waiting",
       "owner_pid": 367315,
@@ -4991,9 +5024,9 @@
     },
     {
       "job": "w62-f16-v4-train-alternating-6282-00",
-      "state": "waiting",
+      "state": "running",
       "owner_pid": 367326,
-      "pid": null,
+      "pid": 431897,
       "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
       "command": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -5006,9 +5039,11 @@
         "6282",
         "0"
       ],
-      "slots": null,
+      "slots": [
+        0
+      ],
       "registered": "2026-12-01T02:35:18+08:00",
-      "started": null
+      "started": "2026-12-01T03:58:40+08:00"
     },
     {
       "job": "w62-bd-b1_material-base-67bc295f1b-a-e300",
@@ -5065,29 +5100,6 @@
       ],
       "registered": "2026-12-01T02:07:53+08:00",
       "started": "2026-12-01T03:11:09+08:00"
-    },
-    {
-      "job": "w62-f16-v4-train-A_then_C-6283-00",
-      "state": "running",
-      "owner_pid": 367321,
-      "pid": 418113,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-u",
-        "-m",
-        "w62.joint.campaign",
-        "work",
-        "train",
-        "A_then_C",
-        "6283",
-        "0"
-      ],
-      "slots": [
-        11
-      ],
-      "registered": "2026-12-01T02:35:18+08:00",
-      "started": "2026-12-01T03:38:39+08:00"
     },
     {
       "job": "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300",
@@ -5202,29 +5214,6 @@
       "started": "2026-12-01T03:25:25+08:00"
     },
     {
-      "job": "w62-f16-v4-train-A_then_C-6282-00",
-      "state": "running",
-      "owner_pid": 367320,
-      "pid": 417898,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-u",
-        "-m",
-        "w62.joint.campaign",
-        "work",
-        "train",
-        "A_then_C",
-        "6282",
-        "0"
-      ],
-      "slots": [
-        5
-      ],
-      "registered": "2026-12-01T02:35:18+08:00",
-      "started": "2026-12-01T03:38:21+08:00"
-    },
-    {
       "job": "w62-bd-library-geometry_phase-67bc295f1b-a-e300",
       "state": "running",
       "owner_pid": 354494,
@@ -5326,9 +5315,9 @@
     },
     {
       "job": "w62-f16-v4-train-alternating-6283-00",
-      "state": "waiting",
+      "state": "running",
       "owner_pid": 367327,
-      "pid": null,
+      "pid": 431900,
       "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
       "command": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -5341,9 +5330,11 @@
         "6283",
         "0"
       ],
-      "slots": null,
+      "slots": [
+        5
+      ],
       "registered": "2026-12-01T02:35:18+08:00",
-      "started": null
+      "started": "2026-12-01T03:58:41+08:00"
     },
     {
       "job": "w62-f16-v4-train-independent-6283-00",
@@ -5980,11 +5971,74 @@
       "slots": null,
       "registered": "2026-12-01T03:45:07+08:00",
       "started": null
+    },
+    {
+      "job": "w62-f16-v4-train-A_then_C-6281-01",
+      "state": "waiting",
+      "owner_pid": 431639,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "-m",
+        "w62.joint.campaign",
+        "work",
+        "train",
+        "A_then_C",
+        "6281",
+        "1"
+      ],
+      "slots": null,
+      "registered": "2026-12-01T03:58:24+08:00",
+      "started": null
+    },
+    {
+      "job": "w62-f16-v4-train-A_then_C-6283-01",
+      "state": "waiting",
+      "owner_pid": 431649,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "-m",
+        "w62.joint.campaign",
+        "work",
+        "train",
+        "A_then_C",
+        "6283",
+        "1"
+      ],
+      "slots": null,
+      "registered": "2026-12-01T03:58:26+08:00",
+      "started": null
+    },
+    {
+      "job": "w62-f16-v4-train-A_then_C-6282-01",
+      "state": "waiting",
+      "owner_pid": 431662,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "-m",
+        "w62.joint.campaign",
+        "work",
+        "train",
+        "A_then_C",
+        "6282",
+        "1"
+      ],
+      "slots": null,
+      "registered": "2026-12-01T03:58:28+08:00",
+      "started": null
     }
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T03:49:59+08:00",
+      "at": "2026-12-01T03:58:15+08:00",
       "pid": 330681,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -6601,10 +6655,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "8bfe11a9e8753e"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "65a4e899f88c3e"
     },
     {
@@ -6718,6 +6768,10 @@
     {
       "date": "2026-12-01",
       "marker": "a6873b85457481"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "83d392c3dd953d"
     }
   ]
 }
