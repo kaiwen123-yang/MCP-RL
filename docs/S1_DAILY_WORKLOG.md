@@ -4,13 +4,13 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至04:59）
+### 2026-12-01 上海日结（截至05:00）
 
-当天结束控制任务 30 个、B/C 物理查询 50 个。E 当天请求 9,143、闭合 9,149 个事件，实际入训 10,240 条，接受 actor 更新 270 次、critic 更新 640 次。采集物理时钟日界增量为 12,897,570 步，执行几何另有 424,080 步。
+当天结束控制任务 31 个、B/C 物理查询 50 个。E 当天请求 9,160、闭合 9,168 个事件，实际入训 10,496 条，接受 actor 更新 271 次、critic 更新 656 次。采集物理时钟日界增量为 12,921,770 步，执行几何另有 424,080 步。
 
 当天 A2 完成 0 个 GPU 更新，独立机器人验证增量为 96,000 个物理步。E 的模式开发和早期方向响应新增 0 和 0 步。
 
-当天 F 开发查询结束 8 条，正式训练闭合 12 对、结束 24 条真实查询，A/C 非零块更新 12/3 次。截至当日，E 累计实际入训 11,008/122,880，达到 8,192 的头为 0/15；F 累计训练 12/144 对、24/288 条，未见和单独四格分别 0/96、0/96。
+当天 F 开发查询结束 8 条，正式训练闭合 12 对、结束 24 条真实查询，A/C 非零块更新 12/3 次。截至当日，E 累计实际入训 11,264/122,880，达到 8,192 的头为 0/15；F 累计训练 12/144 对、24/288 条，未见和单独四格分别 0/96、0/96。
 
 - **共同控制**　已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wrench.json)
 - **材料与价值**　A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/value-role.json)
@@ -22,11 +22,11 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。569 个资源快照中，共享 cgroup 平均 19.33/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,991 MiB，IO pressure 最高 2.99%。
+共享物理池当日峰值 16 槽。574 个资源快照中，共享 cgroup 平均 19.36/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 2.99%。
 
 当日验收的视频样例为 550 帧，25 fps，覆盖至 22.000 s，事件时间 pts_s=7.160s。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-b-b1-b-shared-candidate-response-base-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-708cc48c16-b-b1-b-shared-candidate-response-base.json)
 
-当天纳入 GitHub 核验的资产 299 项、62,466,749,233 字节，累计 360 项。H 补档当天按实际读回释放 D57 空间 49,163,579,392 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 301 项、62,642,629,333 字节，累计 362 项。H 补档当天按实际读回释放 D57 空间 49,163,579,392 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -2165,6 +2165,15 @@ E 本次增加 2 个请求、2 个闭合事件，实际入训 0 条，接受 act
 E 本次增加 18 个请求、18 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 matrix-708cc48c16/b-cpg_style-b-shared-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 5、释放后异足配对 0、达标 0。向外 1.1656 m，回家误差 0.0060 m。首个达标事件 None。
+
+
+### 2026-12-01 05:00 上海 · w62/4f681b27592cf9
+
+E 本次增加 17 个请求、19 个闭合事件，实际入训 256 条，接受 actor 更新 1 次、critic 更新 16 次。
+
+控制任务本次结束 w62-d-geometry-load-c15c774e77-a-e30（passed，30.000s）。
+
+GitHub Release 已核累计 362 项、69654640818 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 a19ff442，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
