@@ -137,7 +137,9 @@ class Publisher:
                     pp=p.with_name(label+suffix)
                     if pp.exists(): files.append(("native/"+pp.name,pp))
                 self.publish(label,files,Path(read(media)["path"]) if media.exists() else None)
+        from w62.learning.legacy_evidence import exposure
         from w62.learning.retirable import extend
+        exposure(self)
         extend(self)
         if (self.dest/"curve-metrics").is_dir():
             from w62.learning.curve_figure import draw
@@ -149,7 +151,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     args=parser.parse_args()
-    implementations=[Path(__file__)]+[Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py")]
+    implementations=[Path(__file__)]+[Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
