@@ -753,6 +753,31 @@ D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 22
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 01:09 上海 · w62/0d15203ab2ae98
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"motion_closed": 17, "motion_query_substeps": 1360000, "motion_support_substeps": 630000, "github_assets": 95, "github_bytes": 10862430153, "E_real_used": 3328, "E_closed": 2000, "E_requested": 1992, "E_observed": 2000, "E_training_substeps": 2785420, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 10, "H_new_batch_freed_bytes": 115019776, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 85, "E_collector_batches_released": 10, "E_8192": 0, "E_original_evaluation_substeps": 927510, "E_original_evaluations_closed": 3, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 0}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+E 的旧累计从已结算优化批次读取。现已将实际采集请求、闭合事件、物理步数与优化器真正使用的样本分别归账。各历史日的修订采用上海日界实测快照，本次新增字段保留实际新工作的口径。
+
+上海 2026-11-30 归集修订后，当日实际请求 2104、闭合 2096、入训 768，采集物理下限 2976000 步、接受 actor 更新 3 次、critic 更新 48 次。
+
+E 的五法与三学习种子均已完成首批。15 个正式头各实际使用 256 个独立采集的事件，共 3840 条，接受 actor 更新 87 次、critic 更新 240 次。正式采集 5396050 个物理步，执行响应分支另有 212040 步。相同学习种子与 A/B 案例的六组中，五法各自完整轨迹的文件摘要均一致。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-real-update-matrix.json)
+
+E-exec 初始三种子共 768 个真实事件。发布预测有 9 次目标可达，其中 1 次选择目标模式。1280 次实际起摆中触发目标导引 0 次。 学习种子 6202 的 A 案在 8.218s 选择目标模式，8.288s 实际抬足时横向可达余量为 -0.720 mm。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/initial-target-mode-exposure.json)
+
+相同初始参数、真实事件与新 critic 下，三种子的 E-exec 相对 E-nominal 实际 actor 参数更新差为名义步范数的 20.74% 至 23.27%。三个头分别在首批 256 个已观测状态上的贪心模式变化均为零。实际任务收益仍待冻结评价。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-updates/e-exec-vs-nominal-s6203.json)
+
+零 actor 和固定 B0 在两个独立材料及入射实例上完成 12 次 16 秒历史查询，12 次走完路线返回，按各案预登记间隔共 0 次匹配。四组共同前序共 120000 个物理步，干预查询 960000 步。每个实例内三种历史干预的 500 Hz 机器人、接触和命令轨迹逐字节一致。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/reachable-evaluation/456c74e8c3e4/untrained-matched-controls.json)
+
+首批 E 的 3876 个原始路径合计 5487183349 逻辑字节，经 SHA-256 映射到 1115 份唯一内容，合计 1130179868 字节。执行端已直传并核验三份 Release 分包，清单保留每个独立运行的原路径与恢复办法。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-physics-delivery.json)
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 22.63/25 核，可回收后 RAM 余量 14.18 GiB，GPU 空余 43930 MiB、全机利用率 37%，IO pressure 0.01%，scratch 余 321.6 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。

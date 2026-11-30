@@ -1,11 +1,11 @@
 {
   "status": "executing",
-  "shanghai": "2026-12-01T01:08:45.199283+08:00",
-  "event_signature": "46e67bfaf6a70e",
+  "shanghai": "2026-12-01T01:09:11.542500+08:00",
+  "event_signature": "0d15203ab2ae98",
   "source_branches": {
     "codex/w62": "9ba52b06735949ac3c576ecdce1513d30c01f6e0",
     "codex/w62-control": "68735baf9420729c49e2608e5a4f914041c1b6d3",
-    "codex/w62-motion": "2048beab996a6f681c155a44e0cdc9a0273f8052",
+    "codex/w62-motion": "61099f7273afe8043cc3014306c3dcbc67a4ffc4",
     "codex/w62-learning": "49150b0fceaf07a55abfb002ae659a1d863eaa64"
   },
   "actual": {
@@ -24,6 +24,7 @@
     "E_training_substeps": 5761420,
     "E_secant_substeps": 212040,
     "E_batches_updated": 16,
+    "E_actor_steps": 88,
     "E_critic_updates": 256,
     "E_8192": 0,
     "F_support_substeps": 120000,
@@ -37,7 +38,19 @@
     "H_new_batch_retired_files": 11059,
     "H_new_batch_freed_bytes": 4545761280,
     "H_W61_prior_retired_files": 17142,
-    "H_W61_prior_freed_bytes": 161476788224
+    "H_W61_prior_freed_bytes": 161476788224,
+    "E_collector_batches_released": 16,
+    "E_original_evaluation_substeps": 1527510,
+    "E_original_evaluations_closed": 7,
+    "E_legacy_mechanism_substeps": 0,
+    "E_legacy_windows_closed": 0,
+    "E_curve_substeps": 0,
+    "E_curve_episodes_closed": 0,
+    "E_reachable_support_substeps": 120000,
+    "E_reachable_query_substeps": 960000,
+    "E_reachable_queries_closed": 12,
+    "E_reachable_successes": 0,
+    "E_release_margin_development_substeps": 0
   },
   "daily_entered": {
     "2026-11-30": {
@@ -58,12 +71,28 @@
       "F_development_queries": 4,
       "F_development_query_substeps": 320000,
       "E_real_used": 768,
-      "E_closed": 768,
-      "E_requested": 768,
-      "E_observed": 768,
-      "E_training_substeps": 1079210,
+      "E_closed": 2096,
+      "E_requested": 2104,
+      "E_observed": 2096,
+      "E_training_substeps": 2976000,
       "E_batches_updated": 3,
-      "E_critic_updates": 48
+      "E_critic_updates": 48,
+      "E_excluded": 0,
+      "E_actor_steps": 3,
+      "E_collector_batches_released": 6,
+      "E_secant_substeps": 0,
+      "E_8192": 0,
+      "E_original_evaluation_substeps": 600000,
+      "E_original_evaluations_closed": 4,
+      "E_legacy_mechanism_substeps": 0,
+      "E_legacy_windows_closed": 0,
+      "E_curve_substeps": 0,
+      "E_curve_episodes_closed": 0,
+      "E_reachable_support_substeps": 0,
+      "E_reachable_query_substeps": 0,
+      "E_reachable_queries_closed": 0,
+      "E_reachable_successes": 0,
+      "E_release_margin_development_substeps": 0
     },
     "2026-12-01": {
       "motion_closed": 17,
@@ -72,10 +101,10 @@
       "github_assets": 95,
       "github_bytes": 10862430153,
       "E_real_used": 3328,
-      "E_closed": 3328,
-      "E_requested": 3328,
-      "E_observed": 3328,
-      "E_training_substeps": 4682210,
+      "E_closed": 2000,
+      "E_requested": 1992,
+      "E_observed": 2000,
+      "E_training_substeps": 2785420,
       "E_batches_updated": 13,
       "E_critic_updates": 208,
       "A_paired_validation_substeps": 96000,
@@ -85,7 +114,24 @@
       "H_new_batch_retired_files": 10,
       "H_new_batch_freed_bytes": 115019776,
       "H_W61_prior_retired_files": 17142,
-      "H_W61_prior_freed_bytes": 161476788224
+      "H_W61_prior_freed_bytes": 161476788224,
+      "E_excluded": 0,
+      "E_actor_steps": 85,
+      "E_collector_batches_released": 10,
+      "E_8192": 0,
+      "E_original_evaluation_substeps": 927510,
+      "E_original_evaluations_closed": 3,
+      "E_legacy_mechanism_substeps": 0,
+      "E_legacy_windows_closed": 0,
+      "E_curve_substeps": 0,
+      "E_curve_episodes_closed": 0,
+      "E_reachable_support_substeps": 120000,
+      "E_reachable_query_substeps": 960000,
+      "E_reachable_queries_closed": 12,
+      "E_reachable_successes": 0,
+      "E_development_substeps": 0,
+      "E_development_secant_substeps": 0,
+      "E_release_margin_development_substeps": 0
     }
   },
   "controller_episodes": {
@@ -560,6 +606,374 @@
       ],
       "why": "No registered opportunity in a full development window or a development implementation interruption",
       "formal_queries": 0
+    }
+  },
+  "E_accounting_revision": "w62-independent-acquisition-and-optimizer-v1",
+  "E_acquisition": {
+    "runtimes": {
+      "93c793039076": {
+        "observation_start": "2026-12-01T01:09:11+08:00",
+        "observation_end": "2026-12-01T01:09:11+08:00",
+        "day_boundaries": [
+          {
+            "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
+            "clock": "2026-12-01T00:00:00+08:00"
+          }
+        ],
+        "formal": {
+          "requested": 4096,
+          "closed": 4096,
+          "physical_steps_lower_bound": 5761420,
+          "updates": 16,
+          "actor_accepted": 88,
+          "critic_updates": 256,
+          "used": 4096,
+          "failed_batch_excluded": 0,
+          "settled_excluded": 0,
+          "unknown_incomplete_episodes": 0,
+          "geometry_extra_steps": 212040,
+          "active_episodes": 0,
+          "released_batches": 16
+        },
+        "heads": {
+          "ppo-s6201": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 360010,
+            "updates": 1,
+            "actor_accepted": 9,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "spo-s6201": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 360010,
+            "updates": 1,
+            "actor_accepted": 16,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-fisher-s6201": {
+            "requested": 512,
+            "closed": 512,
+            "physical_steps_lower_bound": 725380,
+            "updates": 2,
+            "actor_accepted": 2,
+            "critic_updates": 32,
+            "used": 512,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 2
+          },
+          "e-nominal-s6201": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 360010,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-exec-s6201": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 360010,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 70680,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "ppo-s6202": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 358000,
+            "updates": 1,
+            "actor_accepted": 7,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "spo-s6202": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 358000,
+            "updates": 1,
+            "actor_accepted": 16,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-fisher-s6202": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 358000,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-nominal-s6202": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 358000,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-exec-s6202": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 358000,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 70680,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "ppo-s6203": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 361200,
+            "updates": 1,
+            "actor_accepted": 14,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "spo-s6203": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 361200,
+            "updates": 1,
+            "actor_accepted": 16,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-fisher-s6203": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 361200,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-nominal-s6203": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 361200,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 0,
+            "active_episodes": 0,
+            "released_batches": 1
+          },
+          "e-exec-s6203": {
+            "requested": 256,
+            "closed": 256,
+            "physical_steps_lower_bound": 361200,
+            "updates": 1,
+            "actor_accepted": 1,
+            "critic_updates": 16,
+            "used": 256,
+            "failed_batch_excluded": 0,
+            "settled_excluded": 0,
+            "unknown_incomplete_episodes": 0,
+            "geometry_extra_steps": 70680,
+            "active_episodes": 0,
+            "released_batches": 1
+          }
+        },
+        "native": [
+          {
+            "id": "w62-e-final-fixed-b0-s6201-v000-a-e30-nominal",
+            "steps": 150000,
+            "status": "passed"
+          },
+          {
+            "id": "w62-e-final-fixed-b0-s6201-v000-b-e30-nominal",
+            "steps": 150000,
+            "status": "passed"
+          },
+          {
+            "id": "w62-e-final-fixed-b0-s6201-v000-a-e60-nominal",
+            "steps": 300000,
+            "status": "passed"
+          },
+          {
+            "id": "w62-e-final-fixed-b0-s6201-v000-b-e60-nominal",
+            "steps": 300000,
+            "status": "passed"
+          },
+          {
+            "id": "w62-e-final-zero-actor-s6201-v000-a-e30-nominal",
+            "steps": 150000,
+            "status": "passed"
+          },
+          {
+            "id": "w62-e-final-zero-actor-s6201-v000-b-e30-nominal",
+            "steps": 150000,
+            "status": "passed"
+          },
+          {
+            "id": "w62-e-final-zero-actor-s6201-v000-a-e60-nominal",
+            "steps": 300000,
+            "status": "passed"
+          },
+          {
+            "id": "w62-e-final-zero-actor-s6201-v000-b-e60-nominal",
+            "steps": 27510,
+            "status": "running_lower_bound"
+          }
+        ],
+        "reachable": [
+          {
+            "id": "reachable-evaluation/456c74e8c3e4/fixed-b0-s6201/B",
+            "support_steps": 30000,
+            "query_steps": 240000,
+            "completed_queries": 3,
+            "successes": 0
+          },
+          {
+            "id": "reachable-evaluation/456c74e8c3e4/fixed-b0-s6201/A",
+            "support_steps": 30000,
+            "query_steps": 240000,
+            "completed_queries": 3,
+            "successes": 0
+          },
+          {
+            "id": "reachable-evaluation/456c74e8c3e4/zero-actor-s6201/A",
+            "support_steps": 30000,
+            "query_steps": 240000,
+            "completed_queries": 3,
+            "successes": 0
+          },
+          {
+            "id": "reachable-evaluation/456c74e8c3e4/zero-actor-s6201/B",
+            "support_steps": 30000,
+            "query_steps": 240000,
+            "completed_queries": 3,
+            "successes": 0
+          }
+        ],
+        "curves": []
+      }
+    },
+    "settled_update_receipt_totals": {
+      "E_development_substeps": 96000,
+      "E_development_secant_substeps": 70680,
+      "E_real_used": 4096,
+      "E_closed": 4096,
+      "E_requested": 4096,
+      "E_observed": 4096,
+      "E_excluded": 0,
+      "E_training_substeps": 5761420,
+      "E_secant_substeps": 212040,
+      "E_batches_updated": 16,
+      "E_actor_steps": 88,
+      "E_critic_updates": 256,
+      "E_8192": 0
+    },
+    "definition": "Requested and closed use the actual request and event ledgers. Used requires a sealed optimizer update. Active physics uses the most recent flushed substep clock. Native qualification, curve, reachable protocol and additional secant steps are separate."
+  },
+  "E_scientific_evidence": {
+    "93c793039076/first-matrix": {
+      "sha256": "67d04ca805dadb2ca973455c6713033fb3ca83a39c878f3cd5a9dd5a954e214f",
+      "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-real-update-matrix.json"
+    },
+    "93c793039076/initial-exposure": {
+      "sha256": "4fbf469d875f827aa5b1a3bbbad7d22868802b2acf4593d94cd9ce979c4918b0",
+      "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/initial-target-mode-exposure.json"
+    },
+    "93c793039076/execution-geometry": {
+      "sha256": "4984aa65c4ac753e2c8b102d49e41b28457ca1574dea059de96250887cd471cc",
+      "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-updates/e-exec-vs-nominal-s6203.json"
+    },
+    "93c793039076/reachable-controls/456c74e8c3e4": {
+      "sha256": "f86998c1e6fef5e046ec1b7e7d220e7ec15d02d97e7096ee12e942b8fee1b544",
+      "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/reachable-evaluation/456c74e8c3e4/untrained-matched-controls.json"
+    },
+    "93c793039076/raw-delivery": {
+      "sha256": "67351312acf1d41c9206ea88a964eda5bc60b9128c43f1a4a69a70918a98dfe3",
+      "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-physics-delivery.json"
     }
   },
   "F_source": "work/w62/w62-f16-world-response-v3; early v1 failed at Torch interop, v2 had real support then failed before query on a misplaced path",
@@ -3086,7 +3500,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T01:08:17+08:00",
+      "at": "2026-12-01T01:08:47+08:00",
       "pid": 278433,
       "state": "H-transfer-or-readback",
       "current": "batch-0018",
@@ -3381,10 +3795,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "694984aa689326"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "38e1dd80c7358b"
     },
     {
@@ -3498,6 +3908,10 @@
     {
       "date": "2026-12-01",
       "marker": "46e67bfaf6a70e"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "0d15203ab2ae98"
     }
   ]
 }
