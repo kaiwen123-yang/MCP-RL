@@ -6,7 +6,7 @@
 <!-- W62 daily readable summaries begin -->
 ### 2026-12-01 上海日结（截至07:27）
 
-当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 14,370、闭合 14,374 个事件，实际入训 15,360 条，接受 actor 更新 360 次、critic 更新 960 次。采集物理时钟日界增量为 20,195,980 步，执行几何另有 743,100 步。
+当天结束控制任务 49 个、B/C 物理查询 58 个。E 当天请求 14,375、闭合 14,379 个事件，实际入训 15,360 条，接受 actor 更新 360 次、critic 更新 960 次。采集物理时钟日界增量为 20,198,480 步，执行几何另有 743,100 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -17,15 +17,15 @@
 - **共同控制**　已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wrench.json)
 - **材料与价值**　A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/value-role.json)
 - **步态与规划**　A × C 在 A 案已有四个完整配对窗口，2/4 达成预登记任务。按 11−10−01+00 计算，机械功交互项为 -6.25 J，推进量交互项 +0.0078 m，滑移量交互项 +0.0052 m。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/component-interactions.json)
-- **策略**　相同初始参数、真实事件与新 critic 下，三种子的 E-exec 相对 E-nominal 实际 actor 参数更新差为名义步范数的 20.74% 至 23.27%。三个头分别在首批 256 个已观测状态上的贪心模式变化均为零。实际任务收益仍待冻结评价。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-updates/e-exec-vs-nominal-s6203.json)
-- **联合**　F 四法三种子的首轮各自完成，共 12 对、24 条真实 16 s 查询，查询物理 1920000 步。本轮使用训练材料 6272011，入射与间隔为 A/short，完整任务达成 24/24。A、C 实际非零块更新分别为 12/3 次，simultaneous 的三个头中 3 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
+- **策略**　E-exec 与 E-nominal 各自首批真实更新后，共 6 组下一批真实采集具有相同 500 Hz 物理前序、首个因果观测与探索 RNG。6/6 的首个离散模式相同，6/6 的实际发布连续量不同。其中 4 组的首动作是转移，在双方第二次动作前的 100 ms，WBC 力差范数为 0.0158 至 0.0669 N，实测接触力差 0.0169 至 0.0666 N。全部 350 ms 值已包含之后发布的动作。此次复用 2,185,500 个正式训练物理步，新增物理为零。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/post-first-update-execution.json)
+- **联合**　F 已有 2 轮全部 12 个头完成同一训练条件的正负查询。A/short 达成 24/24 个任务，实有异足对 24 个，符合间隔 24 个，0 条查询未执行成熟 C 决策。B/recovered 达成 0/24 个任务，实有异足对 24 个，符合间隔 0 个，24 条查询未执行成熟 C 决策。18 个非零外层更新中，有 6 个配对的物理成本相等，联合成本差仅来自校准项。每对内部复用同一真实支撑前序。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
 - **原资格与机制对照**　E 原资格的四条未训练 E300 均跑满 300 s，共 6,000,000 个物理步。此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。新身份 36eb46b98647 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。登记前已开始的冻结学习头原路线评价为 0。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。1,034 个资源快照中，共享 cgroup 平均 19.52/25 核，可回收后 RAM 最低 4.46 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 4.01%。
+共享物理池当日峰值 16 槽。1,035 个资源快照中，共享 cgroup 平均 19.52/25 核，可回收后 RAM 最低 4.46 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 4.01%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -2771,6 +2771,13 @@ F 本次新增 0 个闭合训练对、3 条结束的真实训练查询，A/C 非
 E 本次增加 144 个请求、144 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 E 原资格的四条未训练 E300 均跑满 300 s，共 6,000,000 个物理步。此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。新身份 36eb46b98647 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。登记前已开始的冻结学习头原路线评价为 0。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json)
+
+
+### 2026-12-01 07:27 上海 · w62/46fe2d41d19e05
+
+E 本次增加 5 个请求、5 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+E-exec 与 E-nominal 各自首批真实更新后，共 6 组下一批真实采集具有相同 500 Hz 物理前序、首个因果观测与探索 RNG。6/6 的首个离散模式相同，6/6 的实际发布连续量不同。其中 4 组的首动作是转移，在双方第二次动作前的 100 ms，WBC 力差范数为 0.0158 至 0.0669 N，实测接触力差 0.0169 至 0.0666 N。全部 350 ms 值已包含之后发布的动作。此次复用 2,185,500 个正式训练物理步，新增物理为零。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/post-first-update-execution.json)
 
 <!-- W62 Shanghai events end -->
 

@@ -283,8 +283,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T07:27:37.475844+08:00",
-  "event_signature": "7805966d5a1d9f",
+  "shanghai": "2026-12-01T07:27:44.408910+08:00",
+  "event_signature": "46fe2d41d19e05",
   "source_branches": {
     "codex/w62": "ebff61243b41a0e5ceb9e7fda37341fd522cbb63",
     "codex/w62-control": "eef70d5c4a04d954aa662e52be4cd9fa8f8c7280",
@@ -300,11 +300,11 @@
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
     "E_real_used": 16128,
-    "E_closed": 16470,
-    "E_requested": 16474,
-    "E_observed": 16470,
+    "E_closed": 16475,
+    "E_requested": 16479,
+    "E_observed": 16475,
     "E_excluded": 0,
-    "E_training_substeps": 23171980,
+    "E_training_substeps": 23174480,
     "E_secant_substeps": 743100,
     "E_batches_updated": 63,
     "E_actor_steps": 363,
@@ -430,10 +430,10 @@
       "github_assets": 473,
       "github_bytes": 127853607369,
       "E_real_used": 15360,
-      "E_closed": 14374,
-      "E_requested": 14370,
-      "E_observed": 14374,
-      "E_training_substeps": 20195980,
+      "E_closed": 14379,
+      "E_requested": 14375,
+      "E_observed": 14379,
+      "E_training_substeps": 20198480,
       "E_batches_updated": 60,
       "E_critic_updates": 960,
       "A_paired_validation_substeps": 96000,
@@ -514,17 +514,17 @@
       },
       "策略": {
         "rank": 0,
-        "id": "93c793039076/execution-geometry",
-        "text": "相同初始参数、真实事件与新 critic 下，三种子的 E-exec 相对 E-nominal 实际 actor 参数更新差为名义步范数的 20.74% 至 23.27%。三个头分别在首批 256 个已观测状态上的贪心模式变化均为零。实际任务收益仍待冻结评价。",
-        "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-updates/e-exec-vs-nominal-s6203.json",
-        "sha256": "4984aa65c4ac753e2c8b102d49e41b28457ca1574dea059de96250887cd471cc"
+        "id": "93c793039076/post-update-execution",
+        "text": "E-exec 与 E-nominal 各自首批真实更新后，共 6 组下一批真实采集具有相同 500 Hz 物理前序、首个因果观测与探索 RNG。6/6 的首个离散模式相同，6/6 的实际发布连续量不同。其中 4 组的首动作是转移，在双方第二次动作前的 100 ms，WBC 力差范数为 0.0158 至 0.0669 N，实测接触力差 0.0169 至 0.0666 N。全部 350 ms 值已包含之后发布的动作。此次复用 2,185,500 个正式训练物理步，新增物理为零。",
+        "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/post-first-update-execution.json",
+        "sha256": "7e87528052e8d7e042d94e47fe5c572d6ac2b77b6a86e7a071411e078563aad5"
       },
       "联合": {
         "rank": 0,
-        "id": "F/w62-f16-world-response-v4/first-all-heads",
-        "text": "F 四法三种子的首轮各自完成，共 12 对、24 条真实 16 s 查询，查询物理 1920000 步。本轮使用训练材料 6272011，入射与间隔为 A/short，完整任务达成 24/24。A、C 实际非零块更新分别为 12/3 次，simultaneous 的三个头中 3 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。",
+        "id": "F/w62-f16-world-response-v4/completed-rounds-by-history",
+        "text": "F 已有 2 轮全部 12 个头完成同一训练条件的正负查询。A/short 达成 24/24 个任务，实有异足对 24 个，符合间隔 24 个，0 条查询未执行成熟 C 决策。B/recovered 达成 0/24 个任务，实有异足对 24 个，符合间隔 0 个，24 条查询未执行成熟 C 决策。18 个非零外层更新中，有 6 个配对的物理成本相等，联合成本差仅来自校准项。每对内部复用同一真实支撑前序。",
         "path": "joint/f16-mixed-results.json",
-        "sha256": "45b5738db2c314383f62e5543b2dd7f2937ebacc7b99f13005e14aae1c9dc2af"
+        "sha256": "47a712751e3e753b0fa52e6d9b3e81be3088137d701c1421d64d230a7a87f70d"
       },
       "原资格与机制对照": {
         "rank": 0,
@@ -536,7 +536,7 @@
     }
   },
   "pool_day_accounting": {
-    "offset": 9463243,
+    "offset": 9471504,
     "days": {
       "2026-11-30": {
         "samples": 93,
@@ -548,8 +548,8 @@
         "max_gpu_util_pct": 57
       },
       "2026-12-01": {
-        "samples": 1034,
-        "sum_total_cores": 20182.43596342171,
+        "samples": 1035,
+        "sum_total_cores": 20200.522699605324,
         "peak_slots": 16,
         "min_available_ram_GiB": 4.456768035888672,
         "min_free_gpu_MiB": 35932,
@@ -3954,8 +3954,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T07:27:37+08:00",
-        "observation_end": "2026-12-01T07:27:37+08:00",
+        "observation_start": "2026-12-01T07:27:44+08:00",
+        "observation_end": "2026-12-01T07:27:44+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -3963,9 +3963,9 @@
           }
         ],
         "formal": {
-          "requested": 16474,
-          "closed": 16470,
-          "physical_steps_lower_bound": 23171980,
+          "requested": 16479,
+          "closed": 16475,
+          "physical_steps_lower_bound": 23174480,
           "updates": 63,
           "actor_accepted": 363,
           "critic_updates": 1008,
@@ -3979,8 +3979,8 @@
         },
         "heads": {
           "ppo-s6201": {
-            "requested": 1226,
-            "closed": 1224,
+            "requested": 1228,
+            "closed": 1226,
             "physical_steps_lower_bound": 1717920,
             "updates": 4,
             "actor_accepted": 53,
@@ -4129,9 +4129,9 @@
             "released_batches": 3
           },
           "ppo-s6203": {
-            "requested": 1168,
-            "closed": 1166,
-            "physical_steps_lower_bound": 1648190,
+            "requested": 1171,
+            "closed": 1169,
+            "physical_steps_lower_bound": 1650690,
             "updates": 4,
             "actor_accepted": 57,
             "critic_updates": 64,
@@ -4619,6 +4619,10 @@
     "93c793039076/first-matrix": {
       "sha256": "67d04ca805dadb2ca973455c6713033fb3ca83a39c878f3cd5a9dd5a954e214f",
       "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-real-update-matrix.json"
+    },
+    "93c793039076/post-update-execution": {
+      "sha256": "7e87528052e8d7e042d94e47fe5c572d6ac2b77b6a86e7a071411e078563aad5",
+      "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/post-first-update-execution.json"
     },
     "93c793039076/original-staged-correction": {
       "sha256": "cd0a355a5d1843032965951a1339cb14448f3bac39782989417819d2296b6f15",
@@ -8032,8 +8036,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T07:27:23+08:00",
-    "wall": 1796081243.0056345,
+    "at": "2026-12-01T07:27:41+08:00",
+    "wall": 1796081261.8148153,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-A_then_C-6282-02",
@@ -8260,66 +8264,66 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 18.637878785431823,
+      "total_cpu_cores": 18.08673618361308,
       "quota_cores": 25.0,
-      "available_ram_gib": 17.875709533691406,
+      "available_ram_gib": 18.010913848876953,
       "free_gpu_mib": 52570,
       "gpu_util_percent": 0,
-      "io_pressure_pct": 1.92,
-      "scratch_free_gib": 205.78203201293945,
-      "scratch_free_inodes": 1472309210
+      "io_pressure_pct": 1.75,
+      "scratch_free_gib": 205.62376022338867,
+      "scratch_free_inodes": 1472309141
     },
     "clocks": {
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 61.00199999988451,
-        "updated": 1796081241.4944143,
+        "sim_s": 61.501999999883346,
+        "updated": 1796081257.8945308,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 50.50199999990898,
-        "updated": 1796081240.0624042,
+        "sim_s": 51.50199999990665,
+        "updated": 1796081258.5745356,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 59.50199999988801,
-        "updated": 1796081231.6343431,
+        "sim_s": 60.00199999988684,
+        "updated": 1796081256.3825202,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e600": {
-        "sim_s": 75.50200000025934,
-        "updated": 1796081242.6384227,
+        "sim_s": 76.00200000027594,
+        "updated": 1796081253.786502,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e600": {
-        "sim_s": 92.00200000080709,
-        "updated": 1796081242.3544207,
+        "sim_s": 92.50200000082368,
+        "updated": 1796081252.830495,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e600": {
-        "sim_s": 63.501999999878684,
-        "updated": 1796081238.0223894,
+        "sim_s": 64.00199999987758,
+        "updated": 1796081251.0864828,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e600": {
-        "sim_s": 91.50200000079049,
-        "updated": 1796081242.0944188,
+        "sim_s": 92.00200000080709,
+        "updated": 1796081254.534507,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 77.50200000032574,
-        "updated": 1796081237.6263866,
+        "sim_s": 78.00200000034233,
+        "updated": 1796081255.5505142,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.049348238668414,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.025998144831416697,
-      "w62-bd-library-base-67bc295f1b-b-e600": 0.038034103980371554,
-      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.04510974015122946,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.024654653255496962,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.033994856856438584,
-      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.042300876226665354,
-      "w62-bd-library-base-67bc295f1b-a-e600": 0.0593819901353083
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.05401863111010692,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.020203508280931613,
+      "w62-bd-library-base-67bc295f1b-b-e600": 0.03827284347648123,
+      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.047727801292444784,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.030487588409344353,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.027895360475440004,
+      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.040192640846302106,
+      "w62-bd-library-base-67bc295f1b-a-e600": 0.04485077590323906
     },
     "last_change_unix": 1796052843.2695196,
     "eligible_requests": 34,
@@ -10265,10 +10269,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "0f33b99c465be7"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "470fd431dd6583"
     },
     {
@@ -10382,6 +10382,10 @@
     {
       "date": "2026-12-01",
       "marker": "7805966d5a1d9f"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "46fe2d41d19e05"
     }
   ]
 }
