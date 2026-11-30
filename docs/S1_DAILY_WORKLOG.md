@@ -535,6 +535,17 @@ D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 00:44 上海 · w62/513e59b2823e08
+
+这一事件累计记录 12 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 365370, "E_batches_updated": 1, "E_critic_updates": 16}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 30, "github_bytes": 3471304568, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 2, "controller_substeps": 300000, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23121920}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 16.44/25 核，可回收后 RAM 余量 30.96 GiB，GPU 空余 54245 MiB、全机利用率 14%，IO pressure 2.07%，scratch 余 181.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
