@@ -27,14 +27,18 @@ def main(revision,previous):
         old=Path('/proc')/str(previous)
         # The transfer/retirement worker owns its existing immutable batch through both acknowledgements.
         while any(not (p/'H-client-final.json').is_file() for p in CTL.glob('batch-*')):time.sleep(1)
-        if old.exists():
+        def active():
+            try:state=(old/'stat').read_text().rsplit(')',1)[1].split()[0]
+            except FileNotFoundError:return False
+            return state not in ('Z','X')
+        if active():
             args=(old/'cmdline').read_bytes().split(b'\0')
             scripts=[Path(os.fsdecode(x)) for x in args if x.endswith(b'/closed.py')]
             if len(scripts)!=1 or (old/'cwd').resolve()!=CONTROL:raise ValueError('Archive selector identity changed')
             source=scripts[0] if scripts[0].is_absolute() else CONTROL/scripts[0]
             if source!=HERE.parent/'closed.py' and not source.is_relative_to(CTL/'runtimes'):raise ValueError('Different worker owns this PID')
             os.kill(previous,signal.SIGTERM)
-            while old.exists():time.sleep(.2)
+            while active():time.sleep(.2)
     os.chdir(CONTROL)
     os.execv(sys.executable,[sys.executable,'-u',str(snapshot/'closed.py')])
 
