@@ -1,5 +1,40 @@
 # S1 每日工作日志
 
+<!-- W62 Shanghai events begin -->
+## W62 实际执行
+
+### 2026-11-30 23:23 上海 · w62/c41b5ed5b8ff8d
+
+本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。
+
+这一事件累计记录 6 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 8, "controller_substeps": 1220520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 30, "github_bytes": 1483885684, "H_new_batch_retired_files": 18, "H_new_batch_freed_bytes": 47308800}。当天累计 {"controller_episodes": 8, "controller_substeps": 1220520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 30, "github_bytes": 1483885684, "H_new_batch_retired_files": 18, "H_new_batch_freed_bytes": 47308800}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-reduced-53a65aa07d-a-e30（passed，30.000s）、w62-reduced-53a65aa07d-a-e60（passed，60.000s）、w62-reduced-53a65aa07d-b-e30（passed，30.000s）、w62-reduced-53a65aa07d-b-e60（passed，60.000s）、w62-c0-b6f8988b22-a-e30（technical_interruption，2.052s）、w62-c0-b6f8988b22-b-e30（technical_interruption，2.052s）、w62-c0-d80f11c159-a-e30（passed，30.000s）、w62-c0-d80f11c159-b-e30（passed，30.000s）。
+
+w62-b0-dev-v1-A/query/result.json 完成 80000 个 query 子步，终止 task_complete，指定 source 6、释放后异足配对 1、达标 1。向外 1.1565 m，回家误差 0.0068 m。首个达标事件 {'source_id': 419, 'release_id': 429, 'target_id': 788, 'source_s': 7.424000000006818, 'release_s': 7.428200000006827, 'target_s': 8.69200000000642, 'gap_s': 1.263799999999593, 'overlap_m2': 0.00018145068871786444, 'matched': True}。
+
+w62-b0-dev-v1-B/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 5、释放后异足配对 1、达标 0。向外 1.1596 m，回家误差 0.0163 m。首个达标事件 None。
+
+复核 OSQP 1.0.5 原限 4000 次的八组真实矩阵。原求解八组到限，消元五组 solved、两组 solved inaccurate、一组仍到限。近零端点重放确认参考约 5.94e-30 N，重放端点同号；实测力保持独立反解。C0 首版在 2.052 s 有两次快照序列化中断，修复后换身份。
+
+A 采用世界格恢复状态和正的法向谱，仅从可测足底位移/载荷估计。三种机器人材料上，spectrum NNLS 的独立查询 RMSE 为 2.655、3.194、0.475 N，新方法为 20.427、5.019、9.997 N。冻结 PANN、KV、embedding、条件低秩均保存在同一比较中。训练端实测新短模型用 1,896 个时间点与时域组合做 600 个 GPU 更新，尚无长时域梯度资格。
+
+B0 完整六条开发合计 96,000 物理子步，E 的定向执行几何另做 70,680 步。开发视频以 25 fps 保存全窗；控制 E30 以 30 fps 保存 901 帧，首末 PTS 0 与 30 s，关键帧、测力、机身位置可按 control/attempts 回溯。上轮文献落实于本轮等式消元、可达力约束、拓扑内搜索与有限步适配。
+
+D57 原进程核查确认 W61 无在跑物理锁；PID 685397 为终评调度、466864 为媒体、695585 为整合，H 归档独立，另有 dog-and-arm 在用 GPU。W61 于23:15发布的7/8槽是共享池瞬时量，其中含 W62，不增加 W61 训练或证明 W61 复训。
+
+GitHub Release 已核累计 30 项、1483885684 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 3c7bafc2，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 18 项、47308800 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 H-transfer-or-readback。
+
+D57 当前实际 6/8 槽，启动以来观测峰值 8。整机配额占用 18.69/25 核，可回收后 RAM 余量 38.74 GiB，GPU 空余 54892 MiB、全机利用率 38%，IO pressure 0.84%，scratch 余 205.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+<!-- W62 Shanghai events end -->
+
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
 
 > 历史回填与后续追加。回填依据：仓库提交 `3590646bc15a59903c9561381368d985963dfe9e` 及其 Git 历史、W53–W56 的原结果、阶段台账与交付回执。本次审查日期按用户本轮会话为 2026-11-21；所有日历日期与时刻均换算为 **Asia/Shanghai（UTC+08:00）**。这不是对过去工作时长的人工回忆，也没有把计划中的动作补记成已执行。
