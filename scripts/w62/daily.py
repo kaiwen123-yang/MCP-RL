@@ -123,6 +123,21 @@ def video_examples(compact):
             pts=video.get("pts_event_samples",[])
             byday[day]=dict(report=str(p.relative_to(compact)),url=a["url"],frames=video["frames"],fps=30,
                 end_s=video["last_pts_s"],clock="presentation",event=pts[:1])
+    for p in sorted((compact/"learning").glob("*/runs/*/legacy-video-events/*.json")):
+        v=read_json(p);proof=p.parents[1]/"delivery"/("w62-E-"+p.parents[1].name+"-"+v["attempt"]+".json")
+        if not proof.is_file() or not v["first_achieved_triple_per_target"]:continue
+        asset=next((t for t in read_json(proof)["assets"] if t["name"].endswith(".mp4") and
+                    t.get("verified_unix_s") and t.get("digest")=="sha256:"+v["video_sha256"]),None)
+        if asset is None:continue
+        day=datetime.fromtimestamp(asset["verified_unix_s"],ZoneInfo("Asia/Shanghai")).date().isoformat()
+        first=v["first_achieved_triple_per_target"][0]
+        event=[dict(event="reload" if phase=="target" else phase,pts_s=d["presentation_s"],time_s=d["material_event_s"])
+               for phase,d in first["frames"].items()]
+        record=dict(report=str(p.relative_to(compact)),url=asset["url"],frames=v["frames"],fps=v["fps"].split("/")[0],
+            end_s=v["last_pts_s"],clock="presentation",event=event,case=v["case"],head=v["head"],interval=v["interval"],entry=v["entry"],
+            target=first["target"],world_key=first["world_key"],overlap_mm2=first["exact_overlap_m2"]*1e6,free_s=first["free_interval_s"])
+        if day not in byday:byday[day]=record
+        elif "legacy" not in byday[day]:byday[day]["legacy"]=record
     return byday
 
 
@@ -198,6 +213,14 @@ def section(daily,facts,pool,video,current,now,rel,control_stages):
             clock="最后 PTS" if v.get("clock")=="presentation" else "物理时间终点"
             end=f"，{clock} {v['end_s']:.3f} s" if v["end_s"] is not None else ""
             parts += [f"当日验收的视频样例为 {v['frames']} 帧，{v['fps']} fps{end}{extra}。[全程视频]({v['url']}) · [时程依据]({rel}/{v['report']})",""]
+            legacy=v.get("legacy")
+            if legacy is not None:
+                stamps="、".join(f"{e['pts_s']:.3f}" for e in legacy["event"])
+                physics="、".join(f"{e['time_s']:.4f}" for e in legacy["event"])
+                parts.extend([f"旧十二目标的 {legacy['head']} 在 {legacy['case']}/{legacy['interval']}/{legacy['entry']} 完成全程视频。"
+                    f"{legacy['target']} 的地块 {legacy['world_key']}，源足加载、释放与异足再加载的物理时刻依次为 {physics} s，"
+                    f"对应 MP4 的呈现时刻为 {stamps} s。离足间隔 {legacy['free_s']:.4f} s，足印重叠 {legacy['overlap_mm2']:.3f} mm²。"
+                    f"[全程视频]({legacy['url']}) · [足印、足力与机身姿态]({rel}/{legacy['report']})",""])
         parts += [f"当天纳入 GitHub 核验的资产 {d['github_assets']:,} 项、{d['github_bytes']:,} 字节，累计 {total['github_assets']:,} 项。"
                   f"H 补档当天按实际读回释放 D57 空间 {d['H_new_batch_freed_bytes']:,} 字节，原 W61 独立批次另有 {d['H_W61_prior_freed_bytes']:,} 字节。"
                   f"源码身份、逐项 URL 和摘要见[执行索引]({W62_INDEX})及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。",""]
