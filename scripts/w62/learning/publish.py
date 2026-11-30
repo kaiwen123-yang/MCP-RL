@@ -67,6 +67,12 @@ class Publisher:
         for p in self.ledger.glob("*/*.json"):
             if p.name=="initial.json" or p.name.startswith(("train-","freeze-","w62-e-curve")):
                 self.compact(p)
+        for p in self.ledger.glob("final-evaluation/*/*-physical.json"):
+            self.compact(p)
+            media=p.with_name(p.name.replace("-physical.json","-media.json"))
+            if media.is_file():self.compact(media)
+        from w62.learning.legacy_evidence import matched_windows
+        matched_windows(self)
         self.commit("closed physics and training receipts")
         dev=self.ledger/"b0-e-development.json"
         if dev.exists():
