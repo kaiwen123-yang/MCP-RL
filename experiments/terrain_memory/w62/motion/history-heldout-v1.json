@@ -1,0 +1,13 @@
+{
+  "id":"W62-B0-history-shuttle-heldout-v1",
+  "inherits":"experiments/terrain_memory/w62/motion/history-dev-v1.json",
+  "world_key":[60,-7],
+  "material_instances":{"A":6272401,"B":6272402},
+  "entry_conditions":{"A":{"yaw_rad":0.026179938779914945,"vy":0.012,"first_diagonal":[1,2]},"B":{"yaw_rad":-0.03490658503988659,"vy":-0.014,"first_diagonal":[0,3]}},
+  "gap_modes":["short","recovered"],
+  "histories":["shared","private","reset"],
+  "holdout":"Instances, initial yaw/velocity and the first released diagonal were registered before any execution on this set. Development uses nominal material and distinct initial conditions; F8 materials use their own registered IDs. This is one world target with independent trajectories; it is not a generalization to unseen target positions.",
+  "exposure":"For every episode retain 1 registered world target even if the source or intended pair is absent. Report measured entry phase, task returns and finite-time contact score with the original event IDs.",
+  "fixed":"Selector interventions may alter the actor's prediction inputs only. Keep the common M1/X force-domain provider, sensor clocks, world target, authority and all hard bounds fixed. Record the intervention's exact consumers.",
+  "deadline":null,"wall_deadline_enabled":false,"kill_on_conversation_end":false
+}
