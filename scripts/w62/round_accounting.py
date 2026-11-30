@@ -146,13 +146,15 @@ def component_evidence(compact):
         if len(initial)==12 and all(len(r["queries"])==2 for r in initial):
             branches=[q for pair in initial for q in pair["queries"]]
             specimens=sorted({q["material"] for q in branches})
+            conditions="、".join(sorted({q["case"]+"/"+q["regime"] for q in branches}))
+            material_names="、".join(map(str,specimens))
             accepted_A=sum(r["A_updates"] for r in initial);accepted_C=sum(r["C_updates"] for r in initial)
             joint=sum(bool(r["A_updates"] and r["C_updates"]) for r in initial if r["arm"]=="simultaneous")
             success=sum(q["success"] for q in branches)
             keep("F/"+data["source_identity"]+"/first-all-heads",
                  dict(specimens=specimens,initial_heads=[(r["arm"],r["seed"],r["support_digest"]) for r in initial],accepted=[accepted_A,accepted_C],success=success),
                  f"F 四法三种子的首轮各自完成，共 {len(initial)} 对、{len(branches)} 条真实 16 s 查询，查询物理 {sum(q['n_steps'] for q in branches)} 步。"
-                 f"本轮的训练材料为 {specimens}，完整任务达成 {success}/{len(branches)}。A、C 实际非零块更新分别为 {accepted_A}/{accepted_C} 次，"
+                 f"本轮使用训练材料 {material_names}，入射与间隔为 {conditions}，完整任务达成 {success}/{len(branches)}。A、C 实际非零块更新分别为 {accepted_A}/{accepted_C} 次，"
                  f"simultaneous 的三个头中 {joint} 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。")
         for key,head_result in sorted(data.get("groups",{}).get("by_head",{}).items()):
             if not key.startswith("train/") or head_result.get("signed_pairs",0)!=12:continue

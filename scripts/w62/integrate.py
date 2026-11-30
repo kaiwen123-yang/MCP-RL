@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
 from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence
 from settlement import summarize as settlement_summary
-from daily import pool_days,incremental,selected_facts,video_examples,section as daily_section,install as install_summaries
+from daily import pool_days,incremental,selected_facts,video_examples,control_day_milestones,section as daily_section,install as install_summaries
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -87,7 +87,7 @@ def fields(previous):
         if p.name.endswith('-resolved.json') or p.name=='index.json':continue
         d=read(p)
         if not d.get('attempt') or 'simulation_s' not in d:continue
-        x[d['attempt']]=dict(stage=d.get('stage_status'),reason=d.get('reason'),s=d['simulation_s'],source=str(p))
+        x[d['attempt']]=dict(stage=d.get('stage_status'),reason=d.get('reason'),s=d['simulation_s'],ended_unix=d.get('physical_ended_unix_s'),source=str(p))
     c['controller_episodes']=len(x);c['controller_substeps']=sum(round(d['s']/.0002) for d in x.values())
     motion,motion_support=motion_epochs(compact,MOTION,previous)
     c['motion_closed']=len(motion);c['motion_query_substeps']=sum(d['steps'] for d in motion.values())
@@ -191,7 +191,8 @@ def step():
     known={**old.get('E_scientific_evidence',{}),**old.get('component_scientific_evidence',{})} if 'daily_curated_findings' in old else {}
     changed={key for key,r in allfacts.items() if known.get(key,{}).get('sha256')!=r['sha256']}
     curated=selected_facts(day,old.get('daily_curated_findings',{}),allfacts,changed)
-    videos=video_examples(ROOT/REL)
+    videos={**old.get('daily_video_examples',{}),**video_examples(ROOT/REL)}
+    control_marks=control_day_milestones(x)
     archived_state=arch.get('state')
     live_files=list(POOL.glob('jobs/w62*.json'));jobs=[read(p) for p in live_files]
     live=[{key:j.get(key) for key in ('job','state','owner_pid','pid','runtime','command','slots','registered','started')} for j in jobs if j['state'] in ('running','waiting')]
@@ -290,12 +291,18 @@ def step():
         if current.get('actual_counts_source')==str(IDX.relative_to(ROOT)):
             current.update(status='W62 '+settlement['science_status'],current_task='W62 released research outcomes',latest_execution_state=str(IDX.relative_to(ROOT)))
             atomic(cur,current)
+    if not any(t.strip() for t in lines[2:]):
+        changed_branches=[(b,sha) for b,sha in branches.items() if old.get("source_branches",{}).get(b)!=sha]
+        if changed_branches:
+            lines += ["本次整合的源码与运行回执为 "+"、".join(f"[{git('show','-s','--format=%h %s',sha)}](https://github.com/kaiwen123-yang/MCP-RL/commit/{sha})" for b,sha in changed_branches)+"。",""]
+        else:
+            lines += ["已按新的记录口径刷新实际科学分母与已验证回执。[时钟和来源](../"+REL.as_posix()+"/index.json)",""]
     snap['recent_events']=(old.get('recent_events',[])+[dict(date=day,marker=marker)])[-30:];atomic(IDX,snap)
     block='\n'.join(lines)
     if BEGIN not in t:
         title,sep,rest=t.partition('\n');t=title+sep+'\n'+BEGIN+'\n## W62 实际执行\n'+block+'\n'+END+'\n'+rest
     else:t=t.replace(END,block+'\n'+END,1)
-    t=install_summaries(t,daily_section(daily,curated,pool_day.get('days',{}),videos,day,now,"../"+REL.as_posix()))
+    t=install_summaries(t,daily_section(daily,curated,pool_day.get('days',{}),videos,day,now,"../"+REL.as_posix(),control_marks))
     LOG.write_text(t)
     git('add','--',str(REL),str(REL.parent/'current.json'),'docs/S1_DAILY_WORKLOG.md')
     git('commit','-qm','Record W62 measured work and Shanghai receipts '+marker)
