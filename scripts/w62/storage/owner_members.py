@@ -2,6 +2,7 @@
 from functools import lru_cache
 import hashlib
 import json
+import time
 from pathlib import Path
 import zipfile
 
@@ -21,6 +22,28 @@ def write(p,value):
     tmp=p.with_suffix('.pending')
     tmp.write_text(json.dumps(value,separators=(',',':'))+'\n')
     tmp.replace(p)
+
+
+@lru_cache(maxsize=2)
+def _github_inventory(window):
+    from w62 import release_volumes
+    try:return release_volumes.snapshot()
+    except release_volumes.TransportFailure:return None
+
+
+def verified_publication(delivered):
+    from w62 import release_volumes
+    inv=_github_inventory(int(time.monotonic()//20))
+    return inv is not None and release_volumes.verified_receipt(delivered,inv)
+
+
+def part_identity(delivered,part):
+    # Legacy receipts may identify a release solely by its verified per-asset URL.
+    row=next(a for a in delivered['assets'] if a['name']==part['asset'])
+    inv=_github_inventory(int(time.monotonic()//20))
+    actual=inv['assets'][row['name']]
+    return dict(part,asset_id=actual['id'],release_id=actual['release_id'],release_tag=actual['release_tag'],
+                release=actual['release'],asset_url=actual['browser_download_url'])
 
 
 def protected(notice):
@@ -125,7 +148,7 @@ def content_parts(receipt,manifest_sha,live_members_func):
 def resolve(c,live_members_func):
     root=Path(c['exact_source_directory']);receipt=c['release_receipt']
     delivered=read(receipt)
-    if delivered.get('status')!='verified' or not delivered['release'].endswith('/w62-research'):return {}
+    if not verified_publication(delivered):return {}
     if not successor_valid(c):return {}
     if 'archive_path_prefix' in c:
         d=read(c['local_evidence'])['first_physics_path_manifest']
@@ -134,7 +157,7 @@ def resolve(c,live_members_func):
         prefix=c['archive_path_prefix']
         if (manifest.parent.parent/prefix).resolve()!=root.resolve():raise ValueError('Original directory differs from prefix in content manifest')
         files,objects=content_parts(receipt,d['sha256'],live_members_func)
-        return {str(root/k[len(prefix):]):dict(**objects[v['sha256']],sha256=v['sha256'],size=v['size'])
+        return {str(root/k[len(prefix):]):dict(**part_identity(delivered,objects[v['sha256']]),sha256=v['sha256'],size=v['size'])
                 for k,v in files.items() if k.startswith(prefix) and len(k)>len(prefix)}
     declared=c['archive_member_prefix']
     prefix,qualifier,description=declared.partition(' plus ')
@@ -154,4 +177,4 @@ def resolve(c,live_members_func):
     selected={f:a for f,a in members.items() if a['member'].startswith(prefix) and Path(f).is_relative_to(root)}
     if qualifier:
         selected.update({p:m for p,m in direct_videos(delivered).items() if Path(p).is_relative_to(root)})
-    return selected
+    return {f:part_identity(delivered,a) for f,a in selected.items()}

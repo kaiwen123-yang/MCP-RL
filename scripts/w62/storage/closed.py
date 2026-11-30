@@ -51,6 +51,7 @@ def links_open():
     return found
 
 from raw_policy import list_candidates, valid_row
+from owner_members import verified_publication, part_identity
 from disturbance_closure import nominal_pin
 
 def old_candidates():
@@ -82,7 +83,7 @@ def closed_videos():
     rows=[]
     for rec in (DATA/'delivery').glob('*.json'):
         d=read(rec)
-        if d.get('status')!='verified':continue
+        if not verified_publication(d):continue
         lease=POOL/(d['label']+'.json')
         if not lease.is_file() or read(lease)['state']!='ended':continue
         raw=Path(d['roots']['episode'])
@@ -92,7 +93,7 @@ def closed_videos():
             if asset['name']==d['label']+'-full.mp4':
                 rows.append(dict(path=str(f),kind='verified_closed_W62_render',source=str(rec),lease=str(lease),
                         sha256=asset['digest'].removeprefix('sha256:'),size=asset['size'],
-                        asset_id=asset['asset_id'],release=d['release'],video_name=asset['name']))
+                        asset_id=asset['asset_id'],release=part_identity(d,dict(asset=asset['name']))['release'],video_name=asset['name']))
     return rows
 
 def replica_ok(row):
@@ -117,7 +118,7 @@ def valid(row):
     if kind=='H_verified_prior_consumer_released':
         data=read(Path(row['prior_receipt']))
         return (data.get('phase')=='H_verified_D57_retired' and not nominal_pin(p,DATA/'comparisons') and
-                sha(p)==row['sha256'] and read(Path(row['release_receipt'])).get('status')=='verified')
+                sha(p)==row['sha256'] and verified_publication(read(Path(row['release_receipt']))))
     if kind=='verified_closed_W62_native_source':return valid_row(row)
     if kind=='expanded_W43_release_package':
         d=read(Path(row['source']))
@@ -130,7 +131,7 @@ def valid(row):
                 and result['reason'] in ('batch_cut','horizon','success') and result.get('error') is None)
     if kind=='verified_closed_W62_render':
         d=read(Path(row['source']))
-        return (d['status']=='verified' and read(Path(row['lease']))['state']=='ended' and
+        return (verified_publication(d) and read(Path(row['lease']))['state']=='ended' and
                 any(a['name']==row['video_name'] and a['size']==p.stat().st_size and a['digest']=='sha256:'+row['sha256'] for a in d['assets'])
                 and (DATA/'attempts'/(d['label']+'.json')).is_file())
     return False
