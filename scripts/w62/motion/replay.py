@@ -63,7 +63,7 @@ def replay(source,dest):
                     ctl.current_material_info={'material_observer':observer,'force_boundary_bottom':pos.copy()}
                     ctl.w62_boundary=pos.copy();ctl.w62_upper=force_interval(published_feet(observer,pos,.002))
                     mq=ctl.model_quantities(world.data);ctl.model_data_root=world.data.xpos[world.base].copy()
-                    ctl.last_force=c[86:98].reshape(4,3).copy();ctl.next_pair=np.asarray(event['pair'])
+                    ctl.last_force=c[86:98].reshape(4,3).astype(np.float64);ctl.next_pair=np.asarray(event['pair'])
                     ctl.c_bank=bank
                     world.mission.v[:]=[.215 if event['phase']=='outbound' else -.215,0.,0.]
                     world.mission.phase=event['phase']
