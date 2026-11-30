@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
 from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence
 from settlement import summarize as settlement_summary
+from daily import pool_days,incremental,selected_facts,video_examples,section as daily_section,install as install_summaries
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -155,7 +156,7 @@ def step():
         'E_legacy_windows_closed','E_reachable_queries_closed')}
     marker_day="after_science_settlement" if settlement["science_status"].startswith("settled") else day
     stable_c={k:v for k,v in c.items() if not k.startswith("F_") or not k.endswith("observed_lower_bound")}
-    marker=mark([marker_day,branches,stable_c,motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
+    marker=mark(["W62-day-first-v1",marker_day,branches,stable_c,motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
                  E_ACCOUNTING,e_events,eligibility,settlement['science_status'],settlement['can_finish_project_publisher'],transport.get('verified_GitHub_main'),{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
@@ -184,13 +185,19 @@ def step():
     release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research'
     failed=[k for k,d in x.items() if d['stage']!='passed'];passed=[k for k,d in x.items() if d['stage']=='passed']
     pool_path=WORK/'pool/samples.jsonl'
-    peak=max((len(r['slots']) for r in (json.loads(line) for line in pool_path.read_text().splitlines() if line)),default=0)
+    pool_day=pool_days(pool_path,old.get('pool_day_accounting',{}))
+    peak=max((item['peak_slots'] for item in pool_day.get('days',{}).values()),default=0)
+    allfacts={**e_findings,**joint_evidence}
+    known={**old.get('E_scientific_evidence',{}),**old.get('component_scientific_evidence',{})} if 'daily_curated_findings' in old else {}
+    changed={key for key,r in allfacts.items() if known.get(key,{}).get('sha256')!=r['sha256']}
+    curated=selected_facts(day,old.get('daily_curated_findings',{}),allfacts,changed)
+    videos=video_examples(ROOT/REL)
     archived_state=arch.get('state')
     live_files=list(POOL.glob('jobs/w62*.json'));jobs=[read(p) for p in live_files]
     live=[{key:j.get(key) for key in ('job','state','owner_pid','pid','runtime','command','slots','registered','started')} for j in jobs if j['state'] in ('running','waiting')]
     cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
     snap=dict(status=settlement['science_status'],settlement=settlement,execution_domain=dict(platform='D57 Go2/MuJoCo simulation',hardware_episodes=0,NX_timing_measured=False),shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
-        daily_entered=daily,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
+        daily_entered=daily,daily_curated_findings=curated,pool_day_accounting=pool_day,daily_video_examples=videos,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
         E_accounting_revision=E_ACCOUNTING,GitHub_transport_recovery=transport,
         E_acquisition=dict(runtimes=e_clocks,settled_update_receipt_totals=recorded_updates,
             definition="Requested and closed use the actual request and event ledgers. Used requires a sealed optimizer update. Active physics uses the most recent flushed substep clock. Native qualification, curve, reachable protocol and additional secant steps are separate."),
@@ -218,8 +225,7 @@ def step():
     lines=['',f'### {day} {now:%H:%M} 上海 · w62/{marker}','']
     if first_day:
         lines+=['本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。','']
-    lines += [f"这一事件累计记录 {len(passed)} 个通过的控制任务、{len(failed)} 个未通过的控制任务。E 正式入训 {c['E_real_used']}/122880，F 正式闭合 {c['F_train_pairs']}/144 对、实际正式 query {c['F_train_queries']}/288。开发、短模型和响应估计另计。",
-              '',f"本次新增入账 {json.dumps(delta,ensure_ascii=False)}。当天累计 {json.dumps(daily[day],ensure_ascii=False)}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。",'']
+    lines += [text for sentence in incremental(delta,c) for text in (sentence,"")]
     if e_reconciled:
         lines+=['E 的旧累计从已结算优化批次读取。现已将实际采集请求、闭合事件、物理步数与优化器真正使用的样本分别归账。各历史日的修订采用上海日界实测快照，本次新增字段保留实际新工作的口径。','']
         for closed_day,v in sorted(days_e.items()):
@@ -271,8 +277,10 @@ def step():
     if delta.get('H_new_batch_freed_bytes') or delta.get('H_W61_prior_freed_bytes') or not old:
         lines += [f"H 盘补档已回读并实际释放 {c['H_new_batch_retired_files']} 项、{c['H_new_batch_freed_bytes']} 字节；原 W61 批次单列，D57 已确认释放 {c['H_W61_prior_freed_bytes']} 字节。当前补档阶段 {archived_state}。",'']
     r=pool['resources']
-    lines += [f"D57 当前实际 {len(pool['slots'])}/{pool['width']} 槽，启动以来观测峰值 {peak}。整机配额占用 {r['total_cpu_cores']:.2f}/{r['quota_cores']:.0f} 核，可回收后 RAM 余量 {r['available_ram_gib']:.2f} GiB，GPU 空余 {r['free_gpu_mib']} MiB、全机利用率 {r['gpu_util_percent']}%，IO pressure {r['io_pressure_pct']}%，scratch 余 {r['scratch_free_gib']:.1f} GiB。各 PID/命令/实时时钟见索引。",'',
-              '按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。','']
+    oldpool=old.get('pool',{})
+    if not old or first_day or oldpool.get('width')!=pool['width']:
+        lines += [f"D57 此刻占用 {len(pool['slots'])}/{pool['width']} 个物理槽，cgroup 实测 {r['total_cpu_cores']:.2f}/{r['quota_cores']:.0f} 核，"
+                  f"可回收后 RAM 余 {r['available_ram_gib']:.2f} GiB，GPU 空余 {r['free_gpu_mib']} MiB，IO pressure {r['io_pressure_pct']}%，scratch 余 {r['scratch_free_gib']:.1f} GiB。",'']
     if settlement["science_status"].startswith("settled") and old.get("status")!=settlement["science_status"]:
         lines += [f"W62 的已登记科学队列按自然状态收尾。E 实际入训 {c['E_real_used']}/122880，真正训练到 8192 的头有 {c['E_8192']} 个，旧十二目标学习头长窗实际结束 {c['E_legacy_windows_closed']}/120。"
                   f"F 实际训练 {c['F_train_pairs']}/144 对、{c['F_train_queries']}/288 个真实查询，未见评价 {c['F_final_queries']}/96、另行四格 {c['F_factorial_queries']}/96。"
@@ -287,6 +295,7 @@ def step():
     if BEGIN not in t:
         title,sep,rest=t.partition('\n');t=title+sep+'\n'+BEGIN+'\n## W62 实际执行\n'+block+'\n'+END+'\n'+rest
     else:t=t.replace(END,block+'\n'+END,1)
+    t=install_summaries(t,daily_section(daily,curated,pool_day.get('days',{}),videos,day,now,"../"+REL.as_posix()))
     LOG.write_text(t)
     git('add','--',str(REL),str(REL.parent/'current.json'),'docs/S1_DAILY_WORKLOG.md')
     git('commit','-qm','Record W62 measured work and Shanghai receipts '+marker)
@@ -325,7 +334,7 @@ def push():
 
 
 if __name__=='__main__':
-    sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),Path(__file__).with_name('settlement.py'),
+    sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),Path(__file__).with_name('settlement.py'),Path(__file__).with_name('daily.py'),
              Path(__file__).parent/'learning/live_accounting.py',Path(__file__).parent/'learning/counts.py']
     def implementation():
         return [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
