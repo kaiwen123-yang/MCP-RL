@@ -1,0 +1,20 @@
+{
+  "id": "W62-B0-world-footprint-v1",
+  "modes": ["nominal_transfer","bounded_support_hold","targeted_footprint_transfer"],
+  "fields": ["fore_aft_m","side_signed_lateral_m","apex_offset_m","release_delay_s"],
+  "transfer_center": [0.0,0.0,0.0,0.07],
+  "transfer_radius": [0.022,0.015,0.004,0.02],
+  "hold_center": [0.0,0.0,0.0,0.075],
+  "hold_radius": [0.0,0.0,0.0,0.025],
+  "active": [[true,true,true,true],[false,false,false,true],[true,true,true,true]],
+  "timing": "Request after observed confirmed four-foot stance at the next diagonal; support/load gates, 0.2s committed swing and 0.05s transfer ramp come from the common backend. A bounded hold cannot immediately follow a hold.",
+  "guidance": "On mode 2 and FR/RR only, add world target displacement in the current yaw frame if the existing nominal square sole plus action envelope reaches its cell. Project the combined learned and deterministic shift into the same continuous bounds shared by modes 0 and 2. The nominal transfer excludes the deterministic guidance.",
+  "sole_area_m2": 0.001,
+  "cell_width_m": 0.02,
+  "target_default_world_key": [60,-7],
+  "initial_branch_source": "W61 development B decoded orbit 6112, not W62 evidence. Two FR->RR positive footprint intersections at 7.663/8.887s include key [60,-7].",
+  "long_external_audit": "original W59 legacy twelve targets, unmodified",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
