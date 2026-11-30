@@ -76,6 +76,8 @@ class Publisher:
         from w62.learning.legacy_video import local as locate_legacy_video
         locate_legacy_video(self)
         self.commit("closed physics and training receipts")
+        from w62.learning.postupdate_execution import publish_prefixes
+        publish_prefixes(self)
         dev=self.ledger/"b0-e-development.json"
         if dev.exists():
             for rec in read(dev)["episodes"]:

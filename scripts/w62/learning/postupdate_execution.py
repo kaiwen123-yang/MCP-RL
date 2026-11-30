@@ -103,3 +103,51 @@ if __name__=="__main__":
     for key,r in out["pairs"].items():
         print(key,r["comparable_first_policy_issue"],r["first_modes"],r["issued_action_difference_exec_minus_nominal"],r["response_at_s"][-1] if r["response_at_s"] else None)
 
+
+
+def publish_prefixes(worker):
+    """Freeze and publish the exact common prefixes, observed actions and 5 kHz responses used in the six comparisons."""
+    analysis=worker.dest/"post-first-update-execution.json"
+    evidence=worker.dest/"delivery"/f"w62-E-{worker.revision}-post-first-update-execution.json"
+    if not analysis.is_file() or (evidence.is_file() and json.loads(evidence.read_bytes())["status"]=="verified"):return
+    table=json.loads(analysis.read_bytes());bundle=worker.raw/"post-first-update-native-clips"
+    for key,row in table["pairs"].items():
+        if not row["comparable_first_policy_issue"]:continue
+        target=bundle/key;target.mkdir(parents=True,exist_ok=True)
+        t0=row["first_issue_s"];stop=t0+max(SPEC["geometry"]["sample_offsets_s"])
+        for method,origin in (("nominal",row["reference"]),("execution",row["comparison"])):
+            metadata=target/(method+"-source.json")
+            if metadata.is_file():continue
+            clean={}
+            for label,name,member in (("exchange","exchange.npz","data"),("control","trajectory.npz","control")):
+                source=origin["paths"][name];p=Path(source["path"])
+                if file_digest(p)!=source["sha256"]:raise ValueError("The matched source trajectory changed")
+                with np.load(p) as f:
+                    a=f[member];fields=f["fields"]
+                    start=int(np.argmin(abs(a[:,0].astype(float)-t0)))
+                    end=int(np.argmin(abs(a[:,0].astype(float)-stop)))+1
+                    clean[label]=a[start:end].copy()
+                    clean[label+"_fields"]=fields
+                    if method=="nominal":
+                        np.savez_compressed(target/("both-before-first-issue-"+label+".npz"),data=a[:start],fields=fields)
+            ep=Path(origin["paths"]["events.jsonl"]["path"])
+            first=ep.open("rb").readline()
+            (target/(method+"-first-event.json")).write_bytes(first)
+            physics=[];chunks=[]
+            for path in sorted((ep.parent/"substeps").glob("*.npz")):
+                with np.load(path) as f:
+                    a=f["data"];begin=float(a[0,0]);end=float(a[-1,1])
+                    if end<t0:continue
+                    if begin>stop:break
+                    selection=(a[:,0].astype(float)>=t0-.00005)&(a[:,1].astype(float)<=stop+.00005)
+                    if not np.any(selection):continue
+                    physics.append(a[selection]);chunks.append(dict(path=str(path),sha256=file_digest(path),kept_steps=int(selection.sum())))
+                    clean["physics_fields"]=f["fields"]
+            clean["physics_5kHz"]=np.concatenate(physics)
+            clip=target/(method+"-after-first-issue.npz")
+            np.savez_compressed(clip,**clean)
+            atomic_json(metadata,dict(source=origin,parent_5kHz_chunks=chunks,first_event_sha256=hashlib.sha256(first).hexdigest(),
+                clip=str(clip.name),clip_sha256=file_digest(clip),observed_native_5kHz_steps=len(clean["physics_5kHz"]),
+                first_requested_s=t0,last_requested_s=stop))
+    worker.publish("post-first-update-execution",[("analysis.json",analysis),("native_clips",bundle),
+        ("frozen_initial_updates.json",worker.dest/"first-real-update-matrix.json")])
