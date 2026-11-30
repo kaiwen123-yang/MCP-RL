@@ -110,7 +110,7 @@ def fields(previous):
             if isinstance(a.get(k0),(int,float)):c['E_actor_steps']+=int(a[k0]);break
         if isinstance(a.get('critic_updates'),(int,float)):c['E_critic_updates']+=a['critic_updates']
     c['E_8192']=sum(v==8192 for v in E.values())
-    F,F_clocks,F_versions,F_counts=joint_rounds(WORK,previous)
+    F,F_clocks,F_versions,F_counts=joint_rounds(WORK,previous,compact)
     c.update(F_counts)
     af=compact/'material/short-response.json'
     a=read(af) if af.is_file() else {}
@@ -273,6 +273,16 @@ def step():
     for path,round_result in sorted(f.items()):
         if path in old.get('F_closed_rounds',{}):continue
         lines += [f"F 的 {path.split('/')[0]}、{round_result['phase']}、{round_result['arm']} 种子 {round_result['seed']} 第 {round_result['idx']} 项闭合。真实 query {round_result['queries']} 个、{round_result.get('real_query_substeps',0)} 个子步，完成整窗 {round_result.get('completed_windows',0)} 个，机制命中 {round_result.get('query_matches',0)} 个，A/C 块更新分别 {round_result['updates_A']}/{round_result['updates_C']} 次。",'']
+        if round_result["phase"]=="train" and round_result["queries"]==2:
+            b=round_result.get("measured_branches",{});plus=b.get("plus",{});minus=b.get("minus",{})
+            if all(q.get("physical_cost") is not None and q.get("joint_cost") is not None for q in (plus,minus)):
+                text=(f"训练材料 {round_result.get('specimen')}、{plus.get('case')} 案 {plus.get('gap_regime')}。正/负候选物理成本 {plus['physical_cost']:.5f}/{minus['physical_cost']:.5f}，"
+                     f"含校准项的目标 {plus['joint_cost']:.6f}/{minus['joint_cost']:.6f}。")
+                if plus.get("active_C_decisions") is not None and minus.get("active_C_decisions") is not None:
+                    text+=f"已激活 C 决策 {plus['active_C_decisions']}/{minus['active_C_decisions']} 次。"
+                if plus['physical_cost']==minus['physical_cost'] and plus['joint_cost']!=minus['joint_cost']:
+                    text+="本对的物理成本完全相同，目标之差来自材料校准项。"
+                lines+=[text,""]
     if delta.get('github_assets') or not old:
         lines += [f"GitHub Release 已核累计 {len(proof)} 项、{c['github_bytes']} 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 {git('rev-parse','--short','HEAD')}，发布进程会核对远端 main。",'']
     if delta.get('H_new_batch_freed_bytes') or delta.get('H_W61_prior_freed_bytes') or not old:
