@@ -131,11 +131,19 @@ def counts(snapshot,workspace=ROOT):
     for p in small.glob("final-evaluation/*/*-physical.json"):
         rec=read(p); ident=p.name.removesuffix("-physical.json")
         closed_native.add(ident)
-        native.append(dict(id=ident,steps=rec.get("physical_samples"),status=rec["stage_status"]))
+        native.append(dict(id=ident,steps=rec.get("physical_samples"),status=rec["stage_status"],
+            evaluator=rec.get("evaluator_identity"),public_world_key=rec.get("public_target_world_key"),
+            observed_actor_target=rec.get("actual_public_goal_observed")))
     for d in (raw/"final-originals").glob("*"):
         if d.name not in closed_native and (d/"live.json").exists():
             t=read(d/"live.json")["physical_time_s"]
             native.append(dict(id=d.name,steps=round(t/spec["physics_s"]),status="running_lower_bound"))
+    control_legacy={}
+    for method in ("zero-actor","fixed-b0"):
+        head=method+"-s6201"
+        seen={r["id"]:r["status"] for r in native if r["id"].startswith("w62-e-final-"+head+"-") and
+              r["id"].rsplit("-",2)[-2] in ("short","recovered")}
+        control_legacy[head]=dict(registered=8,recorded=seen,unstarted=8-len(seen))
     curves=[]
     closed_curves=set()
     for p in small.glob("*/*-curve-*.json"):
@@ -185,7 +193,7 @@ def counts(snapshot,workspace=ROOT):
     if (small/"release-margin-development.json").exists():
         margin_steps=read(small/"release-margin-development.json")["new_physical_steps"]
     return dict(observation_start_shanghai=start,observation_end_shanghai=datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
-        runtime=snapshot,formal=totals,heads=heads,native=native,reachable=reachable,curves=curves,legacy_mechanism=denominators,
+        runtime=snapshot,formal=totals,heads=heads,native=native,reachable=reachable,curves=curves,legacy_mechanism=denominators,additional_legacy_controls=control_legacy,
         six_mode_development_steps=early["physical_steps"],additional_development_response_steps=extra,additional_release_margin_steps=margin_steps,
         note="Distinct used is counted only from completed update receipts. Live clocks are the latest flushed lower bounds, closed trajectories use native substep counters. Additional geometry, native and reachable physics are separate from training.")
 

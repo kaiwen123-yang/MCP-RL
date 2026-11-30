@@ -83,6 +83,17 @@ def study_outcome(worker):
     states={r["head"]:r for r in read(lifecycle)["heads"]}
     refs=[(m+"-s6201",0) for m in ("zero-actor","fixed-b0")]
     controls={name:dict(original=original(name,v),reachable=new_protocol(name)) for name,v in refs}
+    for name,v in refs:
+        extra={}
+        for case in ("A","B"):
+            for gap in ("short","recovered"):
+                for phase in ("U1","U2"):
+                    r=native(name,v,case,gap,phase)
+                    if r is not None:
+                        extra[f"{case}/{gap}/{phase}"]=dict(stage_status=r["stage_status"],physical_s=r.get("physical_s"),
+                            public_world_key=r.get("public_target_world_key"),observed_actor_target=r.get("actual_public_goal_observed"),
+                            targets_achieved=(r.get("mechanism") or {}).get("achieved"),funnel=target_funnel(r))
+        controls[name]["additional_legacy"]=extra
     heads={};legacy_totals=Counter(registered=120);totals=Counter()
     for method in SPEC["training_methods"]:
         for seed in SPEC["learning_seeds"]:
@@ -145,7 +156,8 @@ def study_outcome(worker):
                             full=r.get("physical_s") is not None and r["physical_s"]>=seconds-.00021 and r["stage_status"]!="technical_interruption"
                             row=dict(stage_status=r["stage_status"],complete_window=full,physical_s=r.get("physical_s"),reason=r.get("reason"),
                                 route_traversals=m.get("body_traversals"),home_stable=m.get("home_stable"),targets=m.get("requested"),
-                                targets_achieved=m.get("achieved"),funnel=target_funnel(r))
+                                targets_achieved=m.get("achieved"),funnel=target_funnel(r),
+                                public_world_key=r.get("public_target_world_key"),observed_actor_target=r.get("actual_public_goal_observed"))
                             out["legacy"][key]=row
                             if full:
                                 legacy_totals["complete_windows"]+=1
