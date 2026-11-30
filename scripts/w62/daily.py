@@ -57,6 +57,11 @@ def selected_facts(day,old,allfacts,changed):
         "联合":("/first-all-heads","F/w62-f16-world-response-v4/"),
     }
     inventory={k:v.copy() for k,v in old.items()}
+    for saved in inventory.values():
+        for item in saved.values():
+            current=allfacts.get(item["id"])
+            if current is not None and item["sha256"]==current["sha256"]:
+                item["text"]=current["text"];item["path"]=current["path"]
     today=inventory.setdefault(day,{})
     for lane,priority in prefs.items():
         choices=[]
@@ -130,8 +135,9 @@ def control_day_milestones(episodes):
         if not ident.startswith(("w62-c0-d80f11c159-","w62-reduced-53a65aa07d-")) or r["stage"]!="passed":continue
         p=Path(r["source"])
         if not p.is_file():continue
-        original=read_json(p)
-        ended=original.get("physical_ended_unix_s")
+        ended=r.get("ended_unix")
+        if ended is None:
+            ended=read_json(p).get("physical_ended_unix_s")
         if ended is None:continue
         day=datetime.fromtimestamp(ended,ZoneInfo("Asia/Shanghai")).date().isoformat()
         role,case,level=ident.split("-")[1],ident.split("-")[-2],ident.split("-")[-1]
@@ -154,9 +160,13 @@ def section(daily,facts,pool,video,current,now,rel,control_stages):
                 reached=", ".join(level.upper()+"（"+"/".join(sorted(cases))+"）" for level,cases in sorted(levels.items(),key=lambda z:int(z[0][1:])))
                 labels.append(("完整 C0" if role=="c0" else "消元对照")+"取得 "+reached)
             parts += ["当天按各自冻结身份通过原任务。"+"。".join(labels)+"。",""]
-        if d["A_GPU_updates"] or d["A_paired_validation_substeps"] or d["E_development_substeps"]:
-            parts += [f"当天 A2 完成 {d['A_GPU_updates']} 个 GPU 更新，独立机器人验证增量为 {d['A_paired_validation_substeps']:,} 个物理步。"
-                      f"E 的模式开发和早期方向响应新增 {d['E_development_substeps']:,} 和 {d['E_development_secant_substeps']:,} 步。",""]
+        extra=[]
+        if d["A_GPU_updates"]:extra.append(f"A2 完成 {d['A_GPU_updates']} 个 GPU 更新")
+        if d["A_paired_validation_substeps"]:extra.append(f"A2 独立机器人验证新增 {d['A_paired_validation_substeps']:,} 个物理步")
+        if d["E_development_substeps"]:extra.append(f"E 的三模式开发新增 {d['E_development_substeps']:,} 个物理步")
+        if d["E_development_secant_substeps"]:extra.append(f"E 早期方向响应新增 {d['E_development_secant_substeps']:,} 个物理步")
+        if d["E_release_margin_development_substeps"]:extra.append(f"E 释放边界复放新增 {d['E_release_margin_development_substeps']:,} 个物理步")
+        if extra:parts+=["当天"+"，".join(extra)+"。",""]
         parts += [f"当天 F 开发查询结束 {d['F_development_queries']} 条，正式训练闭合 {d['F_train_pairs']} 对、结束 {d['F_train_queries']} 条真实查询，A/C 非零块更新 {d['F_A_updates']}/{d['F_C_updates']} 次。"
                   f"截至当日，E 累计实际入训 {total['E_real_used']:,}/122,880，达到 8,192 的头为 {total['E_8192']}/15；"
                   f"F 累计训练 {total['F_train_pairs']}/144 对、{total['F_train_queries']}/288 条，未见和单独四格分别 {total['F_final_queries']}/96、{total['F_factorial_queries']}/96。",""]

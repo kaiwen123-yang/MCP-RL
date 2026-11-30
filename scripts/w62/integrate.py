@@ -87,7 +87,7 @@ def fields(previous):
         if p.name.endswith('-resolved.json') or p.name=='index.json':continue
         d=read(p)
         if not d.get('attempt') or 'simulation_s' not in d:continue
-        x[d['attempt']]=dict(stage=d.get('stage_status'),reason=d.get('reason'),s=d['simulation_s'],source=str(p))
+        x[d['attempt']]=dict(stage=d.get('stage_status'),reason=d.get('reason'),s=d['simulation_s'],ended_unix=d.get('physical_ended_unix_s'),source=str(p))
     c['controller_episodes']=len(x);c['controller_substeps']=sum(round(d['s']/.0002) for d in x.values())
     motion,motion_support=motion_epochs(compact,MOTION,previous)
     c['motion_closed']=len(motion);c['motion_query_substeps']=sum(d['steps'] for d in motion.values())
