@@ -50,6 +50,8 @@ def links_open():
             except OSError:pass
     return found
 
+from raw_policy import list_candidates, valid_row
+
 def old_candidates():
     rows=[]
     base=BASE/'MCP-RL-w42'
@@ -111,6 +113,7 @@ def valid(row):
     p=Path(row['path'])
     if not p.is_file() or p.is_symlink() or p.parent!=p.parent.resolve():return False
     kind=row['kind']
+    if kind=='verified_closed_W62_native_source':return valid_row(row)
     if kind=='expanded_W43_release_package':
         d=read(Path(row['source']))
         return d['status']=='published' and d['remote_digest']=='sha256:'+row['sha256'] and replica_ok(row)
@@ -158,7 +161,7 @@ def retirement_evidence(directory):
     return retained,dirs
 
 def select(historical):
-    rows=(old_candidates() if historical else [])+closed_videos()
+    rows=(old_candidates() if historical else [])+closed_videos()+list_candidates()
     paths=[r['path'] for r in rows]
     seen=historical_paths(paths);pinned,dirs=project_pins();opens=links_open();out={}
     for row in rows:
@@ -184,6 +187,7 @@ def launch(rows):
     cutoff=(datetime.fromisoformat(stamp)+timedelta(seconds=1)).isoformat()
     (dest/'d57_process.py').write_text(data.replace(old,cutoff))
     shutil.copyfile(Path(__file__),dest/'closed_policy.py')
+    shutil.copyfile(Path(__file__).with_name('raw_policy.py'),dest/'raw_policy.py')
     (dest/'dependencies.py').write_text("from pathlib import Path\nfrom closed_policy import retirement_evidence as check\ndef retirement_evidence(meta,connection):return check(Path(__file__).resolve().parent)\n")
     names=sorted(row['path'] for row in rows)
     blob=b''.join((json.dumps(p)+'\n').encode() for p in names);(dest/'eligible.jsonl').write_bytes(blob)
@@ -191,7 +195,7 @@ def launch(rows):
     roots={str(BASE/Path(p).relative_to(BASE).parts[0]) for p in names}
     save(dest/'approved-roots.json',sorted(roots))
     save(dest/'candidate-provenance.json',rows)
-    protected=['All native trajectories, controls, ground/observer arrays, models, training heads, normalizers, raw support, query states, case/resume and unclosed files',
+    protected=['All training, models, raw support and native data with open case, calibration, response, failure or interaction dependencies. Closed native sources require exact ZIP membership, completed consumers, live recheck and full H readback.',
                'W59 frozen queries; W61 failed matrix, inverse and F prefix inputs; active W62 train/dev/factorial dependencies',
                'Other projects, existing H batches, simulator and code worktrees']
     save(dest/'protected-replay-paths.json',dict(policy=protected,preexisting_manifest_overlap=0))
