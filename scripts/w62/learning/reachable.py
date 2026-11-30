@@ -51,6 +51,7 @@ class FrozenDecision:
         self.frozen.eval()
         self.last=world.ctl.w62_decisions[-1]["time_s"] if world.ctl.w62_decisions else None
         self.arm=arm
+        self.method=ck["method"]
         self.rows=[]
 
     @torch.no_grad()
@@ -67,8 +68,12 @@ class FrozenDecision:
             core=controller_state(ctl,t,mission,mq,grf)
             obs=torch.as_tensor(np.r_[core,task,prev,elapsed,mask],dtype=torch.float32)
             lp,mu=self.frozen(obs[None])
-            m=int(lp[0].argmax())
-            physical=action_map(m,(mu[0,m]*self.frozen.active[m]).numpy())
+            if self.method=="Fixed-B0":
+                m=2
+                physical=action_map(m,np.zeros(self.frozen.dims))
+            else:
+                m=int(lp[0].argmax())
+                physical=action_map(m,(mu[0,m]*self.frozen.active[m]).numpy())
             alternatives[name]=dict(mode=m,physical=physical.tolist(),mode_probability=lp.exp()[0].tolist())
         a=alternatives[self.arm]
         ctl.causal_cells.arm=self.arm
@@ -80,7 +85,7 @@ class FrozenDecision:
 def main(args):
     protocol=json.loads(args.protocol.read_text())
     checkpoint=torch.load(args.checkpoint,map_location="cpu",weights_only=True)
-    if checkpoint["used"]!=8192:
+    if checkpoint["used"]!=8192 and not (checkpoint["used"]==0 and checkpoint["method"] in ("Zero-actor","Fixed-B0")):
         raise ValueError("Reachable E comparison requires this head at 8192 distinct real transitions")
     args.out.mkdir(parents=True,exist_ok=False)
     world=make_world(args.out/"support",args.case,specimen=args.specimen,protocol=protocol)
