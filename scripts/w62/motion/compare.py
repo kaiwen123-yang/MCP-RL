@@ -4,6 +4,7 @@ import subprocess
 import time
 from pathlib import Path
 import numpy as np
+from force_map import blocks
 
 OWNER=Path('/root/autodl-tmp/MCP-RL-w62-motion')
 COMPACT=OWNER/'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion'
@@ -45,13 +46,12 @@ def offsets(q,query_start):
 def mapping(q):
     rows={}
     def record(key,v):rows.setdefault(key,[]).extend(v)
-    for f in sorted((q/'w55-f').glob('c-force-map-*.npz')):
-        with np.load(f) as z:
-            for name,left,right in [('intent_to_mpc_N','force_intent','force_MPC'),
-                    ('mpc_to_wrench_allocation_N','force_MPC','force_redistributed'),
-                    ('allocation_to_WBC_N','force_redistributed','force_WBC'),
-                    ('WBC_to_measured_N','force_WBC','measured_force')]:
-                record(name,np.linalg.norm(z[left]-z[right],axis=(1,2)))
+    for z in blocks(q):
+        for name,left,right in [('intent_to_mpc_N','force_intent','force_MPC'),
+                ('mpc_to_wrench_allocation_N','force_MPC','force_redistributed'),
+                ('allocation_to_WBC_N','force_redistributed','force_WBC'),
+                ('WBC_to_measured_N','force_WBC','measured_force')]:
+            record(name,np.linalg.norm(z[left]-z[right],axis=(1,2)))
     for f in sorted((q/'w55-f').glob('control-*.npz')):
         with np.load(f) as z:
             record('requested_to_achieved_wrench_N',np.linalg.norm(z['w62_wrench_slack'][:,:3],axis=1))
@@ -74,6 +74,8 @@ def derive(o):
     if (q/'c-candidates.json').is_file():
         calls=read(q/'c-candidates.json')
         out['decisions']=len(calls)
+        out['force_map_source']='native_all_ticks'
+        out['mapping_inputs']='Latest issued 14x25ms force sequence at each absolute native WBC time, with original mpc_force, redistributed_force_target, solved force and measured GRF'
         out['real_candidate_evaluations']=sum(c['candidates'] for c in calls)
         out['decisions_with_foreign_prospective_area']=sum(c.get('foreign_area_in_sole_units',0)>1e-8 for c in calls)
         lat=[c['update_e2e_ms'] for c in calls if 'update_e2e_ms' in c]
@@ -88,7 +90,8 @@ def main():
         force_unit='Euclidean norm over four xyz force vectors unless explicitly a wrench or Nm; matched-time projections are measured on that arm',
         closed_loop_utility='Compare actual route success first, then progress, home tolerance, impact, slip, mechanical work and overhead on matched windows.')
     while True:
-        new=[p for p in sorted((COMPACT/'observations').glob('*.json')) if p.stem not in table['attempts']]
+        new=[p for p in sorted((COMPACT/'observations').glob('*.json')) if p.stem not in table['attempts']
+             or (table['attempts'][p.stem].get('decisions',0)>0 and table['attempts'][p.stem].get('force_map_source')!='native_all_ticks')]
         if new:
             for p in new:table['attempts'][p.stem]=derive(p)
             temp=target.with_suffix('.writing');temp.write_text(json.dumps(table,indent=2)+'\n');temp.replace(target)

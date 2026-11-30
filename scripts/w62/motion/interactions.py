@@ -6,6 +6,7 @@ import time
 import numpy as np
 
 from compare import COMPACT,OWNER,read
+from force_map import blocks
 
 
 def first_projection(root):
@@ -15,16 +16,13 @@ def first_projection(root):
     plans=read(calls)
     if not plans or not plans[0].get('candidates'):return None
     first=plans[0];t=first['absolute_time_s']
-    files=list((path/'w55-f').glob('c-force-map-*.npz'))
-    if not files:return None
     sample=None
-    for f in sorted(files):
-        with np.load(f) as z:
-            ix=np.flatnonzero(z['decision']==1)
-            if len(ix):
-                k=int(ix[0])
-                sample={field:z[field][k].copy() for field in ('time','force_intent','force_MPC',
-                          'force_redistributed','force_WBC','command','measured_force')};break
+    for z in blocks(path):
+        ix=np.flatnonzero(z['decision']==1)
+        if len(ix):
+            k=int(ix[0])
+            sample={field:z[field][k].copy() for field in ('time','force_intent','force_MPC',
+                      'force_redistributed','force_WBC','command','measured_force')};break
     if sample is None:return None
     with np.load(path/'trajectory.npz') as z:
         tr=z['control']

@@ -177,7 +177,7 @@ class ExecutionMPC(FootprintB0):
         super().flush()
         if self.c_executions:
             rows=self.c_executions
-            np.savez_compressed(self.record_dir/f'c-force-map-{self.plan_count:07d}-{len(self.c_calls):04d}.npz',
+            np.savez_compressed(self.record_dir/f'c-force-map-{round(float(rows[0]["time"])/.002):09d}.npz',
                     **{k:np.asarray([r[k] for r in rows]) for k in rows[0]})
             self.c_executions=[]
         if self.c_calls:
