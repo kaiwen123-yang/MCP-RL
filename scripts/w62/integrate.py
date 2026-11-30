@@ -128,11 +128,12 @@ def step():
     live_e,days_e,e_clocks=measured_e(ROOT/REL,LEARNING)
     e_findings=measured_e_findings(ROOT/REL)
     joint_evidence=component_evidence(ROOT/REL)
+    eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
     # New scientific events and sealed batches still drive publication. Individual live ticks are sampled separately.
     e_events={k:live_e[k] for k in ('E_collector_batches_released','E_original_evaluations_closed','E_curve_episodes_closed',
         'E_legacy_windows_closed','E_reachable_queries_closed')}
     marker=mark([day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
-                 E_ACCOUNTING,e_events,{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
+                 E_ACCOUNTING,e_events,eligibility,{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
         if git('rev-parse','HEAD')!=git('rev-parse','origin/main'):push()
@@ -153,7 +154,6 @@ def step():
     archived_state=arch.get('state')
     live_files=list(POOL.glob('jobs/w62*.json'));jobs=[read(p) for p in live_files]
     live=[{key:j.get(key) for key in ('job','state','owner_pid','pid','runtime','command','slots','registered','started')} for j in jobs if j['state'] in ('running','waiting')]
-    eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
     cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
     snap=dict(status='executing',shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
         daily_entered=daily,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
@@ -212,7 +212,14 @@ def step():
         lines += ['F 已登记的独立运行身份为 '+ '、'.join(f"{n}（源码 {f_versions[n]['sha'][:12]}）" for n in newversions)+'。每个身份的开发、训练、未见实例评价与四格查询分别留存。','']
     for key,r in sorted(eligibility.items()):
         if old.get('F_eligibility',{}).get(key)!=r:
-            lines += [f"F 运行 {key.split('/')[0]} 的放行状态为 {r.get('state','pending')}。证据窗口 {len(r.get('opportunity_sources',[]))} 条，原资格和未运行分母保留。",'']
+            if "prior_nominal_B0_evidence" in r:
+                regimes="、".join(f"{case} 案 {len(window)} 条" for case,window in r["prior_nominal_B0_evidence"].items())
+                body=f"已保存的原 B0 开发窗口含 {regimes}。"
+            elif isinstance(r.get("opportunity_sources"),list):
+                body=f"已符合此身份判定的证据窗口共 {len(r['opportunity_sources'])} 条。"
+            else:
+                body=""
+            lines += [f"F 运行 {key.split('/')[0]} 的放行状态为 {r.get('state','pending')}。{body}原资格和未运行分母保留。",'']
     for path,round_result in sorted(f.items()):
         if path in old.get('F_closed_rounds',{}):continue
         lines += [f"F 的 {path.split('/')[0]}、{round_result['phase']}、{round_result['arm']} 种子 {round_result['seed']} 第 {round_result['idx']} 项闭合。真实 query {round_result['queries']} 个、{round_result.get('real_query_substeps',0)} 个子步，完成整窗 {round_result.get('completed_windows',0)} 个，机制命中 {round_result.get('query_matches',0)} 个，A/C 块更新分别 {round_result['updates_A']}/{round_result['updates_C']} 次。",'']

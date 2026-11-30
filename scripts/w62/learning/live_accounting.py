@@ -57,7 +57,7 @@ def live(compact,learning):
         daily[datetime.fromisoformat(result["observation_start_shanghai"]).date().isoformat()].update(delta)
         identities[runtime]=dict(observation_start=result["observation_start_shanghai"],observation_end=result["observation_end_shanghai"],
             day_boundaries=boundaries,formal=result["formal"],heads=result["heads"],native=result["native"],
-            reachable=result["reachable"],curves=result.get("curves",[]))
+            reachable=result["reachable"],curves=result.get("curves",[]),legacy_mechanism=result.get("legacy_mechanism",{}))
     return actual,daily,identities
 
 
@@ -91,5 +91,14 @@ def science(compact):
         if p.exists():
             d=read(p)
             put(tag+"/raw-delivery",p,f"首批 E 的 {d['paths_count']} 个原始路径合计 {d['logical_bytes']} 逻辑字节，经 SHA-256 映射到 {d['unique_payload_count']} 份唯一内容，合计 {d['unique_payload_bytes']} 字节。执行端已直传并核验三份 Release 分包，清单保留每个独立运行的原路径与恢复办法。")
+        p=directory/"release-margin-development.json"
+        if p.exists():
+            d=read(p);branches=d["branches"]
+            completed=[r for r in branches if r["reason"]=="response_window"]
+            guided=[r for r in completed if r.get("first_RR_swing") and r["first_RR_swing"].get("guided")]
+            put(tag+"/release-margin",p,f"冻结的目标边界复放在实际事件 {d['source_event']} 比较普通/目标转移与释放时长正负扰动。{len(completed)}/{len(branches)} 个分支完成规定的 350 ms 响应，首次 RR 起摆实际导引 {len(guided)} 次。开发新增 {d['new_physical_steps']} 个物理步，其中 {d['prefix_physical_steps']} 步为真实前缀，正式 used 增量为零。")
+        for p in directory.glob("curve-metrics/*/*.json"):
+            d=read(p)
+            put(tag+"/curve/"+p.stem,p,f"E 的 {d['method']} 种子 {d['seed']} 在 {d['version']*256} 个已用事件冻结评价，{d['case']} 案运行 {d['deterministic_trajectory_s']:.3f} s，终止 {d['terminal_kind']}，实际推进指标 {d['task_progress']:.4f}，原事件回报 {d['original_event_return']:.4f}，匹配时间窗内机械功 {d['absolute_mechanical_work_J']:.2f} J。")
     return facts
 
