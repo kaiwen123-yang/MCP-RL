@@ -24,7 +24,6 @@ PUBLIC_REL = Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r
 INDEX = ADMIN / PUBLIC_REL
 ASSET_FIELDS = '{id,name,state,size,digest,browser_download_url,updated_at,uploader:.uploader.login}'
 RELEASE_FIELDS = '{id,tag_name,html_url,target_commitish}'
-SESSION = None
 
 
 class TransportFailure(RuntimeError):
@@ -86,11 +85,12 @@ def transient(error):
         'network is unreachable','error connecting','http 500','http 502','http 503','http 504'))
 
 
-def get(endpoint, *flags, optional=False):
+def get(endpoint, *flags, optional=False, lines=False):
     args=['api','-H','Cache-Control: no-cache',endpoint,*flags]
     for route in ('direct','academic','clash'):
         row=network(route,args)
-        if not row.returncode:return json.loads(row.stdout)
+        if not row.returncode:
+            return [json.loads(line) for line in row.stdout.splitlines() if line] if lines else json.loads(row.stdout)
         if optional and 'HTTP 404' in row.stderr:return None
         if not transient(row.stderr):raise RuntimeError(row.stderr.strip())
     raise TransportFailure(row.stderr.strip())
@@ -106,7 +106,7 @@ def release_meta(number,optional=False):
 
 
 def asset_rows(volume):
-    return get(f"{API}/releases/{volume['id']}/assets?per_page=100",'--paginate','--slurp','--jq','[.[][] | '+ASSET_FIELDS+']')
+    return get(f"{API}/releases/{volume['id']}/assets?per_page=100",'--paginate','--jq','.[] | '+ASSET_FIELDS+' | @json',lines=True)
 
 
 def reconcile_catalog(volumes):
@@ -120,7 +120,6 @@ def reconcile_catalog(volumes):
 
 
 def snapshot_locked(force=False):
-    global SESSION
     path=WORK/'inventory.json'
     if path.exists() and not force:
         inv=read(path)
@@ -238,6 +237,13 @@ def retire_failed_starter(row,name,size,checksum):
     age=time.time()-datetime.fromisoformat(fresh['updated_at'].replace('Z','+00:00')).timestamp()
     if age<30:
         time.sleep(min(30,30-age+.1));return
+    claim_path=WORK/'claims'/(name_key(name)+'.json')
+    claim=read(claim_path) if claim_path.exists() else {}
+    if (claim.get('name'),claim.get('size'),claim.get('digest'),claim.get('release_id'))!=(name,size,checksum,row['release_id']):
+        # This worker has no matching provenance for a legacy or external starter. Wait for its
+        # owner to finish; a timestamp alone cannot authorize changing another upload's name.
+        time.sleep(3)
+        return
     if fresh.get('digest') or fresh['size'] not in (0,size) or fresh['uploader']!=REPO.split('/')[0]:
         raise ValueError('Unfinished remote asset identity requires reconciliation: '+name)
     renamed=f"{Path(name).stem}-incomplete-upload-{row['id']}{Path(name).suffix}"
@@ -323,6 +329,7 @@ def verified_receipt(delivered):
         row=inv['assets'].get(item['name'])
         if not row or row['state']!='uploaded' or row['release_id'] not in known:return False
         v=known[row['release_id']]
+        if row['release']!=v['url'] or row['release_tag']!=v['tag']:return False
         if (row['id']!=item.get('asset_id',item.get('id')) or row['size']!=item['size'] or row['digest']!=item['digest']
                or row['browser_download_url']!=item.get('url',item.get('browser_download_url')) or
                item.get('release_id',v['id'])!=v['id'] or item.get('release_tag',v['tag'])!=v['tag']
