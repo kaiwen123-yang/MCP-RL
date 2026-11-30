@@ -17,6 +17,8 @@ def metrics(item):
     f=item["formal"]
     native=item["native"]
     original=[r for r in native if r["id"].rsplit("-",2)[-2] in ("e30","e60","e300","e600")]
+    corrected=[r for r in original if r.get("evaluator")=="w62-e-r12-original-continuous-v2" or
+               "-continuous-v2-" in r["id"] or "-v032-" in r["id"]]
     history_windows=[r for r in native if r not in original]
     legacy_controls=[r for r in history_windows if r["id"].startswith(("w62-e-final-zero-actor-","w62-e-final-fixed-b0-"))]
     legacy=[r for r in history_windows if r not in legacy_controls]
@@ -29,6 +31,9 @@ def metrics(item):
         E_8192=sum(r["used"]==8192 for r in item["heads"].values()),
         E_original_evaluation_substeps=sum(r["steps"] or 0 for r in original),
         E_original_evaluations_closed=sum(r["status"]!="running_lower_bound" for r in original),
+        E_original_corrected_staged_substeps=sum(r["steps"] or 0 for r in corrected),
+        E_original_corrected_stages_closed=sum(r["status"]!="running_lower_bound" for r in corrected),
+        E_original_corrected_stages_passed=sum(r["status"]=="passed" for r in corrected),
         E_legacy_mechanism_substeps=sum(r["steps"] or 0 for r in legacy),E_legacy_windows_closed=sum(r["status"]!="running_lower_bound" for r in legacy),
         E_control_legacy_substeps=sum(r["steps"] or 0 for r in legacy_controls),
         E_control_legacy_windows_closed=sum(r["status"]!="running_lower_bound" for r in legacy_controls),
@@ -76,6 +81,13 @@ def science(compact):
         if p.exists():
             d=read(p);s=d["totals"]
             put(tag+"/first-matrix",p,f"E 的五法与三学习种子均已完成首批。{d['updates']} 个正式头各实际使用 {d['used_per_head']} 个独立采集的事件，共 {s['used']} 条，接受 actor 更新 {s['actor_steps']} 次、critic 更新 {s['critic_steps']} 次。正式采集 {s['physics_steps']} 个物理步，执行响应分支另有 {s['response_steps']} 步。相同学习种子与 A/B 案例的六组中，五法各自完整轨迹的文件摘要均一致。")
+        p=directory/"original-staged-route-registration.json"
+        if p.exists():
+            d=read(p);old=d["previous_original_E300"]
+            put(tag+"/original-staged-correction",p,f"E 原资格的四条未训练 E300 均跑满 300 s，共 {sum(e['physics_steps'] for e in old):,} 个物理步。"
+                f"此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。"
+                f"新身份 {d['evaluator'][:12]} 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各自重新获得 E30/E60 准入。"
+                f"登记前已开始的冻结学习头原路线评价为 {d['trained_original_stages_previously_started']}。")
         p=directory/"legacy-public-goal-registration.json"
         if p.exists():
             d=read(p);goals=d["goal_keys"]
@@ -93,6 +105,13 @@ def science(compact):
                     f"各环节的公开目标{agreement}。",record=v)
         for path in directory.glob("final-evaluation/*/*-physical.json"):
             r=read(path);stage=r.get("stage")
+            if r.get("evaluator_identity")=="w62-e-r12-original-continuous-v2":
+                legal=r.get("legal_roundtrips") or {}
+                hold=r.get("final_hold_s")
+                route=f"合法往返 {legal['observed']['completed_roundtrips']}/{legal['required']} 圈。" if legal.get("evidence_available") else ""
+                held=f"末端连续稳定 {hold:.3f} s。" if hold is not None else ""
+                put(tag+"/staged-original/"+path.stem,path,f"E 修正原路线 {r.get('head')} 的 {r.get('case')} 案 {stage}，"
+                    f"实际发出 {r.get('issued_mission')} 任务，仿真 {r.get('physical_s')} s，结果 {r.get('stage_status')}。"+route+held)
             if stage not in ("short","recovered"):continue
             m=r.get("mechanism") or {};targets=m.get("targets",[])
             expected_s=168. if stage=="short" else 288.
