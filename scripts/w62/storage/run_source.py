@@ -17,8 +17,10 @@ def main(revision,previous):
     commit=subprocess.check_output(['git','rev-parse',revision+'^{commit}'],cwd=CONTROL,text=True).strip()
     snapshot=CTL/'runtimes'/commit
     snapshot.mkdir(parents=True,exist_ok=True)
-    for name in FILES:
-        data=subprocess.check_output(['git','show',commit+':scripts/w62/storage/'+name],cwd=CONTROL)
+    sources={name:'scripts/w62/storage/'+name for name in FILES}
+    sources['release_volume_identity.py']='scripts/w62/release_volumes.py'
+    for name,source in sources.items():
+        data=subprocess.check_output(['git','show',commit+':'+source],cwd=CONTROL)
         file=snapshot/name
         if file.exists():
             if file.read_bytes()!=data:raise ValueError('Archive policy snapshot differs from its registered Git revision')

@@ -72,7 +72,7 @@ def retire_old(pid,lane):
     while process_state(p) not in (None,'Z','X'):time.sleep(.1)
 
 
-def main(lane, previous):
+def main(lane, previous, adopted=None):
     root=ROOTS[lane]
     os.chdir(root)
     sys.path[:0]=[str(root/'scripts'),str(root/'scripts/w61/learning'),str(root/'src')]
@@ -80,9 +80,12 @@ def main(lane, previous):
     from w62 import release_volumes as route
     # Read a real remote catalog before releasing the previous administrative owner.
     releases=route.snapshot()
-    if previous:retire_old(previous,lane)
+    if previous:
+        retire_old(previous,lane)
+        # Fresh imports after a long native bundle drains bind the final on-disk router.
+        os.execv(sys.executable,[sys.executable,'-u',str(Path(__file__).resolve()),lane,'--adopted-from',str(previous)])
     sha=lambda f:hashlib.sha256(Path(f).read_bytes()).hexdigest()
-    registration=dict(lane=lane,pid=os.getpid(),previous_pid=previous,started=route.timestamp(),root=str(root),
+    registration=dict(lane=lane,pid=os.getpid(),previous_pid=adopted,started=route.timestamp(),root=str(root),
                       entry=ENTRY[lane],router=str(Path(route.__file__).resolve()),router_sha256=sha(route.__file__),
                       publisher=str(Path(publisher.__file__).resolve()),publisher_sha256=sha(publisher.__file__),
                       observed_volume_ids=[v['id'] for v in releases['volumes']],deadline=None,
@@ -101,5 +104,6 @@ if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('lane',choices=ROOTS)
     p.add_argument('--previous-pid',type=int)
+    p.add_argument('--adopted-from',type=int)
     a=p.parse_args()
-    main(a.lane,a.previous_pid)
+    main(a.lane,a.previous_pid,a.adopted_from)
