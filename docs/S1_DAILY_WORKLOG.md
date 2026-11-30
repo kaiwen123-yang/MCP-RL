@@ -1,5 +1,804 @@
 # S1 每日工作日志
 
+<!-- W62 Shanghai events begin -->
+## W62 实际执行
+
+### 2026-11-30 23:23 上海 · w62/c41b5ed5b8ff8d
+
+本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。
+
+这一事件累计记录 6 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 8, "controller_substeps": 1220520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 30, "github_bytes": 1483885684, "H_new_batch_retired_files": 18, "H_new_batch_freed_bytes": 47308800}。当天累计 {"controller_episodes": 8, "controller_substeps": 1220520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 30, "github_bytes": 1483885684, "H_new_batch_retired_files": 18, "H_new_batch_freed_bytes": 47308800}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-reduced-53a65aa07d-a-e30（passed，30.000s）、w62-reduced-53a65aa07d-a-e60（passed，60.000s）、w62-reduced-53a65aa07d-b-e30（passed，30.000s）、w62-reduced-53a65aa07d-b-e60（passed，60.000s）、w62-c0-b6f8988b22-a-e30（technical_interruption，2.052s）、w62-c0-b6f8988b22-b-e30（technical_interruption，2.052s）、w62-c0-d80f11c159-a-e30（passed，30.000s）、w62-c0-d80f11c159-b-e30（passed，30.000s）。
+
+w62-b0-dev-v1-A/query/result.json 完成 80000 个 query 子步，终止 task_complete，指定 source 6、释放后异足配对 1、达标 1。向外 1.1565 m，回家误差 0.0068 m。首个达标事件 {'source_id': 419, 'release_id': 429, 'target_id': 788, 'source_s': 7.424000000006818, 'release_s': 7.428200000006827, 'target_s': 8.69200000000642, 'gap_s': 1.263799999999593, 'overlap_m2': 0.00018145068871786444, 'matched': True}。
+
+w62-b0-dev-v1-B/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 5、释放后异足配对 1、达标 0。向外 1.1596 m，回家误差 0.0163 m。首个达标事件 None。
+
+复核 OSQP 1.0.5 原限 4000 次的八组真实矩阵。原求解八组到限，消元五组 solved、两组 solved inaccurate、一组仍到限。近零端点重放确认参考约 5.94e-30 N，重放端点同号；实测力保持独立反解。C0 首版在 2.052 s 有两次快照序列化中断，修复后换身份。
+
+A 采用世界格恢复状态和正的法向谱，仅从可测足底位移/载荷估计。三种机器人材料上，spectrum NNLS 的独立查询 RMSE 为 2.655、3.194、0.475 N，新方法为 20.427、5.019、9.997 N。冻结 PANN、KV、embedding、条件低秩均保存在同一比较中。训练端实测新短模型用 1,896 个时间点与时域组合做 600 个 GPU 更新，尚无长时域梯度资格。
+
+B0 完整六条开发合计 96,000 物理子步，E 的定向执行几何另做 70,680 步。开发视频以 25 fps 保存全窗；控制 E30 以 30 fps 保存 901 帧，首末 PTS 0 与 30 s，关键帧、测力、机身位置可按 control/attempts 回溯。上轮文献落实于本轮等式消元、可达力约束、拓扑内搜索与有限步适配。
+
+D57 原进程核查确认 W61 无在跑物理锁；PID 685397 为终评调度、466864 为媒体、695585 为整合，H 归档独立，另有 dog-and-arm 在用 GPU。W61 于23:15发布的7/8槽是共享池瞬时量，其中含 W62，不增加 W61 训练或证明 W61 复训。
+
+GitHub Release 已核累计 30 项、1483885684 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 3c7bafc2，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 18 项、47308800 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 H-transfer-or-readback。
+
+D57 当前实际 6/8 槽，启动以来观测峰值 8。整机配额占用 18.69/25 核，可回收后 RAM 余量 38.74 GiB，GPU 空余 54892 MiB、全机利用率 38%，IO pressure 0.84%，scratch 余 205.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:24 上海 · w62/525922fa3196ee
+
+这一事件累计记录 6 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 7, "github_bytes": 1061670921}。当天累计 {"controller_episodes": 8, "controller_substeps": 1220520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 37, "github_bytes": 2545556605, "H_new_batch_retired_files": 18, "H_new_batch_freed_bytes": 47308800}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 37 项、2545556605 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 b5564f71，发布进程会核对远端 main。
+
+D57 当前实际 6/8 槽，启动以来观测峰值 8。整机配额占用 8.83/25 核，可回收后 RAM 余量 43.49 GiB，GPU 空余 59218 MiB、全机利用率 1%，IO pressure 2.71%，scratch 余 203.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:26 上海 · w62/c3af3e67b8bfa0
+
+这一事件累计记录 8 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 2, "controller_substeps": 600000, "github_assets": 3, "github_bytes": 704091632}。当天累计 {"controller_episodes": 10, "controller_substeps": 1820520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 40, "github_bytes": 3249648237, "H_new_batch_retired_files": 18, "H_new_batch_freed_bytes": 47308800}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-c0-d80f11c159-a-e60（passed，60.000s）、w62-c0-d80f11c159-b-e60（passed，60.000s）。
+
+GitHub Release 已核累计 40 项、3249648237 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 926878a9，发布进程会核对远端 main。
+
+D57 当前实际 10/10 槽，启动以来观测峰值 10。整机配额占用 14.38/25 核，可回收后 RAM 余量 51.60 GiB，GPU 空余 55670 MiB、全机利用率 10%，IO pressure 2.72%，scratch 余 202.5 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:28 上海 · w62/5b92422f908fa8
+
+这一事件累计记录 8 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"H_new_batch_retired_files": 4080, "H_new_batch_freed_bytes": 1418616832}。当天累计 {"controller_episodes": 10, "controller_substeps": 1820520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 40, "github_bytes": 3249648237, "H_new_batch_retired_files": 4098, "H_new_batch_freed_bytes": 1465925632}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+H 盘补档已回读并实际释放 4098 项、1465925632 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 H-transfer-or-readback。
+
+D57 当前实际 12/12 槽，启动以来观测峰值 12。整机配额占用 16.25/25 核，可回收后 RAM 余量 57.97 GiB，GPU 空余 54046 MiB、全机利用率 7%，IO pressure 2.57%，scratch 余 203.6 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:30 上海 · w62/e8eb51de91d0aa
+
+这一事件累计记录 8 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"F_development_queries": 2, "F_development_query_substeps": 160000, "github_assets": 3, "github_bytes": 668953981, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 33558528}。当天累计 {"controller_episodes": 10, "controller_substeps": 1820520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 43, "github_bytes": 3918602218, "H_new_batch_retired_files": 4100, "H_new_batch_freed_bytes": 1499484160, "F_development_queries": 2, "F_development_query_substeps": 160000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 43 项、3918602218 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 26ba202b，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 4100 项、1499484160 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 H-transfer-or-readback。
+
+D57 当前实际 12/12 槽，启动以来观测峰值 12。整机配额占用 14.82/25 核，可回收后 RAM 余量 68.59 GiB，GPU 空余 49131 MiB、全机利用率 11%，IO pressure 1.64%，scratch 余 203.3 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:32 上海 · w62/2a246ca41e8750
+
+这一事件累计记录 8 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 3, "github_bytes": 659361134, "H_new_batch_retired_files": 3474, "H_new_batch_freed_bytes": 1457831936}。当天累计 {"controller_episodes": 10, "controller_substeps": 1820520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 46, "github_bytes": 4577963352, "H_new_batch_retired_files": 7574, "H_new_batch_freed_bytes": 2957316096, "F_development_queries": 2, "F_development_query_substeps": 160000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 46 项、4577963352 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 ed8cd72d，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 7574 项、2957316096 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 H-transfer-or-readback。
+
+D57 当前实际 12/12 槽，启动以来观测峰值 12。整机配额占用 14.89/25 核，可回收后 RAM 余量 73.15 GiB，GPU 空余 49093 MiB、全机利用率 7%，IO pressure 1.7%，scratch 余 204.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:33 上海 · w62/eaf2089f371c83
+
+这一事件累计记录 8 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"H_new_batch_retired_files": 3473, "H_new_batch_freed_bytes": 1450475520}。当天累计 {"controller_episodes": 10, "controller_substeps": 1820520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 46, "github_bytes": 4577963352, "H_new_batch_retired_files": 11047, "H_new_batch_freed_bytes": 4407791616, "F_development_queries": 2, "F_development_query_substeps": 160000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+H 盘补档已回读并实际释放 11047 项、4407791616 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 14/14 槽，启动以来观测峰值 14。整机配额占用 25.09/25 核，可回收后 RAM 余量 63.24 GiB，GPU 空余 61326 MiB、全机利用率 26%，IO pressure 0.95%，scratch 余 205.2 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:37 上海 · w62/a838a0d2053445
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 2, "controller_substeps": 300000}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 46, "github_bytes": 4577963352, "H_new_batch_retired_files": 11047, "H_new_batch_freed_bytes": 4407791616, "F_development_queries": 2, "F_development_query_substeps": 160000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-d-eso-nominal-c15c774e77-a-e30（passed，30.000s）、w62-d-eso-nominal-c15c774e77-b-e30（passed，30.000s）。
+
+D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 24.86/25 核，可回收后 RAM 余量 66.95 GiB，GPU 空余 66107 MiB、全机利用率 10%，IO pressure 1.11%，scratch 余 203.6 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:39 上海 · w62/340bed1a5d2248
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"F_development_queries": 1, "F_development_query_substeps": 80000, "github_assets": 2, "github_bytes": 308169410, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11444224}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 48, "github_bytes": 4886132762, "H_new_batch_retired_files": 11048, "H_new_batch_freed_bytes": 4419235840, "F_development_queries": 3, "F_development_query_substeps": 240000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 48 项、4886132762 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 69bcd6cd，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11048 项、4419235840 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.67/25 核，可回收后 RAM 余量 68.29 GiB，GPU 空余 51852 MiB、全机利用率 0%，IO pressure 2.25%，scratch 余 202.9 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:41 上海 · w62/da8ad0ae870951
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"F_development_queries": 1, "F_development_query_substeps": 80000, "github_assets": 3, "github_bytes": 628178302, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11505664}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 51, "github_bytes": 5514311064, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 51 项、5514311064 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 75f4c103，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11049 项、4430741504 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.76/25 核，可回收后 RAM 余量 69.70 GiB，GPU 空余 44950 MiB、全机利用率 10%，IO pressure 1.27%，scratch 余 202.3 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:43 上海 · w62/0df9d945cbcfe3
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 1, "github_bytes": 313429973}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 52, "github_bytes": 5827741037, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 52 项、5827741037 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 60c6782a，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.82/25 核，可回收后 RAM 余量 71.09 GiB，GPU 空余 44936 MiB、全机利用率 14%，IO pressure 1.09%，scratch 余 201.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:45 上海 · w62/64b688618b66c8
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 52, "github_bytes": 5827741037, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.69/25 核，可回收后 RAM 余量 72.24 GiB，GPU 空余 50492 MiB、全机利用率 2%，IO pressure 1.98%，scratch 余 201.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:47 上海 · w62/02eec4809570b0
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 52, "github_bytes": 5827741037, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 24.83/25 核，可回收后 RAM 余量 68.97 GiB，GPU 空余 50247 MiB、全机利用率 10%，IO pressure 1.03%，scratch 余 200.9 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:49 上海 · w62/50d7f8dcacfb17
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 0/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 52, "github_bytes": 5827741037, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 18.29/25 核，可回收后 RAM 余量 69.16 GiB，GPU 空余 46347 MiB、全机利用率 11%，IO pressure 2.06%，scratch 余 200.0 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:50 上海 · w62/aafee30d203476
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 256/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 30000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16, "github_assets": 2, "github_bytes": 294013987}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 90000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 54, "github_bytes": 6121755024, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 54 项、6121755024 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 619da47b，发布进程会核对远端 main。
+
+D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 17.75/25 核，可回收后 RAM 余量 71.32 GiB，GPU 空余 46357 MiB、全机利用率 9%，IO pressure 1.17%，scratch 余 199.5 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:52 上海 · w62/19d0cc524141c5
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 256/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 60000, "github_assets": 4, "github_bytes": 590256656}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 150000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 58, "github_bytes": 6712011680, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 58 项、6712011680 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 3d049965，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 24.86/25 核，可回收后 RAM 余量 63.48 GiB，GPU 空余 67655 MiB、全机利用率 12%，IO pressure 1.05%，scratch 余 198.5 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:54 上海 · w62/b8fc6e1a207429
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 256/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 30000, "github_assets": 2, "github_bytes": 299720464}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 180000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 60, "github_bytes": 7011732144, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 60 项、7011732144 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 bdae79dc，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.33/25 核，可回收后 RAM 余量 62.26 GiB，GPU 空余 53981 MiB、全机利用率 2%，IO pressure 2.22%，scratch 余 197.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:56 上海 · w62/6d4a21c025843a
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 256/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 1, "github_bytes": 279341}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 180000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 61, "github_bytes": 7012011485, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 61 项、7012011485 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 cd8426ec，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.37/25 核，可回收后 RAM 余量 68.93 GiB，GPU 空余 54279 MiB、全机利用率 0%，IO pressure 1.56%，scratch 余 197.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:58 上海 · w62/fd195400a1c3a4
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 768/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"E_real_used": 512, "E_closed": 512, "E_requested": 512, "E_observed": 512, "E_training_substeps": 719200, "E_batches_updated": 2, "E_critic_updates": 32}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 180000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 61, "github_bytes": 7012011485, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000, "E_real_used": 768, "E_closed": 768, "E_requested": 768, "E_observed": 768, "E_training_substeps": 1079210, "E_batches_updated": 3, "E_critic_updates": 48}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 16.51/25 核，可回收后 RAM 余量 78.10 GiB，GPU 空余 49200 MiB、全机利用率 10%，IO pressure 1.3%，scratch 余 196.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-11-30 23:59 上海 · w62/f6c7d07773cc10
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 768/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"controller_episodes": 12, "controller_substeps": 2120520, "motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 180000, "E_development_substeps": 96000, "E_development_secant_substeps": 70680, "F_support_substeps": 120000, "A_GPU_updates": 600, "A_fit_horizon_rows": 1896, "github_assets": 61, "github_bytes": 7012011485, "H_new_batch_retired_files": 11049, "H_new_batch_freed_bytes": 4430741504, "F_development_queries": 4, "F_development_query_substeps": 320000, "E_real_used": 768, "E_closed": 768, "E_requested": 768, "E_observed": 768, "E_training_substeps": 1079210, "E_batches_updated": 3, "E_critic_updates": 48}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.67/25 核，可回收后 RAM 余量 72.45 GiB，GPU 空余 53331 MiB、全机利用率 1%，IO pressure 1.55%，scratch 余 196.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:01 上海 · w62/3822855eeea946
+
+本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 768/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 1, "motion_query_substeps": 80000, "motion_support_substeps": 30000, "github_assets": 2, "github_bytes": 178854851}。当天累计 {"motion_closed": 1, "motion_query_substeps": 80000, "motion_support_substeps": 30000, "github_assets": 2, "github_bytes": 178854851}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-708cc48c16/b-b1-b-shared-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 4、释放后异足配对 1、达标 0。向外 1.1585 m，回家误差 0.0081 m。首个达标事件 None。
+
+GitHub Release 已核累计 63 项、7190866336 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 273d6f9c，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 21.11/25 核，可回收后 RAM 余量 64.96 GiB，GPU 空余 68107 MiB、全机利用率 15%，IO pressure 1.46%，scratch 余 196.0 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:03 上海 · w62/51c3aafffa916e
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1024/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 3, "motion_query_substeps": 240000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16, "github_assets": 2, "github_bytes": 181463202}。当天累计 {"motion_closed": 4, "motion_query_substeps": 320000, "motion_support_substeps": 30000, "github_assets": 4, "github_bytes": 360318053, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-708cc48c16/b-b1-b-shared-candidate-response-geometry_phase/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 3、释放后异足配对 0、达标 0。向外 1.1820 m，回家误差 0.0120 m。首个达标事件 None。
+
+matrix-708cc48c16/b-library-b-shared-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 5、释放后异足配对 1、达标 0。向外 1.1596 m，回家误差 0.0163 m。首个达标事件 None。
+
+matrix-708cc48c16/b-library-b-shared-candidate-response-geometry_phase/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1218 m，回家误差 0.0282 m。首个达标事件 None。
+
+GitHub Release 已核累计 65 项、7372329538 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 c0dfbf20，发布进程会核对远端 main。
+
+D57 当前实际 12/16 槽，启动以来观测峰值 16。整机配额占用 14.50/25 核，可回收后 RAM 余量 65.52 GiB，GPU 空余 49315 MiB、全机利用率 9%，IO pressure 2.4%，scratch 余 195.0 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:05 上海 · w62/63c3540ba27350
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1280/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 30000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 358000, "E_batches_updated": 1, "E_critic_updates": 16, "github_assets": 4, "github_bytes": 364774106}。当天累计 {"motion_closed": 4, "motion_query_substeps": 320000, "motion_support_substeps": 60000, "github_assets": 8, "github_bytes": 725092159, "E_real_used": 512, "E_closed": 512, "E_requested": 512, "E_observed": 512, "E_training_substeps": 718010, "E_batches_updated": 2, "E_critic_updates": 32}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 69 项、7737103644 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 4813e961，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 20.18/25 核，可回收后 RAM 余量 64.28 GiB，GPU 空余 45160 MiB、全机利用率 10%，IO pressure 1.44%，scratch 余 194.3 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:09 上海 · w62/694984aa689326
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1280/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"motion_closed": 4, "motion_query_substeps": 320000, "motion_support_substeps": 60000, "github_assets": 8, "github_bytes": 725092159, "E_real_used": 512, "E_closed": 512, "E_requested": 512, "E_observed": 512, "E_training_substeps": 718010, "E_batches_updated": 2, "E_critic_updates": 32}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 24.70/25 核，可回收后 RAM 余量 60.64 GiB，GPU 空余 64754 MiB、全机利用率 19%，IO pressure 0.02%，scratch 余 193.2 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:10 上海 · w62/38e1dd80c7358b
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1280/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"motion_closed": 4, "motion_query_substeps": 320000, "motion_support_substeps": 60000, "github_assets": 8, "github_bytes": 725092159, "E_real_used": 512, "E_closed": 512, "E_requested": 512, "E_observed": 512, "E_training_substeps": 718010, "E_batches_updated": 2, "E_critic_updates": 32}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.03/25 核，可回收后 RAM 余量 65.38 GiB，GPU 空余 67278 MiB、全机利用率 0%，IO pressure 0.43%，scratch 余 192.5 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:12 上海 · w62/689729f210574e
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1536/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 1, "motion_query_substeps": 80000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 361200, "E_batches_updated": 1, "E_critic_updates": 16, "github_assets": 2, "github_bytes": 179118230}。当天累计 {"motion_closed": 5, "motion_query_substeps": 400000, "motion_support_substeps": 60000, "github_assets": 10, "github_bytes": 904210389, "E_real_used": 768, "E_closed": 768, "E_requested": 768, "E_observed": 768, "E_training_substeps": 1079210, "E_batches_updated": 3, "E_critic_updates": 48}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-708cc48c16/c-hybrid-a-shared-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1637 m，回家误差 0.0144 m。首个达标事件 None。
+
+GitHub Release 已核累计 71 项、7916221874 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 bc10463c，发布进程会核对远端 main。
+
+D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 16.86/25 核，可回收后 RAM 余量 69.10 GiB，GPU 空余 62373 MiB、全机利用率 14%，IO pressure 0.0%，scratch 余 192.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:14 上海 · w62/48f0a532038703
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1792/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 30000, "E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16}。当天累计 {"motion_closed": 5, "motion_query_substeps": 400000, "motion_support_substeps": 90000, "github_assets": 10, "github_bytes": 904210389, "E_real_used": 1024, "E_closed": 1024, "E_requested": 1024, "E_observed": 1024, "E_training_substeps": 1439220, "E_batches_updated": 4, "E_critic_updates": 64}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.82/25 核，可回收后 RAM 余量 71.91 GiB，GPU 空余 61776 MiB、全机利用率 9%，IO pressure 0.0%，scratch 余 191.7 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:16 上海 · w62/66806dd81c7de2
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1792/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 1, "motion_query_substeps": 80000}。当天累计 {"motion_closed": 6, "motion_query_substeps": 480000, "motion_support_substeps": 90000, "github_assets": 10, "github_bytes": 904210389, "E_real_used": 1024, "E_closed": 1024, "E_requested": 1024, "E_observed": 1024, "E_training_substeps": 1439220, "E_batches_updated": 4, "E_critic_updates": 64}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-708cc48c16/c-hybrid-b-private-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 0、释放后异足配对 0、达标 0。向外 1.1365 m，回家误差 0.0117 m。首个达标事件 None。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 21.06/25 核，可回收后 RAM 余量 56.71 GiB，GPU 空余 60890 MiB、全机利用率 6%，IO pressure 0.0%，scratch 余 191.0 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:18 上海 · w62/721667da7e28b6
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 1792/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 30000, "github_assets": 2, "github_bytes": 177147442}。当天累计 {"motion_closed": 6, "motion_query_substeps": 480000, "motion_support_substeps": 120000, "github_assets": 12, "github_bytes": 1081357831, "E_real_used": 1024, "E_closed": 1024, "E_requested": 1024, "E_observed": 1024, "E_training_substeps": 1439220, "E_batches_updated": 4, "E_critic_updates": 64}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 73 项、8093369316 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 10636ef2，发布进程会核对远端 main。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 17.85/25 核，可回收后 RAM 余量 59.25 GiB，GPU 空余 62425 MiB、全机利用率 5%，IO pressure 0.0%，scratch 余 190.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:19 上海 · w62/52cd43a7596392
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 2304/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"E_real_used": 512, "E_closed": 512, "E_requested": 512, "E_observed": 512, "E_training_substeps": 719200, "E_batches_updated": 2, "E_critic_updates": 32}。当天累计 {"motion_closed": 6, "motion_query_substeps": 480000, "motion_support_substeps": 120000, "github_assets": 12, "github_bytes": 1081357831, "E_real_used": 1536, "E_closed": 1536, "E_requested": 1536, "E_observed": 1536, "E_training_substeps": 2158420, "E_batches_updated": 6, "E_critic_updates": 96}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 17.85/25 核，可回收后 RAM 余量 59.11 GiB，GPU 空余 63847 MiB、全机利用率 7%，IO pressure 0.0%，scratch 余 189.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:21 上海 · w62/d46bc1f9b7aaa0
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 2560/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_batches_updated": 1, "E_critic_updates": 16}。当天累计 {"motion_closed": 6, "motion_query_substeps": 480000, "motion_support_substeps": 120000, "github_assets": 12, "github_bytes": 1081357831, "E_real_used": 1792, "E_closed": 1792, "E_requested": 1792, "E_observed": 1792, "E_training_substeps": 2518430, "E_batches_updated": 7, "E_critic_updates": 112}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 20.06/25 核，可回收后 RAM 余量 55.09 GiB，GPU 空余 63136 MiB、全机利用率 9%，IO pressure 0.0%，scratch 余 189.3 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:23 上海 · w62/18cc65856fb158
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 2560/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 1, "motion_query_substeps": 80000, "A_paired_validation_substeps": 96000}。当天累计 {"motion_closed": 7, "motion_query_substeps": 560000, "motion_support_substeps": 120000, "github_assets": 12, "github_bytes": 1081357831, "E_real_used": 1792, "E_closed": 1792, "E_requested": 1792, "E_observed": 1792, "E_training_substeps": 2518430, "E_batches_updated": 7, "E_critic_updates": 112, "A_paired_validation_substeps": 96000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-708cc48c16/c-hybrid-b-reset-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 6、释放后异足配对 0、达标 0。向外 1.1582 m，回家误差 0.0089 m。首个达标事件 None。
+
+D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 17.69/25 核，可回收后 RAM 余量 54.61 GiB，GPU 空余 63847 MiB、全机利用率 6%，IO pressure 0.0%，scratch 余 188.9 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:25 上海 · w62/102ac5187b8004
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 2560/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 3, "github_bytes": 218480137}。当天累计 {"motion_closed": 7, "motion_query_substeps": 560000, "motion_support_substeps": 120000, "github_assets": 15, "github_bytes": 1299837968, "E_real_used": 1792, "E_closed": 1792, "E_requested": 1792, "E_observed": 1792, "E_training_substeps": 2518430, "E_batches_updated": 7, "E_critic_updates": 112, "A_paired_validation_substeps": 96000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 76 项、8311849453 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 dc8a1428，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.24/25 核，可回收后 RAM 余量 52.27 GiB，GPU 空余 64454 MiB、全机利用率 1%，IO pressure 0.0%，scratch 余 188.2 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:26 上海 · w62/77de12f8ebadd2
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 2816/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 360010, "E_secant_substeps": 70680, "E_batches_updated": 1, "E_critic_updates": 16, "github_assets": 1, "github_bytes": 363987}。当天累计 {"motion_closed": 7, "motion_query_substeps": 560000, "motion_support_substeps": 120000, "github_assets": 16, "github_bytes": 1300201955, "E_real_used": 2048, "E_closed": 2048, "E_requested": 2048, "E_observed": 2048, "E_training_substeps": 2878440, "E_batches_updated": 8, "E_critic_updates": 128, "A_paired_validation_substeps": 96000, "E_secant_substeps": 70680}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 77 项、8312213440 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 cdc9da82，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 19.10/25 核，可回收后 RAM 余量 51.41 GiB，GPU 空余 64608 MiB、全机利用率 6%，IO pressure 0.0%，scratch 余 187.7 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:28 上海 · w62/d71da11d273d7d
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 3328/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 1, "motion_query_substeps": 80000, "motion_support_substeps": 30000, "E_real_used": 512, "E_closed": 512, "E_requested": 512, "E_observed": 512, "E_training_substeps": 719200, "E_batches_updated": 2, "E_critic_updates": 32, "github_assets": 2, "github_bytes": 177149078}。当天累计 {"motion_closed": 8, "motion_query_substeps": 640000, "motion_support_substeps": 150000, "github_assets": 18, "github_bytes": 1477351033, "E_real_used": 2560, "E_closed": 2560, "E_requested": 2560, "E_observed": 2560, "E_training_substeps": 3597640, "E_batches_updated": 10, "E_critic_updates": 160, "A_paired_validation_substeps": 96000, "E_secant_substeps": 70680}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-708cc48c16/c-hybrid-b-shared-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 0、释放后异足配对 0、达标 0。向外 1.1365 m，回家误差 0.0117 m。首个达标事件 None。
+
+GitHub Release 已核累计 79 项、8489362518 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 4239f346，发布进程会核对远端 main。
+
+D57 当前实际 13/16 槽，启动以来观测峰值 16。整机配额占用 15.59/25 核，可回收后 RAM 余量 53.41 GiB，GPU 空余 66746 MiB、全机利用率 7%，IO pressure 0.0%，scratch 余 187.2 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:30 上海 · w62/39ce0834d8e647
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 3840/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 30000, "E_real_used": 512, "E_closed": 512, "E_requested": 512, "E_observed": 512, "E_training_substeps": 719200, "E_secant_substeps": 141360, "E_batches_updated": 2, "E_critic_updates": 32}。当天累计 {"motion_closed": 8, "motion_query_substeps": 640000, "motion_support_substeps": 180000, "github_assets": 18, "github_bytes": 1477351033, "E_real_used": 3072, "E_closed": 3072, "E_requested": 3072, "E_observed": 3072, "E_training_substeps": 4316840, "E_batches_updated": 12, "E_critic_updates": 192, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 19.93/25 核，可回收后 RAM 余量 47.13 GiB，GPU 空余 63857 MiB、全机利用率 5%，IO pressure 0.0%，scratch 余 186.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:32 上海 · w62/f3628a935faf4f
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 3840/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 1, "github_bytes": 4469385}。当天累计 {"motion_closed": 8, "motion_query_substeps": 640000, "motion_support_substeps": 180000, "github_assets": 19, "github_bytes": 1481820418, "E_real_used": 3072, "E_closed": 3072, "E_requested": 3072, "E_observed": 3072, "E_training_substeps": 4316840, "E_batches_updated": 12, "E_critic_updates": 192, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 80 项、8493831903 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 1597c9fd，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 19.50/25 核，可回收后 RAM 余量 45.86 GiB，GPU 空余 63857 MiB、全机利用率 9%，IO pressure 0.0%，scratch 余 185.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:34 上海 · w62/08aa3147ceedd7
+
+这一事件累计记录 10 个通过的控制任务、2 个未通过的控制任务。E 正式入训 3840/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"motion_closed": 8, "motion_query_substeps": 640000, "motion_support_substeps": 180000, "github_assets": 19, "github_bytes": 1481820418, "E_real_used": 3072, "E_closed": 3072, "E_requested": 3072, "E_observed": 3072, "E_training_substeps": 4316840, "E_batches_updated": 12, "E_critic_updates": 192, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 24.97/25 核，可回收后 RAM 余量 55.66 GiB，GPU 空余 83678 MiB、全机利用率 11%，IO pressure 0.0%，scratch 余 185.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:42 上海 · w62/33fd392c3c2e05
+
+这一事件累计记录 12 个通过的控制任务、2 个未通过的控制任务。E 正式入训 3840/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 2, "controller_substeps": 300000, "motion_closed": 2, "motion_query_substeps": 160000, "github_assets": 11, "github_bytes": 1989484150, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23121920}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 30, "github_bytes": 3471304568, "E_real_used": 3072, "E_closed": 3072, "E_requested": 3072, "E_observed": 3072, "E_training_substeps": 4316840, "E_batches_updated": 12, "E_critic_updates": 192, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 2, "controller_substeps": 300000, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23121920}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-d-geometry-nominal-c15c774e77-a-e30（passed，30.000s）、w62-d-geometry-nominal-c15c774e77-b-e30（passed，30.000s）。
+
+matrix-e7df0d4a12/c-hybrid-a-footlocal-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 3、释放后异足配对 0、达标 0。向外 1.1638 m，回家误差 0.0066 m。首个达标事件 None。
+
+matrix-e7df0d4a12/c-hybrid-b-footlocal-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 1、释放后异足配对 0、达标 0。向外 1.1327 m，回家误差 0.0154 m。首个达标事件 None。
+
+GitHub Release 已核累计 91 项、10483316053 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 3f5f41bb，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11051 项、4453863424 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.49/25 核，可回收后 RAM 余量 23.12 GiB，GPU 空余 53533 MiB、全机利用率 0%，IO pressure 2.13%，scratch 余 181.7 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:44 上海 · w62/513e59b2823e08
+
+这一事件累计记录 12 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"E_real_used": 256, "E_closed": 256, "E_requested": 256, "E_observed": 256, "E_training_substeps": 365370, "E_batches_updated": 1, "E_critic_updates": 16}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 30, "github_bytes": 3471304568, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 2, "controller_substeps": 300000, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23121920}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 16.44/25 核，可回收后 RAM 余量 30.96 GiB，GPU 空余 54245 MiB、全机利用率 14%，IO pressure 2.07%，scratch 余 181.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:46 上海 · w62/10064559ee1572
+
+这一事件累计记录 13 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 1, "controller_substeps": 150000}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 30, "github_bytes": 3471304568, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 3, "controller_substeps": 450000, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23121920}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-b1_material-base-67bc295f1b-a-e30（passed，30.000s）。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.72/25 核，可回收后 RAM 余量 47.06 GiB，GPU 空余 54245 MiB、全机利用率 13%，IO pressure 1.66%，scratch 余 179.9 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:48 上海 · w62/452f3e203aee9d
+
+这一事件累计记录 13 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"github_assets": 5, "github_bytes": 484177922, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11558912}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 35, "github_bytes": 3955482490, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 3, "controller_substeps": 450000, "H_new_batch_retired_files": 3, "H_new_batch_freed_bytes": 34680832}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 96 项、10967493975 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 fece4721，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11052 项、4465422336 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.46/25 核，可回收后 RAM 余量 42.37 GiB，GPU 空余 41662 MiB、全机利用率 24%，IO pressure 1.93%，scratch 余 179.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:50 上海 · w62/8973bc36947576
+
+这一事件累计记录 14 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 1, "controller_substeps": 150000, "github_assets": 4, "github_bytes": 268673090}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 39, "github_bytes": 4224155580, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 4, "controller_substeps": 600000, "H_new_batch_retired_files": 3, "H_new_batch_freed_bytes": 34680832}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-b1_material-base-67bc295f1b-b-e30（passed，30.000s）。
+
+GitHub Release 已核累计 100 项、11236167065 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 5faef755，发布进程会核对远端 main。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 15.56/25 核，可回收后 RAM 余量 4.94 GiB，GPU 空余 41662 MiB、全机利用率 24%，IO pressure 2.31%，scratch 余 178.5 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:52 上海 · w62/7e1e9a3033cc8b
+
+这一事件累计记录 15 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 1, "controller_substeps": 150000, "motion_support_substeps": 30000, "github_assets": 5, "github_bytes": 496324693, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11493376}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 210000, "github_assets": 44, "github_bytes": 4720480273, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 5, "controller_substeps": 750000, "H_new_batch_retired_files": 4, "H_new_batch_freed_bytes": 46174208}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-b1_material-geometry_phase-67bc295f1b-a-e30（passed，30.000s）。
+
+GitHub Release 已核累计 105 项、11732491758 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 9812db50，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11053 项、4476915712 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 12/16 槽，启动以来观测峰值 16。整机配额占用 20.65/25 核，可回收后 RAM 余量 5.11 GiB，GPU 空余 45748 MiB、全机利用率 5%，IO pressure 0.44%，scratch 余 177.9 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:54 上海 · w62/78f5ec3e6e91cb
+
+这一事件累计记录 15 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 30000, "github_assets": 7, "github_bytes": 650533714, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11460608}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 240000, "github_assets": 51, "github_bytes": 5371013987, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 5, "controller_substeps": 750000, "H_new_batch_retired_files": 5, "H_new_batch_freed_bytes": 57634816}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 112 项、12383025472 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 3da5f4c9，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11054 项、4488376320 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 19.20/25 核，可回收后 RAM 余量 12.63 GiB，GPU 空余 40973 MiB、全机利用率 52%，IO pressure 0.0%，scratch 余 176.9 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:55 上海 · w62/1f1735dbc7f3b6
+
+这一事件累计记录 15 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 120000, "github_assets": 5, "github_bytes": 795343946}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 360000, "github_assets": 56, "github_bytes": 6166357933, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 5, "controller_substeps": 750000, "H_new_batch_retired_files": 5, "H_new_batch_freed_bytes": 57634816}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 117 项、13178369418 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 212f8876，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 25.11/25 核，可回收后 RAM 余量 14.27 GiB，GPU 空余 40973 MiB、全机利用率 28%，IO pressure 0.0%，scratch 余 176.2 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:57 上海 · w62/bb680ec9e5a005
+
+这一事件累计记录 17 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 2, "controller_substeps": 300000, "github_assets": 8, "github_bytes": 980277692}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 360000, "github_assets": 64, "github_bytes": 7146635625, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 7, "controller_substeps": 1050000, "H_new_batch_retired_files": 5, "H_new_batch_freed_bytes": 57634816}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-b1_material-geometry_phase-67bc295f1b-b-e30（passed，30.000s）、w62-bd-library-base-67bc295f1b-a-e30（passed，30.000s）。
+
+GitHub Release 已核累计 125 项、14158647110 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 59d41a3e，发布进程会核对远端 main。
+
+D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 21.09/25 核，可回收后 RAM 余量 17.35 GiB，GPU 空余 42395 MiB、全机利用率 18%，IO pressure 0.0%，scratch 余 175.3 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 00:59 上海 · w62/f1766f4c9bd5ca
+
+这一事件累计记录 19 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 2, "controller_substeps": 300000, "motion_support_substeps": 30000, "github_assets": 4, "github_bytes": 465674370, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11464704}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 390000, "github_assets": 68, "github_bytes": 7612309995, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 9, "controller_substeps": 1350000, "H_new_batch_retired_files": 6, "H_new_batch_freed_bytes": 69099520}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-library-base-67bc295f1b-b-e30（passed，30.000s）、w62-bd-library-geometry_phase-67bc295f1b-a-e30（passed，30.000s）。
+
+GitHub Release 已核累计 129 项、14624321480 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 9966bf95，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11055 项、4499841024 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 21.01/25 核，可回收后 RAM 余量 17.98 GiB，GPU 空余 43818 MiB、全机利用率 7%，IO pressure 0.0%，scratch 余 174.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 01:01 上海 · w62/65ee62e1154304
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 1, "controller_substeps": 150000, "motion_closed": 1, "motion_query_substeps": 80000, "motion_support_substeps": 60000, "github_assets": 11, "github_bytes": 1427386956}。当天累计 {"motion_closed": 11, "motion_query_substeps": 880000, "motion_support_substeps": 450000, "github_assets": 79, "github_bytes": 9039696951, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 6, "H_new_batch_freed_bytes": 69099520}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-library-geometry_phase-67bc295f1b-b-e30（passed，30.000s）。
+
+matrix-67bc295f1b/b-b1-a-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1651 m，回家误差 0.0036 m。首个达标事件 None。
+
+GitHub Release 已核累计 140 项、16051708436 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 650fddb8，发布进程会核对远端 main。
+
+D57 当前实际 13/16 槽，启动以来观测峰值 16。整机配额占用 18.76/25 核，可回收后 RAM 余量 18.12 GiB，GPU 空余 45239 MiB、全机利用率 4%，IO pressure 0.0%，scratch 余 174.0 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 01:03 上海 · w62/51af1bb63541c3
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_support_substeps": 60000, "github_assets": 2, "github_bytes": 308665903, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23011328}。当天累计 {"motion_closed": 11, "motion_query_substeps": 880000, "motion_support_substeps": 510000, "github_assets": 81, "github_bytes": 9348362854, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 8, "H_new_batch_freed_bytes": 92110848}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+GitHub Release 已核累计 142 项、16360374339 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 362ce84c，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11057 项、4522852352 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 20.09/25 核，可回收后 RAM 余量 18.27 GiB，GPU 空余 45239 MiB、全机利用率 56%，IO pressure 0.0%，scratch 余 173.4 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 01:04 上海 · w62/2e5db292e35fed
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 3, "motion_query_substeps": 240000, "motion_support_substeps": 60000, "github_assets": 4, "github_bytes": 500505145}。当天累计 {"motion_closed": 14, "motion_query_substeps": 1120000, "motion_support_substeps": 570000, "github_assets": 85, "github_bytes": 9848867999, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 8, "H_new_batch_freed_bytes": 92110848}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-67bc295f1b/b-b1-b-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1703 m，回家误差 0.0054 m。首个达标事件 None。
+
+matrix-67bc295f1b/b-b1_material-a-private-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1651 m，回家误差 0.0055 m。首个达标事件 None。
+
+matrix-67bc295f1b/b-b1_material-a-reset-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1651 m，回家误差 0.0055 m。首个达标事件 None。
+
+GitHub Release 已核累计 146 项、16860879484 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 b7f6e2ce，发布进程会核对远端 main。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 23.49/25 核，可回收后 RAM 余量 18.09 GiB，GPU 空余 45239 MiB、全机利用率 34%，IO pressure 0.0%，scratch 余 172.6 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 01:06 上海 · w62/efb59441005977
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "github_assets": 6, "github_bytes": 661363592, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11476992}。当天累计 {"motion_closed": 16, "motion_query_substeps": 1280000, "motion_support_substeps": 630000, "github_assets": 91, "github_bytes": 10510231591, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 9, "H_new_batch_freed_bytes": 103587840}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-67bc295f1b/b-b1_material-a-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1651 m，回家误差 0.0055 m。首个达标事件 None。
+
+matrix-67bc295f1b/b-b1_material-b-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1703 m，回家误差 0.0054 m。首个达标事件 None。
+
+GitHub Release 已核累计 152 项、17522243076 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 80b7f00a，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11058 项、4534329344 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 H-transfer-or-readback。
+
+D57 当前实际 13/16 槽，启动以来观测峰值 16。整机配额占用 20.13/25 核，可回收后 RAM 余量 18.59 GiB，GPU 空余 45239 MiB、全机利用率 24%，IO pressure 0.0%，scratch 余 171.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 01:08 上海 · w62/46e67bfaf6a70e
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 1, "motion_query_substeps": 80000, "github_assets": 4, "github_bytes": 352198562, "H_new_batch_retired_files": 1, "H_new_batch_freed_bytes": 11431936, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224}。当天累计 {"motion_closed": 17, "motion_query_substeps": 1360000, "motion_support_substeps": 630000, "github_assets": 95, "github_bytes": 10862430153, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 10, "H_new_batch_freed_bytes": 115019776, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-67bc295f1b/b-cpg_style-a-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_complete，指定 source 8、释放后异足配对 1、达标 1。向外 1.1470 m，回家误差 0.0037 m。首个达标事件 {'source_id': 382, 'release_id': 393, 'target_id': 570, 'source_s': 7.426800000006824, 'release_s': 7.430200000006831, 'target_s': 8.530400000006797, 'gap_s': 1.1001999999999654, 'overlap_m2': 5.7723392523275144e-05, 'matched': True}。
+
+GitHub Release 已核累计 156 项、17874441638 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 cefd3432，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11059 项、4545761280 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 H-transfer-or-readback。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 22.63/25 核，可回收后 RAM 余量 14.18 GiB，GPU 空余 43930 MiB、全机利用率 37%，IO pressure 0.01%，scratch 余 321.6 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 01:09 上海 · w62/0d15203ab2ae98
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {}。当天累计 {"motion_closed": 17, "motion_query_substeps": 1360000, "motion_support_substeps": 630000, "github_assets": 95, "github_bytes": 10862430153, "E_real_used": 3328, "E_closed": 2000, "E_requested": 1992, "E_observed": 2000, "E_training_substeps": 2785420, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 10, "H_new_batch_freed_bytes": 115019776, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 85, "E_collector_batches_released": 10, "E_8192": 0, "E_original_evaluation_substeps": 927510, "E_original_evaluations_closed": 3, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 0}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+E 的旧累计从已结算优化批次读取。现已将实际采集请求、闭合事件、物理步数与优化器真正使用的样本分别归账。各历史日的修订采用上海日界实测快照，本次新增字段保留实际新工作的口径。
+
+上海 2026-11-30 归集修订后，当日实际请求 2104、闭合 2096、入训 768，采集物理下限 2976000 步、接受 actor 更新 3 次、critic 更新 48 次。
+
+E 的五法与三学习种子均已完成首批。15 个正式头各实际使用 256 个独立采集的事件，共 3840 条，接受 actor 更新 87 次、critic 更新 240 次。正式采集 5396050 个物理步，执行响应分支另有 212040 步。相同学习种子与 A/B 案例的六组中，五法各自完整轨迹的文件摘要均一致。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-real-update-matrix.json)
+
+E-exec 初始三种子共 768 个真实事件。发布预测有 9 次目标可达，其中 1 次选择目标模式。1280 次实际起摆中触发目标导引 0 次。 学习种子 6202 的 A 案在 8.218s 选择目标模式，8.288s 实际抬足时横向可达余量为 -0.720 mm。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/initial-target-mode-exposure.json)
+
+相同初始参数、真实事件与新 critic 下，三种子的 E-exec 相对 E-nominal 实际 actor 参数更新差为名义步范数的 20.74% 至 23.27%。三个头分别在首批 256 个已观测状态上的贪心模式变化均为零。实际任务收益仍待冻结评价。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-updates/e-exec-vs-nominal-s6203.json)
+
+零 actor 和固定 B0 在两个独立材料及入射实例上完成 12 次 16 秒历史查询，12 次走完路线返回，按各案预登记间隔共 0 次匹配。四组共同前序共 120000 个物理步，干预查询 960000 步。每个实例内三种历史干预的 500 Hz 机器人、接触和命令轨迹逐字节一致。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/reachable-evaluation/456c74e8c3e4/untrained-matched-controls.json)
+
+首批 E 的 3876 个原始路径合计 5487183349 逻辑字节，经 SHA-256 映射到 1115 份唯一内容，合计 1130179868 字节。执行端已直传并核验三份 Release 分包，清单保留每个独立运行的原路径与恢复办法。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-physics-delivery.json)
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 22.63/25 核，可回收后 RAM 余量 14.18 GiB，GPU 空余 43930 MiB、全机利用率 37%，IO pressure 0.01%，scratch 余 321.6 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+
+### 2026-12-01 01:11 上海 · w62/bd0b89afcbb81b
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 2, "motion_query_substeps": 160000, "motion_support_substeps": 60000, "github_assets": 4, "github_bytes": 360847777, "H_new_batch_retired_files": 4313, "H_new_batch_freed_bytes": 6655963136, "E_original_evaluation_substeps": 22500}。当天累计 {"motion_closed": 19, "motion_query_substeps": 1520000, "motion_support_substeps": 690000, "github_assets": 99, "github_bytes": 11223277930, "E_real_used": 3328, "E_closed": 2000, "E_requested": 1992, "E_observed": 2000, "E_training_substeps": 2785420, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 4323, "H_new_batch_freed_bytes": 6770982912, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 85, "E_collector_batches_released": 10, "E_8192": 0, "E_original_evaluation_substeps": 950010, "E_original_evaluations_closed": 3, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 0}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-67bc295f1b/b-cpg_style-b-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1710 m，回家误差 0.0065 m。首个达标事件 None。
+
+matrix-67bc295f1b/b-fixed-a-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1619 m，回家误差 0.0093 m。首个达标事件 None。
+
+GitHub Release 已核累计 160 项、18235289415 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 5256452b，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 15372 项、11201724416 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 21.88/25 核，可回收后 RAM 余量 17.41 GiB，GPU 空余 42030 MiB、全机利用率 41%，IO pressure 0.0%，scratch 余 327.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
+<!-- W62 Shanghai events end -->
+
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
 
 > 历史回填与后续追加。回填依据：仓库提交 `3590646bc15a59903c9561381368d985963dfe9e` 及其 Git 历史、W53–W56 的原结果、阶段台账与交付回执。本次审查日期按用户本轮会话为 2026-11-21；所有日历日期与时刻均换算为 **Asia/Shanghai（UTC+08:00）**。这不是对过去工作时长的人工回忆，也没有把计划中的动作补记成已执行。
@@ -9594,3 +10393,92 @@ W62以共同可达载荷/数值底座＋B0可行历史任务支撑A–F并行，
 本条与审查/计划/机器合同/证据正常Git提交交付，精确commit由本条Git历史定位并在最终回复提供；原Release资产只查阅，不重复上传。无新PC归档、无新迁移/删除、不干扰已有另行授权任务。所有后继后台继续deadline=null、wall_deadline_enabled=false、kill_on_conversation_end=false。
 
 下一步由执行端按W62启动词先核现场并冻结最小接口，再持续执行具条件六线工作；先区分线性可行/数值收敛/物理安全，接通可达足印和材料历史，不再用相同弱接口单纯加训练预算。最终保留所有阴性、未暴露、阻塞及具体续接位置。
+
+### 20261130/w61/execution-1f1ee1b87c9e2 · 2026-11-30 23:15 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning c3f3e68c，F 正式训练使用 0a400893e40d。
+E 正式九头训练累计使用 59392 / 73,728 个去重真实事件。已结束更新的 requested 为 59392，累计接受 actor 步 2294，critic 更新 3712，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 8192, e-score-s6003 8192, ppo-s6001 8192, ppo-s6002 8192, ppo-s6003 256, spo-s6001 8192, spo-s6002 8192, spo-s6003 8192。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 7/8 槽，实测确认宽度 6，等待 1 项。cgroup 实测 13.4/25 核，可用 RAM 18.6 GiB，GPU 利用率 36%，空余显存 44893 MiB，scratch 空间 207.4 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 9 个头达到节点，已核验原件 72/96。已有原始终止类型 {"technical_interruption": 13, "mechanism_criteria_unmet": 59}，累计 14651.22 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 ，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 1.302 倍。冻结头按各自锁定的物理后端执行。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
+
+### 20261130/w61/execution-82b4ec6a25768 · 2026-11-30 23:26 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning c3f3e68c，F 正式训练使用 0a400893e40d。
+E 正式九头训练累计使用 59392 / 73,728 个去重真实事件。已结束更新的 requested 为 59392，累计接受 actor 步 2294，critic 更新 3712，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 8192, e-score-s6003 8192, ppo-s6001 8192, ppo-s6002 8192, ppo-s6003 256, spo-s6001 8192, spo-s6002 8192, spo-s6003 8192。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 10/10 槽，实测确认宽度 6，等待 38 项。cgroup 实测 14.3/25 核，可用 RAM 51.6 GiB，GPU 利用率 12%，空余显存 55670 MiB，scratch 空间 202.6 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 9 个头达到节点，已核验原件 72/96。已有原始终止类型 {"technical_interruption": 13, "mechanism_criteria_unmet": 59}，累计 14651.22 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 ，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 1.302 倍。冻结头按各自锁定的物理后端执行。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
+
+### 20261130/w61/execution-adcb4b849c3c1 · 2026-11-30 23:28 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning c3f3e68c，F 正式训练使用 0a400893e40d。
+E 正式九头训练累计使用 59392 / 73,728 个去重真实事件。已结束更新的 requested 为 59392，累计接受 actor 步 2294，critic 更新 3712，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 8192, e-score-s6003 8192, ppo-s6001 8192, ppo-s6002 8192, ppo-s6003 256, spo-s6001 8192, spo-s6002 8192, spo-s6003 8192。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 12/12 槽，实测确认宽度 6，等待 37 项。cgroup 实测 16.3/25 核，可用 RAM 58.0 GiB，GPU 利用率 15%，空余显存 48374 MiB，scratch 空间 203.6 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 9 个头达到节点，已核验原件 72/96。已有原始终止类型 {"technical_interruption": 13, "mechanism_criteria_unmet": 59}，累计 14651.22 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 ，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 1.302 倍。冻结头按各自锁定的物理后端执行。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
+
+### 20261130/w61/execution-e7d6025cb794d · 2026-11-30 23:32 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning c3f3e68c，F 正式训练使用 0a400893e40d。
+E 正式九头训练累计使用 59392 / 73,728 个去重真实事件。已结束更新的 requested 为 59392，累计接受 actor 步 2294，critic 更新 3712，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 8192, e-score-s6003 8192, ppo-s6001 8192, ppo-s6002 8192, ppo-s6003 256, spo-s6001 8192, spo-s6002 8192, spo-s6003 8192。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 14/14 槽，实测确认宽度 6，等待 36 项。cgroup 实测 16.7/25 核，可用 RAM 68.3 GiB，GPU 利用率 13%，空余显存 47764 MiB，scratch 空间 205.4 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 9 个头达到节点，已核验原件 72/96。已有原始终止类型 {"technical_interruption": 13, "mechanism_criteria_unmet": 59}，累计 14651.22 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 ，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 1.302 倍。冻结头按各自锁定的物理后端执行。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
+
+### 20261130/w61/execution-c672f99e5e87c · 2026-11-30 23:34 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning c3f3e68c，F 正式训练使用 0a400893e40d。
+E 正式九头训练累计使用 59392 / 73,728 个去重真实事件。已结束更新的 requested 为 59392，累计接受 actor 步 2294，critic 更新 3712，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 8192, e-score-s6003 8192, ppo-s6001 8192, ppo-s6002 8192, ppo-s6003 256, spo-s6001 8192, spo-s6002 8192, spo-s6003 8192。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 16/16 槽，实测确认宽度 6，等待 35 项。cgroup 实测 18.5/25 核，可用 RAM 70.2 GiB，GPU 利用率 12%，空余显存 46989 MiB，scratch 空间 204.6 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 9 个头达到节点，已核验原件 72/96。已有原始终止类型 {"technical_interruption": 13, "mechanism_criteria_unmet": 59}，累计 14651.22 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 ，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 1.302 倍。冻结头按各自锁定的物理后端执行。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
+
+### 20261201/w61/execution-5b49638463964 · 2026-12-01 00:00 上海
+六线仍使用现有 material、gait、mpc、wbc、learning、joint 工作树。运行固化源码与权重。此次核对的各分支提交为 material cf20930b, gait 9e711ae6, mpc 9121be0b, wbc 51c60840, learning c3f3e68c，F 正式训练使用 0a400893e40d。
+E 正式九头训练累计使用 59392 / 73,728 个去重真实事件。已结束更新的 requested 为 59392，累计接受 actor 步 2294，critic 更新 3712，想象事件 0。单头 used 为 e-score-s6001 1792, e-score-s6002 8192, e-score-s6003 8192, ppo-s6001 8192, ppo-s6002 8192, ppo-s6003 256, spo-s6001 8192, spo-s6002 8192, spo-s6003 8192。无几何附加臂单计。
+F 已完成 48 对相同实测支撑的正负候选，实际独立查询 96 次、查询物理子步 364800。同一轮 A 与 C 参数均发生非零变化的更新 12 次。独立未见材料查询完成的冻结头 12/12，2×2 完整结果数 8/8。逐对列出实际回报、物理终止、支持集摘要及足端命令差。累计真实CPU 0.359 核时。
+物理池此刻占用 16/16 槽，实测确认宽度 6，等待 57 项。cgroup 实测 23.1/25 核，可用 RAM 65.9 GiB，GPU 利用率 18%，空余显存 67689 MiB，scratch 空间 196.0 GiB。此处为共享设备同时刻读数。
+96 条冻结材料长回合按各头的 8192 节点并行调度。目前 9 个头达到节点，已核验原件 72/96。已有原始终止类型 {"technical_interruption": 13, "mechanism_criteria_unmet": 59}，累计 14651.22 物理秒。零策略 A/B 资格和曲线评估各自单计。
+独立头调度当前保留的接续位置为 ，物理闭合、完整成片与远端核验分别统计。
+真实跨 collector 材料试验阶段 full_complete，正式采样材料后端 cpu。
+新登记的正式采样及曲线物理使用向量化 CPU 实现。每流 128 真实事件的完整同槽吞吐为前一生产 CPU 版本的 1.302 倍。冻结头按各自锁定的物理后端执行。
+F 未见材料四臂完整评价汇总 {"independent": {"queries": 6, "complete": 3, "mean_real_cost": 9.202621950307122, "mean_force_RMSE_N": 1.6045497967716769, "progress_mean_m": 0.15362896316612257, "actual_query_steps": 14261, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "A_then_C": {"queries": 6, "complete": 3, "mean_real_cost": 9.209801052291324, "mean_force_RMSE_N": 1.6089195963944867, "progress_mean_m": 0.15456959931698955, "actual_query_steps": 14264, "natural_terminations": {"material_domain_exit": 3, "horizon": 3}}, "alternating": {"queries": 6, "complete": 3, "mean_real_cost": 9.23890572809776, "mean_force_RMSE_N": 1.554587435346664, "progress_mean_m": 0.15802598252437178, "actual_query_steps": 14715, "natural_terminations": {"wbc: maximum iterations reached": 1, "horizon": 3, "nonfoot_or_body_fall": 1, "material_domain_exit": 1}}, "simultaneous": {"queries": 6, "complete": 3, "mean_real_cost": 9.547502132570218, "mean_force_RMSE_N": 1.5505750443960429, "progress_mean_m": 0.1627662763640433, "actual_query_steps": 14600, "natural_terminations": {"material_domain_exit": 1, "horizon": 3, "wbc: maximum iterations reached": 1, "nonfoot_or_body_fall": 1}}}。
+H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 每个原件由执行端核对 size/digest。具体本轮和历史 H/D57 回执列于 w61/index.json，原件退役按内容与运行身份核对。
+后继按既定工作量继续各独立种子、正式冻结评价及已登记的控制对照。具条件的终局、数值中断和负结果都写回原运行身份。
+
+### 20261201/w61/H-archive-20261130/all-closed · 2026-12-01 01:07 上海
+
+冻结评测已收到 H 完整读回和 D57 逐文件处置回执；选中 17142 项，逻辑大小 161441708792 字节，实际释放 161476788224 字节，处置结果 [["removed", 17142, 161441708792, 161476788224]]。
+
+历史与其他研发线已收到 H 完整读回和 D57 逐文件处置回执；选中 381 项，逻辑大小 531866403 字节，实际释放 532733952 字节，处置结果 [["removed", 381, 531866403, 532733952]]。

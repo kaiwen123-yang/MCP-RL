@@ -1,0 +1,156 @@
+"""Publish sealed W62 E originals from D57 and commit each verified compact receipt."""
+import argparse
+import fcntl
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import time
+
+from s1_w59_learner_critic import atomic_json,file_digest
+import publish_s1_w59 as delivery
+from w61.learning.render import render
+from w62.learning.policy import ROOT,SPEC,STUDY
+
+SUB=Path("results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning")/STUDY
+TAG="w62-research"
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+class Publisher:
+    def __init__(self,revision):
+        self.revision=revision
+        self.snapshot=ROOT/"work/w62/snapshots"/revision
+        self.ledger=self.snapshot/SUB
+        self.raw=self.snapshot/"work/w62/learning"/STUDY
+        self.dest=ROOT/SUB/"runs"/revision
+        self.dest.mkdir(parents=True,exist_ok=True)
+        delivery.ROOT,delivery.STATE,delivery.WORK=ROOT,self.dest,self.raw
+        delivery.TAG=delivery.release.TAG=TAG
+        delivery.release.ROOT,delivery.release.SMALL,delivery.release.LARGE=ROOT,self.dest,self.raw
+        release=json.loads(delivery.github("api",f"repos/{delivery.release.REPO}/releases/tags/{TAG}"))
+        atomic_json(self.dest/"release.json",dict(databaseId=release["id"],url=release["html_url"],tagName=TAG,
+                                                  targetCommitish=release["target_commitish"]))
+
+    def compact(self,path):
+        dst=self.dest/path.relative_to(self.ledger)
+        if not dst.exists():
+            dst.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(path,dst)
+
+    def commit(self,reason):
+        path=self.dest.relative_to(ROOT).as_posix()
+        # Stage explicitly within this runtime result directory; other worktrees own their code or worklogs.
+        subprocess.run(["git","add","--",path],cwd=ROOT,check=True)
+        dirty=subprocess.run(["git","diff","--cached","--quiet","--",path],cwd=ROOT).returncode
+        if dirty:
+            subprocess.run(["git","commit","--only","-m",f"Record W62 E {self.revision} {reason}","--",path],cwd=ROOT,check=True)
+
+    def publish(self,label,items,video=None):
+        identity=f"w62-E-{self.revision}-{label}"
+        receipt=self.dest/"delivery"/(identity+".json")
+        if receipt.exists() and read(receipt)["status"]=="verified":
+            return
+        delivery.publish(identity,items,video)
+        self.commit(label+" verified delivery")
+
+    def sync(self):
+        for name in ("b0-e-development.json","admission.json","formal-freeze.json","training-lifecycle.json"):
+            path=self.ledger/name
+            if path.exists():
+                self.compact(path)
+        for p in self.ledger.glob("*/*.json"):
+            if p.name=="initial.json" or p.name.startswith(("train-","freeze-","w62-e-curve")):
+                self.compact(p)
+        self.commit("closed physics and training receipts")
+        dev=self.ledger/"b0-e-development.json"
+        if dev.exists():
+            for rec in read(dev)["episodes"]:
+                d=Path(rec["path"])
+                if not d.is_dir():
+                    continue
+                media=d/"video.json"
+                if rec["physical_steps"] and not media.exists():
+                    render(d)
+                movie=d/"complete.mp4"
+                self.publish("development-"+rec["id"].split(self.revision[:10]+"-")[-1],
+                             [("episode",d),("protocol.json",self.snapshot/"experiments/terrain_memory/w62/learning/e62-study.json"),
+                              ("development.json",dev)],movie if movie.exists() else None)
+        for label_dir in sorted(self.ledger.glob("*")):
+            if not label_dir.is_dir() or not (label_dir/"initial.json").exists():
+                continue
+            label=label_dir.name
+            head=self.raw/label
+            last_stage=0
+            train=sorted(label_dir.glob("train-*.json"))
+            for p in train:
+                rec=read(p)
+                version=rec["version"]
+                closed=rec["status"]!="updated" or rec["cumulative_used"] in SPEC["curve_nodes"]
+                if not closed:
+                    continue
+                parts=[("study/formal-freeze.json",self.raw/"formal-freeze.json")]
+                first_physics=self.dest/"first-physics-delivery.json"
+                if last_stage==0 and first_physics.exists():
+                    physical_receipt=self.dest/read(first_physics)["receipt"]
+                    model_receipt=self.dest/"delivery"/f"w62-E-{self.revision}-all-fifteen-matched-first-updates.json"
+                    parts.extend([("prior-first-batch/physical-index.json",first_physics),
+                                  ("prior-first-batch/physical-release.json",physical_receipt),
+                                  ("prior-first-batch/model-release.json",model_receipt)])
+                elif last_stage==0:
+                    parts.append(("checkpoint/policy-000.pt",head/"policy-000.pt"))
+                for i in range(last_stage,version+1):
+                    if i==0 and first_physics.exists():
+                        continue
+                    parts.append((f"updates/train-{i:03d}.json",label_dir/f"train-{i:03d}.json"))
+                    for base,relative in ((head,f"policy-{i+1:03d}.pt"),(head,f"used-{i:03d}.json"),(head,f"geometry-{i:03d}"),
+                                          (head,f"train-{i:03d}-A"),(head,f"train-{i:03d}-B")):
+                        if (base/relative).exists():
+                            parts.append((relative,base/relative))
+                self.publish(f"{label}-v{version+1:03d}-{rec['status']}",parts)
+                last_stage=version+1
+            for p in sorted(label_dir.glob("w62-e-curve-*.json")):
+                rec=read(p); d=Path(rec["raw"])
+                if d.is_dir():
+                    movie=d/"complete.mp4"
+                    self.publish(p.stem,[("episode",d),("curve.json",p)],movie if movie.exists() else None)
+        for p in self.ledger.glob("final-evaluation/*/*-physical.json"):
+            r=read(p); d=Path(r["raw"])
+            media=p.with_name(p.name.replace("-physical.json","-media.json"))
+            if r.get("physical_samples") and not media.exists():
+                continue
+            self.compact(p)
+            if media.exists():
+                self.compact(media)
+            if d.is_dir():
+                label=p.name.removesuffix("-physical.json")
+                files=[("episode",d),("receipt.json",p)]
+                for suffix in (".json","-resolved.json"):
+                    pp=p.with_name(label+suffix)
+                    if pp.exists(): files.append(("native/"+pp.name,pp))
+                self.publish(label,files,Path(read(media)["path"]) if media.exists() else None)
+        self.commit("matched closed evaluations")
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser()
+    parser.add_argument("revision")
+    args=parser.parse_args()
+    job=Publisher(args.revision)
+    with (job.raw/"publisher.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        while True:
+            job.sync()
+            admission=job.ledger/"admission.json"
+            if admission.exists() and read(admission)["status"]=="blocked_common_qualification":
+                break
+            if (job.ledger/"training-lifecycle.json").exists():
+                running=subprocess.run(["tmux","has-session","-t","=w62-e-"+job.revision],
+                                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+                if running.returncode:
+                    break
+            time.sleep(45)
+
