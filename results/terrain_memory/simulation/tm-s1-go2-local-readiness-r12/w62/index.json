@@ -292,8 +292,8 @@
     "unverified_closed_originals": [],
     "supplemental_H": {
       "E_exact_eligible_directories": 80,
-      "E_H_verified_directories": 79,
-      "current_selection_idle": false,
+      "E_H_verified_directories": 80,
+      "current_selection_idle": true,
       "prior_W61_closed": true
     },
     "can_finish_project_publisher": false
@@ -303,12 +303,12 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T03:45:59.203388+08:00",
-  "event_signature": "9de2ca294a3f8e",
+  "shanghai": "2026-12-01T03:50:02.941614+08:00",
+  "event_signature": "a6873b85457481",
   "source_branches": {
     "codex/w62": "ced106b549262164d824788e53b072fd11abf754",
-    "codex/w62-control": "67863457f583f3b08db9dbfc75ba5d4818a23929",
-    "codex/w62-motion": "49a286e7db5768dfe095cffbb7301b5aaceb62a6",
+    "codex/w62-control": "0118fcc984e5939bd512e12f96cd8d6b148f3884",
+    "codex/w62-motion": "97149a1c22f8b9bddbd80288a9c1218d07dcb55c",
     "codex/w62-learning": "23ed9832d7b90747c9649f611b5fed9789611801"
   },
   "actual": {
@@ -336,8 +336,8 @@
     "F_C_updates": 0,
     "F_development_queries": 12,
     "F_development_query_substeps": 960000,
-    "F_train_queries": 0,
-    "F_train_query_substeps": 0,
+    "F_train_queries": 3,
+    "F_train_query_substeps": 240000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
     "F_factorial_queries": 0,
@@ -345,10 +345,10 @@
     "A_GPU_updates": 600,
     "A_fit_horizon_rows": 1896,
     "A_paired_validation_substeps": 96000,
-    "github_assets": 346,
-    "github_bytes": 65592079779,
-    "H_new_batch_retired_files": 58417,
-    "H_new_batch_freed_bytes": 50007625728,
+    "github_assets": 348,
+    "github_bytes": 65768024708,
+    "H_new_batch_retired_files": 59654,
+    "H_new_batch_freed_bytes": 53594320896,
     "H_W61_prior_retired_files": 17142,
     "H_W61_prior_freed_bytes": 161476788224,
     "E_collector_batches_released": 43,
@@ -414,8 +414,8 @@
       "motion_closed": 49,
       "motion_query_substeps": 3920000,
       "motion_support_substeps": 1350000,
-      "github_assets": 285,
-      "github_bytes": 58580068294,
+      "github_assets": 287,
+      "github_bytes": 58756013223,
       "E_real_used": 10240,
       "E_closed": 8912,
       "E_requested": 8904,
@@ -427,8 +427,8 @@
       "E_secant_substeps": 424080,
       "controller_episodes": 30,
       "controller_substeps": 10998070,
-      "H_new_batch_retired_files": 47368,
-      "H_new_batch_freed_bytes": 45576884224,
+      "H_new_batch_retired_files": 48605,
+      "H_new_batch_freed_bytes": 49163579392,
       "H_W61_prior_retired_files": 17142,
       "H_W61_prior_freed_bytes": 161476788224,
       "E_excluded": 0,
@@ -452,7 +452,9 @@
       "F_development_queries": 8,
       "F_development_query_substeps": 640000,
       "E_control_legacy_substeps": 0,
-      "E_control_legacy_windows_closed": 0
+      "E_control_legacy_windows_closed": 0,
+      "F_train_queries": 3,
+      "F_train_query_substeps": 240000
     }
   },
   "controller_episodes": {
@@ -1733,8 +1735,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T03:45:59+08:00",
-        "observation_end": "2026-12-01T03:45:59+08:00",
+        "observation_start": "2026-12-01T03:50:02+08:00",
+        "observation_end": "2026-12-01T03:50:02+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -2503,17 +2505,23 @@
     "w62-f16-world-response-v4/A_then_C/6281/train-00": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {
+        "plus": 80000
+      }
     },
     "w62-f16-world-response-v4/A_then_C/6282/train-00": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {
+        "plus": 80000
+      }
     },
     "w62-f16-world-response-v4/A_then_C/6283/train-00": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {}
+      "query_steps_by_branch": {
+        "plus": 80000
+      }
     },
     "w62-f16-world-response-v4/alternating/6281/train-00": {
       "phase": "train",
@@ -3840,6 +3848,16 @@
       "digest": "sha256:ac6003f12ba44608a15f6f14bd5a81624ebc0a53125e818405953f5aa512c619",
       "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-b-fixed-b-shared-candidate-response-base-full.mp4"
     },
+    "w62-motion-708cc48c16-b-w61_decoder-b-shared-candidate-response-base-originals-001.zip": {
+      "size": 175150393,
+      "digest": "sha256:0b4102f7f245b469c71c70fd6aea88924be342ae9ebe9e004aebefa99ef6c0b7",
+      "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-b-w61_decoder-b-shared-candidate-response-base-originals-001.zip"
+    },
+    "w62-motion-708cc48c16-b-w61_decoder-b-shared-candidate-response-base-full.mp4": {
+      "size": 794536,
+      "digest": "sha256:4c1b144a5c2215778df92f45550e273a116a353565541ca412d090c5a74b2ea0",
+      "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-b-w61_decoder-b-shared-candidate-response-base-full.mp4"
+    },
     "w62-E-93c793039076-development-m0-minus-originals-001.zip": {
       "size": 6675372,
       "digest": "sha256:ca18b28e3ccd010df61e1e6616733d6ee9b89ea1f1259435ae50fa23a394f127",
@@ -4345,8 +4363,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T03:45:43+08:00",
-    "wall": 1796067943.6867652,
+    "at": "2026-12-01T03:49:58+08:00",
+    "wall": 1796068198.870487,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-A_then_C-6281-00",
@@ -4603,90 +4621,90 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 17.535178778475604,
+      "total_cpu_cores": 18.001071826602306,
       "quota_cores": 25.0,
-      "available_ram_gib": 71.57414245605469,
-      "free_gpu_mib": 53325,
-      "gpu_util_percent": 2,
-      "io_pressure_pct": 1.87,
-      "scratch_free_gib": 299.1100730895996,
-      "scratch_free_inodes": 1472418670
+      "available_ram_gib": 73.08939743041992,
+      "free_gpu_mib": 53613,
+      "gpu_util_percent": 0,
+      "io_pressure_pct": 1.57,
+      "scratch_free_gib": 300.4096794128418,
+      "scratch_free_inodes": 1472417599
     },
     "clocks": {
       "w62-reduced-53a65aa07d-b-e600": {
-        "sim_s": 175.50200000357898,
-        "updated": 1796067923.6545427,
+        "sim_s": 182.50200000381136,
+        "updated": 1796068195.8887286,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e600/live.json"
       },
       "w62-reduced-53a65aa07d-a-e600": {
-        "sim_s": 173.5020000035126,
-        "updated": 1796067940.1669526,
+        "sim_s": 179.50200000371177,
+        "updated": 1796068191.9486465,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e600/live.json"
       },
       "w62-c0-d80f11c159-a-e600": {
-        "sim_s": 171.5020000034462,
-        "updated": 1796067930.254707,
+        "sim_s": 178.00200000366198,
+        "updated": 1796068187.9165623,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e600/live.json"
       },
       "w62-c0-d80f11c159-b-e600": {
-        "sim_s": 159.00200000303124,
-        "updated": 1796067941.8269937,
+        "sim_s": 169.5020000033798,
+        "updated": 1796068195.4927204,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e300": {
-        "sim_s": 86.00200000060791,
-        "updated": 1796067937.706892,
+        "sim_s": 97.50200000098967,
+        "updated": 1796068196.8527486,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e300": {
-        "sim_s": 83.50200000052492,
-        "updated": 1796067934.2908072,
+        "sim_s": 92.50200000082368,
+        "updated": 1796068188.6365774,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 75.50200000025934,
-        "updated": 1796067935.962849,
+        "sim_s": 82.50200000049172,
+        "updated": 1796068191.3526342,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 57.50199999989267,
-        "updated": 1796067943.3630314,
+        "sim_s": 64.50199999989418,
+        "updated": 1796068192.8046644,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e300": {
-        "sim_s": 58.50199999989034,
-        "updated": 1796067931.3267338,
+        "sim_s": 68.00200000001037,
+        "updated": 1796068198.448782,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e300": {
-        "sim_s": 49.00199999991248,
-        "updated": 1796067936.738868,
+        "sim_s": 58.50199999989034,
+        "updated": 1796068187.000543,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 43.00199999992646,
-        "updated": 1796067936.5268629,
+        "sim_s": 54.50199999989966,
+        "updated": 1796068195.3527174,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 30.50199999995559,
-        "updated": 1796067936.6268651,
+        "sim_s": 37.001999999940445,
+        "updated": 1796068184.5204911,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e300/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.03978258392486971,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.05356626627451318,
-      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.025457612639763552,
-      "w62-c0-d80f11c159-b-e600": 0.036089760483831695,
-      "w62-reduced-53a65aa07d-a-e600": 0.02616365657008966,
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.0364847851596412,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.03883699680835827,
-      "w62-bd-library-base-67bc295f1b-a-e300": 0.024547696122755435,
-      "w62-bd-library-base-67bc295f1b-b-e300": 0.0472667354233651,
-      "w62-c0-d80f11c159-a-e600": 0.03304173216610966,
-      "w62-reduced-53a65aa07d-b-e600": 0.024845328898038338,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.026367867746992513
+      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.053901414033007695,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.02546290006328011,
+      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.04217896721090723,
+      "w62-c0-d80f11c159-b-e600": 0.05037508422029029,
+      "w62-reduced-53a65aa07d-a-e600": 0.02969411256170656,
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.024805986474881744,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.040623132672220154,
+      "w62-bd-library-base-67bc295f1b-a-e300": 0.04546461315300966,
+      "w62-bd-library-base-67bc295f1b-b-e300": 0.025196002764212213,
+      "w62-c0-d80f11c159-a-e600": 0.027167435682158007,
+      "w62-reduced-53a65aa07d-b-e600": 0.03560671624509344,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.037906709330811236
     },
     "last_change_unix": 1796052843.2695196,
     "eligible_requests": 39,
@@ -5966,10 +5984,10 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T03:45:54+08:00",
+      "at": "2026-12-01T03:49:59+08:00",
       "pid": 330681,
-      "state": "H-transfer-or-readback",
-      "current": "batch-0040",
+      "state": "waiting-for-verified-closed-products",
+      "current": null,
       "completed": [
         {
           "batch": "batch-0001",
@@ -6522,6 +6540,20 @@
           ],
           "manifest_sha256": "d46ff8f0de60650d111380fff2a801feca7b4540c1f3c041228f489135a7ab28",
           "H_final_sha256": "66d8da49c4aedcc8c7d73ed87ba0cdc4a6cdb13c84b8439ecb73150dd9e7463b"
+        },
+        {
+          "batch": "batch-0040",
+          "files": 1237,
+          "counts": [
+            [
+              "removed",
+              1237,
+              3584154971,
+              3586695168
+            ]
+          ],
+          "manifest_sha256": "f7e9920882faa62d6d7501c26fae0fb6804056c110dd4d5c068bbe72c8f3b7cf",
+          "H_final_sha256": "8c8049dcf611a605eded773efa6344c26276e1e33303efc2b39516c57f9f5793"
         }
       ],
       "deadline": null,
@@ -6567,10 +6599,6 @@
     "kill_on_conversation_end": false
   },
   "recent_events": [
-    {
-      "date": "2026-12-01",
-      "marker": "e7f81fb390790b"
-    },
     {
       "date": "2026-12-01",
       "marker": "8bfe11a9e8753e"
@@ -6686,6 +6714,10 @@
     {
       "date": "2026-12-01",
       "marker": "9de2ca294a3f8e"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "a6873b85457481"
     }
   ]
 }
