@@ -132,7 +132,9 @@ def counts(snapshot,workspace=ROOT):
         rec=read(p); ident=p.name.removesuffix("-physical.json")
         closed_native.add(ident)
         native.append(dict(id=ident,steps=rec.get("physical_samples"),status=rec["stage_status"],
-            evaluator=rec.get("evaluator_identity"),public_world_key=rec.get("public_target_world_key"),
+            evaluator=rec.get("evaluator_identity"),issued_mission=rec.get("issued_mission"),
+            required_roundtrips=rec.get("required_roundtrips"),completed_roundtrips=rec.get("completed_roundtrips"),
+            legal_roundtrips=rec.get("legal_roundtrips"),public_world_key=rec.get("public_target_world_key"),
             observed_actor_target=rec.get("actual_public_goal_observed")))
     for d in (raw/"final-originals").glob("*"):
         if d.name not in closed_native and (d/"live.json").exists():

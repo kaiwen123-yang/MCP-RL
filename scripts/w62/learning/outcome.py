@@ -42,19 +42,25 @@ def study_outcome(worker):
         if rec.get("raw") and (rec.get("physical_samples") or Path(rec["raw"]).is_dir()):
             evidence(name)
         return rec
-    def original(head,v):
+    def original(head,v,previous=False):
+        identity=head
+        if not previous and head in ("zero-actor-s6201","fixed-b0-s6201"):
+            identity+= "-continuous-v2"
         result={}
         for case in ("A","B"):
             levels=[];allowed=True
             for stage in ("E30","E60","E300","E600"):
                 if not allowed:
                     levels.append(dict(stage=stage,status="preceding_stage_unavailable"));continue
-                motion=native(head,v,case,stage,"nominal")
+                motion=native(identity,v,case,stage,"nominal")
                 if motion is None:
                     levels.append(dict(stage=stage,status="pending"));allowed=False;continue
                 state=motion["stage_status"]
                 levels.append(dict(stage=stage,status=state,physical_s=motion.get("physical_s"),reason=motion.get("reason"),
-                                   case_key=motion.get("case_key")))
+                                   case_key=motion.get("case_key"),evaluator=motion.get("evaluator_identity"),
+                                   mission=motion.get("issued_mission"),required_roundtrips=motion.get("required_roundtrips"),
+                                   completed_roundtrips=motion.get("completed_roundtrips"),legal_material_route=motion.get("legal_roundtrips"),
+                                   first_completion_s=motion.get("first_completion_s"),final_hold_s=motion.get("final_hold_s")))
                 allowed=state=="passed"
             result[case]=levels
         return result
@@ -82,7 +88,8 @@ def study_outcome(worker):
         return info
     states={r["head"]:r for r in read(lifecycle)["heads"]}
     refs=[(m+"-s6201",0) for m in ("zero-actor","fixed-b0")]
-    controls={name:dict(original=original(name,v),reachable=new_protocol(name)) for name,v in refs}
+    controls={name:dict(original=original(name,v),previous_single_mission_source=original(name,v,previous=True),
+                        reachable=new_protocol(name)) for name,v in refs}
     for name,v in refs:
         extra={}
         for case in ("A","B"):
