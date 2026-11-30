@@ -111,6 +111,8 @@ class MotionWorld:
         cfg['w62'] = dict(protocol.get('controller_settings',{}),controller='c0',target_world_key=protocol['world_key'])
         cls = type('W62MotionControl',tuple(controller_mixins)+(CommonForceControl,B3),{})
         self.ctl = cls(self.model,self.data,self.feet,self.base,self.out,cfg)
+        if 'first_diagonal' in entry:
+            self.ctl.next_pair=np.asarray(entry['first_diagonal'],dtype=int)
         self.ctl.w59_joint = self.joint
         self.mission = Shuttle(dict(c['task'],command_speed_m_s=.215,maximum_episode_s=window),protocol)
         self.ticks = 0
@@ -238,6 +240,13 @@ class MotionWorld:
               fields='t,qpos19,qvel18,applied_ctrl12,total_torque12,foot_xyz12,grf12,planned_grf12,contact4,planned_contact4,material_mask4,ctl_wall_s')
         save(self.out/'b0-decisions.json',self.ctl.w62_decisions)
         save(self.out/'b0-swings.json',self.ctl.applied_trajectories)
+
+
+def heldout_protocol(case):
+    path=ROOT/'experiments/terrain_memory/w62/motion/history-heldout-v1.json'
+    final=read(path)
+    protocol=dict(read(ROOT/final['inherits']),id=final['id'],development_cases=final['entry_conditions'])
+    return protocol,final['material_instances'][case]
 
 
 def make_world(out,case,specimen=None,protocol=None,controller_mixins=(FootprintB0,)):

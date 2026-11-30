@@ -1,0 +1,22 @@
+{
+  "identity":"W62-B-C-shuttle-matched-v1",
+  "development_protocol":"history-dev-v1.json",
+  "B_methods":["fixed","library","w61_decoder","cpg_style","b1"],
+  "fixed":"nominal diagonal transfer with no target offset",
+  "library":"B0 targeted diagonal and original measured load bridge",
+  "w61_decoder":"frozen W61 orbit decoder/6112; same B0 release, bounded Cartesian authority and stance gate",
+  "cpg_style":"phase/style-conditioned learned W61 oscillator/6112, inferred swing height and XY mapped to the same B0 bounds; fixed diagonal phase chart and contact-confirmed release",
+  "cpg_primary_reference":"https://doi.org/10.1109/LRA.2022.3218167",
+  "cpg_transfer":"Fixed diagonal phase offsets, harmonic foot reference, learned amplitude/style coordinates. The comparison uses the saved matched W61 phase-feature fit; the source paper's robot-specific trained policy is not imported.",
+  "b1":"B0 plus causal touchdown position/time correction, local measured velocity and orientation feedback, chart Jacobian joint-range and current held-PD torque-margin contraction, next-release adjustment; common X enforces support and material bounds.",
+  "B_D_factorial":{"B":["library","b1"],"D":["base","geometry_phase"],"cases":["A","B"]},
+  "B_untuned_fit_seed":6112,
+  "C_methods":["cpu_qp","mppi_mean","local","hybrid"],
+  "candidate_budget":{"samples_per_chart_per_round":8,"rounds":2,"seed":622691,"notes":"identical random arrays provided for corresponding mode sets, current valid modes and equal horizon; CPU QP fixed reference has no sampling"},
+  "clock_budget":{"resident_total_ms":120.0,"finite_round_limit":3,"first_round_required":true,"registration":"report mandatory overrun and all synchronization/transfer/force-QP and WBC time; one round has no quadratic second-round benefit"},
+  "C_histories":["reset","private","shared"],
+  "main_history_intervention":"Only candidate prediction material state visibility changes; provider for MPC/WBC and common X material constraints is identical across arms",
+  "history_regimes":["short","recovered"],
+  "old_12_target_protocol":"unchanged, separate external evaluator",
+  "deadline":null,"wall_deadline_enabled":false,"kill_on_conversation_end":false
+}
