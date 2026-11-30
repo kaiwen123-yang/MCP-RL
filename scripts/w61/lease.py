@@ -183,6 +183,27 @@ def claim(args):
         return (held.pop_all(), chosen, groups), snap
 
 
+def legacy_public_target(args, command, previous):
+    """Pin only this W62 historical-goal evaluation to the registered scorer/actor task input."""
+    if (not args.job.startswith("w62-e-final-") or args.runtime.resolve().name!="93c793039076" or
+            len(command)!=9 or command[1:3]!=["-m","w62.learning.final"] or
+            command[-2] not in ("short","recovered") or command[-1] not in ("U1","U2")):
+        return None
+    import hashlib
+    if previous and previous.get("legacy_public_target"):
+        fixed=previous["legacy_public_target"]
+    else:
+        registration=json.loads((POOL/"w62-e-legacy-public-goal.json").read_text())
+        if Path(registration["training_runtime"]).resolve()!=args.runtime.resolve():
+            raise ValueError("Declared legacy actor runtime differs from the original frozen head")
+        fixed=dict(evaluator=registration["evaluator"],runtime=registration["evaluator_runtime"],
+            entry=registration["entry"],entry_sha256=registration["entry_sha256"],
+            public_world_key=registration["goal_keys"][command[-1]])
+    if hashlib.sha256(Path(fixed["entry"]).read_bytes()).hexdigest()!=fixed["entry_sha256"]:
+        raise ValueError("Registered legacy evaluation entry changed")
+    return fixed
+
+
 def material_execution(args, command, previous):
     """Bind only immutable W61 E collector jobs to a measured CPU implementation."""
     if previous is not None:return previous.get("material_execution")
@@ -280,6 +301,10 @@ def main(args):
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
         executed=[*command[:2],backend["driver"],*command[2:]] if backend else command
+        legacy=legacy_public_target(args,command,prev)
+        if legacy is not None:
+            executed=[command[0],legacy["entry"],*command[3:]]
+            data.update(legacy_public_target=legacy,executed_command=executed)
         if backend:
             recorded=prev.get("within_pair_continuation") if prev is not None else None
             registration=POOL/"e-within-pair-execution.json"
