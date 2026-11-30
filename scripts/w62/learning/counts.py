@@ -33,7 +33,24 @@ def counts(snapshot):
             folder=raw/name
             row=dict(requested=0,closed=0,physical_steps_lower_bound=0,updates=0,actor_accepted=0,critic_updates=0,
                      used=0,failed_batch_excluded=0,geometry_extra_steps=0,active_episodes=0,released_batches=0)
+            # Closed batch receipts survive H retirement of eligible per-episode files.
+            closed_versions=set()
+            def add_episodes(case_streams):
+                for e in (ep for stream in case_streams for ep in stream):
+                    row["requested"]+=e.get("requested",0)
+                    row["closed"]+=e.get("observed",0)
+                    row["physical_steps_lower_bound"]+=e.get("physical_steps",0)
+            for receipt in (small/name).glob("train-*.json"):
+                completed=read(receipt)
+                closed_versions.add(completed["version"])
+                add_episodes(completed["episodes"].values())
+            for receipt in folder.glob("collection-*.json"):
+                completed=read(receipt)
+                if completed["version"] not in closed_versions:
+                    closed_versions.add(completed["version"])
+                    add_episodes(c["episodes"] for c in completed["cases"])
             for d in (x for x in folder.glob("train-*-*/*") if x.is_dir()):
+                if int(d.parent.name.split("-")[1]) in closed_versions:continue
                 row["requested"]+=nlines(d/"requests.jsonl")
                 row["closed"]+=nlines(d/"events.jsonl")
                 p=d/"result.json"
@@ -42,7 +59,7 @@ def counts(snapshot):
                 elif (d/"live.json").exists():
                     row["active_episodes"]+=1
                     row["physical_steps_lower_bound"]+=round(read(d/"live.json")["physical_s"]/SPEC["physics_s"])
-            row["released_batches"]=len(list(folder.glob("collection-*.json")))
+            row["released_batches"]=len(closed_versions)
             for p in (small/name).glob("train-*.json"):
                 out=read(p)
                 if out["status"]=="updated":
@@ -52,8 +69,15 @@ def counts(snapshot):
                     row["critic_updates"]+=out["algorithm"]["critic_updates"]
                 else:
                     row["failed_batch_excluded"]+=out["excluded"]
+            completed_geometry={}
+            for p in folder.glob("geometry-*/measurement.json"):
+                completed_geometry[int(p.parent.name.split("-")[1])]=read(p)["total_extra_physics_steps"]
+            for p in (small/name).glob("train-*.json"):
+                completion=read(p)
+                completed_geometry[completion["version"]]=completion["new_response_physical_steps"]
+            row["geometry_extra_steps"]=sum(completed_geometry.values())
             for d in folder.glob("geometry-*/mode-*-*"):
-                if not d.is_dir():continue
+                if not d.is_dir() or int(d.parent.name.split("-")[1]) in completed_geometry:continue
                 if (d/"result.json").is_file():
                     row["geometry_extra_steps"]+=read(d/"result.json")["physical_steps"]
                 elif (d/"live.json").exists():
@@ -61,19 +85,30 @@ def counts(snapshot):
             heads[name]=row
     totals={k:sum(v[k] for v in heads.values()) for k in next(iter(heads.values()))}
     native=[]
+    closed_native=set()
+    for p in small.glob("final-evaluation/*/*-physical.json"):
+        rec=read(p); ident=p.name.removesuffix("-physical.json")
+        closed_native.add(ident)
+        native.append(dict(id=ident,steps=rec.get("physical_samples"),status=rec["stage_status"]))
     for d in (raw/"final-originals").glob("*"):
-        stage=list(small.glob(f"final-evaluation/*/{d.name}-physical.json"))
-        if stage:
-            rec=read(stage[0]); native.append(dict(id=d.name,steps=rec["physical_samples"],status=rec["stage_status"]))
-        elif (d/"live.json").exists():
+        if d.name not in closed_native and (d/"live.json").exists():
             t=read(d/"live.json")["physical_time_s"]
             native.append(dict(id=d.name,steps=round(t/SPEC["physics_s"]),status="running_lower_bound"))
     early=read(small/"b0-e-development.json")
     secants=small/"development-measured-secants.json"
     extra=read(secants)["estimates"]["E-exec"]["total_new_steps"] if secants.is_file() else 0
     reachable=[]
+    closed_reachable=set()
+    for p in small.glob("reachable-evaluation/*/*/*.json"):
+        rec=read(p)
+        trial=Path(rec["raw"])
+        closed_reachable.add(trial)
+        arms=rec.get("arms",{}).values()
+        reachable.append(dict(id=str(trial.relative_to(raw)),support_steps=rec.get("support_physical_steps",0),
+            query_steps=sum(v.get("query_steps",0) for v in arms),completed_queries=sum("query_steps" in v for v in arms),
+            successes=sum(bool(v.get("success")) for v in arms)))
     for trial in (raw/"reachable-evaluation").glob("*/*/*"):
-        if not trial.is_dir():continue
+        if not trial.is_dir() or trial in closed_reachable:continue
         row=dict(id=str(trial.relative_to(raw)),support_steps=0,query_steps=0,completed_queries=0,successes=0)
         support=trial/"support/support-result.json"
         if support.exists():
