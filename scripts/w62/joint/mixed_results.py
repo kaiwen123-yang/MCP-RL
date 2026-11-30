@@ -55,7 +55,7 @@ def summarize(records):
              source=sum(r['opportunities'] for r in rs),released_pairs=sum(r['pairs'] for r in rs),
              matched=sum(r['matches'] for r in rs),active_decisions=sum(r['active_plans'] for r in rs),
              A_block_updates=sum(o['A_updates'] for o in os),C_block_updates=sum(o['C_updates'] for o in os),
-             reasons=dict(Counter(r['reason'] for r in rs)),mean_full_cost=None if not rs else float(np.mean([r['cost'] for r in rs])))
+             reasons=dict(Counter(r['reason'] for r in rs)),mean_joint_cost_including_terminal_penalties=None if not rs else float(np.mean([r['cost'] for r in rs])))
     matched=[];swaps=[]
     for seed in (6281,6282,6283):
         for i in range(8):
