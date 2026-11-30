@@ -53,7 +53,7 @@ def selected_facts(day,old,allfacts,changed):
         "共同控制":("X/original-failure-allocation",),
         "材料与价值":("A2/terminal-return-increment","A2/first-effective-action","A2/paired-terminal/v4"),
         "步态与规划":("A_by_C/","B_by_D/","projection/"),
-        "策略":("/execution-geometry","/first-matrix","/reachable-controls","/initial-exposure"),
+        "策略":("/post-update-execution","/execution-geometry","/first-matrix","/reachable-controls","/initial-exposure"),
         "原资格与机制对照":("/original-staged-correction","/paired-legacy-control/","/staged-original/"),
         "联合":("/completed-rounds-by-history","/first-all-heads","F/w62-f16-world-response-v4/"),
     }
@@ -67,13 +67,14 @@ def selected_facts(day,old,allfacts,changed):
     for lane,priority in prefs.items():
         choices=[]
         for name,record in allfacts.items():
-            if name not in changed:continue
+            if name not in changed and record.get("measured_day")!=day:continue
             rank=next((i for i,pattern in enumerate(priority) if pattern in name),None)
             if rank is not None:choices.append((rank,name,record))
         if not choices:continue
         rank,name,record=min(choices,key=lambda item:(item[0],item[1]))
         previous=today.get(lane)
-        if previous is None or rank<previous["rank"] or (rank==previous["rank"] and name==previous["id"]):
+        previous_rank=next((i for i,pattern in enumerate(priority) if previous and pattern in previous["id"]),len(priority))
+        if previous is None or rank<previous_rank or (rank==previous_rank and name==previous["id"]):
             today[lane]=dict(rank=rank,id=name,text=record["text"],path=record["path"],sha256=record["sha256"])
     return inventory
 
