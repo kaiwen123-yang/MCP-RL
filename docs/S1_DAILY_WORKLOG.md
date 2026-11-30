@@ -880,6 +880,29 @@ D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 19
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 01:22 上海 · w62/86e461441e5ed9
+
+这一事件累计记录 21 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 1, "controller_substeps": 150000, "motion_closed": 1, "motion_query_substeps": 80000, "motion_support_substeps": 30000, "E_closed": 121, "E_requested": 121, "E_observed": 121, "E_training_substeps": 157500, "github_assets": 2, "github_bytes": 179120290, "E_original_evaluation_substeps": 15000}。当天累计 {"motion_closed": 27, "motion_query_substeps": 2160000, "motion_support_substeps": 780000, "github_assets": 117, "github_bytes": 12811315216, "E_real_used": 3328, "E_closed": 2458, "E_requested": 2456, "E_observed": 2458, "E_training_substeps": 3462980, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 11, "controller_substeps": 1650000, "H_new_batch_retired_files": 6695, "H_new_batch_freed_bytes": 10860818432, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 85, "E_collector_batches_released": 10, "E_8192": 0, "E_original_evaluation_substeps": 1070010, "E_original_evaluations_closed": 3, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 0}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-d-phase-nominal-c15c774e77-a-e30（passed，30.000s）。
+
+matrix-708cc48c16/c-hybrid-a-private-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1637 m，回家误差 0.0144 m。首个达标事件 None。
+
+A2 的独立 B 案评价实际新增 96000 个物理步。20 ms 的足力分量 RMSE 为 7.36 N，实测短成本差方向相符 1/3。100 ms 的足力分量 RMSE 为 10.95 N，实测短成本差方向相符 3/3。350 ms 的足力分量 RMSE 为 9.81 N，实测短成本差方向相符 3/3。以上比较同一起点的两个有限扰动候选。自然终端价值和长时梯度仍无使用资格。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/short-response.json)
+
+F 已登记的独立运行身份为 w62-f16-world-response-v1（源码 e389d610c242）、w62-f16-world-response-v2（源码 326684e8de21）、w62-f16-world-response-v3（源码 1f7d11c5266d）、w62-f16-world-response-v4（源码 44ec0568759f）。每个身份的开发、训练、未见实例评价与四格查询分别留存。
+
+F 运行 w62-f16-world-response-v4 的放行状态为 development_in_progress。证据窗口 0 条，原资格和未运行分母保留。
+
+GitHub Release 已核累计 178 项、19823326701 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 53174fe8，发布进程会核对远端 main。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 18.58/25 核，可回收后 RAM 余量 49.13 GiB，GPU 空余 46717 MiB、全机利用率 10%，IO pressure 1.89%，scratch 余 326.1 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
