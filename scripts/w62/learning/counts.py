@@ -41,14 +41,22 @@ def counts(snapshot,workspace=ROOT):
             name=method.lower()+"-s"+str(seed)
             folder=raw/name
             row=dict(requested=0,closed=0,physical_steps_lower_bound=0,updates=0,actor_accepted=0,critic_updates=0,
-                     used=0,failed_batch_excluded=0,geometry_extra_steps=0,active_episodes=0,released_batches=0)
+                     used=0,failed_batch_excluded=0,settled_excluded=0,unknown_incomplete_episodes=0,geometry_extra_steps=0,active_episodes=0,released_batches=0)
             # Closed batch receipts survive H retirement of eligible per-episode files.
             closed_versions=set()
             def add_episodes(case_streams):
                 for e in (ep for stream in case_streams for ep in stream):
-                    row["requested"]+=e.get("requested",0)
-                    row["closed"]+=e.get("observed",0)
-                    row["physical_steps_lower_bound"]+=e.get("physical_steps",0)
+                    if "requested" in e and "observed" in e and "physical_steps" in e:
+                        row["requested"]+=e["requested"]
+                        row["closed"]+=e["observed"]
+                        row["physical_steps_lower_bound"]+=e["physical_steps"]
+                    else:
+                        d=Path(e["raw"])
+                        row["unknown_incomplete_episodes"]+=1
+                        row["requested"]+=nlines(d/"requests.jsonl")
+                        row["closed"]+=nlines(d/"events.jsonl")
+                        if (d/"live.json").exists():
+                            row["physical_steps_lower_bound"]+=round(read(d/"live.json")["physical_s"]/spec["physics_s"])
             for receipt in (small/name).glob("train-*.json"):
                 completed=read(receipt)
                 closed_versions.add(completed["version"])
@@ -71,6 +79,7 @@ def counts(snapshot,workspace=ROOT):
             row["released_batches"]=len(closed_versions)
             for p in (small/name).glob("train-*.json"):
                 out=read(p)
+                row["settled_excluded"]+=out["excluded"]
                 if out["status"]=="updated":
                     row["used"]+=out["new_used"]
                     row["updates"]+=1
@@ -103,6 +112,16 @@ def counts(snapshot,workspace=ROOT):
         if d.name not in closed_native and (d/"live.json").exists():
             t=read(d/"live.json")["physical_time_s"]
             native.append(dict(id=d.name,steps=round(t/spec["physics_s"]),status="running_lower_bound"))
+    curves=[]
+    closed_curves=set()
+    for p in small.glob("*/*-curve-*.json"):
+        result=read(p)
+        if "physical_steps" in result:
+            closed_curves.add(result["id"])
+            curves.append(dict(id=result["id"],steps=result["physical_steps"],status=result["reason"]))
+    for d in (raw/"curve-originals").glob("*"):
+        if d.name not in closed_curves and (d/"live.json").exists():
+            curves.append(dict(id=d.name,steps=round(read(d/"live.json")["physical_s"]/spec["physics_s"]),status="running_lower_bound"))
     early=read(small/"b0-e-development.json")
     secants=small/"development-measured-secants.json"
     extra=read(secants)["estimates"]["E-exec"]["total_new_steps"] if secants.is_file() else 0
@@ -142,7 +161,7 @@ def counts(snapshot,workspace=ROOT):
     if (small/"release-margin-development.json").exists():
         margin_steps=read(small/"release-margin-development.json")["new_physical_steps"]
     return dict(observation_start_shanghai=start,observation_end_shanghai=datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
-        runtime=snapshot,formal=totals,heads=heads,native=native,reachable=reachable,
+        runtime=snapshot,formal=totals,heads=heads,native=native,reachable=reachable,curves=curves,
         six_mode_development_steps=early["physical_steps"],additional_development_response_steps=extra,additional_release_margin_steps=margin_steps,
         note="Distinct used is counted only from completed update receipts. Live clocks are the latest flushed lower bounds, closed trajectories use native substep counters. Additional geometry, native and reachable physics are separate from training.")
 

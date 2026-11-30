@@ -1,0 +1,95 @@
+"""Join E acquisition and optimizer ledgers at the observed Shanghai boundaries."""
+from collections import Counter,defaultdict
+from datetime import datetime,timedelta
+import hashlib
+import json
+
+from .counts import counts
+
+REVISION="w62-independent-acquisition-and-optimizer-v1"
+
+
+def read(p):
+    return json.loads(p.read_text())
+
+
+def metrics(item):
+    f=item["formal"]
+    native=item["native"]
+    original=[r for r in native if r["id"].rsplit("-",2)[-2] in ("e30","e60","e300","e600")]
+    legacy=[r for r in native if r not in original]
+    new=item["reachable"]
+    curves=item.get("curves",[])
+    return Counter(dict(E_requested=f["requested"],E_observed=f["closed"],E_closed=f["closed"],E_real_used=f["used"],
+        E_excluded=f.get("settled_excluded",f["failed_batch_excluded"]),E_batches_updated=f["updates"],
+        E_actor_steps=f["actor_accepted"],E_critic_updates=f["critic_updates"],E_training_substeps=f["physical_steps_lower_bound"],
+        E_collector_batches_released=f["released_batches"],E_secant_substeps=f["geometry_extra_steps"],
+        E_8192=sum(r["used"]==8192 for r in item["heads"].values()),
+        E_original_evaluation_substeps=sum(r["steps"] or 0 for r in original),
+        E_original_evaluations_closed=sum(r["status"]!="running_lower_bound" for r in original),
+        E_legacy_mechanism_substeps=sum(r["steps"] or 0 for r in legacy),E_legacy_windows_closed=sum(r["status"]!="running_lower_bound" for r in legacy),
+        E_curve_substeps=sum(r["steps"] or 0 for r in curves),E_curve_episodes_closed=sum(r["status"]!="running_lower_bound" for r in curves),
+        E_reachable_support_substeps=sum(r["support_steps"] for r in new),E_reachable_query_substeps=sum(r["query_steps"] for r in new),
+        E_reachable_queries_closed=sum(r["completed_queries"] for r in new),E_reachable_successes=sum(r["successes"] for r in new),
+        E_development_substeps=item["six_mode_development_steps"],E_development_secant_substeps=item["additional_development_response_steps"],
+        E_release_margin_development_substeps=item.get("additional_release_margin_steps",0)))
+
+
+def live(compact,learning):
+    actual,daily=Counter(),defaultdict(Counter)
+    identities={}
+    for directory in sorted((compact/"learning").glob("*/runs/*")):
+        if not (directory/"formal-freeze.json").is_file():continue
+        runtime=directory.name
+        # Query only the registered immutable training runtime. Never count the helper/evaluator checkouts as new heads.
+        result=counts(runtime,learning)
+        total=metrics(result);actual.update(total)
+        prev=Counter()
+        boundaries=[]
+        for p in sorted(directory.glob("counters-at-????????T000000.json")):
+            at=read(p)
+            source_day=datetime.fromisoformat(at["observation_start_shanghai"]).date()
+            end=metrics(at); delta=Counter(end);delta.subtract(prev)
+            daily[(source_day-timedelta(days=1)).isoformat()].update(delta)
+            prev=end
+            boundaries.append(dict(path=str(p.relative_to(compact)),clock=at["observation_start_shanghai"]))
+        delta=Counter(total);delta.subtract(prev)
+        daily[datetime.fromisoformat(result["observation_start_shanghai"]).date().isoformat()].update(delta)
+        identities[runtime]=dict(observation_start=result["observation_start_shanghai"],observation_end=result["observation_end_shanghai"],
+            day_boundaries=boundaries,formal=result["formal"],heads=result["heads"],native=result["native"],
+            reachable=result["reachable"],curves=result.get("curves",[]))
+    return actual,daily,identities
+
+
+def science(compact):
+    facts={}
+    def put(key,path,message):
+        facts[key]=dict(path=str(path.relative_to(compact)),sha256=hashlib.sha256(path.read_bytes()).hexdigest(),text=message)
+    for directory in sorted((compact/"learning").glob("*/runs/*")):
+        tag=directory.name
+        p=directory/"first-real-update-matrix.json"
+        if p.exists():
+            d=read(p);s=d["totals"]
+            put(tag+"/first-matrix",p,f"E 的五法与三学习种子均已完成首批。{d['updates']} 个正式头各实际使用 {d['used_per_head']} 个独立采集的事件，共 {s['used']} 条，接受 actor 更新 {s['actor_steps']} 次、critic 更新 {s['critic_steps']} 次。正式采集 {s['physics_steps']} 个物理步，执行响应分支另有 {s['response_steps']} 步。相同学习种子与 A/B 案例的六组中，五法各自完整轨迹的文件摘要均一致。")
+        p=directory/"initial-target-mode-exposure.json"
+        if p.exists():
+            d=read(p); selected=[r for r in d["events"] if r["mode"]==2]
+            extra=""
+            if selected and selected[0].get("committed_swings"):
+                e=selected[0];w=e["committed_swings"][0]
+                extra=f" 学习种子 {e['seed']} 的 {e['case']} 案在 {e['start_s']:.3f}s 选择目标模式，{w['t']:.3f}s 实际抬足时横向可达余量为 {w['margin_mm'][1]:.3f} mm。"
+            put(tag+"/initial-exposure",p,f"E-exec 初始三种子共 {d['n']} 个真实事件。发布预测有 {d['forecast_opportunities']} 次目标可达，其中 {d['selected_target_at_forecast_opportunity']} 次选择目标模式。{d['actual_swings']} 次实际起摆中触发目标导引 {d['actual_target_guided_swings']} 次。"+extra)
+        contrasts=sorted((directory/"first-updates").glob("e-exec-vs-nominal-s*.json"))
+        if len(contrasts)==3:
+            ds=[read(f) for f in contrasts]
+            ratios=[100*d["difference_relative_to_reference_norm"] for d in ds]
+            put(tag+"/execution-geometry",contrasts[-1],f"相同初始参数、真实事件与新 critic 下，三种子的 E-exec 相对 E-nominal 实际 actor 参数更新差为名义步范数的 {min(ratios):.2f}% 至 {max(ratios):.2f}%。三个头分别在首批 256 个已观测状态上的贪心模式变化均为零。实际任务收益仍待冻结评价。")
+        for p in directory.glob("reachable-evaluation/*/untrained-matched-controls.json"):
+            d=read(p)
+            put(tag+"/reachable-controls/"+p.parent.name,p,f"零 actor 和固定 B0 在两个独立材料及入射实例上完成 {d['actual_queries']} 次 16 秒历史查询，{d['completed_routes']} 次走完路线返回，按各案预登记间隔共 {d['primary_mechanism_matches']} 次匹配。四组共同前序共 {d['shared_support_steps']} 个物理步，干预查询 {d['total_query_physics_steps']} 步。每个实例内三种历史干预的 500 Hz 机器人、接触和命令轨迹逐字节一致。")
+        p=directory/"first-physics-delivery.json"
+        if p.exists():
+            d=read(p)
+            put(tag+"/raw-delivery",p,f"首批 E 的 {d['paths_count']} 个原始路径合计 {d['logical_bytes']} 逻辑字节，经 SHA-256 映射到 {d['unique_payload_count']} 份唯一内容，合计 {d['unique_payload_bytes']} 字节。执行端已直传并核验三份 Release 分包，清单保留每个独立运行的原路径与恢复办法。")
+    return facts
+

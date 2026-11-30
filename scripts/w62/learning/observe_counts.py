@@ -31,6 +31,8 @@ def main(rev):
             if not live:break
         # Wall time is only an observation clock. No experiment receives a stop clock.
         now=datetime.now(tz)
+        if now.date()!=when.date():
+            continue
         midnight=(now+timedelta(days=1)).replace(hour=0,minute=0,second=0,microsecond=0)
         time.sleep(min(30.,max(0.,midnight.timestamp()-time.time())))
 
