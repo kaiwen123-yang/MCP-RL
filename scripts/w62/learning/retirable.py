@@ -60,6 +60,8 @@ def extend(worker):
         if str(d) in candidates:continue
         media=p.with_name(d.name+"-media.json")
         if not media.is_file():continue
+        if entry.get("stage") in ("short","recovered") and (entry.get("mechanism") or {}).get("targets"):
+            if not (dest/"legacy-video-events"/(d.name+".json")).is_file():continue
         retained=worker.ledger/p.parent.relative_to(dest)
         records=[retained/(d.name+".json"),retained/(d.name+"-resolved.json")]
         if not all(f.is_file() for f in records):continue
