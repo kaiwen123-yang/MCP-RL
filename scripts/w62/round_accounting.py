@@ -174,4 +174,17 @@ def component_evidence(compact):
             keep("A2/first-effective-action",dict(kernel=v["kernel_sha256"],outcomes=v["localization_counts"],times=times),
                  f"F v4 的短间隔两对在前五次发布中取得相同命令，首次实际分岔时刻为 {times} s，两条整窗回报差为 {differences}。"
                  f"恢复间隔的 {len(identical)} 对在整个查询的命令序列相同。首条动作相同的窗口仅提供条件回报校准，局部梯度结论需相应动力学证据。")
+    source=compact/"control/replay-wrench.json"
+    inverse=compact/"control/replay-inverse"
+    if source.exists() and inverse.is_dir():
+        rows=read(source);large=[r for r in rows if r["target_N"]>1000]
+        references={r["run"]:r for r in (read(p) for p in inverse.glob("*.json"))}
+        if len(large)==4 and all(r["run"] in references for r in large):
+            upper=[references[r["run"]]["upper_N"] for r in large]
+            gain=[r["row_gain_norm_normalized"] for r in large]
+            unavailable=sum(not r["required_wrench_saved_at_failed_tick"] for r in large)
+            keep("X/original-failure-allocation",dict(target=[r["target_N"] for r in large],upper=upper,gain=gain),
+                 f"已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 {min(r['measured_N'] for r in large):.2f} 至 {max(r['measured_N'] for r in large):.2f} N，"
+                 f"四次重建的承载上界为 {min(upper):.2f} 至 {max(upper):.2f} N，原请求为 {min(r['target_N'] for r in large):.2f} 至 {max(r['target_N'] for r in large):.2f} N。"
+                 f"重建加权矩阵的归一化逆映射法向行增益为 {min(gain):.1f} 至 {max(gain):.1f}。其中 {unavailable} 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。")
     return evidence
