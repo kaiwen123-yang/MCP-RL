@@ -48,8 +48,8 @@ def draw(root,output,qa=None):
         fp=axes[1,col]
         fp.set_box_aspect(.53)
         # Same x/y scale and world origin within the registered cell in both panels.
-        fp.set(xlim=(-50,70),ylim=(-29,34.6),xlabel='World x from cell corner (mm)',
-               ylabel='World y (mm)',xticks=[-40,-20,0,20,40,60],yticks=[-20,0,20])
+        fp.set(xlim=(-50,70),ylim=(-29,34.6),xlabel='x from cell corner (mm)',
+               ylabel='y from cell corner (mm)',xticks=[-40,-20,0,20,40,60],yticks=[-20,0,20])
         xy=[(np.asarray(x['sole_xy'])-.02*key)*1000 for x in pair]
         half=np.sqrt(.001)*500.
         areas=[]
