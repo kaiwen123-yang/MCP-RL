@@ -1,11 +1,11 @@
 {
   "status": "executing",
-  "shanghai": "2026-12-01T00:16:16.248727+08:00",
-  "event_signature": "66806dd81c7de2",
+  "shanghai": "2026-12-01T00:18:04.300213+08:00",
+  "event_signature": "721667da7e28b6",
   "source_branches": {
     "codex/w62": "9ba52b06735949ac3c576ecdce1513d30c01f6e0",
     "codex/w62-control": "d4ccf2a55d62e12235f4299e39034225a15d5bc4",
-    "codex/w62-motion": "dfc08dae272aeffff0feca549580623d0da600c5",
+    "codex/w62-motion": "d32b772fc4435c7e9012d91bcb9aaa1f271dc970",
     "codex/w62-learning": "04ff03d220f0532f1a2b719d96538b2f903df0dd"
   },
   "actual": {
@@ -13,7 +13,7 @@
     "controller_substeps": 2120520,
     "motion_closed": 8,
     "motion_query_substeps": 640000,
-    "motion_support_substeps": 270000,
+    "motion_support_substeps": 300000,
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
     "E_real_used": 1792,
@@ -32,8 +32,8 @@
     "A_GPU_updates": 600,
     "A_fit_horizon_rows": 1896,
     "A_paired_validation_substeps": 0,
-    "github_assets": 71,
-    "github_bytes": 7916221874,
+    "github_assets": 73,
+    "github_bytes": 8093369316,
     "H_new_batch_retired_files": 11049,
     "H_new_batch_freed_bytes": 4430741504,
     "H_W61_prior_retired_files": 0,
@@ -68,9 +68,9 @@
     "2026-12-01": {
       "motion_closed": 6,
       "motion_query_substeps": 480000,
-      "motion_support_substeps": 90000,
-      "github_assets": 10,
-      "github_bytes": 904210389,
+      "motion_support_substeps": 120000,
+      "github_assets": 12,
+      "github_bytes": 1081357831,
       "E_real_used": 1024,
       "E_closed": 1024,
       "E_requested": 1024,
@@ -589,6 +589,16 @@
       "digest": "sha256:3c9256fe1b3fe0ddd0fe422b21c171341047a0a28c78bcb2890d9c3c75634ff8",
       "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-c-hybrid-a-shared-candidate-response-base-full.mp4"
     },
+    "w62-motion-708cc48c16-c-hybrid-b-private-candidate-response-base-originals-001.zip": {
+      "size": 176355868,
+      "digest": "sha256:43c0161a92811f72c67b32c6730f0f31d30f8798208928dd4939f1c74b20dad7",
+      "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-c-hybrid-b-private-candidate-response-base-originals-001.zip"
+    },
+    "w62-motion-708cc48c16-c-hybrid-b-private-candidate-response-base-full.mp4": {
+      "size": 791574,
+      "digest": "sha256:4500ff9967aaf33bca241db8b6d955456c880c9581008b18ebcec961ee83a66c",
+      "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-c-hybrid-b-private-candidate-response-base-full.mp4"
+    },
     "w62-E-93c793039076-development-m0-minus-originals-001.zip": {
       "size": 6675372,
       "digest": "sha256:ca18b28e3ccd010df61e1e6616733d6ee9b89ea1f1259435ae50fa23a394f127",
@@ -704,8 +714,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T00:16:13+08:00",
-    "wall": 1796055373.5149553,
+    "at": "2026-12-01T00:17:52+08:00",
+    "wall": 1796055472.592817,
     "width": 16,
     "slots": {
       "0": "w62-reduced-53a65aa07d-a-e300",
@@ -715,12 +725,10 @@
       "4": "w62-e-streams-ppo-s6202-v000-93c793039076",
       "5": "w62-e-streams-spo-s6202-v000-93c793039076",
       "6": "w62-e-streams-ppo-s6202-v000-93c793039076",
-      "7": "w62-e-streams-ppo-s6203-v000-93c793039076",
       "8": "w62-e-streams-spo-s6202-v000-93c793039076",
       "9": "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base",
       "10": "w62-e-streams-spo-s6203-v000-93c793039076",
       "11": "w62-e-streams-spo-s6203-v000-93c793039076",
-      "12": "w62-e-streams-ppo-s6203-v000-93c793039076",
       "13": "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base",
       "14": "w62-e-streams-spo-s6201-v000-93c793039076",
       "15": "w62-e-streams-spo-s6201-v000-93c793039076"
@@ -1091,60 +1099,67 @@
         "ram_gib": 3.0,
         "gpu_mib": 0,
         "scratch_gib": 1.0
+      },
+      "w62-e-streams-ppo-s6203-v001-93c793039076": {
+        "cores": 2.0,
+        "ram_gib": 5.5,
+        "gpu_mib": 1400,
+        "scratch_gib": 9.0
       }
     },
     "resources": {
-      "total_cpu_cores": 21.055053967455322,
+      "total_cpu_cores": 17.847276621503458,
       "quota_cores": 25.0,
-      "available_ram_gib": 56.71439743041992,
-      "free_gpu_mib": 60890,
-      "gpu_util_percent": 6,
+      "available_ram_gib": 59.24704360961914,
+      "free_gpu_mib": 62425,
+      "gpu_util_percent": 5,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 190.98152542114258,
-      "scratch_free_inodes": 1472466726
+      "scratch_free_gib": 190.41099548339844,
+      "scratch_free_inodes": 1472472661
     },
     "clocks": {
       "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": {
-        "sim_s": 0.9999999999999225,
-        "updated": 1796055367.1750796,
-        "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-shared-candidate-response-base/support/live.json"
+        "sim_s": 8.000000000008033,
+        "updated": 1796055467.4527774,
+        "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-shared-candidate-response-base/query/live.json"
       },
       "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": {
-        "sim_s": 11.000000000001041,
-        "updated": 1796055347.2946956,
+        "sim_s": 13.99999999999405,
+        "updated": 1796055467.3247755,
         "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-reset-candidate-response-base/query/live.json"
       },
       "w62-reduced-53a65aa07d-a-e300": {
-        "sim_s": 119.50200000171999,
-        "updated": 1796055368.8471112,
+        "sim_s": 124.00200000186938,
+        "updated": 1796055471.9368446,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e300/live.json"
       },
       "w62-reduced-53a65aa07d-b-e300": {
-        "sim_s": 119.50200000171999,
-        "updated": 1796055362.046982,
+        "sim_s": 124.00200000186938,
+        "updated": 1796055462.3446999,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e300/live.json"
       },
       "w62-c0-d80f11c159-a-e300": {
-        "sim_s": 113.00200000150421,
-        "updated": 1796055364.0510204,
+        "sim_s": 117.5020000016536,
+        "updated": 1796055469.696811,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e300/live.json"
       },
       "w62-c0-d80f11c159-b-e300": {
-        "sim_s": 109.50200000138803,
-        "updated": 1796055368.1990988,
+        "sim_s": 113.00200000150421,
+        "updated": 1796055464.3727307,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e300/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-reduced-53a65aa07d-a-e300": 0.04226458814269019,
-      "w62-reduced-53a65aa07d-b-e300": 0.04217544738243882,
-      "w62-c0-d80f11c159-b-e300": 0.03234646391581784,
-      "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": 0.028492690877309955,
-      "w62-c0-d80f11c159-a-e300": 0.038822107846563494
+      "w62-reduced-53a65aa07d-a-e300": 0.04521377812527308,
+      "w62-reduced-53a65aa07d-b-e300": 0.047704607638668545,
+      "w62-c0-d80f11c159-b-e300": 0.03734627437957633,
+      "w62-motion-708cc48c16-c-hybrid-b-reset-candidate-response-base": 0.024697047077239926,
+      "w62-c0-d80f11c159-a-e300": 0.04308195862309264,
+      "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-response-base": 0.03568821950983962
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 0,
-    "paired_ratio": 0.9279974463841723
+    "eligible_requests": 62,
+    "paired_ratio": 1.0136925209443084
   },
   "active_physical_leases": [
     {
@@ -2390,27 +2405,6 @@
       "started": null
     },
     {
-      "job": "w62-e-streams-ppo-s6202-v000-93c793039076",
-      "state": "running",
-      "owner_pid": 183994,
-      "pid": 218585,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/ce4af50e5def/scripts/w62/learning/split_budget.py",
-        "collect",
-        "PPO",
-        "6202",
-        "0"
-      ],
-      "slots": [
-        4,
-        6
-      ],
-      "registered": "2026-11-30T23:25:10+08:00",
-      "started": "2026-12-01T00:02:55+08:00"
-    },
-    {
       "job": "w62-e-history-zero-actor-s6201-A-456c74e8c3e4",
       "state": "waiting",
       "owner_pid": 184315,
@@ -2436,27 +2430,6 @@
       "slots": null,
       "registered": "2026-11-30T23:25:18+08:00",
       "started": null
-    },
-    {
-      "job": "w62-e-streams-ppo-s6203-v000-93c793039076",
-      "state": "running",
-      "owner_pid": 184005,
-      "pid": 219190,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/ce4af50e5def/scripts/w62/learning/split_budget.py",
-        "collect",
-        "PPO",
-        "6203",
-        "0"
-      ],
-      "slots": [
-        7,
-        12
-      ],
-      "registered": "2026-11-30T23:25:10+08:00",
-      "started": "2026-12-01T00:03:21+08:00"
     },
     {
       "job": "w62-a2-response-case-b-m0-minus-v1",
@@ -2914,11 +2887,47 @@
       "slots": null,
       "registered": "2026-12-01T00:15:47+08:00",
       "started": null
+    },
+    {
+      "job": "w62-e-streams-ppo-s6203-v001-93c793039076",
+      "state": "waiting",
+      "owner_pid": 231898,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/ce4af50e5def/scripts/w62/learning/split_budget.py",
+        "collect",
+        "PPO",
+        "6203",
+        "1"
+      ],
+      "slots": null,
+      "registered": "2026-12-01T00:17:39+08:00",
+      "started": null
+    },
+    {
+      "job": "w62-e-streams-ppo-s6202-v001-93c793039076",
+      "state": "waiting",
+      "owner_pid": 232164,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/ce4af50e5def/scripts/w62/learning/split_budget.py",
+        "collect",
+        "PPO",
+        "6202",
+        "1"
+      ],
+      "slots": null,
+      "registered": "2026-12-01T00:18:01+08:00",
+      "started": null
     }
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T00:16:01+08:00",
+      "at": "2026-12-01T00:18:03+08:00",
       "pid": 187255,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -3166,6 +3175,10 @@
     {
       "date": "2026-12-01",
       "marker": "66806dd81c7de2"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "721667da7e28b6"
     }
   ]
 }
