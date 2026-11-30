@@ -1,0 +1,777 @@
+{
+  "attempt": "w62-bd-library-base-67bc295f1b-a-e300",
+  "source_runtime": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05",
+  "source_commit": "67bc295f1b058816f577a52cd28390b7b2ff2780",
+  "case_key": "a859e873528cffc603bda39a6ee8902745ba6bfe58f3fa30c32833276a213005",
+  "stage": {
+    "level": "E300",
+    "task_kind": "continuous_finite",
+    "duration_s": 300,
+    "target_circuits": 5,
+    "route_deadline_s": 270,
+    "far_hold_s": 2,
+    "home_hold_s": 2,
+    "final_hold_s": 2
+  },
+  "case_identity": {
+    "protocol_revision": "staged_evaluation_30_60_300_600_v3_bidirectional_material_route",
+    "group": "PANN_PPO_S5",
+    "seed": 1,
+    "condition": "nominal",
+    "initial_state": {
+      "id": "nominal",
+      "initial_yaw_offset_deg": 0,
+      "initial_base_linear_velocity_m_s": [
+        0,
+        0,
+        0
+      ],
+      "initial_base_angular_velocity_rad_s": [
+        0,
+        0,
+        0
+      ]
+    },
+    "initial_material": "virgin ReferenceColumns, independent session",
+    "common_configuration_sha256": "06f54b102c6b1331648bcd5c8dd2102cd5feeecd1772297e7b1877b3af7aadfe",
+    "execution_sources": {
+      "s1_go2_r11_runtime.py": "da69b3cc53cd9ae0c489d6bff8a8954ad18a531cc585de2647f8450ab610fe46",
+      "s1_go2_r11_model.py": "c6cc50f9f7e1e0ac315fbdcf257a86e69f97a4c8266cae169c488a4fc8bb8b7b",
+      "s1_go2_joint_material.py": "7bbbac1919a1bdfb39df20be74dd48a09a713869f430352485b842b91ddd28e6",
+      "s1_go2_wb_equilibrium.py": "56ce578557138cd1072a1036252a18785eeadca3b9268562c5ed008fe46bcfa0",
+      "s1_go2_support_reference.py": "6d1e5c0eb9fdb85a7335e8ea4f19e31d4e7b5f310b3d79fdb6225d28d8105060",
+      "s1_go2_legal_route.py": "439d092ce5f4628499b9c06cf4ea262099927d642784f9155cfce686d5e239e8",
+      "run_s1_go2_r12.py": "db69db96fc922be040736864e23a37647d5cdc1e7fbac7c3a878ef2a83c5196f",
+      "run_s1_w57.py": "69c191dea154b90dcc2eabf4b153aba0683ae8892d6fabcfb8930e8aa6e93626",
+      "run_s1_w59_research.py": "b322ec499641a76313b6ff855fec2c627c41505add5a5634dfdc47194a4c30ff",
+      "s1_go2_r11_policy.py": "2389ca42072d7eafb83fea6ef187159ab715facb4d06f28c6d2e5259aba4b43b",
+      "s1_go2_r11_protocol.py": "d424d29f604cfc93f6a19ce9fb56ca66ef559383b6f9b602bf2fd78692a2e30e",
+      "s1_go2_w54_config.py": "96cec331f0dcb2f18c53644c8b4ab63ef3800d48270f69da9d570a2d30ca37c8",
+      "s1_w54_f_r52_backend.py": "2327cb3ebe5fbfaa3298ff016af0659a644ec002f28f979b24721ea0084f17f5",
+      "s1_w55_c_replay.py": "0b59ca801f1ea5196f8a455501cfa63490878699a2bcdf977843b0cb851ae5ae",
+      "s1_w55_f_r53_backend.py": "3959f95390cc3487e795599b4e37d64b48b665c2cd597eda2f3820afbd9f7287",
+      "s1_w55_f_r55_backend.py": "86b1a299fa5698fb6214ea2f49cb3f34d0f87b44109c1b4b2bf45709246a743e",
+      "s1_w56_f_r58_backend.py": "276777c5fcae8c49fd115c3042ae324ea7742e722fa3a9f1e04bf71599a62313",
+      "s1_w56_f_r60_backend.py": "ef11f31a641560e46b294d6759d000f76af6c388507a025d8dd38b9b5d753c75",
+      "s1_w56_window.py": "a0ef1f5d50280d50d52694bb88f6b0c98cc398ce30c5a6017f30e0aa3e33a851",
+      "s1_w57_f_backend.py": "e09c55693edea05e7099d04b5bcc5654527450f5e0077d5baa846fd8227b7719",
+      "s1_w57_material.py": "d9e96debd680e21745eb1e480e525484a035849d0f9d800b581025b514ff602c",
+      "s1_w59_f_backend.py": "a286ccc1723bdcec84b86787d071d56166dcd388af63be43a4c55ef903827fdc",
+      "s1_w59_model_cells.py": "c4b2729fa265cd83d3a05407bf3255c10f0970778ed27dacb7dfb4fadefa491a",
+      "s1_w59_model_fields.py": "bd216ead6aeeef744b987efdf38db97af9da1b242a738441c890bdb316835b17",
+      "s1_w59_snapshots.py": "69526db86abc4798d82ee647d6789a7a294a821de03d5f043801623cbf3c146b",
+      "s1_w60_cpu_observer.py": "dc88e69750a6396a2eea28eca5e1ae3b4f426da0843afb9095d740bf1569b15f",
+      "w61_controlled_orbits.py": "813542080e42f7c806516eef97af4906ef1239d073860d303f150ceef96ecde3",
+      "w61_natural_wbc.py": "4dacbef58ccfae9248917f6e1720ab52997e799ca512126b4c59cc5372b16041",
+      "w61_orbit_decoder.py": "9d42753f41e3e9cc5faa4af566dff3907256928daafa50f812fec96791af29c1",
+      "w61_style_orbit.py": "059a3e033f160cda686c1f20fa9a84d6296d03e23f34ac96803e7ac626dcd236",
+      "w61_support_bridge.py": "c160fccacc4f12ab29d46bd18160e6ecdf0f3128a054759a31c3e6e8de2621c7",
+      "w61_wbc_internal_model.py": "847e0d56da017f84814b02b2f34b7047f4cf2302b28d7cb6e8631b161854a058",
+      "w62/motion/b0.py": "1c259db5809f36af1d0b8df612fa57d165b3c3f00cdd89923da5dcd533bdcd20",
+      "w62/motion/orbits.py": "32ab9af74c7c274d1fd8c8dcebc2ebb9aa53c546348312074566c179c17a18e2",
+      "w62/qualify.py": "e5ac575b5f2406a64598ab3fa7f1fcfdfd6aac048d43fb62c53e83e3662718e5",
+      "w62_common.py": "3f2e5c4aed3ea58f9c628183b0dac0956ba16319b6f8b23e0c71d5b83f81a69f",
+      "w62_control_backend.py": "c1063303f374f8c68347c5548708c6bc667649b8ad1799e80153e19a03601ab5",
+      "w62_material_force.py": "3456e26f6fe8bb81f7f9420a64748fe5adf7712f120b93c1f0146919b3c69afb",
+      "w62_perturbation.py": "a95b615dae24a2e5c014a73fe3270e5af5cc4e6eb5e2235954d48d9d6221efc6",
+      "w62_reduced.py": "642e283b2dfab1d14ebc6caaf986f3d5a20b7c36294536d814df10e06c2aa828",
+      "w62_task_dynamics.py": "d86cd7542e161d8fc45501ccdbb5fcca379f05e6a42d8f59eefe717572e5eb5a",
+      "s1_go2_r10_observer.py": "fb3651518fa8d30eab51ecdefdad75211c31237787584f18422523434b34260a"
+    },
+    "material_sources": {
+      "src/tm02/__init__.py": "a2b8ef472a11d0c86b5ced29b83989a30571d77c9197f7beefcb986676e9d38c",
+      "src/tm02/evaluate.py": "b0dd0693bf6d5a9874f2666fddcc17421150d8fd5205498fbcd3759e34b7bebc",
+      "src/tm02/figures.py": "6e7dfc0547bfd9f79fd4a795d5e361a17e8edab78b3f3fc1979bffc892d7e362",
+      "src/tm02/material.py": "745e52257c2dcd73d7588a82f74556946e6c51565e41dbee5b2ac41b8dece14c",
+      "src/tm02/memory_data.py": "02cf5f14511a2a42c3d0cd11a56648d4b38f62d2fb1c7139b520416f20f0d6a7",
+      "src/tm02/memory_evaluate.py": "171ec6c3ebe61f4fdf7e1ba0e77c35f7d4948b5bb99d42c4061973d3dfec0a68",
+      "src/tm02/memory_figures.py": "174b3026214a3fbeeda58b846b8f67be98a60dc65689bc912ec1cc37c5b5e9de",
+      "src/tm02/memory_training.py": "8c26be254f5421c9cb0653fcfb3f857f9a813c7f38b05d66e42f39309b48c301",
+      "src/tm02/multihistory.py": "3a4340318f66bd2765f85574e013e4d2c5dd0eab2a1b6fd4c5ed3a54e92066e3",
+      "src/tm02/multihistory_evaluate.py": "c6c88bde32e10ea5c8efb991dafffa8cc2ba626aa2c99fa95593ce11279f29d5",
+      "src/tm02/multihistory_figures.py": "d49397a43831dadb9cdef13fd8292b0b231100345de8fd60baae0a700c649444",
+      "src/tm02/multihistory_revisit.py": "56706712ecd668711b3991001bbe09bd3d2ed24dbdb5bef8a56e65bfb3d4e259",
+      "src/tm02/reference.py": "3102068a86e4e75c3831a297fb8ba5c7c3df355c5b62e64beec400a0a07179ce",
+      "src/tm02/s0.py": "9d561ff7c357ef5db34940915ac9fb428dffb7e027c5ff6889d22b5a8fce92fc",
+      "src/tm02/s0_figures.py": "2a76afd09c4eadeb4533cfdf9e0874e21d841eb056ebfce321f1010ea72d05a9",
+      "src/tm02/s0_results.py": "d8773fca6736ad540288777a766440fb7b58b8442b023f48eb8859a3300db03a",
+      "src/tm02/s1_contact.py": "c62e97d0f079fa9d7f960797731fb4a364af3220ba951af9f0cfe57f93affdc5",
+      "src/tm02/s1_force.py": "af5dcddfe4412a65dd6bedfef9b78bd350389e910a701323f2ff8ff37d706de2",
+      "src/tm02/s1_material.py": "6a6f0dfb28a1249210ee076e0703ac7f834a42c54f50793d88302d408c60fc52",
+      "src/tm02/s1_material_prediction.py": "2b69d886677ee0d58a1929527e4d297fb3ab196f1f3c99670a4d88a38ef16890",
+      "src/tm02/s1_planner.py": "8142626017ccda5735e5d8a8a1bfc038e353040191887adc62614f247f18155f",
+      "src/tm02/s1_prediction.py": "0abd3335c59d6f0d8ee3de2b82b2fde9c75c3a47a84a76c776955686772a3692",
+      "src/tm02/s1_robot.py": "414e89f33414c610cde367ee93bc2bdda83685734ae4d4f671e346c23c13351a",
+      "src/tm02/s1_stance.py": "6adad847dbd3135516c2399b5b176de301f7ae0e88467f13f1cc20ac13e529d9",
+      "src/tm02/s1_transition.py": "4f43ef5622bdee597f8cf37bf686e4758966cf64d641c1fc914d02f696a25e36",
+      "src/tm02/w61_material.py": "d9d0e5adf13839c63ce06ca4609a6d9fd2d61119bf2b4fb07aae54d022d84c01",
+      "src/tm02/w61_material_columns.py": "b712018c4931f86125e605af36aebf1d2f0f08621a59d4f2feb5f62aa018adf7"
+    },
+    "binary_sha256": "c1063303f374f8c68347c5548708c6bc667649b8ad1799e80153e19a03601ab5",
+    "fixed_cap_m_s": null,
+    "checkpoint_sha256": "aa6cf72950e0f15160a15009813b2a6d976e4f4d31c3ebd198436273dd647c15",
+    "normalizer_sha256": "2180314d860dd936b4775c8e325713466f5dd06ce913f917b88d04f93521ff55",
+    "terrain": "tm02_anchor",
+    "job": "w62-bd-library-base-67bc295f1b-a",
+    "stream_id": "w62-bd-library-base-67bc295f1b-a",
+    "controller_build": "S5-w62-bd-library-base-202f3126c020",
+    "controller_artifact": "S5-w62-bd-library-base-202f3126c020",
+    "reward_version": "W38_legal_route_terminal_settlement"
+  },
+  "reason": "stage_passed",
+  "stage_status": "passed",
+  "outcome": "task_complete",
+  "error": null,
+  "detail": null,
+  "clock_s": 300.0000000077119,
+  "physics_substeps": 1500000,
+  "wall_s": 7283.236689897254,
+  "release_before_media": 1796073795.7659132,
+  "pid": 406265,
+  "slots": [
+    15
+  ],
+  "admission": {
+    "total_cpu_cores": 16.401329880909163,
+    "quota_cores": 25.0,
+    "available_ram_gib": 68.83568954467773,
+    "free_gpu_mib": 52529,
+    "gpu_util_percent": 2,
+    "io_pressure_pct": 2.91,
+    "scratch_free_gib": 299.2849769592285,
+    "scratch_free_inodes": 1472432322,
+    "physical_slot_target": 16,
+    "physical_slots_occupied": 15,
+    "assignable_physical_slots": 1,
+    "scratch_claims_gib": 183.0
+  },
+  "command": [
+    "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+    "scripts/w62/qualify.py",
+    "--case",
+    "A",
+    "--controller",
+    "c0",
+    "--level",
+    "E300",
+    "--gait",
+    "library",
+    "--d-method",
+    "base",
+    "--disturbance",
+    "nominal"
+  ],
+  "video": {
+    "first_pts_s": 0.0,
+    "last_pts_s": 300.0,
+    "time_base": "1/15360",
+    "frames": 9001,
+    "physical_last_s": 300.0000000077119,
+    "stage_final_record_s": 300.0000000077119,
+    "pts_event_samples": [
+      {
+        "frame": 0,
+        "pts_s": 0.0,
+        "physics_s": 0.0,
+        "phase": "initial_stand",
+        "body_xyz_m": [
+          3.4227784781322575e-23,
+          -6.362046133517818e-23,
+          0.29020935793281377
+        ],
+        "measured_normal_N": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "frame": 60,
+        "pts_s": 2.0,
+        "physics_s": 2.0019999999998124,
+        "phase": "outbound",
+        "body_xyz_m": [
+          0.0031750015356466245,
+          -0.0015242241108996103,
+          0.28692834878036033
+        ],
+        "measured_normal_N": [
+          37.13810772491552,
+          38.738603376819746,
+          36.47784542578129,
+          37.387751518436495
+        ]
+      },
+      {
+        "frame": 493,
+        "pts_s": 16.433333333333334,
+        "physics_s": 16.433999999988377,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.92214684041746,
+          -0.008257964121683998,
+          0.29007003851579427
+        ],
+        "measured_normal_N": [
+          41.68075472867557,
+          31.027056868778708,
+          35.689200671527196,
+          26.004837080613616
+        ]
+      },
+      {
+        "frame": 563,
+        "pts_s": 18.766666666666666,
+        "physics_s": 18.767999999982937,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.9811852349677603,
+          -0.0070738798586368395,
+          0.2881160075891089
+        ],
+        "measured_normal_N": [
+          47.366807113624844,
+          45.98240533770594,
+          28.21504536083551,
+          27.61315590665936
+        ]
+      },
+      {
+        "frame": 757,
+        "pts_s": 25.233333333333334,
+        "physics_s": 25.233999999967867,
+        "phase": "return",
+        "body_xyz_m": [
+          2.99503680745206,
+          -0.009231485591546967,
+          0.28920764270302224
+        ],
+        "measured_normal_N": [
+          25.964949742801036,
+          55.9385457076353,
+          60.695141714322546,
+          0.0
+        ]
+      },
+      {
+        "frame": 1213,
+        "pts_s": 40.43333333333333,
+        "physics_s": 40.433999999932446,
+        "phase": "return",
+        "body_xyz_m": [
+          0.056734949128588806,
+          0.007065772468167668,
+          0.2890933247603363
+        ],
+        "measured_normal_N": [
+          0.0,
+          99.78269160084275,
+          87.6425151754149,
+          0.0
+        ]
+      },
+      {
+        "frame": 1274,
+        "pts_s": 42.46666666666667,
+        "physics_s": 42.467999999927706,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.015787412536716932,
+          0.005423137113076929,
+          0.28962748007942013
+        ],
+        "measured_normal_N": [
+          43.73039812018852,
+          42.892132855090075,
+          31.780384599373694,
+          30.769538341682548
+        ]
+      },
+      {
+        "frame": 1468,
+        "pts_s": 48.93333333333333,
+        "physics_s": 48.933999999912636,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.0047030567876642886,
+          0.009026798344421275,
+          0.28967810356679013
+        ],
+        "measured_normal_N": [
+          37.366279427718304,
+          35.65517084142729,
+          37.82274123694135,
+          35.653709175200916
+        ]
+      },
+      {
+        "frame": 1756,
+        "pts_s": 58.53333333333333,
+        "physics_s": 58.53399999989026,
+        "phase": "outbound",
+        "body_xyz_m": [
+          1.9930007339447833,
+          -0.04553814941929027,
+          0.28782339044106514
+        ],
+        "measured_normal_N": [
+          77.38687304726749,
+          0.0,
+          0.0,
+          68.29418103904584
+        ]
+      },
+      {
+        "frame": 1905,
+        "pts_s": 63.5,
+        "physics_s": 63.501999999878684,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.924319275107578,
+          -0.006457997217029399,
+          0.2904282947215935
+        ],
+        "measured_normal_N": [
+          35.55314478142981,
+          34.805557851841584,
+          36.435359969249525,
+          35.41428790414629
+        ]
+      },
+      {
+        "frame": 1974,
+        "pts_s": 65.8,
+        "physics_s": 65.80199999993734,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.9814936854547285,
+          -0.00567389585204175,
+          0.28851614404800885
+        ],
+        "measured_normal_N": [
+          47.196083134303365,
+          45.99505788148318,
+          28.241215219419367,
+          27.745574246365365
+        ]
+      },
+      {
+        "frame": 2168,
+        "pts_s": 72.26666666666667,
+        "physics_s": 72.26800000015199,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.995018998134218,
+          -0.006790187491414636,
+          0.29055352731340084
+        ],
+        "measured_normal_N": [
+          50.62134184819875,
+          23.045563901123934,
+          24.532050987461268,
+          50.79142505926538
+        ]
+      },
+      {
+        "frame": 2621,
+        "pts_s": 87.36666666666666,
+        "physics_s": 87.36800000065325,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.05861127435388723,
+          0.009742285169406386,
+          0.2903266761762985
+        ],
+        "measured_normal_N": [
+          36.62226748177822,
+          33.65731065920991,
+          36.30650219889498,
+          33.32910630074254
+        ]
+      },
+      {
+        "frame": 2681,
+        "pts_s": 89.36666666666666,
+        "physics_s": 89.36800000071965,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.016622670525229425,
+          0.007496340568116365,
+          0.2894590374177939
+        ],
+        "measured_normal_N": [
+          44.55557361412921,
+          46.372961268689934,
+          27.603160484954273,
+          30.865601268151924
+        ]
+      },
+      {
+        "frame": 2875,
+        "pts_s": 95.83333333333333,
+        "physics_s": 95.8340000009343,
+        "phase": "outbound",
+        "body_xyz_m": [
+          0.0052569826538926365,
+          0.009304229122879764,
+          0.29012208418160723
+        ],
+        "measured_normal_N": [
+          73.47689104319669,
+          0.8191016823969011,
+          2.464198828591378,
+          72.24841544292082
+        ]
+      },
+      {
+        "frame": 3307,
+        "pts_s": 110.23333333333333,
+        "physics_s": 110.23400000141233,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.9242095593544795,
+          -0.012039625667591744,
+          0.2899202197174241
+        ],
+        "measured_normal_N": [
+          14.018754876353706,
+          58.81262152700375,
+          61.87793232715914,
+          0.0
+        ]
+      },
+      {
+        "frame": 3377,
+        "pts_s": 112.56666666666666,
+        "physics_s": 112.5680000014898,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.9815126440328488,
+          -0.008799970947381825,
+          0.2881957310318221
+        ],
+        "measured_normal_N": [
+          45.59037039535434,
+          53.23455725932302,
+          22.958427302353215,
+          28.726610544689137
+        ]
+      },
+      {
+        "frame": 3571,
+        "pts_s": 119.03333333333333,
+        "physics_s": 119.03400000170446,
+        "phase": "return",
+        "body_xyz_m": [
+          2.9945222146489803,
+          -0.007099462994545572,
+          0.2905036311572108
+        ],
+        "measured_normal_N": [
+          73.02999515557774,
+          2.870830548871276,
+          2.452960605541016,
+          72.11308357917288
+        ]
+      },
+      {
+        "frame": 4026,
+        "pts_s": 134.2,
+        "physics_s": 134.2000000022079,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.05597925918219883,
+          0.005934336543790161,
+          0.2895088822949095
+        ],
+        "measured_normal_N": [
+          96.58847788404593,
+          0.0,
+          0.0,
+          83.35786441034115
+        ]
+      },
+      {
+        "frame": 4087,
+        "pts_s": 136.23333333333332,
+        "physics_s": 136.23400000227542,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.015979015672340228,
+          0.004947856729551294,
+          0.2897262483143949
+        ],
+        "measured_normal_N": [
+          46.75997822318256,
+          43.23454524422698,
+          32.77496365359052,
+          26.45224916732334
+        ]
+      },
+      {
+        "frame": 4282,
+        "pts_s": 142.73333333333332,
+        "physics_s": 142.7340000024912,
+        "phase": "outbound",
+        "body_xyz_m": [
+          0.003405406235709824,
+          0.010422628425417212,
+          0.2940136407312564
+        ],
+        "measured_normal_N": [
+          0.0,
+          88.45333592668308,
+          89.37296293111275,
+          0.0
+        ]
+      },
+      {
+        "frame": 4712,
+        "pts_s": 157.06666666666666,
+        "physics_s": 157.06800000296704,
+        "phase": "far_hold",
+        "body_xyz_m": [
+          2.919827694753891,
+          -0.009621895800511072,
+          0.2900467994948649
+        ],
+        "measured_normal_N": [
+          35.00842040732231,
+          34.59690349895546,
+          38.038875103474815,
+          35.41965184388281
+        ]
+      },
+      {
+        "frame": 4783,
+        "pts_s": 159.43333333333334,
+        "physics_s": 159.43400000304558,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.98076924443623,
+          -0.007337651597446311,
+          0.2878023268464179
+        ],
+        "measured_normal_N": [
+          48.11868028703921,
+          58.2669858272627,
+          16.66076261279255,
+          29.645581297785224
+        ]
+      },
+      {
+        "frame": 4977,
+        "pts_s": 165.9,
+        "physics_s": 165.90000000326023,
+        "phase": "return",
+        "body_xyz_m": [
+          2.9959495542377566,
+          -0.007841053537654165,
+          0.290941296361904
+        ],
+        "measured_normal_N": [
+          75.20359210068618,
+          0.0,
+          0.0,
+          76.5882610106524
+        ]
+      },
+      {
+        "frame": 4980,
+        "pts_s": 166.0,
+        "physics_s": 166.00000000326355,
+        "phase": "return",
+        "body_xyz_m": [
+          2.996930390838769,
+          -0.007404564242119759,
+          0.29402744716441304
+        ],
+        "measured_normal_N": [
+          70.42230265012455,
+          0.0,
+          0.0,
+          78.70068956208029
+        ]
+      },
+      {
+        "frame": 5429,
+        "pts_s": 180.96666666666667,
+        "physics_s": 180.96800000376044,
+        "phase": "return",
+        "body_xyz_m": [
+          0.05988136316702914,
+          0.009574249605643018,
+          0.28945546273850103
+        ],
+        "measured_normal_N": [
+          0.0,
+          99.15496378968594,
+          87.11616969366405,
+          0.0
+        ]
+      },
+      {
+        "frame": 5490,
+        "pts_s": 183.0,
+        "physics_s": 183.0000000038279,
+        "phase": "home_hold",
+        "body_xyz_m": [
+          0.016473044449989406,
+          0.006785856818884261,
+          0.2894436003072591
+        ],
+        "measured_normal_N": [
+          44.6063925643572,
+          43.17325926610067,
+          31.38354638391253,
+          30.000397527465363
+        ]
+      },
+      {
+        "frame": 5684,
+        "pts_s": 189.46666666666667,
+        "physics_s": 189.4680000040426,
+        "phase": "turn_home",
+        "body_xyz_m": [
+          0.0043926831884436674,
+          0.008612731147081915,
+          0.29071754124738125
+        ],
+        "measured_normal_N": [
+          58.01447540381985,
+          14.98711247713757,
+          16.734389487994925,
+          59.156270318768314
+        ]
+      },
+      {
+        "frame": 6118,
+        "pts_s": 203.93333333333334,
+        "physics_s": 203.93400000452283,
+        "phase": "outbound",
+        "body_xyz_m": [
+          2.918602397054543,
+          -0.008862564542924625,
+          0.2899502924656895
+        ],
+        "measured_normal_N": [
+          15.562028894790483,
+          59.2462522529791,
+          64.4498093703291,
+          0.0
+        ]
+      },
+      {
+        "frame": 6190,
+        "pts_s": 206.33333333333334,
+        "physics_s": 206.3340000046025,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.980906061532997,
+          -0.007283317173632508,
+          0.28818103478711704
+        ],
+        "measured_normal_N": [
+          45.2930533555841,
+          57.093481782770375,
+          19.71470771274106,
+          28.828858823055416
+        ]
+      },
+      {
+        "frame": 6383,
+        "pts_s": 212.76666666666668,
+        "physics_s": 212.7680000048161,
+        "phase": "turn",
+        "body_xyz_m": [
+          2.994663888831881,
+          -0.009488851127323538,
+          0.28941838729256514
+        ],
+        "measured_normal_N": [
+          39.076137183190234,
+          34.39746781651146,
+          36.664738858707,
+          36.97246586007953
+        ]
+      },
+      {
+        "frame": 6839,
+        "pts_s": 227.96666666666667,
+        "physics_s": 227.96800000532068,
+        "phase": "return",
+        "body_xyz_m": [
+          0.059565986293470895,
+          0.008492237626896439,
+          0.292292662300381
+        ],
+        "measured_normal_N": [
+          0.0,
+          61.16321984252726,
+          63.92320265452472,
+          0.0
+        ]
+      },
+      {
+        "frame": 6904,
+        "pts_s": 230.13333333333333,
+        "physics_s": 230.13400000539258,
+        "phase": "complete",
+        "body_xyz_m": [
+          0.01517503233308076,
+          0.006617911699524206,
+          0.28983334210607675
+        ],
+        "measured_normal_N": [
+          43.63046966920182,
+          42.39102566121401,
+          32.288944968813105,
+          30.87100552128439
+        ]
+      },
+      {
+        "frame": 9000,
+        "pts_s": 300.0,
+        "physics_s": 300.0000000077119,
+        "phase": "complete",
+        "body_xyz_m": [
+          0.006303266830722628,
+          0.0018966085434156611,
+          0.2901407849233581
+        ],
+        "measured_normal_N": [
+          46.35615512021088,
+          42.526520892268444,
+          31.67435636949547,
+          28.630552961968036
+        ]
+      }
+    ],
+    "moving_s": 180.2340000042065,
+    "moving_distance_m": 30.085059884729883,
+    "absolute_joint_work_moving_J": 3451.2405606885022,
+    "work_per_traversed_m_J": 114.7160940982614,
+    "tracking_ise_moving": 0.22527456226077236,
+    "peak_foot_normal_N": 217.21647076908485,
+    "peak_nonfoot_force_N": 0.0,
+    "bearing_slip_integral_m": 6.743191877385133,
+    "result_stage": "passed",
+    "success": true
+  },
+  "control": {
+    "rows": 150001,
+    "allocation_boundary_solves": 7698,
+    "observed_soft_forces": 78515,
+    "observed_within_common_bound": 78515,
+    "maximum_unbounded_normal_N": 122.78477648240467,
+    "maximum_absolute_wrench_slack": 12.050410879567973,
+    "worst_roundoff_N": 0.00022525173494269968,
+    "d_changed_output_rows": 0,
+    "solver_total_cpu_wall_s": 347.6000516805798
+  },
+  "receipt": "delivery/w62-bd-library-base-67bc295f1b-a-e300.json",
+  "raw": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e300",
+  "result_sha256": "19725e8166f41a69d0c43760a6f4bbb90f9ec10d4a38b17655b93b4b7e951fce",
+  "resolved_sha256": "c4b86bc77bfd668287cb0892b95eefe7c80a6e6e499bada12ae3d9e142eedaa6"
+}
