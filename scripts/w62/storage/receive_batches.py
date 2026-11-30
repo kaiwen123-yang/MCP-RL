@@ -1,6 +1,7 @@
 """Receive each immutable D57 batch into the intended H disk, retaining its independent lookup."""
 import ctypes
 import json
+import msvcrt
 from pathlib import Path
 import re
 import subprocess
@@ -11,7 +12,7 @@ ROOT=Path('H:/MPC+RL')
 MASTER=ROOT/'00_catalog/migration-20261130-w62-closed'
 SRC=ROOT/'00_catalog/migration-20261130-project-process'
 REMOTE='/root/autodl-tmp/.mcp-rl-w62-closed-20261130'
-SSH=['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=12','autodl-d57']
+SSH=['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=12','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3','autodl-d57']
 
 def media():
     label=ctypes.create_unicode_buffer(260);serial=ctypes.c_ulong()
@@ -22,7 +23,7 @@ def receive(batch):
     tag='migration-20261130-w62-closed-'+batch.split('-')[1]
     out=ROOT/'00_catalog'/tag
     if (out/'final.json').is_file():
-        ack=subprocess.run(SSH+['test -f '+REMOTE+'/'+batch+'/H-client-final.json'])
+        ack=subprocess.run(SSH+['test -f '+REMOTE+'/'+batch+'/H-client-final.json'],stdin=subprocess.DEVNULL,timeout=65)
         if ack.returncode==0:return
     tools=out/'tools';tools.mkdir(exist_ok=True,parents=True)
     for path in [ROOT/'99_transfer_logs'/tag,ROOT/'90_incoming'/tag,ROOT/'40_support_evidence'/tag.removeprefix('migration-')/'videos']:
@@ -48,10 +49,14 @@ def receive(batch):
         raise RuntimeError(detail)
 
 if __name__=='__main__':
+    owner=(MASTER/'receiver.lock').open('a+b');owner.seek(0);msvcrt.locking(owner.fileno(),msvcrt.LK_NBLCK,1)
     while True:
         if not media():
             time.sleep(15);continue
-        query=subprocess.run(SSH+['cat '+REMOTE+'/state.json'],capture_output=True,text=True)
+        try:
+            query=subprocess.run(SSH+['cat '+REMOTE+'/state.json'],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=65)
+        except subprocess.TimeoutExpired:
+            time.sleep(15);continue
         if query.returncode==0:
             data=json.loads(query.stdout)
             batch=data['current']
