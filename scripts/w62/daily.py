@@ -74,7 +74,7 @@ def selected_facts(day,old,allfacts,changed):
 
 def video_examples(compact):
     byday={}
-    for p in (compact/"motion/observations").glob("*.json"):
+    for p in sorted((compact/"motion/observations").glob("*.json")):
         d=json.loads(p.read_bytes());v=d.get("video") or {}
         receipt=compact/"motion/delivery"/(p.stem+".json")
         if not receipt.is_file() or not v.get("frames"):continue
@@ -84,12 +84,12 @@ def video_examples(compact):
         day=datetime.fromtimestamp(a["verified_unix_s"],ZoneInfo("Asia/Shanghai")).date().isoformat()
         stamps=v.get("event_PTS") or []
         item=dict(report=str(p.relative_to(compact)),url=a["url"],frames=v["frames"],fps=v.get("presentation_fps"),
-                  end_s=v.get("physics_end_s"),event=stamps[0] if isinstance(stamps,list) and stamps else None)
+                  end_s=v.get("physics_end_s"),event=stamps[:3] if isinstance(stamps,list) else [],clock="physical")
         if day not in byday or (item["event"] and not byday[day]["event"]):byday[day]=item
     for p in (compact/"learning").glob("*/runs/*/b0-e-development.json"):
         r=json.loads(p.read_bytes())
         for e in r["episodes"]:
-            proof=next((p.parent/"delivery").glob("*development-"+e["id"].split("-m",1)[-1]+".json"),None)
+            proof=next((p.parent/"delivery").glob("*development-m"+e["id"].split("-m",1)[-1]+".json"),None)
             # Label example: ...-m0-minus. Select a verified MP4 associated with this exact episode path.
             if proof is None:
                 candidates=(p.parent/"delivery").glob("*development-m*.json")
@@ -104,11 +104,42 @@ def video_examples(compact):
             rec=json.loads(pts.read_bytes()).get("episodes",{}).get(Path(e["path"]).name)
             if rec:
                 byday[date]=dict(report=str(pts.relative_to(compact)),url=video["url"],frames=rec["frames"],fps=rec["fps"],
-                           end_s=rec["last_pts_s"],event=dict(first_decision_s=json.loads(pts.read_bytes())["selected_s"]))
+                           end_s=rec["last_pts_s"],clock="presentation",event=[dict(event="decision",time_s=json.loads(pts.read_bytes())["selected_s"],
+                                pts_s=rec["samples"][0]["pts_s"])])
+    for p in sorted((compact/"control/attempts").glob("*.json")):
+        origin=read_json(p);video=origin.get("video") or {}
+        proof=compact/"control/delivery"/p.name
+        if not video.get("frames") or not proof.is_file():continue
+        a=next((r for r in read_json(proof).get("assets",[]) if r["name"].endswith(".mp4") and r.get("verified_unix_s")),None)
+        if a is None:continue
+        day=datetime.fromtimestamp(a["verified_unix_s"],ZoneInfo("Asia/Shanghai")).date().isoformat()
+        if day not in byday:
+            pts=video.get("pts_event_samples",[])
+            byday[day]=dict(report=str(p.relative_to(compact)),url=a["url"],frames=video["frames"],fps=30,
+                end_s=video["last_pts_s"],clock="presentation",event=pts[:1])
     return byday
 
 
-def section(daily,facts,pool,video,current,now,rel):
+def read_json(p):
+    return json.loads(p.read_bytes())
+
+
+def control_day_milestones(episodes):
+    stages={}
+    for ident,r in episodes.items():
+        if not ident.startswith(("w62-c0-d80f11c159-","w62-reduced-53a65aa07d-")) or r["stage"]!="passed":continue
+        p=Path(r["source"])
+        if not p.is_file():continue
+        original=read_json(p)
+        ended=original.get("physical_ended_unix_s")
+        if ended is None:continue
+        day=datetime.fromtimestamp(ended,ZoneInfo("Asia/Shanghai")).date().isoformat()
+        role,case,level=ident.split("-")[1],ident.split("-")[-2],ident.split("-")[-1]
+        stages.setdefault(day,{}).setdefault(role,{}).setdefault(level,[]).append(case.upper())
+    return stages
+
+
+def section(daily,facts,pool,video,current,now,rel,control_stages):
     total=Counter();blocks=[]
     for day,record in sorted(daily.items()):
         d=Counter(record);total.update(d)
@@ -117,6 +148,12 @@ def section(daily,facts,pool,video,current,now,rel):
         parts += [f"当天结束控制任务 {d['controller_episodes']} 个、B/C 物理查询 {d['motion_closed']} 个。E 当天请求 {d['E_requested']:,}、闭合 {d['E_closed']:,} 个事件，"
                   f"实际入训 {d['E_real_used']:,} 条，接受 actor 更新 {d['E_actor_steps']:,} 次、critic 更新 {d['E_critic_updates']:,} 次。"
                   f"采集物理时钟日界增量为 {d['E_training_substeps']:,} 步，执行几何另有 {d['E_secant_substeps']:,} 步。",""]
+        if day in control_stages:
+            labels=[]
+            for role,levels in control_stages[day].items():
+                reached=", ".join(level.upper()+"（"+"/".join(sorted(cases))+"）" for level,cases in sorted(levels.items(),key=lambda z:int(z[0][1:])))
+                labels.append(("完整 C0" if role=="c0" else "消元对照")+"取得 "+reached)
+            parts += ["当天按各自冻结身份通过原任务。"+"。".join(labels)+"。",""]
         if d["A_GPU_updates"] or d["A_paired_validation_substeps"] or d["E_development_substeps"]:
             parts += [f"当天 A2 完成 {d['A_GPU_updates']} 个 GPU 更新，独立机器人验证增量为 {d['A_paired_validation_substeps']:,} 个物理步。"
                       f"E 的模式开发和早期方向响应新增 {d['E_development_substeps']:,} 和 {d['E_development_secant_substeps']:,} 步。",""]
@@ -136,12 +173,20 @@ def section(daily,facts,pool,video,current,now,rel):
                       f"可回收后 RAM 最低 {r['min_available_ram_GiB']:.2f} GiB，GPU 最低余 {r['min_free_gpu_MiB']:,} MiB，IO pressure 最高 {r['max_io_pressure_pct']:.2f}%。",""]
         if day in video:
             v=video[day]
-            times=v["event"]
-            extra=""
-            if isinstance(times,dict):
-                tagged=[f"{k}={n:.3f}s" for k,n in times.items() if isinstance(n,(int,float)) and ("pts" in k.lower() or k=="first_decision_s")]
-                if tagged:extra="，事件时间 "+"、".join(tagged[:3])
-            end=f"，覆盖至 {v['end_s']:.3f} s" if v["end_s"] is not None else ""
+            events=v.get("event",[])
+            if isinstance(events,dict):events=[events]
+            marks=[]
+            labels={"source":"源足加载","release":"释放","reload":"异足重载","decision":"动作发布"}
+            for event in events:
+                pts=event.get("pts_s",event.get("video_pts_s"));physical=event.get("time_s",event.get("physical_s"))
+                if isinstance(pts,(float,int)):
+                    name=labels.get(event.get("event"),event.get("event","采样帧"))
+                    note=f"{name} PTS {pts:.3f} s"
+                    if isinstance(physical,(float,int)):note+=f"（物理 {physical:.3f} s）"
+                    marks.append(note)
+            extra="，"+"、".join(marks) if marks else ""
+            clock="最后 PTS" if v.get("clock")=="presentation" else "物理时间终点"
+            end=f"，{clock} {v['end_s']:.3f} s" if v["end_s"] is not None else ""
             parts += [f"当日验收的视频样例为 {v['frames']} 帧，{v['fps']} fps{end}{extra}。[全程视频]({v['url']}) · [时程依据]({rel}/{v['report']})",""]
         parts += [f"当天纳入 GitHub 核验的资产 {d['github_assets']:,} 项、{d['github_bytes']:,} 字节，累计 {total['github_assets']:,} 项。"
                   f"H 补档当天按实际读回释放 D57 空间 {d['H_new_batch_freed_bytes']:,} 字节，原 W61 独立批次另有 {d['H_W61_prior_freed_bytes']:,} 字节。"
