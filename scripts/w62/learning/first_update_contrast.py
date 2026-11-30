@@ -16,9 +16,9 @@ def load(path):
     return torch.load(path,map_location="cpu",weights_only=True)
 
 
-def analyze(revision,method,seed):
+def analyze(revision,method,seed,reference="e-fisher"):
     directory=ROOT/"work/w62/snapshots"/revision/"work/w62/learning"/STUDY
-    heads_paths=[directory/(m+"-s"+str(seed)) for m in ("e-fisher",method)]
+    heads_paths=[directory/(m+"-s"+str(seed)) for m in (reference,method)]
     ck=[load(d/"policy-001.pt") for d in heads_paths]
     initial=load(heads_paths[0]/"policy-000.pt")
     trained=[]
@@ -48,7 +48,8 @@ def analyze(revision,method,seed):
         steps=[parameters_to_vector(a.parameters())-start for a in trained]
         lp_mu=[a(obs) for a in trained]
         shift=steps[1]-steps[0]
-        cosine=float(torch.nn.functional.cosine_similarity(steps[0][None],steps[1][None])[0])
+        cosine=(float(torch.nn.functional.cosine_similarity(steps[0][None],steps[1][None])[0])
+                if all(step.norm()>0 for step in steps) else None)
         winners=[lp.argmax(1).numpy() for lp,mu in lp_mu]
         delta_probs=(lp_mu[0][0].exp()-lp_mu[1][0].exp()).abs().numpy()
         values=[]
@@ -62,23 +63,24 @@ def analyze(revision,method,seed):
         v=deltas[:,m][eligible[:,m]]
         change_modes[str(m)]=dict(states=len(v),max_abs_difference_per_SI_field=np.max(abs(v),axis=0).tolist(),
                                   rms_difference_per_SI_field=np.sqrt(np.mean(v**2,axis=0)).tolist())
-    rec=dict(reference="E-Fisher",comparison=method,learning_seed=seed,old_version=0,compared_version=1,
+    rec=dict(reference=reference,comparison=method,learning_seed=seed,old_version=0,compared_version=1,
          used_per_method=len(all_rows[0]),same_observations=same_obs,pairing=same,starting_actor_sha=initial["actor_sha"],
          new_actor_sha256=[c["actor_sha"] for c in ck],new_checkpoint_sha256=[file_digest(d/"policy-001.pt") for d in heads_paths],
-         identical_learned_critic=(ck[0]["critic_sha"]==ck[1]["critic_sha"]),fisher_step_l2=float(steps[0].norm()),
+         identical_learned_critic=(ck[0]["critic_sha"]==ck[1]["critic_sha"]),reference_step_l2=float(steps[0].norm()),
          compared_step_l2=float(steps[1].norm()),step_difference_l2=float(shift.norm()),
-         difference_relative_to_fisher_norm=float(shift.norm()/steps[0].norm()),direction_cosine=cosine,
+         difference_relative_to_reference_norm=float(shift.norm()/steps[0].norm()) if steps[0].norm()>0 else None,direction_cosine=cosine,
          mode_probability_mean_abs=float(delta_probs.mean()),mode_probability_max_abs=float(delta_probs.max()),
          deterministic_winner_changes=int(np.sum(winners[0]!=winners[1])),change_by_mode=change_modes,
          scope="Frozen first updates on matching real version-zero data and identical initial weights. Output differences evaluated on the measured input states do not establish a closed-loop reward improvement.")
-    path=RESULT/"runs"/revision/"first-updates"/f"{method}-vs-fisher-s{seed}.json"
+    path=RESULT/"runs"/revision/"first-updates"/f"{method}-vs-{reference.removeprefix('e-')}-s{seed}.json"
     atomic_json(path,rec)
     return rec
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
-    p.add_argument("revision");p.add_argument("method",choices=["e-nominal","e-exec"]);p.add_argument("seed",type=int)
-    a=p.parse_args();r=analyze(a.revision,a.method,a.seed)
-    print(r["learning_seed"],r["difference_relative_to_fisher_norm"],r["direction_cosine"],r["mode_probability_max_abs"],r["deterministic_winner_changes"],r["identical_learned_critic"])
+    p.add_argument("revision");p.add_argument("method",choices=["e-nominal","e-exec","ppo","spo"]);p.add_argument("seed",type=int)
+    p.add_argument("--reference",choices=["e-fisher","e-nominal","ppo"],default="e-fisher")
+    a=p.parse_args();r=analyze(a.revision,a.method,a.seed,a.reference)
+    print(r["learning_seed"],r["difference_relative_to_reference_norm"],r["direction_cosine"],r["mode_probability_max_abs"],r["deterministic_winner_changes"],r["identical_learned_critic"])
 
