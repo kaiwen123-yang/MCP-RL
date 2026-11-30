@@ -3,7 +3,7 @@
   "settlement": {
     "science_status": "executing",
     "terminal_lanes": {
-      "X": false,
+      "X": true,
       "A": true,
       "B_C": false,
       "D": false,
@@ -95,7 +95,8 @@
         },
         {
           "stage": "e600",
-          "state": "awaiting_current_stage"
+          "state": "passed",
+          "physical_s": 599.9999999926597
         }
       ]
     },
@@ -274,12 +275,13 @@
     "F_latest_runtime": "w62-f16-world-response-v4",
     "F_latest_gate": "qualified",
     "F_head_blockers": [],
-    "actual_W62_active_slots": 14,
-    "actual_W62_waiting_tickets": 35,
+    "actual_W62_active_slots": 16,
+    "actual_W62_waiting_tickets": 34,
     "unverified_closed_originals": [
       "control/delivery/w62-c0-d80f11c159-a-e600.json",
       "control/delivery/w62-reduced-53a65aa07d-a-e600.json",
-      "control/delivery/w62-reduced-53a65aa07d-b-e600.json"
+      "control/delivery/w62-reduced-53a65aa07d-b-e600.json",
+      "control/delivery/w62-c0-d80f11c159-b-e600.json"
     ],
     "supplemental_H": {
       "E_exact_eligible_directories": 80,
@@ -294,8 +296,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T06:49:20.093006+08:00",
-  "event_signature": "eab5c9c823a5c3",
+  "shanghai": "2026-12-01T06:52:32.482291+08:00",
+  "event_signature": "a9e37381399cb3",
   "source_branches": {
     "codex/w62": "ced106b549262164d824788e53b072fd11abf754",
     "codex/w62-control": "d09b810cb5c1259a82feb09801a80de7eac8f239",
@@ -303,19 +305,19 @@
     "codex/w62-learning": "e9e8b4e83d972a254a8ae5b729bbfc96d7eb0cb6"
   },
   "actual": {
-    "controller_episodes": 57,
-    "controller_substeps": 34718590,
+    "controller_episodes": 58,
+    "controller_substeps": 37718590,
     "motion_closed": 59,
     "motion_query_substeps": 4720000,
     "motion_support_substeps": 1800000,
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
     "E_real_used": 14080,
-    "E_closed": 14905,
-    "E_requested": 14907,
-    "E_observed": 14905,
+    "E_closed": 15022,
+    "E_requested": 15026,
+    "E_observed": 15022,
     "E_excluded": 0,
-    "E_training_substeps": 21011870,
+    "E_training_substeps": 21181890,
     "E_secant_substeps": 424080,
     "E_batches_updated": 55,
     "E_actor_steps": 355,
@@ -332,7 +334,7 @@
     "F_train_queries": 46,
     "F_train_query_substeps": 3680000,
     "F_train_observed_queries": 48,
-    "F_train_query_substeps_observed_lower_bound": 3690000,
+    "F_train_query_substeps_observed_lower_bound": 3740000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
     "F_final_observed_queries": 0,
@@ -356,7 +358,7 @@
     "E_original_evaluations_closed": 12,
     "E_legacy_mechanism_substeps": 0,
     "E_legacy_windows_closed": 0,
-    "E_control_legacy_substeps": 2670040,
+    "E_control_legacy_substeps": 2837540,
     "E_control_legacy_windows_closed": 0,
     "E_curve_substeps": 0,
     "E_curve_episodes_closed": 0,
@@ -435,16 +437,16 @@
       "github_assets": 417,
       "github_bytes": 106692372560,
       "E_real_used": 13312,
-      "E_closed": 12809,
-      "E_requested": 12803,
-      "E_observed": 12809,
-      "E_training_substeps": 18035870,
+      "E_closed": 12926,
+      "E_requested": 12922,
+      "E_observed": 12926,
+      "E_training_substeps": 18205890,
       "E_batches_updated": 52,
       "E_critic_updates": 832,
       "A_paired_validation_substeps": 96000,
       "E_secant_substeps": 424080,
-      "controller_episodes": 45,
-      "controller_substeps": 32598070,
+      "controller_episodes": 46,
+      "controller_substeps": 35598070,
       "H_new_batch_retired_files": 48617,
       "H_new_batch_freed_bytes": 49925210112,
       "H_W61_prior_retired_files": 17142,
@@ -469,7 +471,7 @@
       "F_support_substeps": 840000,
       "F_development_queries": 8,
       "F_development_query_substeps": 640000,
-      "E_control_legacy_substeps": 2670040,
+      "E_control_legacy_substeps": 2837540,
       "E_control_legacy_windows_closed": 0,
       "F_train_queries": 46,
       "F_train_query_substeps": 3680000,
@@ -478,7 +480,7 @@
       "F_development_observed_queries": 8,
       "F_development_query_substeps_observed_lower_bound": 640000,
       "F_train_observed_queries": 48,
-      "F_train_query_substeps_observed_lower_bound": 3690000,
+      "F_train_query_substeps_observed_lower_bound": 3740000,
       "F_support_substeps_observed_lower_bound": 840000,
       "F_C_updates": 4,
       "F_final_queries": 0,
@@ -531,7 +533,7 @@
     }
   },
   "pool_day_accounting": {
-    "offset": 8513422,
+    "offset": 8585652,
     "days": {
       "2026-11-30": {
         "samples": 93,
@@ -543,8 +545,8 @@
         "max_gpu_util_pct": 57
       },
       "2026-12-01": {
-        "samples": 914,
-        "sum_total_cores": 17667.12521751538,
+        "samples": 924,
+        "sum_total_cores": 17896.273449895947,
         "peak_slots": 16,
         "min_available_ram_GiB": 4.456768035888672,
         "min_free_gpu_MiB": 35932,
@@ -1010,6 +1012,13 @@
       "s": 599.9999999926597,
       "ended_unix": 1796078704.0850644,
       "source": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/episodes/w62-reduced-53a65aa07d-b-e600.json"
+    },
+    "w62-c0-d80f11c159-b-e600": {
+      "stage": "passed",
+      "reason": "stage_passed",
+      "s": 599.9999999926597,
+      "ended_unix": 1796079115.0465715,
+      "source": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/episodes/w62-c0-d80f11c159-b-e600.json"
     }
   },
   "motion_episodes": {
@@ -3746,8 +3755,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T06:49:20+08:00",
-        "observation_end": "2026-12-01T06:49:20+08:00",
+        "observation_start": "2026-12-01T06:52:32+08:00",
+        "observation_end": "2026-12-01T06:52:32+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -3755,9 +3764,9 @@
           }
         ],
         "formal": {
-          "requested": 14907,
-          "closed": 14905,
-          "physical_steps_lower_bound": 21011870,
+          "requested": 15026,
+          "closed": 15022,
+          "physical_steps_lower_bound": 21181890,
           "updates": 55,
           "actor_accepted": 355,
           "critic_updates": 880,
@@ -3766,7 +3775,7 @@
           "settled_excluded": 0,
           "unknown_incomplete_episodes": 0,
           "geometry_extra_steps": 424080,
-          "active_episodes": 2,
+          "active_episodes": 4,
           "released_batches": 58
         },
         "heads": {
@@ -3876,9 +3885,9 @@
             "released_batches": 4
           },
           "e-fisher-s6202": {
-            "requested": 1083,
-            "closed": 1081,
-            "physical_steps_lower_bound": 1546180,
+            "requested": 1133,
+            "closed": 1131,
+            "physical_steps_lower_bound": 1611180,
             "updates": 4,
             "actor_accepted": 4,
             "critic_updates": 64,
@@ -3951,9 +3960,9 @@
             "released_batches": 4
           },
           "e-fisher-s6203": {
-            "requested": 1024,
-            "closed": 1024,
-            "physical_steps_lower_bound": 1442700,
+            "requested": 1093,
+            "closed": 1091,
+            "physical_steps_lower_bound": 1547720,
             "updates": 4,
             "actor_accepted": 4,
             "critic_updates": 64,
@@ -3962,7 +3971,7 @@
             "settled_excluded": 0,
             "unknown_incomplete_episodes": 0,
             "geometry_extra_steps": 0,
-            "active_episodes": 0,
+            "active_episodes": 2,
             "released_batches": 4
           },
           "e-nominal-s6203": {
@@ -4095,22 +4104,22 @@
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-a-short-u1",
-            "steps": 720010,
+            "steps": 792510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-b-short-u1",
-            "steps": 680010,
+            "steps": 722510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-a-short-u1",
-            "steps": 640010,
+            "steps": 670010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-b-short-u1",
-            "steps": 630010,
+            "steps": 652510,
             "status": "running_lower_bound"
           }
         ],
@@ -4858,7 +4867,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 50000,
-        "minus": 5000
+        "minus": 30000
       }
     },
     "w62-f16-world-response-v4/simultaneous/6283/train-01": {
@@ -4870,7 +4879,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 50000,
-        "minus": 5000
+        "minus": 30000
       }
     }
   },
@@ -7370,8 +7379,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T06:49:06+08:00",
-    "wall": 1796078946.6183596,
+    "at": "2026-12-01T06:52:17+08:00",
+    "wall": 1796079137.468528,
     "width": 16,
     "slots": {
       "0": "w62-d-geometry_phase-load-c15c774e77-a-e30",
@@ -7387,7 +7396,9 @@
       "10": "w62-e-streams-e-fisher-s6202-v004-93c793039076",
       "11": "w62-bd-b1_material-base-67bc295f1b-b-e600",
       "12": "w62-e-final-zero-actor-s6201-v000-a-short-u1-93c793039076",
-      "14": "w62-e-final-zero-actor-s6201-v000-b-short-u1-93c793039076"
+      "13": "w62-e-streams-e-fisher-s6203-v004-93c793039076",
+      "14": "w62-e-final-zero-actor-s6201-v000-b-short-u1-93c793039076",
+      "15": "w62-e-streams-e-fisher-s6203-v004-93c793039076"
     },
     "waiting": {
       "w62-e-streams-spo-s6203-v004-93c793039076": {
@@ -7546,12 +7557,6 @@
         "gpu_mib": 1300,
         "scratch_gib": 18.0
       },
-      "w62-e-streams-e-fisher-s6203-v004-93c793039076": {
-        "cores": 2.0,
-        "ram_gib": 5.5,
-        "gpu_mib": 1400,
-        "scratch_gib": 9.0
-      },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": {
         "cores": 1.0,
         "ram_gib": 3.0,
@@ -7602,56 +7607,56 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 20.96070702460068,
+      "total_cpu_cores": 25.05133873503007,
       "quota_cores": 25.0,
-      "available_ram_gib": 16.517074584960938,
-      "free_gpu_mib": 38573,
-      "gpu_util_percent": 57,
+      "available_ram_gib": 16.809242248535156,
+      "free_gpu_mib": 37150,
+      "gpu_util_percent": 28,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 209.7114372253418,
-      "scratch_free_inodes": 1472319850
+      "scratch_free_gib": 208.08738708496094,
+      "scratch_free_inodes": 1472318469
     },
     "clocks": {
       "w62-c0-d80f11c159-b-e600": {
-        "sim_s": 587.0019999959225,
-        "updated": 1796078941.574633,
+        "sim_s": 599.5019999927847,
+        "updated": 1796079109.0065465,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e600/live.json"
       },
       "w62-d-geometry_phase-load-c15c774e77-a-e30": {
-        "sim_s": 11.002000000001036,
-        "updated": 1796078929.810943,
+        "sim_s": 19.00199999998239,
+        "updated": 1796079134.6659672,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709/work/w62-results/w62-d-geometry_phase-load-c15c774e77/raw/w62-d-geometry_phase-load-c15c774e77-a-e30/live.json"
       },
       "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-frozen-base": {
-        "sim_s": 9.000000000005702,
-        "updated": 1796078925.479058,
+        "sim_s": 13.99999999999405,
+        "updated": 1796079118.5223303,
         "path": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-708cc48c16/c-hybrid-b-shared-candidate-frozen-base/query/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e600": {
-        "sim_s": 6.502000000004872,
-        "updated": 1796078941.146644,
+        "sim_s": 12.50199999999754,
+        "updated": 1796079128.258111,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e600": {
-        "sim_s": 4.502000000000652,
-        "updated": 1796078944.326561,
+        "sim_s": 11.501999999999871,
+        "updated": 1796079126.2221568,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e600/live.json"
       },
       "w62-d-geometry_phase-load-c15c774e77-b-e30": {
-        "sim_s": 11.002000000001036,
-        "updated": 1796078943.8705728,
+        "sim_s": 18.501999999983557,
+        "updated": 1796079136.7659204,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709/work/w62-results/w62-d-geometry_phase-load-c15c774e77/raw/w62-d-geometry_phase-load-c15c774e77-b-e30/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-d-geometry_phase-load-c15c774e77-a-e30": 0.02694037543008647,
-      "w62-c0-d80f11c159-b-e600": 0.07185474700768502,
-      "w62-d-geometry_phase-load-c15c774e77-b-e30": 0.027359005727012196,
-      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.05859072175755921,
-      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.14787456473186228
+      "w62-d-geometry_phase-load-c15c774e77-a-e30": 0.04826363558010998,
+      "w62-d-geometry_phase-load-c15c774e77-b-e30": 0.047215415469934095,
+      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.03144725131424632,
+      "w62-motion-708cc48c16-c-hybrid-b-shared-candidate-frozen-base": 0.02492828244636649,
+      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.027334972956502213
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 9,
+    "eligible_requests": 0,
     "paired_ratio": null
   },
   "active_physical_leases": [
@@ -7970,29 +7975,6 @@
       "slots": null,
       "registered": "2026-12-01T06:26:45+08:00",
       "started": null
-    },
-    {
-      "job": "w62-c0-d80f11c159-b-e600",
-      "state": "running",
-      "owner_pid": 311641,
-      "pid": 361342,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f",
-      "command": [
-        "python",
-        "-u",
-        "scripts/w62/qualify.py",
-        "--controller",
-        "c0",
-        "--case",
-        "B",
-        "--level",
-        "E600"
-      ],
-      "slots": [
-        9
-      ],
-      "registered": "2026-12-01T01:33:21+08:00",
-      "started": "2026-12-01T02:29:42+08:00"
     },
     {
       "job": "w62-e-streams-e-nominal-s6202-v004-93c793039076",
@@ -8728,7 +8710,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T06:48:56+08:00",
+      "at": "2026-12-01T06:52:02+08:00",
       "pid": 330681,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -9513,10 +9495,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "df1844ffb4a162"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "30302c460748ee"
     },
     {
@@ -9630,6 +9608,10 @@
     {
       "date": "2026-12-01",
       "marker": "eab5c9c823a5c3"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "a9e37381399cb3"
     }
   ]
 }
