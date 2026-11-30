@@ -1,6 +1,6 @@
 """Serialize W62 lane commits, differential receipts and Shanghai worklog on non-forced main."""
 from collections import Counter
-from datetime import datetime
+from datetime import datetime,timedelta
 import fcntl
 import hashlib
 import json
@@ -154,7 +154,8 @@ def step():
     e_events={k:live_e[k] for k in ('E_collector_batches_released','E_original_evaluations_closed','E_curve_episodes_closed',
         'E_legacy_windows_closed','E_reachable_queries_closed')}
     marker_day="after_science_settlement" if settlement["science_status"].startswith("settled") else day
-    marker=mark([marker_day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
+    stable_c={k:v for k,v in c.items() if not k.startswith("F_") or not k.endswith("observed_lower_bound")}
+    marker=mark([marker_day,branches,stable_c,motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
                  E_ACCOUNTING,e_events,eligibility,settlement['science_status'],settlement['can_finish_project_publisher'],transport.get('verified_GitHub_main'),{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
@@ -169,6 +170,17 @@ def step():
     for key,values in days_e.items():
         # Use observed end-of-Shanghai-day stocks for acquisition, and separately for credited updates.
         daily[key]={**daily.get(key,{}),**dict(values)}
+    f_boundaries=sorted((ROOT/REL/"joint/day-boundaries").glob("at-????????T000000.json"))
+    if f_boundaries:
+        previous_f=Counter()
+        for path in f_boundaries:
+            boundary=read(path);end_f=Counter(boundary["counts"]);diff=Counter(end_f);diff.subtract(previous_f)
+            day_before=(datetime.fromisoformat(boundary["boundary"]).date()-timedelta(days=1)).isoformat()
+            daily[day_before]={**daily.get(day_before,{}),**dict(diff)}
+            previous_f=end_f
+        current_f=Counter({k:v for k,v in c.items() if k.startswith("F_")})
+        current_f.subtract(previous_f)
+        daily[day]={**daily.get(day,{}),**dict(current_f)}
     release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research'
     failed=[k for k,d in x.items() if d['stage']!='passed'];passed=[k for k,d in x.items() if d['stage']=='passed']
     pool_path=WORK/'pool/samples.jsonl'
@@ -185,7 +197,8 @@ def step():
         E_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in e_findings.items()},
         component_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in joint_evidence.items()},
         motion_support_by_case=motion_support,F_actual_physical_runs=f_clocks,F_runtime_versions=f_versions,
-        F_source="Each physical F support/query is attributed to its original runtime and phase. See F_runtime_versions, F_actual_physical_runs, F_closed_rounds and F_eligibility.",
+        F_source="Each physical F support/query is attributed to its runtime and phase. Closed query counts require candidate/outcome records. Observed lower bounds include open 5 kHz clocks with the common prefix removed from every clone.",
+        F_day_boundaries=[str(p.relative_to(ROOT/REL)) for p in f_boundaries],
         A2_independent_evidence=(dict(status=a['heldout_status'],model_sha256=a.get('sha256'),evaluation_substeps=a.get('evaluation_real_steps')) if a else {}),
         formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,separate_untrained_legacy_controls=16,
             separate_learned_reachable_protocol=90,separate_untrained_reachable_controls=12,

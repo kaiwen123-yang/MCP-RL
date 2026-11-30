@@ -19,10 +19,12 @@ def main(rev):
     raw=stage/"work/w62/learning"/study
     ledger=stage/RESULT_REL/study
     published=ROOT/RESULT_REL/study/"runs"/rev
-    sources=[Path(__file__),Path(__file__).with_name("counts.py")]
+    sources=[Path(__file__),Path(__file__).with_name("counts.py"),Path(__file__).resolve().parent.parent/"round_accounting.py"]
     def implementation():
         return [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
     loaded=implementation()
+    sys.path.insert(0,str(Path(__file__).resolve().parent.parent))
+    from round_accounting import joint_rounds
     day=datetime.now(tz).date()
     while True:
         sample=counts(rev)
@@ -31,6 +33,17 @@ def main(rev):
         if when.date()!=day:
             out=published/f"counters-at-{when.strftime('%Y%m%d')}T000000.json"
             if not out.exists():atomic_json(out,sample)
+            joint_root=ROOT.parent/"MCP-RL-w62"
+            joint_rel=Path("results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62")
+            archive=joint_root/joint_rel/"joint/day-boundaries"/f"at-{when.strftime('%Y%m%d')}T000000.json"
+            if not archive.exists():
+                start=datetime.now(tz).isoformat(timespec="seconds")
+                prior=joint_root.parent/"MCP-RL-w62-publish"/joint_rel/"index.json"
+                rounds,clocks,versions,totals=joint_rounds(joint_root/"work/w62",read(prior))
+                atomic_json(archive,dict(boundary=when.date().isoformat(),observed_start_shanghai=start,
+                    observed_end_shanghai=datetime.now(tz).isoformat(timespec="seconds"),counts=dict(totals),
+                    versions=list(versions),completed_rounds=len(rounds),observed_physical_identities=len(clocks),
+                    semantics="Closed query counters use actual candidate records. Observed lower bounds also include live native query clocks minus their cloned common prefix."))
             day=when.date()
         if (ledger/"training-lifecycle.json").exists():
             sessions=[f"w62-e-{rev}",f"w62-e-reachable-{rev}","w62-e-release-margin"]

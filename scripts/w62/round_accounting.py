@@ -48,6 +48,16 @@ def joint_rounds(work,previous):
         clock(p.parents[1])["support_steps"]=read(p)["physical_steps"]
     for p in work.glob("w62-f16-world-response-v*/*/*/*/*/candidate.json"):
         info=read(p);clock(p.parents[1])["query_steps_by_branch"][p.parent.name]=info["query_steps"]
+    for p in work.glob("w62-f16-world-response-v*/*/*/*/*/live.json"):
+        info=read(p)
+        if "steps" not in info:continue
+        job=p.parents[1];c=clock(job);branch=p.parent.name
+        if branch=="support":
+            c["support_observed_lower_bound"]=max(c.get("support_observed_lower_bound",0),info["steps"])
+        elif c["support_steps"] and branch not in c["query_steps_by_branch"]:
+            # The cloned plant clock includes the shared prefix on every branch.
+            reads=c.setdefault("observed_query_steps_by_branch",{})
+            reads[branch]=max(reads.get(branch,0),0,info["steps"]-c["support_steps"])
     for p in sorted(work.glob("w62-f16-world-response-v*/*/*/*/outcome.json")):
         o=read(p);measure=clock(p.parent)
         if "support_steps" in o:measure["support_steps"]=o["support_steps"]
@@ -63,11 +73,17 @@ def joint_rounds(work,previous):
     for stage in ("development","train","final","factorial"):
         counters["F_"+stage+"_queries"]=0
         counters["F_"+stage+"_query_substeps"]=0
+        counters["F_"+stage+"_observed_queries"]=0
+        counters["F_"+stage+"_query_substeps_observed_lower_bound"]=0
     for record in clocks.values():
         phase=record["phase"]
         counters["F_support_substeps"]+=record["support_steps"]
         counters["F_"+phase+"_queries"]+=len(record["query_steps_by_branch"])
-        counters["F_"+phase+"_query_substeps"]+=sum(record["query_steps_by_branch"].values())
+        counters["F_"+phase+"_query_substeps"]+=sum(record["query_steps_by_branch"].values()) 
+        combined={**record.get("observed_query_steps_by_branch",{}),**record["query_steps_by_branch"]}
+        counters["F_support_substeps_observed_lower_bound"]+=max(record["support_steps"],record.get("support_observed_lower_bound",0))
+        counters["F_"+phase+"_observed_queries"]+=len(combined)
+        counters["F_"+phase+"_query_substeps_observed_lower_bound"]+=sum(combined.values())
     for record in rounds.values():
         if record["phase"]=="train":
             counters["F_train_pairs"]+=int(record["queries"]==2)
