@@ -204,6 +204,32 @@ def legacy_public_target(args, command, previous):
     return fixed
 
 
+
+def original_staged_route(args, command, previous):
+    """Pin earned W62 frozen heads to their registered single/continuous native mission."""
+    if (args.runtime.resolve().name!="93c793039076" or len(command)!=9 or
+            command[1:3]!=["-m","w62.learning.final"] or command[5]!="32" or
+            command[-2] not in ("E30","E60","E300","E600") or command[-1]!="nominal"):
+        return None
+    method,seed=command[3:5]
+    if method not in ("PPO","SPO","E-Fisher","E-nominal","E-exec") or seed not in ("6201","6202","6203"):
+        return None
+    if not args.job.startswith(f"w62-e-final-{method.lower()}-s{seed}-v032-"):
+        return None
+    import hashlib
+    if previous and previous.get("original_staged_route"):
+        fixed=previous["original_staged_route"]
+    else:
+        registration=json.loads((POOL/"w62-e-original-staged-route.json").read_text())
+        if Path(registration["training_runtime"]).resolve()!=args.runtime.resolve():
+            raise ValueError("Native qualification must load its own frozen W62 actor")
+        fixed=dict(evaluator=registration["evaluator"],runtime=registration["evaluator_runtime"],entry=registration["entry"],
+                   entry_sha256=registration["entry_sha256"],mission="long" if command[-2] in ("E300","E600") else "single")
+    if hashlib.sha256(Path(fixed["entry"]).read_bytes()).hexdigest()!=fixed["entry_sha256"]:
+        raise ValueError("Registered native qualification entry changed")
+    return fixed
+
+
 def material_execution(args, command, previous):
     """Bind only immutable W61 E collector jobs to a measured CPU implementation."""
     if previous is not None:return previous.get("material_execution")
@@ -305,6 +331,10 @@ def main(args):
         if legacy is not None:
             executed=[command[0],legacy["entry"],*command[3:]]
             data.update(legacy_public_target=legacy,executed_command=executed)
+        original=original_staged_route(args,command,prev)
+        if original is not None:
+            executed=[command[0],original["entry"],*command[3:]]
+            data.update(original_staged_route=original,executed_command=executed)
         if backend:
             recorded=prev.get("within_pair_continuation") if prev is not None else None
             registration=POOL/"e-within-pair-execution.json"
