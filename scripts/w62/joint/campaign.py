@@ -73,9 +73,6 @@ def from_child(w,path,theta,raw,seed,prefix_hash):
 
 
 def worker(kind,arm,seed,index):
-    import torch
-    torch.set_num_threads(1)
-    torch.set_num_interop_threads(1)
     target=STORE/arm/str(seed)
     key=f'{kind}-{index:02d}'
     folder=target/key;result=folder/'outcome.json'
@@ -132,7 +129,7 @@ def worker(kind,arm,seed,index):
 
 
 def leased(kind,arm,seed,index):
-    name=f'w62-f16-v1-{kind}-{arm}-{seed}-{index:02d}'
+    name=f'w62-f16-v2-{kind}-{arm}-{seed}-{index:02d}'
     cmd=[sys.executable,str(BASE/'scripts/w61/lease.py'),'--runtime',str(ROOT),'--job',name,'--slots','1',
          '--cores','1.4','--ram-gib','2.6','--scratch-gib','1.8' if kind=='factorial' else '.95','--',
          sys.executable,'-u','-m','w62.joint.campaign','work',kind,arm,str(seed),str(index)]
