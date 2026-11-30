@@ -28,18 +28,23 @@ def published_members(receipt):
     d=read(receipt)
     if d.get('status')!='verified' or 'w62-research' not in d['release']:return {}
     sources=[(key,Path(value)) for key,value in d['roots'].items()]
-    video=(Path(d['roots']['episode'])/'full-mission-material-overlay.mp4') if 'episode' in d['roots'] else None
-    try:groups,n=groups_for(sources,video,512*1024**2)
-    except FileNotFoundError:return {}
     parts=[a for a in d['assets'] if '-originals-' in a['name'] and a['name'].endswith('.zip')]
-    if n!=d['original_file_count'] or len(groups)!=len(parts):return {}
-    members={}
-    for group,part in zip(groups,parts,strict=True):
-        # One frozen membership+file identity signature per independently verified upload.
-        if source_signature(group)!=part['source_signature'] or not part['digest'].startswith('sha256:'):return {}
-        for member,p in group:
-            members[str(p)]={'member':member,'asset':part['name'],'asset_sha256':part['digest'][7:]}
-    return members
+    # The same renderer publishes native missions, B0 developments and history shuttles
+    # under different filenames; the returned remote video digest binds the actual file.
+    videos=[Path(p) for p in owner_members.direct_videos(d)]
+    for excluded in [*videos,None]:
+        try:groups,n=groups_for(sources,excluded,512*1024**2)
+        except FileNotFoundError:return {}
+        if n!=d['original_file_count'] or len(groups)!=len(parts):continue
+        members={}
+        for group,part in zip(groups,parts,strict=True):
+            if source_signature(group)!=part['source_signature'] or not part['digest'].startswith('sha256:'):break
+            for member,p in group:
+                members[str(p)]={'member':member,'asset':part['name'],'asset_sha256':part['digest'][7:]}
+        else:
+            return members
+    return {}
+
 
 
 def evidence_for_control():
@@ -162,7 +167,7 @@ def latest_owner_state(receipt,notice_hash,evidence,root):
         notice=read(evidence)
         if any(Path(root).is_relative_to(held) or held.is_relative_to(Path(root)) for held in owner_members.protected(notice)):return False
         return any(d.get('exact_source_directory')==root and d.get('current_downstream_dependencies')==[] and
-              d.get('release_receipt_sha256')==notice_hash and owner_members.successor_valid(d) for d in notice.get('candidates',[]))
+              d.get('release_receipt_sha256')==notice_hash and owner_members.successor_valid(dict(d,release_receipt=receipt)) for d in notice.get('candidates',[]))
     facts=read(evidence)
     return 'by_method' in facts or all(v['stage_status']=='passed' for v in facts['by_controller'].values())
 
