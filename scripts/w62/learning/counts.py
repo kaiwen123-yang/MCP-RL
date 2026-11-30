@@ -5,9 +5,17 @@ import json
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import numpy as np
-from s1_w59_learner_critic import atomic_json
-from w62.learning.policy import ROOT,RESULT,RUN,SPEC,STUDY
+import os
+
+ROOT=Path(__file__).resolve().parents[3]
+RESULT_REL=Path("results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning")
+
+
+def atomic_json(path,record):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    pending=path.with_name(path.name+f".{os.getpid()}.tmp")
+    pending.write_text(json.dumps(record,indent=2,allow_nan=False)+"\n")
+    os.replace(pending,path)
 
 
 def read(path):
@@ -21,14 +29,15 @@ def nlines(file):
         return sum(b.count(b"\n") for b in iter(lambda:f.read(1024*1024),b""))
 
 
-def counts(snapshot):
-    testpath=ROOT/"work/w62/snapshots"/snapshot
-    raw=testpath/"work/w62/learning"/STUDY
-    small=testpath/RESULT.relative_to(ROOT)
+def counts(snapshot,workspace=ROOT):
+    testpath=Path(workspace)/"work/w62/snapshots"/snapshot
+    spec=read(testpath/"experiments/terrain_memory/w62/learning/e62-study.json")
+    raw=testpath/"work/w62/learning"/spec["id"]
+    small=testpath/RESULT_REL/spec["id"]
     start=datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")
     heads={}
-    for seed in SPEC["learning_seeds"]:
-        for method in SPEC["training_methods"]:
+    for seed in spec["learning_seeds"]:
+        for method in spec["training_methods"]:
             name=method.lower()+"-s"+str(seed)
             folder=raw/name
             row=dict(requested=0,closed=0,physical_steps_lower_bound=0,updates=0,actor_accepted=0,critic_updates=0,
@@ -58,7 +67,7 @@ def counts(snapshot):
                     row["physical_steps_lower_bound"]+=read(p)["physical_steps"]
                 elif (d/"live.json").exists():
                     row["active_episodes"]+=1
-                    row["physical_steps_lower_bound"]+=round(read(d/"live.json")["physical_s"]/SPEC["physics_s"])
+                    row["physical_steps_lower_bound"]+=round(read(d/"live.json")["physical_s"]/spec["physics_s"])
             row["released_batches"]=len(closed_versions)
             for p in (small/name).glob("train-*.json"):
                 out=read(p)
@@ -81,7 +90,7 @@ def counts(snapshot):
                 if (d/"result.json").is_file():
                     row["geometry_extra_steps"]+=read(d/"result.json")["physical_steps"]
                 elif (d/"live.json").exists():
-                    row["geometry_extra_steps"]+=round(read(d/"live.json")["physical_s"]/SPEC["physics_s"])
+                    row["geometry_extra_steps"]+=round(read(d/"live.json")["physical_s"]/spec["physics_s"])
             heads[name]=row
     totals={k:sum(v[k] for v in heads.values()) for k in next(iter(heads.values()))}
     native=[]
@@ -93,7 +102,7 @@ def counts(snapshot):
     for d in (raw/"final-originals").glob("*"):
         if d.name not in closed_native and (d/"live.json").exists():
             t=read(d/"live.json")["physical_time_s"]
-            native.append(dict(id=d.name,steps=round(t/SPEC["physics_s"]),status="running_lower_bound"))
+            native.append(dict(id=d.name,steps=round(t/spec["physics_s"]),status="running_lower_bound"))
     early=read(small/"b0-e-development.json")
     secants=small/"development-measured-secants.json"
     extra=read(secants)["estimates"]["E-exec"]["total_new_steps"] if secants.is_file() else 0
@@ -124,9 +133,17 @@ def counts(snapshot):
             elif (query/"live.json").exists():
                 row["query_steps"]+=max(0,read(query/"live.json")["steps"]-row["support_steps"])
         reachable.append(row)
+    margin_steps=0
+    diagnostic=raw/"release-margin-development"
+    for d in diagnostic.glob("mode*-*"):
+        if not d.is_dir():continue
+        if (d/"result.json").exists():margin_steps+=read(d/"result.json")["physical_steps"]
+        elif (d/"live.json").exists():margin_steps+=round(read(d/"live.json")["physical_s"]/spec["physics_s"])
+    if (small/"release-margin-development.json").exists():
+        margin_steps=read(small/"release-margin-development.json")["new_physical_steps"]
     return dict(observation_start_shanghai=start,observation_end_shanghai=datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
         runtime=snapshot,formal=totals,heads=heads,native=native,reachable=reachable,
-        six_mode_development_steps=early["physical_steps"],additional_development_response_steps=extra,
+        six_mode_development_steps=early["physical_steps"],additional_development_response_steps=extra,additional_release_margin_steps=margin_steps,
         note="Distinct used is counted only from completed update receipts. Live clocks are the latest flushed lower bounds, closed trajectories use native substep counters. Additional geometry, native and reachable physics are separate from training.")
 
 
@@ -134,8 +151,9 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     parser.add_argument("--out",type=Path)
+    parser.add_argument("--workspace",type=Path,default=ROOT)
     a=parser.parse_args()
-    record=counts(a.revision)
+    record=counts(a.revision,a.workspace)
     if a.out: atomic_json(a.out,record)
     print(json.dumps({k:v for k,v in record.items() if k!="heads"}))
 
