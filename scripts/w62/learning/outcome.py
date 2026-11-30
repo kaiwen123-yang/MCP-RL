@@ -99,6 +99,23 @@ def study_outcome(worker):
                 totals["critic_updates"]+=r.get("algorithm",{}).get("critic_updates",0)
                 if r["status"]!="updated" or r["cumulative_used"] in SPEC["curve_nodes"]:
                     evidence(f"{head}-v{r['version']+1:03d}-{r['status']}")
+            if terminal["status"]!="frozen" and not any(r["status"]!="updated" for r in receipts):
+                # A child can terminate before writing a normal scientific update receipt.
+                # Capture its actual inputs, partial physical branches and stderr once.
+                v=terminal.get("version",len(receipts))
+                label=f"{head}-v{v:03d}-terminal-before-update-receipt"
+                head_raw=worker.raw/head
+                artifacts=[("training-lifecycle.json",lifecycle)]
+                for entry in (f"policy-{v:03d}.pt",f"collection-{v:03d}.json",f"geometry-{v:03d}",f"train-{v:03d}-A",f"train-{v:03d}-B"):
+                    if (head_raw/entry).exists():artifacts.append((entry,head_raw/entry))
+                for purpose in ("streams","response"):
+                    key=f"w62-e-{purpose}-{head}-v{v:03d}-{worker.revision}"
+                    log=worker.raw/"leases"/(key+".log")
+                    lease=Path("/root/autodl-tmp/MCP-RL-w61-joint/work/w61/pool/jobs")/(key+".json")
+                    if log.exists():artifacts.append(("diagnostics/"+log.name,log))
+                    if lease.exists():artifacts.append(("diagnostics/"+lease.name,lease))
+                worker.publish(label,artifacts)
+                evidence(label)
             for node in SPEC["curve_nodes"]:
                 if used<node:
                     out["curve"][str(node)]=dict(status="blocked_before_checkpoint");continue
@@ -153,9 +170,13 @@ def study_outcome(worker):
                                       matches=r.get("target_funnel",{}).get("matches"),
                                       work_J=r.get("absolute_work_J")) for arm,r in reached.items()}
             comparisons.append(dict(seed=seed,case=case,matched_arms=cells))
+    from w62.learning.counts import counts
+    measured=counts(worker.revision)
     payload=dict(status="settled" if all(h["used"]==8192 for h in heads.values()) else "settled_with_training_blockers",
         frozen_physics_runtime=worker.revision,training_lifecycle_sha256=file_digest(lifecycle),heads=heads,controls=controls,
-        actual=dict(totals),legacy=dict(legacy_totals),per_seed_reachable_comparison=comparisons,
+        actual_acquisition_and_optimization=measured["formal"],cumulative_update_receipts=dict(totals),
+        native_physics=measured["native"],curve_physics=measured.get("curves",[]),reachable_physics=measured["reachable"],
+        legacy=dict(legacy_totals),per_seed_reachable_comparison=comparisons,
         verified_delivery_receipts=len(releases),planned_used=SPEC["planned_distinct_training_events"],planned_legacy_windows=120,
         assessment="Original route qualification, all twelve-target windows and the new protocol are separate. Full-window funnel counts preserve all goals. Compare completion/route before effort; three seeds are individual research replications.")
     out=worker.dest/"outcome.json"
