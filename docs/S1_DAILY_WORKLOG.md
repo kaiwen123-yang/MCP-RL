@@ -1180,6 +1180,19 @@ D57 当前实际 15/16 槽，启动以来观测峰值 16。整机配额占用 24
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 02:00 上海 · w62/125d3e75043a40
+
+这一事件累计记录 28 个通过的控制任务、2 个未通过的控制任务。E 正式入训 6656/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 1, "controller_substeps": 150000, "E_real_used": 256, "E_closed": 84, "E_requested": 82, "E_observed": 84, "E_training_substeps": 112920, "E_batches_updated": 1, "E_actor_steps": 16, "E_critic_updates": 16, "E_collector_batches_released": 1, "E_original_evaluation_substeps": 65020}。当天累计 {"motion_closed": 34, "motion_query_substeps": 2720000, "motion_support_substeps": 900000, "github_assets": 161, "github_bytes": 25057095881, "E_real_used": 5888, "E_closed": 5783, "E_requested": 5782, "E_observed": 5783, "E_training_substeps": 8160370, "E_batches_updated": 23, "E_critic_updates": 368, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 18, "controller_substeps": 8100000, "H_new_batch_retired_files": 7249, "H_new_batch_freed_bytes": 12049580032, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 159, "E_collector_batches_released": 21, "E_8192": 0, "E_original_evaluation_substeps": 1297530, "E_original_evaluations_closed": 4, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 171400}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-d-geometry_phase-nominal-c15c774e77-b-e30（passed，30.000s）。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 16.69/25 核，可回收后 RAM 余量 76.48 GiB，GPU 空余 67581 MiB、全机利用率 2%，IO pressure 0.86%，scratch 余 312.8 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
