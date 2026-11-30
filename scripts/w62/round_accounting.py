@@ -142,6 +142,18 @@ def component_evidence(compact):
                 f"两支真实查询分别运行 {fixed['n_steps']}/{learned['n_steps']} 步，指定 source 机会 {fixed['opportunities']}/{learned['opportunities']}，"
                 f"释放后异足对 {fixed['pairs']}/{learned['pairs']}，预登记间隔匹配 {fixed['matches']}/{learned['matches']}。"
                 f"A+C 在真实查询中执行 {learned['active_plans']} 次已激活决策。两支的整窗机械功分别为 {fixed['work_J']:.2f}/{learned['work_J']:.2f} J，同一协议成本为 {fixed['cost']:.4f}/{learned['cost']:.4f}。")
+        initial=[row for row in data.get("outcomes",{}).values() if row.get("phase")=="train" and row.get("index")==0]
+        if len(initial)==12 and all(len(r["queries"])==2 for r in initial):
+            branches=[q for pair in initial for q in pair["queries"]]
+            specimens=sorted({q["material"] for q in branches})
+            accepted_A=sum(r["A_updates"] for r in initial);accepted_C=sum(r["C_updates"] for r in initial)
+            joint=sum(bool(r["A_updates"] and r["C_updates"]) for r in initial if r["arm"]=="simultaneous")
+            success=sum(q["success"] for q in branches)
+            keep("F/"+data["source_identity"]+"/first-all-heads",
+                 dict(specimens=specimens,initial_heads=[(r["arm"],r["seed"],r["support_digest"]) for r in initial],accepted=[accepted_A,accepted_C],success=success),
+                 f"F 四法三种子的首轮各自完成，共 {len(initial)} 对、{len(branches)} 条真实 16 s 查询，查询物理 {sum(q['n_steps'] for q in branches)} 步。"
+                 f"本轮的训练材料为 {specimens}，完整任务达成 {success}/{len(branches)}。A、C 实际非零块更新分别为 {accepted_A}/{accepted_C} 次，"
+                 f"simultaneous 的三个头中 {joint} 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。")
         for key,head_result in sorted(data.get("groups",{}).get("by_head",{}).items()):
             if not key.startswith("train/") or head_result.get("signed_pairs",0)!=12:continue
             keep("F/"+data["source_identity"]+"/"+key,head_result,
