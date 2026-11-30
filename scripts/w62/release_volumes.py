@@ -92,6 +92,7 @@ def get(endpoint, *flags, optional=False, lines=False):
         if not row.returncode:
             return [json.loads(line) for line in row.stdout.splitlines() if line] if lines else json.loads(row.stdout)
         if optional and 'HTTP 404' in row.stderr:return None
+        if 'rate limit' in row.stderr.lower():raise TransportFailure(row.stderr.strip())
         if not transient(row.stderr):raise RuntimeError(row.stderr.strip())
     raise TransportFailure(row.stderr.strip())
 
@@ -316,23 +317,28 @@ def receipt_volumes(items, primary):
     return list(unique.values())
 
 
-def verified_receipt(delivered):
+def verified_receipt(delivered, inventory=None):
     if delivered.get('status')!='verified':return False
     assets=delivered.get('assets',[])
     if not assets:return False
-    try:inv=snapshot()
+    try:inv=inventory if inventory is not None else snapshot()
     except TransportFailure:return False
+    present=set()
     known={v['id']:v for v in inv['volumes']}
     urls={v['url'] for v in inv['volumes']}
     if delivered.get('release') not in urls or delivered.get('primary_release',ORIGIN+'/releases/tag/'+PRIMARY)!=ORIGIN+'/releases/tag/'+PRIMARY:return False
     for item in assets:
         row=inv['assets'].get(item['name'])
         if not row or row['state']!='uploaded' or row['release_id'] not in known:return False
-        v=known[row['release_id']]
+        v=known[row['release_id']];present.add(v['id'])
         if row['release']!=v['url'] or row['release_tag']!=v['tag']:return False
         if (row['id']!=item.get('asset_id',item.get('id')) or row['size']!=item['size'] or row['digest']!=item['digest']
                or row['browser_download_url']!=item.get('url',item.get('browser_download_url')) or
                item.get('release_id',v['id'])!=v['id'] or item.get('release_tag',v['tag'])!=v['tag']
                or item.get('release',v['url'])!=v['url']):return False
+    declared=delivered.get('release_volumes')
+    if declared is not None:
+        if {r.get('id') for r in declared}!=present:return False
+        if any(known[r['id']]['url']!=r.get('url') or known[r['id']]['tag']!=r.get('tag') for r in declared):return False
     return True
 
