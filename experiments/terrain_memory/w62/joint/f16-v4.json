@@ -1,0 +1,94 @@
+{
+  "identity": "w62-f16-world-response-v4",
+  "physics_backend": "W62-X full C0 d80f11c159 with the B0 world and common footprint library 00d6b34d",
+  "task_protocol": "experiments/terrain_memory/w62/motion/history-dev-v1.json",
+  "outer_seeds": [
+    6281,
+    6282,
+    6283
+  ],
+  "arms": [
+    "independent",
+    "A_then_C",
+    "alternating",
+    "simultaneous"
+  ],
+  "rounds": 12,
+  "train_specimens": [
+    6272011,
+    6272012,
+    6272013
+  ],
+  "development_specimens": [
+    6272021,
+    6272022
+  ],
+  "final_specimens": [
+    6272031,
+    6272032,
+    6272033,
+    6272034,
+    6272035,
+    6272036,
+    6272037,
+    6272038
+  ],
+  "A_checkpoint_seed": 6111,
+  "adaptation": "6s common physical support. 8ms causal foot observations, fit two Gauss-Newton steps over the first two thirds of the observed load-bearing span and calibrate on the later span. Publish c once per candidate; advance per-world-cell branch states through the entire prefix and query. With no measured loading retain prior and report no calibration sample.",
+  "A_parameters": "3 initialization entries and 3 response metric entries",
+  "C_parameters": "4x4 state-conditional proposal weights. Fixed mode, torque, friction and plant bounds. Common X force domain unaffected by A private/shared visibility.",
+  "proposal": {
+    "rounds": 2,
+    "candidates_per_mode_per_round": 6,
+    "physical_action": "3 B0 modes and their complete four SI coordinates"
+  },
+  "smoothing_sigma": 0.12,
+  "outer_step": 0.015,
+  "max_step_norm": 0.08,
+  "theta_box": 1.5,
+  "pair": "fork single-threaded CPU control and MuJoCo immediately after one physical support; execute plus/minus sequentially under one leased slot. Same original controller/plant/solver/RNG and measured prefix, separate output files and candidate-specific A adaptation.",
+  "cost": "1000*(physical/numeric incomplete)+100*(route unmet)+10*(history unmet)+squared far and home residuals + .1 work/400J + .1 slip/.5m + .1 peak_force/200N + .05 validation_RMSE^2/(40N)^2. Independently report full success before comparing costs. Technical exceptions terminate the affected head, never replace queries.",
+  "development_release": "The original B0 or a current fixed_B0 development trajectory must show a real, complete and returned FR->release->immediate RR match for each registered entry and gap. Require qualified original X and at least one operating fixed_AC query exposing the measured release to C. Fixed_AC may miss the foot pair or route. Misses count and are never resampled.",
+  "terminal_evaluation": {
+    "unseen": 96,
+    "simultaneous_2x2_separate": 96,
+    "inner_steps": 2,
+    "query_updates": 0
+  },
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false,
+  "previous_identity": "w62-f16-world-response-v3",
+  "previous_result": "4 complete signed B/short development queries, 0 matched history and 0 formal queries. Counts and raw originals frozen.",
+  "route_version": "The exact registered 16s B0 shuttle and the original world key (60,-7), FR source / RR subsequent reload, unchanged thresholds and exact physical footprint scoring.",
+  "entries": {
+    "A": "short",
+    "B": "recovered"
+  },
+  "training_cases": [
+    "A",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "B",
+    "A",
+    "B",
+    "A",
+    "B",
+    "A"
+  ],
+  "final_case_rule": "A when (instance ordinal + outer-seed ordinal) is even, B otherwise. Eight final material instances per head, four per travel condition; the separate four swaps repeat the same instance and case.",
+  "development_design": "Two prior designated development specimens crossed with A/short and B/recovered before opening any training or final rollout. One six-second real support per cell, two sequential COW forks: fixed_B0 and fixed_AC. The latter uses the initial A and C parameters with two causal adaptation steps. All eight queries are development only.",
+  "use_stage": "The shared B0 targeted-transfer template executes the acquisition part of every new 16s task. Dispatch the fitted A/C proposal from the first legal post-release handover after min-gap, using the common measured M1 ledger. Only query-source FR loads dated within this query may arm the switch. Record actions/a missing switch in the original denominator. The plant ledger is exclusively an offline evaluator.",
+  "prospective_C": "Cost and proposed trajectory use the actual next committed diagonal and both its foot-specific nominal Raibert endpoints. Reach and target offsets use the same B0 resolved_offset as the actuator path. Distinguish common acquisition from A/C decisions.",
+  "training_balance": "Every arm/seed sees the same 12 instance/case cells. Each 6-round half and each even/odd block sees all three training specimens and both entry tasks in balanced totals; each specimen appears once per entry per half.",
+  "development_physics_plan": {
+    "supports": 4,
+    "fixed_B0_queries": 4,
+    "fixed_AC_queries": 4,
+    "query_s": 16,
+    "parameter_updates": 0
+  }
+}
