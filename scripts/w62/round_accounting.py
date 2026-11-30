@@ -111,4 +111,24 @@ def component_evidence(compact):
             methods="A × C" if family=="A_by_C" else "B × D"
             q=sum(outcome=="task_complete" for outcome in r["task_outcomes"])
             keep(family+"/"+case,r,f"{methods} 在 {case.upper()} 案已有四个完整配对窗口，{q}/4 达成预登记任务。按 11−10−01+00 计算，机械功交互项为 {d['absolute_work_J']:+.2f} J，推进量交互项 {d['progress_m']:+.4f} m，滑移量交互项 {d['slip_m']:+.4f} m。")
+    source=compact/"joint/f16-mixed-results.json"
+    if source.is_file():
+        data=read(source)
+        for name,round_result in sorted(data.get("outcomes",{}).items()):
+            if round_result.get("phase")!="development":continue
+            variants={r["name"]:r for r in round_result.get("queries",[])}
+            if "fixed_B0" not in variants or "fixed_AC" not in variants:continue
+            fixed,learned=variants["fixed_B0"],variants["fixed_AC"]
+            same=fixed["prefix_sha256"]==learned["prefix_sha256"]
+            label="相同真实起点" if same else "两支起点摘要不一致"
+            keep("F/"+data["source_identity"]+"/"+name,round_result,
+                f"F 混合任务的开发材料 {fixed['material']}、{fixed['case']} 案 {fixed['regime']} 条件下，固定 B0 与固定 A+C 的{label}。"
+                f"两支真实查询分别运行 {fixed['n_steps']}/{learned['n_steps']} 步，指定 source 机会 {fixed['opportunities']}/{learned['opportunities']}，"
+                f"释放后异足对 {fixed['pairs']}/{learned['pairs']}，预登记间隔匹配 {fixed['matches']}/{learned['matches']}。"
+                f"A+C 在真实查询中执行 {learned['active_plans']} 次已激活决策。")
+        for key,head_result in sorted(data.get("groups",{}).get("by_head",{}).items()):
+            if not key.startswith("train/") or head_result.get("signed_pairs",0)!=12:continue
+            keep("F/"+data["source_identity"]+"/"+key,head_result,
+                 f"F 的 {key} 已完成 12 个匹配训练对、{head_result['real_queries']} 个当前候选真实查询。完成整窗 {head_result['full_window']} 个，"
+                 f"达成完整任务 {head_result['tasks_met']} 个。冻结后的独立实例与组件交换单列。")
     return evidence
