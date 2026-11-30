@@ -145,7 +145,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     args=parser.parse_args()
-    implementations=[Path(__file__),Path(__file__).with_name("retirable.py")]
+    implementations=[Path(__file__),Path(__file__).with_name("retirable.py"),Path(__file__).with_name("outcome.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
@@ -159,7 +159,9 @@ if __name__=="__main__":
                 running=subprocess.run(["tmux","has-session","-t","=w62-e-"+job.revision],
                                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
                 if running.returncode:
-                    break
+                    from w62.learning.outcome import study_outcome
+                    if study_outcome(job):
+                        break
             if loaded!=[file_digest(p) for p in implementations]:
                 # Completed uploads and their server digest receipts precede an administrative publisher update.
                 os.execv(sys.executable,[sys.executable,"-u","-m","w62.learning.publish",args.revision])

@@ -59,7 +59,10 @@ def joint_rounds(work,previous):
             successful_queries=sum(bool(q.get("success")) for q in o["queries"]),
             query_matches=sum(q.get("matches",0) for q in o["queries"]),
             real_query_substeps=sum(q["query_steps"] for q in o["queries"]))
-    counters=Counter()
+    counters=Counter({"F_support_substeps":0,"F_train_pairs":0,"F_A_updates":0,"F_C_updates":0})
+    for stage in ("development","train","final","factorial"):
+        counters["F_"+stage+"_queries"]=0
+        counters["F_"+stage+"_query_substeps"]=0
     for record in clocks.values():
         phase=record["phase"]
         counters["F_support_substeps"]+=record["support_steps"]
