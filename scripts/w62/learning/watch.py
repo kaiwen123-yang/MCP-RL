@@ -8,7 +8,7 @@ import time
 
 from s1_w59_learner_critic import atomic_json,file_digest
 from w62.learning.campaign import ROOT,RUN,RESULT,SPEC,STUDY,CASES,VERSIONS,head,read,leased,prepare
-from w62.learning.final import ident,LEDGER
+from w62.learning.final import evaluation_head,ident,LEDGER
 from w61.learning.render import render
 
 
@@ -37,7 +37,7 @@ def curve(method,seed,version,case):
 
 def native(method,seed,version,case,kind,cond):
     name=ident(method,seed,version,case,kind,cond)
-    receipt=LEDGER/head(method,seed)/(name+"-physical.json")
+    receipt=LEDGER/evaluation_head(method,seed,kind)/(name+"-physical.json")
     if not receipt.is_file():
         cmd=[sys.executable,"-m","w62.learning.final",method,str(seed),str(version),case,kind,cond]
         size={"E30":2.5,"E60":4.5,"E300":20.,"E600":40.,"short":12.,"recovered":20.}[kind]

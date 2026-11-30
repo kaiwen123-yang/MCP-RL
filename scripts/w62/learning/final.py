@@ -27,13 +27,20 @@ def read(p):
     return json.loads(p.read_text())
 
 
+def evaluation_head(method,seed,kind):
+    name=head(method,seed)
+    if kind in ("E30","E60","E300","E600") and method in ("Zero-actor","Fixed-B0"):
+        return name+"-continuous-v2"
+    return name
+
+
 def ident(method,seed,version,case,kind,condition):
-    return f"w62-e-final-{head(method,seed)}-v{version:03d}-{case.lower()}-{kind.lower()}-{condition.lower()}"
+    return f"w62-e-final-{evaluation_head(method,seed,kind)}-v{version:03d}-{case.lower()}-{kind.lower()}-{condition.lower()}"
 
 
 def native(method,seed,version,case,kind,condition):
     name=ident(method,seed,version,case,kind,condition)
-    root=LEDGER/head(method,seed)
+    root=LEDGER/evaluation_head(method,seed,kind)
     ck=(RUN/head(method,seed)/f"policy-{version:03d}.pt").resolve()
     source_ref=f"w59-b3-{case.lower()}-original-e30-a01"
     original=read(BASE/BASE_REL/"w59/episodes"/(source_ref+"-resolved.json"))
@@ -45,7 +52,12 @@ def native(method,seed,version,case,kind,condition):
     c["task"]["command_speed_m_s"]=.215
     c["r11_stage"]=stage(kind) if kind in ("E30","E60","E300","E600") else dict(level="mechanism_"+kind,
         duration_s=PLAN["mechanism"][kind+"_horizon_s"],task_kind="world_cell_revisit",target_cycles=23,qualification_usable=False)
-    c["task"]["maximum_episode_s"]=c["r11_stage"]["duration_s"]
+    evaluation=c["r11_stage"]
+    continuous=evaluation["task_kind"]=="continuous_finite"
+    c["task"]["maximum_episode_s"]=evaluation["duration_s"]
+    if continuous:
+        c["long_mission_protocol"].update(duration_s=evaluation["duration_s"],full_round_trips=evaluation["target_circuits"],
+            route_completion_deadline_s=evaluation["route_deadline_s"])
     scenario=next((s for s in PLAN["conditions"] if s["id"]==condition),None)
     mode="w62_own_qualification" if scenario is None else kind
     condition_id="nominal" if scenario is None else "w62-"+condition
@@ -71,6 +83,8 @@ def native(method,seed,version,case,kind,condition):
         frozen.update(legacy_public_goal=public["identity"],public_target_world_key=list(cell),
                       public_target_xy_m=xy,registration_sha256=file_digest(registration),
                       legacy_evaluator_sha256=file_digest(SELF))
+    else:
+        frozen.update(original_route_evaluator="w62-e-r12-original-continuous-v2",native_evaluator_sha256=file_digest(SELF))
     c["w59"].update(learner_config=None,arm="B3",w62_final=frozen)
     c["w54_f"]["w59"]=c["w59"]
     build="W62-E-frozen-"+stable_digest([frozen,file_digest(CONFIG),file_digest(BACKEND)])[:20]
@@ -112,7 +126,7 @@ def native(method,seed,version,case,kind,condition):
         with index_file(root,c) as ix: c["predecessor_attempt"]=prerequisite(c,ix,"formal","tm02_anchor")
     assets=BASE/"work/assets"
     args=SimpleNamespace(config=str(CONFIG.relative_to(ROOT)),stage="G1",purpose="formal",condition=condition_id,arm="F",
-        mission="single",cohort=STUDY,attempt=name,workers=1,author_source=str(BASE/"work/r11-frozen/S5-r41"),
+        mission="long" if continuous else "single",cohort=STUDY,attempt=name,workers=1,author_source=str(BASE/"work/r11-frozen/S5-r41"),
         original_robot_dir=str(assets/"go2"),original_scene=str(assets/"scene_flat.xml"),
         original_resolved=str(assets/"rigid-T1R-resolved.json"),agent_server=None)
     try:
@@ -125,6 +139,13 @@ def native(method,seed,version,case,kind,condition):
         case_key=c["case_key"],physical_s=result["simulation_s"],return_credit=(result.get("w62_frozen_actor") or {}).get("original_task_credit"),
         success=result.get("success"),reason=result.get("reason"),error=result.get("error"),qualification=result.get("qualification"),
         mechanism=result.get("mechanism"),raw=str(DATA/name),physical_samples=result.get("physical_samples",0),used_training_events=0)
+    if scenario is None:
+        physical.update(evaluator_identity=frozen["original_route_evaluator"],execution_receipt_sha256=frozen["native_evaluator_sha256"],
+            issued_mission=result.get("mission"),required_roundtrips=evaluation.get("target_circuits"),
+            route_deadline_s=evaluation.get("route_deadline_s"),completed_roundtrips=result.get("completed_round_trips"),
+            legal_roundtrips=(result.get("stage_progress") or {}).get("legal_material_roundtrips"),first_completion_s=result.get("first_completion_s"),
+            final_hold_s=(result.get("hold") or {}).get("final_stable_s"),
+            mission_configuration={k:c["long_mission_protocol"][k] for k in ("duration_s","full_round_trips","route_completion_deadline_s")} if continuous else None)
     if scenario is not None:
         events=DATA/name/"events.jsonl"
         observed=set()
