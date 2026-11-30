@@ -666,6 +666,23 @@ D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 21
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 01:01 上海 · w62/65ee62e1154304
+
+这一事件累计记录 20 个通过的控制任务、2 个未通过的控制任务。E 正式入训 4096/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 1, "controller_substeps": 150000, "motion_closed": 1, "motion_query_substeps": 80000, "motion_support_substeps": 60000, "github_assets": 11, "github_bytes": 1427386956}。当天累计 {"motion_closed": 11, "motion_query_substeps": 880000, "motion_support_substeps": 450000, "github_assets": 79, "github_bytes": 9039696951, "E_real_used": 3328, "E_closed": 3328, "E_requested": 3328, "E_observed": 3328, "E_training_substeps": 4682210, "E_batches_updated": 13, "E_critic_updates": 208, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 10, "controller_substeps": 1500000, "H_new_batch_retired_files": 6, "H_new_batch_freed_bytes": 69099520}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-bd-library-geometry_phase-67bc295f1b-b-e30（passed，30.000s）。
+
+matrix-67bc295f1b/b-b1-a-shared-heldout/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 2、释放后异足配对 0、达标 0。向外 1.1651 m，回家误差 0.0036 m。首个达标事件 None。
+
+GitHub Release 已核累计 140 项、16051708436 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 650fddb8，发布进程会核对远端 main。
+
+D57 当前实际 13/16 槽，启动以来观测峰值 16。整机配额占用 18.76/25 核，可回收后 RAM 余量 18.12 GiB，GPU 空余 45239 MiB、全机利用率 4%，IO pressure 0.0%，scratch 余 174.0 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
