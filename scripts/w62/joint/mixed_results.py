@@ -35,7 +35,10 @@ def record(folder,out):
             cpu_s=r['cpu_s'],wall_s=r['wall_s'],peak_RSS_KiB=r['peak_rss_KiB'],prefix_sha256=c['support_array_digest']))
     job=f'w62-f16-v4-{out["phase"]}-{out["arm"]}-{out["seed"]}-{out["index"]:02d}'
     lease=read(BASE.parent/'MCP-RL-w61-joint/work/w61/pool/jobs'/(job+'.json'))
-    return key,dict(lease_start=lease.get('started'),lease_end=lease.get('slots_released_unix'),
+    step=(np.asarray(out['theta_after'])-np.asarray(out['theta_before']) if 'theta_before' in out and 'theta_after' in out else None)
+    return key,dict(lease_start=lease.get('started'),lease_end=lease.get('slots_released_unix'),support_pid=lease.get('pid'),
+        delta_A_norm=None if step is None else float(np.linalg.norm(step[:6])),
+        delta_C_norm=None if step is None else float(np.linalg.norm(step[6:])),
         phase=out['phase'],arm=out['arm'],seed=out['seed'],index=out['index'],
         support_steps=out['support_steps'],support_digest=out.get('physical_support_digest'),
         status=out['status'],A_updates=out['updates_A'],C_updates=out['updates_C'],queries=rows)
@@ -99,7 +102,30 @@ def summarize(records):
             query_CPU_hours=sum(q['cpu_s'] for q in qr)/3600,query_wall_s=[q['wall_s'] for q in qr],
             max_child_RSS_GiB=max((q['peak_RSS_KiB']/1024**2 for q in qr),default=None),
             note='Lease starts are recorded to whole seconds; interval excludes earlier queueing and post-release media.')
-    return dict(released_physics_resources=elapsed,by_head=groups,same_material_and_case_prefix_digests={f'{m}/{c}':sorted(states) for (m,c),states in support.items()},
+    round_summary={}
+    for i in sorted({o['index'] for o in records.values() if o['phase']=='train'}):
+        completed=[o for o in records.values() if o['phase']=='train' and o['index']==i]
+        closed=[o for o in completed if o['status']=='complete' and len(o['queries'])==2]
+        qr=[q for o in closed for q in o['queries']]
+        pids=[o['support_pid'] for o in closed if o.get('support_pid') is not None]
+        shared={o['support_digest'] for o in closed}
+        per_arm={}
+        for arm in sorted({o['arm'] for o in completed}):
+            subset=sorted([o for o in closed if o['arm']==arm],key=lambda z:z['seed'])
+            per_arm[arm]=dict(seeds=[o['seed'] for o in subset],pairs=len(subset),queries=sum(len(o['queries']) for o in subset),
+                A_updates=sum(o['A_updates'] for o in subset),C_updates=sum(o['C_updates'] for o in subset),
+                delta_A_norm=[o['delta_A_norm'] for o in subset],delta_C_norm=[o['delta_C_norm'] for o in subset])
+        round_summary[str(i)]=dict(registered_heads=12,head_outcomes=len(completed),closed_signed_pairs=len(closed),
+            true_queries=len(qr),physics_query_steps=sum(q['n_steps'] for q in qr),
+            support_steps=sum(o['support_steps'] for o in closed),task_successes=sum(q['success'] for q in qr),
+            all_full_windows=bool(qr and all(q['completed'] for q in qr)),ordinary_environment_resets=len(closed),
+            distinct_real_support_pids=sorted(set(pids)),same_prefix_across_heads=len(shared)==1 if closed else None,
+            full_prefix_digests=sorted(shared),same_prefix_within_each_pair=all(q['prefix_sha256']==o['support_digest']
+                 for o in closed for q in o['queries']) if closed else None,
+            matched_scope={f"{m}/{case}/{gap}":num for (m,case,gap),num in Counter((q['material'],q['case'],q['regime']) for q in qr).items()},
+            per_arm=per_arm,
+            physical_pairing='Independent physical support simulation for each head; plus/minus query children fork the same live support within that head and each performs its own A adaptation.')
+    return dict(training_rounds=round_summary,released_physics_resources=elapsed,by_head=groups,same_material_and_case_prefix_digests={f'{m}/{c}':sorted(states) for (m,c),states in support.items()},
         matched_final_comparisons=matched,simultaneous_component_swaps=swaps)
 
 
@@ -110,7 +136,7 @@ def run():
         incoming=[]
         for p in sorted(STORE.glob('*/*/*/outcome.json')):
             k=p.parent.relative_to(STORE).as_posix()
-            if k not in records or 'lease_start' not in records[k]:
+            if k not in records or 'support_pid' not in records[k]:
                 incoming.append(p)
             elif records[k].get('lease_end') is None:
                 o=records[k]
