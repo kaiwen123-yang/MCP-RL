@@ -1,5 +1,6 @@
 """Report matched physical queries, independent-vs-joint outcomes and frozen component swaps."""
 from collections import Counter,defaultdict
+from datetime import datetime
 import json
 from pathlib import Path
 import time
@@ -31,8 +32,11 @@ def record(folder,out):
             support_rmse_N=c['adaptation']['calibration_rmse_N'],tracking_MAE_N=r['force_tracking_MAE_N'],
             progress_m=r['progress_m'],home_error_m=r['home_error_m'],slip_m=r['slip_m'],
             max_Fz_N=r['max_vertical_force_N'],work_J=r['absolute_work_J'],cost=c['joint_cost'],
-            prefix_sha256=c['support_array_digest']))
-    return key,dict(phase=out['phase'],arm=out['arm'],seed=out['seed'],index=out['index'],
+            cpu_s=r['cpu_s'],wall_s=r['wall_s'],peak_RSS_KiB=r['peak_rss_KiB'],prefix_sha256=c['support_array_digest']))
+    job=f'w62-f16-v4-{out["phase"]}-{out["arm"]}-{out["seed"]}-{out["index"]:02d}'
+    lease=read(BASE.parent/'MCP-RL-w61-joint/work/w61/pool/jobs'/(job+'.json'))
+    return key,dict(lease_start=lease.get('started'),lease_end=lease.get('slots_released_unix'),
+        phase=out['phase'],arm=out['arm'],seed=out['seed'],index=out['index'],
         support_steps=out['support_steps'],support_digest=out.get('physical_support_digest'),
         status=out['status'],A_updates=out['updates_A'],C_updates=out['updates_C'],queries=rows)
 
@@ -75,7 +79,27 @@ def summarize(records):
                  same_support=len({r['prefix_sha256'] for r in cells})==1,
                  cost_11_minus_10_minus_01_plus_00=d['cost']-b['cost']-c['cost']+a['cost'],
                  progress_11_minus_10_minus_01_plus_00_m=d['progress_m']-b['progress_m']-c['progress_m']+a['progress_m']))
-    return dict(by_head=groups,same_material_and_case_prefix_digests={f'{m}/{c}':sorted(states) for (m,c),states in support.items()},
+    elapsed={}
+    for phase in {o['phase'] for o in records.values()}:
+        finished=[o for o in records.values() if o['phase']==phase and o.get('lease_start') and o.get('lease_end')]
+        if not finished:continue
+        events=[]
+        for o in finished:
+            events.extend(((datetime.fromisoformat(o['lease_start']).timestamp(),1),(o['lease_end'],-1)))
+        widths=Counter();prior=None;active=0
+        for stamp,delta in sorted(events):
+            if prior is not None:widths[active]+=stamp-prior
+            prior=stamp;active+=delta
+        span=max(e[0] for e in events)-min(e[0] for e in events)
+        steps=sum(o['support_steps']+sum(q['n_steps'] for q in o['queries']) for o in finished)
+        qr=[q for o in finished for q in o['queries']]
+        elapsed[phase]=dict(released_support_groups=len(finished),observed_first_start_to_last_release_s=span,
+            overlap_wall_s_by_slots=dict(widths),support_and_query_simulation_s=steps*.0002,
+            aggregate_simulation_s_per_wall_s=steps*.0002/span,
+            query_CPU_hours=sum(q['cpu_s'] for q in qr)/3600,query_wall_s=[q['wall_s'] for q in qr],
+            max_child_RSS_GiB=max((q['peak_RSS_KiB']/1024**2 for q in qr),default=None),
+            note='Lease starts are recorded to whole seconds; interval excludes earlier queueing and post-release media.')
+    return dict(released_physics_resources=elapsed,by_head=groups,same_material_and_case_prefix_digests={f'{m}/{c}':sorted(states) for (m,c),states in support.items()},
         matched_final_comparisons=matched,simultaneous_component_swaps=swaps)
 
 
@@ -86,7 +110,13 @@ def run():
         incoming=[]
         for p in sorted(STORE.glob('*/*/*/outcome.json')):
             k=p.parent.relative_to(STORE).as_posix()
-            if k not in records:incoming.append(p)
+            if k not in records or 'lease_start' not in records[k]:
+                incoming.append(p)
+            elif records[k].get('lease_end') is None:
+                o=records[k]
+                job=f'w62-f16-v4-{o["phase"]}-{o["arm"]}-{o["seed"]}-{o["index"]:02d}'
+                lease=read(BASE.parent/'MCP-RL-w61-joint/work/w61/pool/jobs'/(job+'.json'))
+                if lease.get('slots_released_unix'):incoming.append(p)
         for p in incoming:
             k,v=record(p.parent,read(p));records[k]=v
         if incoming:
