@@ -86,7 +86,7 @@ def science(compact):
             d=read(p);old=d["previous_original_E300"]
             put(tag+"/original-staged-correction",p,f"E 原资格的四条未训练 E300 均跑满 300 s，共 {sum(e['physics_steps'] for e in old):,} 个物理步。"
                 f"此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。"
-                f"新身份 {d['evaluator'][:12]} 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各自重新获得 E30/E60 准入。"
+                f"新身份 {d['evaluator'][:12]} 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。"
                 f"登记前已开始的冻结学习头原路线评价为 {d['trained_original_stages_previously_started']}。")
         p=directory/"legacy-public-goal-registration.json"
         if p.exists():
@@ -94,6 +94,17 @@ def science(compact):
             put(tag+"/legacy-goals",p,f"旧十二目标评估器在首个长窗前登记了任务目标接线修正。U1/U2 的原评分地块分别为 {goals['U1']}/{goals['U2']}，"
                 f"执行器的既有 B0 输入现接收同一公开目标。登记前已启动旧长窗 {d['legacy_windows_previously_launched']} 条。学习头预登记 {d['learned_windows_registered']} 条，"
                 f"零 actor 与固定动作的同条件基线另列 {d['untrained_controls_registered']} 条，修订评估源码 {d['evaluator'][:12]}。")
+        p=directory/"legacy-matched-windows.json"
+        if p.exists():
+            d=read(p);by=d["conditions"]
+            for condition,g in by.items():
+                v=g["contrasts"].get("fixed-b0-s6201 minus zero-actor-s6201")
+                if not v or not v["exact_initial_condition_and_full_window"]:continue
+                obs=g["observed"]
+                home=sum(bool(obs[k]["home_stable"]) for k in ("fixed-b0-s6201","zero-actor-s6201"))
+                put(tag+"/paired-legacy-control/"+condition,p,f"旧十二目标 {condition} 的零 actor 与固定 B0 共完成两个整窗，"
+                    f"同一初始机器人、材料、入射与地块，{home}/2 稳定返回。零 actor 达成 {v['reference_achieved']}/12，固定 B0 达成 {v['comparison_achieved']}/12；"
+                    f"逐目标固定 B0 新增 {len(v['gained'])} 个、丢失 {len(v['lost'])} 个，两者均达成 {len(v['achieved_in_both'])} 个。",record=v)
         p=directory/"legacy-public-goal-exposure.json"
         if p.exists():
             r=read(p)
