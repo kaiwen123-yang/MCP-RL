@@ -127,7 +127,9 @@ def extend(worker):
             d=Path(branch["raw"])
             offer(d,proof,"release-margin-"+d.name,"branches/"+d.name+"/",
                   ["four prospectively registered contrasts closed","command and force differences compiled","full measured clocks and movies published"],
-                  preserved_summary=str(deferred),preserved_summary_sha256=file_digest(deferred))
+                  preserved_successor_inputs=[dict(path=str(p),sha256=file_digest(p)) for p in
+                    (deferred,worker.ledger/"release-margin-frame-times.json",proof)],
+                  closed_diagnostic_branches=len(m["branches"]))
         # This former exception is now covered by the already verified first-matrix physics path manifest.
         d=worker.raw/"e-exec-s6202/train-000-A"
         if str(d) in holds:
