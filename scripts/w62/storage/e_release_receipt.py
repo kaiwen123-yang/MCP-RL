@@ -1,4 +1,5 @@
 """Summarize H readback and source disposition for each exact E path authorized at d81a5cbd."""
+import argparse
 from collections import Counter
 from datetime import datetime
 import hashlib
@@ -6,6 +7,7 @@ import json
 from pathlib import Path
 import sqlite3
 import subprocess
+import time
 from zoneinfo import ZoneInfo
 
 BASE=Path('/root/autodl-tmp')
@@ -22,8 +24,9 @@ def digest(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
 
-def main():
-    data=subprocess.check_output(['git','show',COMMIT+':'+DOC.as_posix()],cwd=E)
+def summarize(commit,output=None):
+    commit=subprocess.check_output(['git','rev-parse',commit+'^{commit}'],cwd=E,text=True).strip()
+    data=subprocess.check_output(['git','show',commit+':'+DOC.as_posix()],cwd=E)
     notice=json.loads(data)
     directories={c['exact_source_directory']:{'candidate':c,'rows':{}} for c in notice['candidates']}
     batches={}
@@ -49,7 +52,7 @@ def main():
     for root,entry in directories.items():
         x=entry['candidate'];rows=entry['rows']
         if len(rows)!=x['current_source_file_count']:
-            raise SystemExit(f"{x['label']}: verified H paths {len(rows)}/{x['current_source_file_count']}. Await the current batch.")
+            return None
         statuses=Counter(v[2] for v in rows.values());region=sum(v[0] for v in rows.values())
         existing={str(p) for p in Path(root).rglob('*') if p.is_file()}
         known_online={s for s,v in rows.items() if v[2].startswith('retained')}
@@ -68,7 +71,6 @@ def main():
                    D57_outcomes=dict(statuses),D57_freed_bytes=sum(v[3] for v in rows.values()),H_batches=sorted(set(v[4] for v in rows.values())),
                    online_after=kept,verified_successor_compact_inputs=len(x.get('preserved_successor_inputs',[])))
         groups.append(group);after.update(statuses)
-    basis=read(E/DOC)
     holds=[]
     for x in notice['explicit_holds']:
         p=Path(x['exact_source_directory'])
@@ -77,10 +79,18 @@ def main():
     study=Path(notice['first_physics_path_manifest']['path']).parent.parent
     heads=sorted(list(study.glob('*/policy-001.pt')))
     if len(heads)!=15:raise ValueError('Frozen resumable first-update heads not present')
-    held=next(x for x in notice['explicit_holds'] if '/e-exec-s6202/train-000-A' in x['exact_source_directory'])
-    held_root=Path(held['exact_source_directory'])
-    if not any(held_root.glob('*/trajectory.npz')):raise ValueError('Raw margin replay source unavailable')
-    report=dict(asof=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds'),owner_commit=COMMIT,
+    for held in notice['explicit_holds']:
+        if '/e-exec-s6202/train-000-A' in held['exact_source_directory']:
+            held_root=Path(held['exact_source_directory'])
+            if not any(held_root.glob('*/trajectory.npz')):raise ValueError('Raw margin replay source unavailable')
+    original=json.loads(subprocess.check_output(['git','show',COMMIT+':'+DOC.as_posix()],cwd=E))
+    previous_dirs={c['exact_source_directory'] for c in original['candidates']}
+    added=[g for g in groups if g['exact_source_directory'] not in previous_dirs]
+    increment=dict(relative_to=COMMIT,new_directories=len(added),new_H_paths=sum(g['H_verified_files'] for g in added),
+        new_logical_bytes=sum(g['H_logical_bytes'] for g in added),new_D57_freed_bytes=sum(g['D57_freed_bytes'] for g in added),
+        new_retired_paths=sum(g['D57_outcomes'].get('removed',0) for g in added))
+
+    report=dict(asof=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(timespec='seconds'),owner_commit=commit,increment_since_first_45=increment,
         candidate_manifest=DOC.as_posix(),candidate_manifest_sha256=hashlib.sha256(data).hexdigest(),
         included_directories=len(groups),H_verified_original_paths=sum(g['H_verified_files'] for g in groups),
         H_logical_bytes=sum(g['H_logical_bytes'] for g in groups),content_distinct_sha256=len(hashes),
@@ -90,9 +100,33 @@ def main():
         preserved_E60_predecessors=sum(g['verified_successor_compact_inputs'] for g in groups),
         preserved_first_update_heads=len(heads),runtime_qualified_physics_by_this_transfer=0,holds=holds,
         release_receipts=sorted(release_verified),batches=batches,groups=groups)
-    out=CONTROL/REL/'control/storage/e-first-physics-d81a5cbd.json'
-    out.write_text(json.dumps(report,indent=2,allow_nan=False)+'\n')
-    print(json.dumps({k:report[k] for k in ['included_directories','H_verified_original_paths','H_logical_bytes','content_distinct_sha256','content_unique_bytes','D57_outcomes','D57_freed_bytes','verified_preexisting_relative_paths_from_batch_0002','new_paths_after_old_paired_response_batch','preserved_E60_predecessors','preserved_first_update_heads']}))
+    out=output or CONTROL/REL/'control/storage/e-closed-raw.json'
+    previous=read(out) if out.is_file() else {}
+    if previous.get('owner_commit')!=commit or previous.get('batches')!=batches or previous.get('D57_outcomes')!=dict(after):
+        tmp=out.with_suffix('.pending');tmp.write_text(json.dumps(report,indent=2,allow_nan=False)+'\n');tmp.replace(out)
+        subprocess.run(['git','add','--',str(out)],cwd=CONTROL,check=True)
+        staged=subprocess.run(['git','diff','--cached','--quiet','--',str(out)],cwd=CONTROL)
+        if staged.returncode==1:
+            subprocess.run(['git','commit','-qm','Reconcile release-closed E sources against H readback and live recovery inputs','--',str(out)],cwd=CONTROL,check=True)
+        elif staged.returncode:staged.check_returncode()
+        print(json.dumps({k:report[k] for k in ['owner_commit','included_directories','H_verified_original_paths','H_logical_bytes','content_unique_bytes','D57_outcomes','D57_freed_bytes','increment_since_first_45','preserved_E60_predecessors','preserved_first_update_heads']}),flush=True)
+    return report
+
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument('--owner-commit')
+    p.add_argument('--watch',action='store_true')
+    a=p.parse_args()
+    event=None
+    while True:
+        commit=a.owner_commit or subprocess.check_output(['git','log','-1','--format=%H','--',DOC.as_posix()],cwd=E,text=True).strip()
+        observed=(commit,tuple(sorted(p.parent.name for p in ARCH.glob('batch-*/H-client-final.json'))))
+        if observed!=event:
+            data=summarize(commit);event=observed
+            if not a.watch and data is None:raise SystemExit('Pending H readback in the named owner manifest')
+        if not a.watch:break
+        time.sleep(30)
 
 
 if __name__=='__main__':main()
