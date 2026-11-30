@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至06:29）
+### 2026-12-01 上海日结（截至06:31）
 
-当天结束控制任务 42 个、B/C 物理查询 57 个。E 当天请求 12,087、闭合 12,089 个事件，实际入训 12,288 条，接受 actor 更新 303 次、critic 更新 768 次。采集物理时钟日界增量为 17,051,620 步，执行几何另有 424,080 步。
+当天结束控制任务 42 个、B/C 物理查询 57 个。E 当天请求 12,169、闭合 12,171 个事件，实际入训 12,288 条，接受 actor 更新 303 次、critic 更新 768 次。采集物理时钟日界增量为 17,156,620 步，执行几何另有 424,080 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）。完整 C0取得 E300（A/B）。
 
@@ -24,11 +24,11 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。852 个资源快照中，共享 cgroup 平均 19.40/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
+共享物理池当日峰值 16 槽。857 个资源快照中，共享 cgroup 平均 19.41/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
-当天纳入 GitHub 核验的资产 393 项、96,079,355,015 字节，累计 454 项。H 补档当天按实际读回释放 D57 空间 49,746,374,656 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 404 项、101,099,534,577 字节，累计 465 项。H 补档当天按实际读回释放 D57 空间 49,835,376,640 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -2539,6 +2539,15 @@ F 的 w62-f16-world-response-v4、train、independent 种子 6282 第 1 项闭�
 训练材料 6272012、B 案 recovered。正/负候选物理成本 10.20752/10.20752，含校准项的目标 10.207726/10.207726。已激活 C 决策 0/0 次。优化器实际采用 physical_cost，正减负差 0。
 
 GitHub Release 已核累计 454 项、103091366500 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 f3944e17，发布进程会核对远端 main。
+
+
+### 2026-12-01 06:31 上海 · w62/046095da6d7f26
+
+E 本次增加 82 个请求、82 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+GitHub Release 已核累计 465 项、108111546062 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 a22a7000，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 59665 项、54266118144 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
 
 <!-- W62 Shanghai events end -->
 
