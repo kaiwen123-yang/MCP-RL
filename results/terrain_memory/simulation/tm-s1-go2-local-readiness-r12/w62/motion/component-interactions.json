@@ -176,6 +176,23 @@
     "a/w62-motion-708cc48c16-c-cpu_qp-a-shared-candidate-frozen-base": {
       "status": "no_matched_planner_publication"
     },
+    "a/w62-motion-708cc48c16-c-hybrid-a-shared-candidate-frozen-base": {
+      "status": "measured_same_initial_publication",
+      "time_s": 6.056000000003931,
+      "winner": [
+        2,
+        2
+      ],
+      "force_intent_difference_norm": 0.006874696356818077,
+      "force_MPC_difference_norm": 0.0,
+      "force_redistributed_difference_norm": 0.0,
+      "force_WBC_difference_norm": 0.0,
+      "command_difference_norm": 0.0,
+      "measured_force_difference_norm": 0.0,
+      "measured_force_difference_after_20ms_N": 0.00048287486424669623,
+      "measured_force_difference_after_100ms_N": 0.002440636046230793,
+      "measured_force_difference_after_350ms_N": 0.05054020881652832
+    },
     "b/w62-motion-708cc48c16-c-hybrid-b-private-candidate-response-base": {
       "status": "measured_same_initial_publication",
       "time_s": 6.1360000000041,
@@ -264,13 +281,25 @@
   },
   "A_by_C": {
     "a": {
-      "status": "awaiting_cells",
-      "present": [
-        true,
-        true,
-        false,
-        true
-      ]
+      "status": "four_complete_windows",
+      "cells_00_10_01_11": [
+        "w62-motion-708cc48c16-c-cpu_qp-a-shared-candidate-frozen-base",
+        "w62-motion-708cc48c16-c-cpu_qp-a-shared-candidate-response-base",
+        "w62-motion-708cc48c16-c-hybrid-a-shared-candidate-frozen-base",
+        "w62-motion-708cc48c16-c-hybrid-a-shared-candidate-response-base"
+      ],
+      "task_outcomes": [
+        "task_complete",
+        "task_complete",
+        "task_unmet",
+        "task_unmet"
+      ],
+      "cellwise_11_minus_10_minus_01_plus_00": {
+        "progress_m": 0.007848438175312333,
+        "home_error_m": 0.0032491832352708905,
+        "absolute_work_J": -6.250764543445882,
+        "slip_m": 0.00521797388188
+      }
     },
     "b": {
       "status": "awaiting_cells",
@@ -326,5 +355,5 @@
       }
     }
   },
-  "released_matrix_windows": 46
+  "released_matrix_windows": 47
 }
