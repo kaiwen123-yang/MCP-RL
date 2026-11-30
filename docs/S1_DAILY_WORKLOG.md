@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至06:11）
+### 2026-12-01 上海日结（截至06:12）
 
-当天结束控制任务 42 个、B/C 物理查询 57 个。E 当天请求 11,441、闭合 11,445 个事件，实际入训 11,776 条，接受 actor 更新 287 次、critic 更新 736 次。采集物理时钟日界增量为 16,139,240 步，执行几何另有 424,080 步。
+当天结束控制任务 42 个、B/C 物理查询 57 个。E 当天请求 11,485、闭合 11,489 个事件，实际入训 11,776 条，接受 actor 更新 287 次、critic 更新 736 次。采集物理时钟日界增量为 16,204,240 步，执行几何另有 424,080 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）。完整 C0取得 E300（A/B）。
 
@@ -24,7 +24,7 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。795 个资源快照中，共享 cgroup 平均 19.38/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
+共享物理池当日峰值 16 槽。800 个资源快照中，共享 cgroup 平均 19.38/25 核，可回收后 RAM 最低 4.64 GiB，GPU 最低余 35,932 MiB，IO pressure 最高 3.18%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -2436,6 +2436,19 @@ H 盘补档已回读并实际释放 59663 项、54087766016 字节；原 W61 批
 ### 2026-12-01 06:11 上海 · w62/0b887510ea4c3f
 
 E 本次增加 83 个请求、82 个闭合事件，实际入训 256 条，接受 actor 更新 12 次、critic 更新 16 次。
+
+
+### 2026-12-01 06:12 上海 · w62/2e95bcca748fd1
+
+E 本次增加 44 个请求、44 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+F 混合任务的开发材料 6272021、A 案 short 条件下，固定 B0 与固定 A+C 均从同一个真实支撑状态出发。两支真实查询分别运行 80000/80000 步，指定 source 机会 4/4，释放后异足对 1/0，预登记间隔匹配 1/0。A+C 在真实查询中执行 69 次已激活决策。两支的整窗机械功分别为 262.53/274.05 J，同一协议成本为 0.1814/10.1786。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
+
+F 混合任务的开发材料 6272021、B 案 recovered 条件下，固定 B0 与固定 A+C 均从同一个真实支撑状态出发。两支真实查询分别运行 80000/80000 步，指定 source 机会 5/5，释放后异足对 1/1，预登记间隔匹配 0/0。A+C 在真实查询中执行 0 次已激活决策。两支的整窗机械功分别为 260.21/260.21 J，同一协议成本为 10.1858/10.1858。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
+
+F 混合任务的开发材料 6272022、A 案 short 条件下，固定 B0 与固定 A+C 均从同一个真实支撑状态出发。两支真实查询分别运行 80000/80000 步，指定 source 机会 3/3，释放后异足对 1/0，预登记间隔匹配 1/0。A+C 在真实查询中执行 64 次已激活决策。两支的整窗机械功分别为 275.26/284.14 J，同一协议成本为 0.2179/10.1821。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
+
+F 混合任务的开发材料 6272022、B 案 recovered 条件下，固定 B0 与固定 A+C 均从同一个真实支撑状态出发。两支真实查询分别运行 80000/80000 步，指定 source 机会 2/2，释放后异足对 1/1，预登记间隔匹配 0/0。A+C 在真实查询中执行 0 次已激活决策。两支的整窗机械功分别为 269.16/269.16 J，同一协议成本为 10.1895/10.1895。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/joint/f16-mixed-results.json)
 
 <!-- W62 Shanghai events end -->
 
