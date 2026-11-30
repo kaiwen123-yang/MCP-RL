@@ -1615,6 +1615,19 @@ D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 19
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 03:00 上海 · w62/07dc78fde3198e
+
+这一事件累计记录 39 个通过的控制任务、3 个未通过的控制任务。E 正式入训 8448/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"motion_closed": 1, "motion_query_substeps": 80000, "E_real_used": 256, "E_closed": 67, "E_requested": 67, "E_observed": 67, "E_training_substeps": 90000, "E_secant_substeps": 47120, "E_batches_updated": 1, "E_actor_steps": 1, "E_critic_updates": 16, "E_original_evaluation_substeps": 162500}。当天累计 {"motion_closed": 46, "motion_query_substeps": 3680000, "motion_support_substeps": 1260000, "github_assets": 247, "github_bytes": 44970535752, "E_real_used": 7680, "E_closed": 7272, "E_requested": 7270, "E_observed": 7272, "E_training_substeps": 10291740, "E_batches_updated": 30, "E_critic_updates": 480, "A_paired_validation_substeps": 96000, "E_secant_substeps": 282720, "controller_episodes": 30, "controller_substeps": 10998070, "H_new_batch_retired_files": 43656, "H_new_batch_freed_bytes": 34868117504, "H_W61_prior_retired_files": 17142, "H_W61_prior_freed_bytes": 161476788224, "E_excluded": 0, "E_actor_steps": 181, "E_collector_batches_released": 29, "E_8192": 0, "E_original_evaluation_substeps": 5612540, "E_original_evaluations_closed": 4, "E_legacy_mechanism_substeps": 0, "E_legacy_windows_closed": 0, "E_curve_substeps": 0, "E_curve_episodes_closed": 0, "E_reachable_support_substeps": 120000, "E_reachable_query_substeps": 960000, "E_reachable_queries_closed": 12, "E_reachable_successes": 0, "E_development_substeps": 0, "E_development_secant_substeps": 0, "E_release_margin_development_substeps": 171400, "F_support_substeps": 120000, "F_development_queries": 8, "F_development_query_substeps": 640000}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+matrix-708cc48c16/c-cpu_qp-a-shared-candidate-frozen-base/query/result.json 完成 80000 个 query 子步，终止 task_complete，指定 source 6、释放后异足配对 1、达标 1。向外 1.1565 m，回家误差 0.0068 m。首个达标事件 {'source_id': 419, 'release_id': 429, 'target_id': 788, 'source_s': 7.424000000006818, 'release_s': 7.428200000006827, 'target_s': 8.69200000000642, 'gap_s': 1.263799999999593, 'overlap_m2': 0.00018145068871786444, 'matched': True}。
+
+D57 当前实际 14/16 槽，启动以来观测峰值 16。整机配额占用 21.92/25 核，可回收后 RAM 余量 18.83 GiB，GPU 空余 37760 MiB、全机利用率 28%，IO pressure 0.0%，scratch 余 308.7 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
