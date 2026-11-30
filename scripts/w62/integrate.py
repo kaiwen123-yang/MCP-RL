@@ -214,8 +214,12 @@ def step():
     for key,r in joint_evidence.items():
         if old.get('component_scientific_evidence',{}).get(key,{}).get('sha256')!=r['sha256']:
             lines += [r['text']+f" [配对执行记录](../{REL.as_posix()}/{r['path']})",'']
-    if transport and transport!=old.get('GitHub_transport_recovery'):
+    previous_route=old.get('GitHub_transport_recovery') or {}
+    if transport and transport.get('verified_GitHub_main')!=previous_route.get('verified_GitHub_main'):
         lines += [f"GitHub 学术代理在本次故障期间返回 {transport['observed_HTTP_503']} 次 HTTP 503。已在 W62 单一发布工作树使用 D57 直连，正常非强推恢复，发布端回执与独立 GitHub 查询均确认 main 提交 {transport['verified_GitHub_main'][:12]}。实验物理及训练重启数为 {transport['training_or_physics_restarts']}。[网络回执](../{REL.as_posix()}/operations/github-transport.json)",'']
+    api_proof=transport.get("verified_Git_database_replay")
+    if api_proof and api_proof!=previous_route.get("verified_Git_database_replay"):
+        lines += [f"原生 Git HTTPS 再次遭遇 TLS 中断时，已有 GitHub Git 数据库发布路径完成非强制快进。D57 对对象摘要、远端父链与最终 main 提交 {api_proof['commit'][:12]} 完成核验。运行中的物理与训练继续使用各自冻结版本。[回执](../{REL.as_posix()}/operations/github-transport.json)",'']
     newx=[k for k in x if k not in old.get('controller_episodes',{})]
     if newx:lines+=['控制任务本次结束 '+ '、'.join(f"{k}（{x[k]['stage']}，{x[k]['s']:.3f}s）" for k in newx)+'。','']
     newm=[k for k in motion if k not in old.get('motion_episodes',{})]
