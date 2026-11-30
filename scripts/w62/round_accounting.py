@@ -187,4 +187,12 @@ def component_evidence(compact):
                  f"已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 {min(r['measured_N'] for r in large):.2f} 至 {max(r['measured_N'] for r in large):.2f} N，"
                  f"四次重建的承载上界为 {min(upper):.2f} 至 {max(upper):.2f} N，原请求为 {min(r['target_N'] for r in large):.2f} 至 {max(r['target_N'] for r in large):.2f} N。"
                  f"重建加权矩阵的归一化逆映射法向行增益为 {min(gain):.1f} 至 {max(gain):.1f}。其中 {unavailable} 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。")
+    source=compact/"operations/admission-cpu-reuse-measured.json"
+    if source.exists():
+        v=read(source);actual=v["groups"]
+        shared=actual["shared_measured_window"];fresh=actual["new_measurement"]
+        keep("pool/shared-cpu-sampling",actual,
+             f"W62 动态池对同一锁占用下的并发申请共享一个实测 CPU 窗。现场 {shared['sampled_job_receipts']} 份复用读数的感知用时中位数为 {shared['sensor_query_median_s']:.3f} s，"
+             f"{fresh['sampled_job_receipts']} 份重新测量为 {fresh['sensor_query_median_s']:.3f} s，复用读数最大年龄为 {shared['max_reading_age_s']:.3f} s。"
+             "每次申请仍检查 RAM、显存、IO、磁盘及原子租约。本项测量覆盖准入感知过程。")
     return evidence
