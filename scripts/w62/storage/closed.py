@@ -206,6 +206,7 @@ def launch(rows):
     (dest/'d57_process.py').write_text(data.replace(old,cutoff))
     shutil.copyfile(Path(__file__),dest/'closed_policy.py')
     shutil.copyfile(Path(__file__).with_name('raw_policy.py'),dest/'raw_policy.py')
+    shutil.copyfile(Path(__file__).with_name('owner_members.py'),dest/'owner_members.py')
     shutil.copyfile(Path(__file__).with_name('disturbance_closure.py'),dest/'disturbance_closure.py')
     (dest/'dependencies.py').write_text("from pathlib import Path\nfrom closed_policy import retirement_evidence as check\ndef retirement_evidence(meta,connection):return check(Path(__file__).resolve().parent)\n")
     names=sorted(row['path'] for row in rows)
