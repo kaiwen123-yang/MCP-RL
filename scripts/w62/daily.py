@@ -134,9 +134,8 @@ def control_day_milestones(episodes):
     for ident,r in episodes.items():
         if not ident.startswith(("w62-c0-d80f11c159-","w62-reduced-53a65aa07d-")) or r["stage"]!="passed":continue
         p=Path(r["source"])
-        if not p.is_file():continue
         ended=r.get("ended_unix")
-        if ended is None:
+        if ended is None and p.is_file():
             ended=read_json(p).get("physical_ended_unix_s")
         if ended is None:continue
         day=datetime.fromtimestamp(ended,ZoneInfo("Asia/Shanghai")).date().isoformat()

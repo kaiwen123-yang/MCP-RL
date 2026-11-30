@@ -46,9 +46,11 @@ def main(rev):
                     semantics="Closed query counters use actual candidate records. Observed lower bounds also include live native query clocks minus their cloned common prefix."))
             day=when.date()
         if (ledger/"training-lifecycle.json").exists():
-            sessions=[f"w62-e-{rev}",f"w62-e-reachable-{rev}","w62-e-release-margin"]
+            sessions=[f"w62-e-{rev}",f"w62-e-reachable-{rev}","w62-e-release-margin","w62-e-legacy-controls"]
             live=any(subprocess.run(["tmux","has-session","-t","="+s],stderr=subprocess.DEVNULL).returncode==0 for s in sessions)
-            if not live:break
+            global_index=ROOT.parent/"MCP-RL-w62-publish"/str(RESULT_REL.parent)/"index.json"
+            if not live and global_index.exists() and read(global_index).get("status","").startswith("settled"):
+                break
         if loaded!=implementation():
             os.execv(sys.executable,[sys.executable,"-u",str(Path(__file__).resolve()),rev])
         # Wall time is only an observation clock. No experiment receives a stop clock.
