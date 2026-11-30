@@ -87,6 +87,10 @@ def science(compact):
         for p in directory.glob("reachable-evaluation/*/untrained-matched-controls.json"):
             d=read(p)
             put(tag+"/reachable-controls/"+p.parent.name,p,f"零 actor 和固定 B0 在两个独立材料及入射实例上完成 {d['actual_queries']} 次 16 秒历史查询，{d['completed_routes']} 次走完路线返回，按各案预登记间隔共 {d['primary_mechanism_matches']} 次匹配。四组共同前序共 {d['shared_support_steps']} 个物理步，干预查询 {d['total_query_physics_steps']} 步。每个实例内三种历史干预的 500 Hz 机器人、接触和命令轨迹逐字节一致。")
+        p=directory/"first-matrix-resource-measurement.json"
+        if p.exists():
+            d=read(p);stream=d["observed_robot_stream_overlap"];hw=d["shared_cgroup_and_GPU"]
+            put(tag+"/resource-overlap",p,f"E 首批 30 条真实采集共 {d['simulated_total_s']:.2f} 模拟秒，首个双槽准入至最后一组释放经过 {d['lease_overlap']['elapsed_s']:.1f} 墙秒。E 采集合计 {d['E_sim_s_per_end_to_end_wall_s']:.4f} 模拟秒/墙秒。按各机器人实际时钟计，采集流峰值并行 {stream['peak']} 条，平均 {stream['mean_concurrent_including_idle']:.2f} 条。采集进程实耗平均 {d['mean_E_collector_cores_over_matched_matrix_span']:.2f} 核，同期共享 cgroup 的中位用量 {hw['total_cpu_cores']['median']:.2f}/25 核。期间槽宽和其他项目负载共同变化。")
         p=directory/"first-physics-delivery.json"
         if p.exists():
             d=read(p)
