@@ -12,6 +12,13 @@ LABEL="matched-first-physics-originals"
 
 def publish(revision):
     worker=Publisher(revision)
+    complete_delivery=worker.dest/"first-physics-delivery.json"
+    if complete_delivery.exists():
+        recorded=read(complete_delivery)
+        receipt=worker.dest/recorded["receipt"]
+        if read(receipt)["status"]=="verified" and file_digest(receipt)==recorded["receipt_sha256"]:
+            print(recorded["paths_count"],recorded["unique_payload_count"],recorded["unique_payload_bytes"])
+            return
     score=worker.dest/"first-real-update-matrix.json"
     complete=read(score)
     baseline=worker.dest/"delivery"/f"w62-E-{revision}-all-fifteen-matched-first-updates.json"
