@@ -269,6 +269,6 @@ def component_evidence(compact):
         keep("pool/observed-followup",v,
              f"同为 16 槽物理池，准入调整前、后两个约一小时窗口的实际采样间隔中位数分别为 {b['actual_sample_interval_p50_p95_s'][0]:.2f}/{a['actual_sample_interval_p50_p95_s'][0]:.2f} s，"
              f"时间加权占用 {b['mean_occupied_physical_slots']:.2f}/{a['mean_occupied_physical_slots']:.2f} 槽，"
-             f"有可准入申请时的空闲槽时为 {b['assignable_and_resource_eligible_idle_slot_hours']:.3f}/{a['assignable_and_resource_eligible_idle_slot_hours']:.3f} 槽·小时。"
-             f"两窗口等待数中位数 {b['waiting_tickets_median']:.0f}/{a['waiting_tickets_median']:.0f}，整机负载与任务组合同时变化。")
+             f"有资源合格的等待票据时，未占用的槽时为 {b['unused_slot_hours_with_resource_eligible_waiters']:.3f}/{a['unused_slot_hours_with_resource_eligible_waiters']:.3f} 槽·小时。"
+             f"两窗口等待数中位数 {b['waiting_tickets_median']:.0f}/{a['waiting_tickets_median']:.0f}，整机负载与任务组合同时变化。单个剩余槽仍须等待双采集的第二槽。")
     return evidence
