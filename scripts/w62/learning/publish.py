@@ -73,6 +73,8 @@ class Publisher:
             if media.is_file():self.compact(media)
         from w62.learning.legacy_evidence import matched_windows
         matched_windows(self)
+        from w62.learning.legacy_video import local as locate_legacy_video
+        locate_legacy_video(self)
         self.commit("closed physics and training receipts")
         dev=self.ledger/"b0-e-development.json"
         if dev.exists():
@@ -157,7 +159,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("revision")
     args=parser.parse_args()
-    implementations=[Path(__file__)]+[Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py")]
+    implementations=[Path(__file__)]+[Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py","legacy_video.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
