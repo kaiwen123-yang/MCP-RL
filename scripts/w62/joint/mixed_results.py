@@ -19,6 +19,51 @@ def write(path,row):
     tmp=path.with_suffix('.writing');tmp.write_text(json.dumps(row,separators=(',',':'),allow_nan=False)+'\n');tmp.replace(path)
 
 
+# Frozen F16 v4 objective() uses one unit of physical cost and 0.05 of the
+# squared support calibration residual, with zero contribution if unavailable.
+CALIBRATION_WEIGHT = 0.05
+
+
+def add_cost_evidence(record, outcome):
+    original=dict(zip(outcome.get('query_names',[]),outcome['queries']))
+    for query in record['queries']:
+        candidate=original[query['name']]
+        physical=candidate['physical_cost']
+        calibration=candidate['calibration_cost']
+        contribution=CALIBRATION_WEIGHT*calibration if calibration is not None else 0.
+        query.update(physical_cost=physical,calibration_cost=calibration,
+                     weighted_physical_cost=physical,weighted_calibration_cost=contribution,
+                     joint_cost=candidate['joint_cost'])
+    record['optimizer_objective']=outcome.get('objective')
+    record['pair_cost_attribution']=None
+    if outcome['phase']!='train' or outcome['status']!='complete':return
+    plus,minus=(next(query for query in record['queries'] if query['name']==name) for name in ('plus','minus'))
+    delta_physical=plus['physical_cost']-minus['physical_cost']
+    delta_calibration=(plus['calibration_cost']-minus['calibration_cost']
+        if plus['calibration_cost'] is not None and minus['calibration_cost'] is not None else None)
+    weighted_delta=plus['weighted_calibration_cost']-minus['weighted_calibration_cost']
+    nonzero=bool(outcome['updates_A'] or outcome['updates_C'])
+    both_inactive=plus['active_plans']==0 and minus['active_plans']==0
+    loss=outcome['objective']
+    record['pair_cost_attribution']=dict(
+        nonzero_update=nonzero,physical_cost_equal=delta_physical==0.,
+        both_branches_no_active_C=both_inactive,calibration_only_joint_difference=delta_physical==0. and weighted_delta!=0.,
+        plus_minus_physical_cost=delta_physical,plus_minus_calibration_cost=delta_calibration,
+        plus_minus_weighted_calibration_cost=weighted_delta,plus_minus_joint_cost=plus['joint_cost']-minus['joint_cost'],
+        plus_minus_optimizer_loss=plus[loss]-minus[loss],optimizer_objective=loss)
+
+
+def update_counts(outcomes):
+    paired=[o['pair_cost_attribution'] for o in outcomes if o.get('pair_cost_attribution') is not None]
+    updated=[p for p in paired if p['nonzero_update']]
+    return dict(closed_signed_pairs=len(paired),nonzero_updates=len(updated),
+        nonzero_update_equal_physical_cost=sum(p['physical_cost_equal'] for p in updated),
+        nonzero_update_no_active_C=sum(p['both_branches_no_active_C'] for p in updated),
+        nonzero_update_equal_physical_or_no_active_C=sum(p['physical_cost_equal'] or p['both_branches_no_active_C'] for p in updated),
+        nonzero_update_equal_physical_and_no_active_C=sum(p['physical_cost_equal'] and p['both_branches_no_active_C'] for p in updated),
+        nonzero_update_only_calibration_differs_in_joint_cost=sum(p['calibration_only_joint_difference'] for p in updated))
+
+
 def record(folder,out):
     key=folder.relative_to(STORE).as_posix()
     rows=[]
@@ -36,12 +81,14 @@ def record(folder,out):
     job=f'w62-f16-v4-{out["phase"]}-{out["arm"]}-{out["seed"]}-{out["index"]:02d}'
     lease=read(BASE.parent/'MCP-RL-w61-joint/work/w61/pool/jobs'/(job+'.json'))
     step=(np.asarray(out['theta_after'])-np.asarray(out['theta_before']) if 'theta_before' in out and 'theta_after' in out else None)
-    return key,dict(lease_start=lease.get('started'),lease_end=lease.get('slots_released_unix'),support_pid=lease.get('pid'),
+    summary=dict(lease_start=lease.get('started'),lease_end=lease.get('slots_released_unix'),support_pid=lease.get('pid'),
         delta_A_norm=None if step is None else float(np.linalg.norm(step[:6])),
         delta_C_norm=None if step is None else float(np.linalg.norm(step[6:])),
         phase=out['phase'],arm=out['arm'],seed=out['seed'],index=out['index'],
         support_steps=out['support_steps'],support_digest=out.get('physical_support_digest'),
         status=out['status'],A_updates=out['updates_A'],C_updates=out['updates_C'],queries=rows)
+    add_cost_evidence(summary,out)
+    return key,summary
 
 
 def summarize(records):
@@ -56,7 +103,7 @@ def summarize(records):
     groups={}
     for (phase,arm,seed),os in grouped.items():
         rs=[r for o in os for r in o['queries']]
-        groups[f'{phase}/{arm}/{seed}']=dict(outcomes=len(os),signed_pairs=sum(len(o['queries'])==2 for o in os) if phase=='train' else 0,
+        groups[f'{phase}/{arm}/{seed}']=dict(outcomes=len(os),update_attribution=update_counts(os),signed_pairs=sum(len(o['queries'])==2 for o in os) if phase=='train' else 0,
              real_queries=len(rs),full_window=sum(r['completed'] for r in rs),tasks_met=sum(r['success'] for r in rs),
              support_steps=sum(o['support_steps'] for o in os),query_steps=sum(r['n_steps'] for r in rs),
              source=sum(r['opportunities'] for r in rs),released_pairs=sum(r['pairs'] for r in rs),
@@ -113,9 +160,9 @@ def summarize(records):
         for arm in sorted({o['arm'] for o in completed}):
             subset=sorted([o for o in closed if o['arm']==arm],key=lambda z:z['seed'])
             per_arm[arm]=dict(seeds=[o['seed'] for o in subset],pairs=len(subset),queries=sum(len(o['queries']) for o in subset),
-                A_updates=sum(o['A_updates'] for o in subset),C_updates=sum(o['C_updates'] for o in subset),
+                update_attribution=update_counts(subset),A_updates=sum(o['A_updates'] for o in subset),C_updates=sum(o['C_updates'] for o in subset),
                 delta_A_norm=[o['delta_A_norm'] for o in subset],delta_C_norm=[o['delta_C_norm'] for o in subset])
-        round_summary[str(i)]=dict(registered_heads=12,head_outcomes=len(completed),closed_signed_pairs=len(closed),
+        round_summary[str(i)]=dict(registered_heads=12,head_outcomes=len(completed),closed_signed_pairs=len(closed),update_attribution=update_counts(closed),
             true_queries=len(qr),physics_query_steps=sum(q['n_steps'] for q in qr),
             support_steps=sum(o['support_steps'] for o in closed),task_successes=sum(q['success'] for q in qr),
             all_full_windows=bool(qr and all(q['completed'] for q in qr)),ordinary_environment_resets=len(closed),
@@ -125,13 +172,29 @@ def summarize(records):
             matched_scope={f"{m}/{case}/{gap}":num for (m,case,gap),num in Counter((q['material'],q['case'],q['regime']) for q in qr).items()},
             per_arm=per_arm,
             physical_pairing='Independent physical support simulation for each head; plus/minus query children fork the same live support within that head and each performs its own A adaptation.')
-    return dict(training_rounds=round_summary,released_physics_resources=elapsed,by_head=groups,same_material_and_case_prefix_digests={f'{m}/{c}':sorted(states) for (m,c),states in support.items()},
+    training=[o for o in records.values() if o['phase']=='train']
+    regimes=defaultdict(list)
+    for o in training:
+        if o['queries']:
+            q=o['queries'][0]
+            regimes[f"{o['arm']}/{q['case']}/{q['regime']}"].append(o)
+    return dict(update_attribution_all_train=update_counts(training),
+        update_attribution_by_arm={arm:update_counts([o for o in training if o['arm']==arm]) for arm in sorted({o['arm'] for o in training})},
+        update_attribution_by_arm_case_regime={k:update_counts(v) for k,v in sorted(regimes.items())},
+        training_rounds=round_summary,released_physics_resources=elapsed,by_head=groups,same_material_and_case_prefix_digests={f'{m}/{c}':sorted(states) for (m,c),states in support.items()},
         matched_final_comparisons=matched,simultaneous_component_swaps=swaps)
 
 
 def run():
     OUT.parent.mkdir(parents=True,exist_ok=True)
     records=read(OUT).get('outcomes',{}) if OUT.exists() else {}
+    backfilled=False
+    for key,entry in records.items():
+        if 'pair_cost_attribution' in entry:continue
+        source=STORE/key/'outcome.json'
+        if not source.is_file():source=OUT.parent/'observations'/'v4'/key/'outcome.json'
+        add_cost_evidence(entry,read(source))
+        backfilled=True
     while True:
         incoming=[]
         for p in sorted(STORE.glob('*/*/*/outcome.json')):
@@ -145,10 +208,18 @@ def run():
                 if lease.get('slots_released_unix'):incoming.append(p)
         for p in incoming:
             k,v=record(p.parent,read(p));records[k]=v
-        if incoming:
-            write(OUT,dict(source_identity='w62-f16-world-response-v4',planned_training_pairs=144,
+        if incoming or backfilled:
+            write(OUT,dict(cost_terms=dict(physical_weight=1.,calibration_weight=CALIBRATION_WEIGHT,
+                calibration_cost='(support-validation RMSE in N / 40 N)^2; null if unavailable',
+                joint_cost='weighted_physical_cost + weighted_calibration_cost; cost is the same recorded joint total',
+                optimizer_loss='Per-pair optimizer_objective names its actual loss; calibration_cost is used unweighted when selected.',
+                equal_physical_cost='Exact equality of the two full-precision recorded physical objectives',
+                no_active_C='Zero post-maturity C decisions in both branches of the same signed pair.',
+                attribution_scope='Closed signed training pairs only; an equal physical objective alone does not establish equal trajectories.'),
+                source_identity='w62-f16-world-response-v4',planned_training_pairs=144,
                 planned_training_queries=288,planned_final_queries=96,planned_factorial_queries=96,
                 completed_outcomes=len(records),groups=summarize(records),outcomes=records))
+            backfilled=False
         eligibility=STORE/'eligibility.json'
         if (STORE/'dispatch-complete.json').is_file() or (eligibility.exists() and read(eligibility)['state']=='blocked'):return
         time.sleep(30)
