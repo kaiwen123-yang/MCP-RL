@@ -59,7 +59,7 @@ def render_shuttle(support,query,case):
     probe=json.loads(subprocess.check_output(["ffprobe","-v","error","-select_streams","v:0","-show_entries",
                     "frame=best_effort_timestamp_time","-show_frames","-of","json",str(movie)],text=True))
     times=[float(frame["best_effort_timestamp_time"]) for frame in probe["frames"]]
-    receipt=dict(path=str(movie),sha256=file_digest(movie),bytes=movie.stat().st_size(),frames=len(times),first_pts_s=times[0],
+    receipt=dict(path=str(movie),sha256=file_digest(movie),bytes=movie.stat().st_size,frames=len(times),first_pts_s=times[0],
                  last_pts_s=times[-1],fps=25,strictly_ordered=all(a<b for a,b in zip(times,times[1:])),
                  physical_query_s=[start,end],clock="Nearest following measured control-start pose and force",
                  target_world_key=cell,history_events=result["history"]["pairs"],max_pose_clock_error_s=float(np.abs(rows[ix,0]-pts).max()))
