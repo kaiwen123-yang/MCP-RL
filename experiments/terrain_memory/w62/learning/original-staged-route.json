@@ -1,0 +1,40 @@
+{
+  "identity": "w62-e-r12-original-continuous-v2",
+  "training_runtime": "93c793039076b7e2b8bb379ece89cb38377a0b08",
+  "historical_twelve_target_evaluator": "10c95f6b7e0c4a174bfced563b73a45717516805",
+  "stages": {
+    "E30": {
+      "mode": "single",
+      "s": 30
+    },
+    "E60": {
+      "mode": "single",
+      "s": 60,
+      "roundtrips": 1
+    },
+    "E300": {
+      "mode": "long",
+      "s": 300,
+      "roundtrips": 5,
+      "deadline_simulation_s": 270
+    },
+    "E600": {
+      "mode": "long",
+      "s": 600,
+      "roundtrips": 10,
+      "deadline_simulation_s": 540
+    }
+  },
+  "reference": "scripts/run_s1_go2_r11.py::configuration and arguments, scripts/s1_go2_r11_protocol.py::STAGES",
+  "prerequisites": "Each case and frozen controller begins its own E30 and qualifies its E60, E300 and E600 in order under one exact identity. Preserve all earlier evaluation files.",
+  "controls": [
+    "Zero-actor/6201",
+    "Fixed-B0/6201"
+  ],
+  "learned": "All earned 8192 heads, original 5 methods x 3 seeds, A and B cases. The 120 twelve-target windows and independent B protocol have their separate evaluators.",
+  "previous_original_contract_disagreement": "Frozen 93c793039076 issued a single roundtrip at every native stage. Four untrained E300 observations ran 300s, one legal circuit each and no opportunity for the five-circuit success criterion. They remain genuine observations published separately from this corrected native qualification.",
+  "trained_original_stages_started_before_registration": 0,
+  "additional_training_used": 0,
+  "authority": "No changes to source materials, actor, critic, normalizer, B0 action limits, controller, stage metrics, physical steps or deadlines. Natural simulation horizons only."
+}
+
