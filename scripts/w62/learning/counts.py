@@ -36,6 +36,9 @@ def counts(snapshot,workspace=ROOT):
     small=testpath/RESULT_REL/spec["id"]
     start=datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds")
     heads={}
+    lifecycle=small/"training-lifecycle.json"
+    terminal={h["head"]:h for h in read(lifecycle)["heads"]} if lifecycle.exists() else {}
+    denominators={}
     for seed in spec["learning_seeds"]:
         for method in spec["training_methods"]:
             name=method.lower()+"-s"+str(seed)
@@ -100,6 +103,27 @@ def counts(snapshot,workspace=ROOT):
                     row["geometry_extra_steps"]+=read(d/"result.json")["physical_steps"]
                 elif (d/"live.json").exists():
                     row["geometry_extra_steps"]+=round(read(d/"live.json")["physical_s"]/spec["physics_s"])
+            final_dir=small/"final-evaluation"/name
+            attempted={}
+            for case in spec["scenarios"]:
+                for spring in ("short","recovered"):
+                    for phase in ("U1","U2"):
+                        tag=f"{case}/{spring}/{phase}"
+                        ident=f"w62-e-final-{name}-v032-{case.lower()}-{spring}-{phase.lower()}"
+                        receipt=final_dir/(ident+"-physical.json")
+                        if receipt.exists():
+                            decision=read(receipt)
+                            attempted[tag]={"state":decision["stage_status"],"physics_s":decision.get("physical_s"),"receipt":str(receipt)}
+            stopped=terminal.get(name)
+            interrupted=next(((q,d) for q in sorted((small/name).glob("train-*.json")) if (d:=read(q))["status"]!="updated"),None)
+            if row["used"]==8192:
+                absent="awaiting_frozen_evaluation"
+            elif stopped and stopped.get("status")!="frozen" or interrupted:
+                absent="blocked_before_8192"
+            else:
+                absent="awaiting_8192_checkpoint"
+            denominators[name]=dict(preregistered=8,actual=attempted,unrun=8-len(attempted),unrun_status=absent,
+                checkpoint_used=row["used"],terminal=stopped,interrupted_receipt=str(interrupted[0]) if interrupted else None)
             heads[name]=row
     totals={k:sum(v[k] for v in heads.values()) for k in next(iter(heads.values()))}
     native=[]
@@ -161,7 +185,7 @@ def counts(snapshot,workspace=ROOT):
     if (small/"release-margin-development.json").exists():
         margin_steps=read(small/"release-margin-development.json")["new_physical_steps"]
     return dict(observation_start_shanghai=start,observation_end_shanghai=datetime.now(ZoneInfo("Asia/Shanghai")).isoformat(timespec="seconds"),
-        runtime=snapshot,formal=totals,heads=heads,native=native,reachable=reachable,curves=curves,
+        runtime=snapshot,formal=totals,heads=heads,native=native,reachable=reachable,curves=curves,legacy_mechanism=denominators,
         six_mode_development_steps=early["physical_steps"],additional_development_response_steps=extra,additional_release_margin_steps=margin_steps,
         note="Distinct used is counted only from completed update receipts. Live clocks are the latest flushed lower bounds, closed trajectories use native substep counters. Additional geometry, native and reachable physics are separate from training.")
 
