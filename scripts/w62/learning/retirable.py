@@ -109,7 +109,8 @@ def extend(worker):
         metrics=record_curve(worker,p,d,proof)
         offer(d,proof,p.stem,"episode/ plus full video",
             ["frozen curve completed","full trajectory video and PTS published","return, mode exposure, terminal and physical effort in compact evidence"],
-            preserved_curve_metrics=str(metrics),preserved_curve_sha256=file_digest(metrics))
+            preserved_curve_metrics=str(metrics),preserved_curve_sha256=file_digest(metrics),
+            preserved_successor_inputs=[dict(path=str(x),sha256=file_digest(x)) for x in (metrics,p)])
     deferred=worker.ledger/"release-margin-development.json"
     if deferred.exists() and verified("release-margin-development"):
         m=read(deferred)
