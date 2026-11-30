@@ -105,17 +105,8 @@ def extend(worker):
         if str(d) in candidates or not proof or not (d/"result.json").is_file():continue
         run=read(d/"result.json")
         if run["physical_steps"] and not (d/"video.json").exists():continue
-        metrics=dest/"curve-metrics"/p.parent.name/p.name
-        closed=[]
-        if (d/"events.jsonl").is_file():
-            closed=[json.loads(x) for x in (d/"events.jsonl").read_text().splitlines()]
-        swings=read(d/"swing.json") if (d/"swing.json").is_file() else []
-        atomic_json(metrics,dict(id=p.stem,method=r["method"],seed=r["seed"],case=r["case"],version=r["version"],used_training_events=0,
-            deterministic_trajectory_s=run["physical_s"],physical_steps=run["physical_steps"],task_progress=run["progress"],
-            task_success=run["complete"],terminal_kind=run["terminal_kind"],observed_events=len(closed),
-            original_event_return=sum(item["reward"] for item in closed),issued_modes=[sum(event["mode"]==m for event in closed) for m in (0,1,2)],
-            actual_swings=len(swings),actual_guided_swings=sum(bool(item["guided"]) for item in swings),
-            absolute_mechanical_work_J=run["absolute_mechanical_work_J"],checkpoint_sha256=r["actor_sha256"],release_receipt_sha256=file_digest(proof)))
+        from w62.learning.curve_evidence import record_curve
+        metrics=record_curve(worker,p,d,proof)
         offer(d,proof,p.stem,"episode/ plus full video",
             ["frozen curve completed","full trajectory video and PTS published","return, mode exposure, terminal and physical effort in compact evidence"],
             preserved_curve_metrics=str(metrics),preserved_curve_sha256=file_digest(metrics))

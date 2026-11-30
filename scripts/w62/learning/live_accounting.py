@@ -103,6 +103,7 @@ def science(compact):
             put(tag+"/release-margin",p,f"冻结的目标边界复放在实际事件 {d['source_event']} 比较普通/目标转移与释放时长正负扰动。{len(completed)}/{len(branches)} 个分支完成规定的 350 ms 响应，首次 RR 起摆实际导引 {len(guided)} 次。开发新增 {d['new_physical_steps']} 个物理步，其中 {d['prefix_physical_steps']} 步为真实前缀，正式 used 增量为零。")
         for p in directory.glob("curve-metrics/*/*.json"):
             d=read(p)
-            put(tag+"/curve/"+p.stem,p,f"E 的 {d['method']} 种子 {d['seed']} 在 {d['version']*256} 个已用事件冻结评价，{d['case']} 案运行 {d['deterministic_trajectory_s']:.3f} s，终止 {d['terminal_kind']}，实际推进指标 {d['task_progress']:.4f}，原事件回报 {d['original_event_return']:.4f}，匹配时间窗内机械功 {d['absolute_mechanical_work_J']:.2f} J。")
+            reward=(f"{d['original_event_return']:.4f}" if d["original_event_return"] is not None else "未观测")
+            put(tag+"/curve/"+p.stem,p,f"E 的 {d['method']} 种子 {d['seed']} 在 {d['version']*256} 个已用事件冻结评价，{d['case']} 案运行 {d['deterministic_trajectory_s']:.3f} s，终止 {d['terminal_kind']}，实际推进指标 {d['task_progress']:.4f}，原事件回报 {reward}，匹配时间窗内机械功 {d['absolute_mechanical_work_J']:.2f} J。")
     return facts
 
