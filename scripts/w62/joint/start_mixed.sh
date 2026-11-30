@@ -2,7 +2,23 @@
 set -eu
 owner=$(git rev-parse --show-toplevel)
 base=/root/autodl-tmp/MCP-RL-w62
-rev=$(git -C "$owner" rev-parse HEAD)
+config=f16-v4.json
+python=/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python
+id=$("$python" -c 'import json,sys;print(json.load(open(sys.argv[1]))["identity"])' "$owner/experiments/terrain_memory/w62/joint/$config")
+dir="$base/work/w62/$id"
+if test -s "$dir/runtime.json"; then
+ rev=$("$python" -c 'import json,sys;print(json.load(open(sys.argv[1]))["source"])' "$dir/runtime.json")
+else
+ rev=$(git -C "$owner" rev-parse HEAD)
+fi
+if test -s "$dir/dispatch-complete.json"; then
+ echo "$id completed; receipt $dir/dispatch-complete.json"
+ exit 0
+fi
+if test -s "$dir/eligibility.json" && "$python" -c 'import json,sys;sys.exit(json.load(open(sys.argv[1]))["state"]!="blocked")' "$dir/eligibility.json"; then
+ echo "$id blocked under its frozen protocol; receipt $dir/eligibility.json"
+ exit 0
+fi
 rt="$base/work/w62/f16-runtime-${rev:0:12}"
 if ! test -e "$rt/.git"; then
  git -C "$owner" worktree add --quiet --detach --no-checkout "$rt" "$rev"
@@ -14,9 +30,6 @@ for n in envs upstreams assets w56-r60 w57-m terrain-memory; do
  test -e "$rt/work/$n" || ln -s "/root/autodl-tmp/MCP-RL-w59/work/$n" "$rt/work/$n"
 done
 test -e "$rt/work/r11-frozen/S5-r41" || ln -s /root/autodl-tmp/MCP-RL-w59/work/r11-frozen/S5-r41 "$rt/work/r11-frozen/S5-r41"
-config=f16-v4.json
-id=$("$rt/work/envs/d57/bin/python" -c 'import json,sys;print(json.load(open(sys.argv[1]))["identity"])' "$rt/experiments/terrain_memory/w62/joint/$config")
-dir="$base/work/w62/$id"
 mkdir -p "$dir"
 name="w62-f16-mixed-${rev:0:8}"
 if ! tmux has-session -t "=$name" 2>/dev/null; then
