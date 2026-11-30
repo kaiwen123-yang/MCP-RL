@@ -1,0 +1,223 @@
+"""Serialize W62 lane commits, differential receipts and Shanghai worklog on non-forced main."""
+from collections import Counter
+from datetime import datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import time
+from zoneinfo import ZoneInfo
+
+ROOT=Path(__file__).resolve().parents[2]
+BASE=Path('/root/autodl-tmp/MCP-RL-w62')
+CONTROL=BASE.with_name(BASE.name+'-control')
+MOTION=BASE.with_name(BASE.name+'-motion')/'work/w62/motion'
+LEARNING=BASE.with_name(BASE.name+'-learning')
+REL=Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62')
+IDX=ROOT/REL/'index.json'
+LOG=ROOT/'docs/S1_DAILY_WORKLOG.md'
+WORK=BASE/'work/w62'
+POOL=BASE.parent/'MCP-RL-w61-joint/work/w61/pool'
+ARCH=BASE.parent/'.mcp-rl-w62-closed-20261130'
+H61=BASE.parent/'.mcp-rl-w61-settled-20261130'
+BRANCHES=('codex/w62','codex/w62-control','codex/w62-motion','codex/w62-learning')
+BEGIN='<!-- W62 Shanghai events begin -->'
+END='<!-- W62 Shanghai events end -->'
+
+
+def read(p):
+    return json.loads(p.read_text())
+
+
+def atomic(p,d):
+    p.parent.mkdir(parents=True,exist_ok=True)
+    q=p.with_suffix('.writing');q.write_text(json.dumps(d,indent=2,ensure_ascii=False,allow_nan=False)+'\n');q.replace(p)
+
+
+def git(*args):
+    return subprocess.check_output(['git','-C',str(ROOT),*args],text=True).strip()
+
+
+def mark(d):
+    return hashlib.sha256(json.dumps(d,sort_keys=True,ensure_ascii=False).encode()).hexdigest()[:14]
+
+
+def copy_outputs():
+    for name in ('material','joint'):
+        src=BASE/REL/name
+        if not src.exists():continue
+        for p in src.rglob('*.json'):
+            dst=ROOT/REL/p.relative_to(BASE/REL)
+            data=read(p)
+            if not dst.is_file() or json.loads(dst.read_text())!=data:
+                dst.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(p,dst)
+
+
+def fields():
+    compact=ROOT/REL
+    c=Counter(); x={}; motion={};F={};E={};proof={}
+    for p in sorted((CONTROL/'work/w62').glob('runtime-*/work/w62-results/*/episodes/*.json')):
+        if p.name.endswith('-resolved.json') or p.name=='index.json':continue
+        d=read(p)
+        if not d.get('attempt') or 'simulation_s' not in d:continue
+        x[d['attempt']]=dict(stage=d.get('stage_status'),reason=d.get('reason'),s=d['simulation_s'],source=str(p))
+    c['controller_episodes']=len(x);c['controller_substeps']=sum(round(d['s']/.0002) for d in x.values())
+    for p in sorted(MOTION.glob('**/query/result.json')):
+        d=read(p)
+        if 'history' not in d:continue
+        path=str(p.relative_to(MOTION)); h=d['history']
+        motion[path]=dict(case=d['case'],completed=d['completed_query_window'],result=d['reason'],steps=d['query_steps'],
+            progress=d['progress_m'],home_error=d['home_error_m'],sources=h['source_opportunities'],pairs=h['released_pairs'],
+            matches=h['matches'],first_match=next((v for v in h['pairs'] if v['matched']),None),source=str(p))
+    c['motion_closed']=len(motion);c['motion_query_substeps']=sum(d['steps'] for d in motion.values())
+    c['motion_support_substeps']=sum(read(p)['physical_steps'] for p in MOTION.glob('**/support/support-result.json'))
+    epaths=list((compact/'learning').glob('*/runs/*'))
+    for er in epaths:
+        p=er/'b0-e-development.json'
+        if p.is_file():c['E_development_substeps']+=read(p)['physical_steps']
+        p=er/'development-measured-secants.json'
+        if p.is_file():c['E_development_secant_substeps']+=sum(v.get('total_new_steps',0) for v in read(p)['estimates'].values())
+    for p in (compact/'learning').rglob('train-*.json'):
+        d=read(p)
+        if 'new_used' not in d:continue
+        k=f"{d['method']}-{d['seed']}";E[k]=max(E.get(k,0),d['cumulative_used'])
+        for f,n in [('new_used','E_real_used'),('closed','E_closed'),('requested','E_requested'),('observed','E_observed'),('excluded','E_excluded'),
+                    ('new_physical_steps','E_training_substeps'),('new_response_physical_steps','E_secant_substeps')]:c[n]+=d.get(f,0)
+        c['E_batches_updated']+=int(d['new_used']>0)
+        a=d.get('algorithm',{})
+        for k0 in ('actor_steps_accepted','actor_accepted','accepted_steps','actor_updates'):
+            if isinstance(a.get(k0),(int,float)):c['E_actor_steps']+=int(a[k0]);break
+        if isinstance(a.get('critic_updates'),(int,float)):c['E_critic_updates']+=a['critic_updates']
+    c['E_8192']=sum(v==8192 for v in E.values())
+    for p in sorted(WORK.glob('w62-f16-world-response-v*/*/*/*/support/support-result.json')):
+        c['F_support_substeps']+=read(p)['physical_steps']
+    for p in sorted(WORK.glob('w62-f16-world-response-v*/*/*/*/*/candidate.json')):
+        d=read(p);phase=p.parents[1].name.split('-')[0]
+        c['F_'+phase+'_queries']+=1;c['F_'+phase+'_query_substeps']+=d['query_steps']
+    for p in sorted(WORK.glob('w62-f16-world-response-v*/*/*/*/outcome.json')):
+        r=read(p)
+        F[str(p.relative_to(WORK))]=dict(status=r['status'],arm=r['arm'],seed=r['seed'],phase=r['phase'],
+              idx=r['index'],queries=len(r['queries']),updates_A=r['updates_A'],updates_C=r['updates_C'])
+        if r['phase']=='train':
+            c['F_train_pairs']+=int(len(r['queries'])==2)
+            c['F_A_updates']+=r['updates_A'];c['F_C_updates']+=r['updates_C']
+    af=compact/'material/short-response.json'
+    a=read(af) if af.is_file() else {}
+    c['A_GPU_updates']=a.get('updates',0);c['A_fit_horizon_rows']=a.get('fit_rows',0)
+    c['A_paired_validation_substeps']=a.get('evaluation_real_steps',0)
+    for p in compact.rglob('delivery/*.json'):
+        d=read(p)
+        if d.get('status')!='verified':continue
+        for v in d.get('assets',[]):proof[v['name']]=dict(size=v['size'],digest=v['digest'],url=v.get('url',v.get('browser_download_url')))
+    c['github_assets']=len(proof);c['github_bytes']=sum(v['size'] for v in proof.values())
+    return c,x,motion,E,F,a,proof
+
+
+def step():
+    git('fetch','-q','--no-tags','origin','main')
+    for ref in ('origin/main',*BRANCHES):
+        git('merge','-q','--no-edit',ref)
+    copy_outputs()
+    c,x,motion,e,f,a,proof=fields()
+    now=datetime.now(ZoneInfo('Asia/Shanghai'))
+    day=now.date().isoformat()
+    arch=read(ARCH/'state.json') if (ARCH/'state.json').exists() else {}
+    old_h=read(H61/'D57-final.json') if (H61/'D57-final.json').exists() else {}
+    totals=[r for b in arch.get('completed',[]) for r in b.get('counts',[]) if r[0]=='removed']
+    c['H_new_batch_retired_files']=sum(r[1] for r in totals)
+    c['H_new_batch_freed_bytes']=sum(r[3] for r in totals)
+    c['H_W61_prior_retired_files']=sum(r[1] for r in old_h.get('counts',[]) if r[0]=='removed')
+    c['H_W61_prior_freed_bytes']=sum(r[3] for r in old_h.get('counts',[]) if r[0]=='removed')
+    old=read(IDX) if IDX.exists() else {}
+    pool=read(WORK/'pool/state.json')
+    # Update on scientific/delivery events; stable clocks remain in the live sampler.
+    branches={b:git('rev-parse',b) for b in BRANCHES}
+    marker=mark([day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width']])
+    if marker==old.get('event_signature'):
+        if git('rev-parse','HEAD')!=git('rev-parse','origin/main'):push()
+        return
+    prior=old.get('actual',{});delta={k:v-prior.get(k,0) for k,v in c.items() if v!=prior.get(k,0)}
+    daily=dict(old.get('daily_entered',{}));counts=Counter(daily.get(day,{}));counts.update(delta);daily[day]=dict(counts)
+    release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research'
+    failed=[k for k,d in x.items() if d['stage']!='passed'];passed=[k for k,d in x.items() if d['stage']=='passed']
+    pool_path=WORK/'pool/samples.jsonl'
+    peak=max((len(r['slots']) for r in (json.loads(line) for line in pool_path.read_text().splitlines() if line)),default=0)
+    archived_state=arch.get('state')
+    live_files=list(POOL.glob('jobs/w62*.json'));jobs=[read(p) for p in live_files]
+    live=[{key:j.get(key) for key in ('job','state','owner_pid','pid','runtime','command','slots','registered','started')} for j in jobs if j['state'] in ('running','waiting')]
+    eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
+    cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
+    snap=dict(status='executing',shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
+        daily_entered=daily,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
+        F_source='work/w62/w62-f16-world-response-v3; early v1 failed at Torch interop, v2 had real support then failed before query on a misplaced path',
+        formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
+        published_GitHub_assets=proof,release=release,pool=cap,active_physical_leases=live,
+        archive=dict(supplement=arch,prior_W61_batch_manifest=read(H61/'manifest-meta.json'),prior_W61_D57_final=old_h),
+        source_root=str(BASE),single_log='docs/S1_DAILY_WORKLOG.md',background=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False))
+    atomic(IDX,snap)
+    if not old:
+        cur=IDX.parent.parent/'current.json'
+        d=read(cur);d.update(status='W62 executing',current_task='W62 shared execution and six research lanes',
+            latest_execution_state=str(IDX.relative_to(ROOT)),observed_server_live=True,new_window_started=True,
+            continuation='Use the W62 index actual counters, immutable job runtimes and lease owners. The W62 publication-time zero counters are frozen history.')
+        for k in ('new_window_training_used','new_window_physics_substeps'):d.pop(k,None)
+        d['actual_counts_source']=str(IDX.relative_to(ROOT));atomic(cur,d)
+    t=LOG.read_text(); first_day=not any(ev.get('date')==day for ev in old.get('recent_events',[]))
+    lines=['',f'### {day} {now:%H:%M} 上海 · w62/{marker}','']
+    if first_day:
+        lines+=['本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。','']
+    lines += [f"这一事件累计记录 {len(passed)} 个通过的控制任务、{len(failed)} 个未通过的控制任务。E 正式入训 {c['E_real_used']}/122880，F 正式闭合 {c['F_train_pairs']}/144 对、实际正式 query {c['F_train_queries']}/288。开发、短模型和响应估计另计。",
+              '',f"本次新增入账 {json.dumps(delta,ensure_ascii=False)}。当天累计 {json.dumps(daily[day],ensure_ascii=False)}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。",'']
+    newx=[k for k in x if k not in old.get('controller_episodes',{})]
+    if newx:lines+=['控制任务本次结束 '+ '、'.join(f"{k}（{x[k]['stage']}，{x[k]['s']:.3f}s）" for k in newx)+'。','']
+    newm=[k for k in motion if k not in old.get('motion_episodes',{})]
+    for k in newm:
+        d=motion[k];lines+=[f"{k} 完成 {d['steps']} 个 query 子步，终止 {d['result']}，指定 source {d['sources']}、释放后异足配对 {d['pairs']}、达标 {d['matches']}。向外 {d['progress']:.4f} m，回家误差 {d['home_error']:.4f} m。首个达标事件 {d['first_match']}。",'']
+    if not old:
+        lines+=['复核 OSQP 1.0.5 原限 4000 次的八组真实矩阵。原求解八组到限，消元五组 solved、两组 solved inaccurate、一组仍到限。近零端点重放确认参考约 5.94e-30 N，重放端点同号；实测力保持独立反解。C0 首版在 2.052 s 有两次快照序列化中断，修复后换身份。','',
+                'A 采用世界格恢复状态和正的法向谱，仅从可测足底位移/载荷估计。三种机器人材料上，spectrum NNLS 的独立查询 RMSE 为 2.655、3.194、0.475 N，新方法为 20.427、5.019、9.997 N。冻结 PANN、KV、embedding、条件低秩均保存在同一比较中。训练端实测新短模型用 1,896 个时间点与时域组合做 600 个 GPU 更新，尚无长时域梯度资格。','',
+                'B0 完整六条开发合计 96,000 物理子步，E 的定向执行几何另做 70,680 步。开发视频以 25 fps 保存全窗；控制 E30 以 30 fps 保存 901 帧，首末 PTS 0 与 30 s，关键帧、测力、机身位置可按 control/attempts 回溯。上轮文献落实于本轮等式消元、可达力约束、拓扑内搜索与有限步适配。','',
+                'D57 原进程核查确认 W61 无在跑物理锁；PID 685397 为终评调度、466864 为媒体、695585 为整合，H 归档独立，另有 dog-and-arm 在用 GPU。W61 于23:15发布的7/8槽是共享池瞬时量，其中含 W62，不增加 W61 训练或证明 W61 复训。','']
+    if delta.get('github_assets') or not old:
+        lines += [f"GitHub Release 已核累计 {len(proof)} 项、{c['github_bytes']} 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 {git('rev-parse','--short','HEAD')}，发布进程会核对远端 main。",'']
+    if delta.get('H_new_batch_freed_bytes') or delta.get('H_W61_prior_freed_bytes') or not old:
+        lines += [f"H 盘补档已回读并实际释放 {c['H_new_batch_retired_files']} 项、{c['H_new_batch_freed_bytes']} 字节；原 W61 批次单列，D57 已确认释放 {c['H_W61_prior_freed_bytes']} 字节。当前补档阶段 {archived_state}。",'']
+    r=pool['resources']
+    lines += [f"D57 当前实际 {len(pool['slots'])}/{pool['width']} 槽，启动以来观测峰值 {peak}。整机配额占用 {r['total_cpu_cores']:.2f}/{r['quota_cores']:.0f} 核，可回收后 RAM 余量 {r['available_ram_gib']:.2f} GiB，GPU 空余 {r['free_gpu_mib']} MiB、全机利用率 {r['gpu_util_percent']}%，IO pressure {r['io_pressure_pct']}%，scratch 余 {r['scratch_free_gib']:.1f} GiB。各 PID/命令/实时时钟见索引。",'',
+              '按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。','']
+    snap['recent_events']=(old.get('recent_events',[])+[dict(date=day,marker=marker)])[-30:];atomic(IDX,snap)
+    block='\n'.join(lines)
+    if BEGIN not in t:
+        title,sep,rest=t.partition('\n');t=title+sep+'\n'+BEGIN+'\n## W62 实际执行\n'+block+'\n'+END+'\n'+rest
+    else:t=t.replace(END,block+'\n'+END,1)
+    LOG.write_text(t)
+    git('add','--',str(REL),str(REL.parent/'current.json'),'docs/S1_DAILY_WORKLOG.md')
+    git('commit','-qm','Record W62 measured work and Shanghai receipts '+marker)
+    push()
+
+
+def push():
+    git('-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main')
+    rev=git('rev-parse','HEAD')
+    remote=git('ls-remote','origin','refs/heads/main').split()[0]
+    if remote!=rev:
+        git('fetch','-q','--no-tags','origin','main')
+        git('merge-base','--is-ancestor',rev,'origin/main')
+    atomic(WORK/'main-receipt.json',dict(commit=rev,observed_remote=remote,shanghai=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()))
+    print('verified',rev,flush=True)
+
+
+if __name__=='__main__':
+    with (WORK/'github-integrator.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        while True:
+            try:step()
+            except subprocess.CalledProcessError as e:
+                if git('ls-files','-u'):raise
+                print('Git transport or concurrent publication',e,flush=True)
+            time.sleep(92)
