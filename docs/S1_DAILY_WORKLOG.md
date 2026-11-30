@@ -514,6 +514,27 @@ D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 24
 
 按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
 
+
+### 2026-12-01 00:42 上海 · w62/33fd392c3c2e05
+
+这一事件累计记录 12 个通过的控制任务、2 个未通过的控制任务。E 正式入训 3840/122880，F 正式闭合 0/144 对、实际正式 query 0/288。开发、短模型和响应估计另计。
+
+本次新增入账 {"controller_episodes": 2, "controller_substeps": 300000, "motion_closed": 2, "motion_query_substeps": 160000, "github_assets": 11, "github_bytes": 1989484150, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23121920}。当天累计 {"motion_closed": 10, "motion_query_substeps": 800000, "motion_support_substeps": 180000, "github_assets": 30, "github_bytes": 3471304568, "E_real_used": 3072, "E_closed": 3072, "E_requested": 3072, "E_observed": 3072, "E_training_substeps": 4316840, "E_batches_updated": 12, "E_critic_updates": 192, "A_paired_validation_substeps": 96000, "E_secant_substeps": 212040, "controller_episodes": 2, "controller_substeps": 300000, "H_new_batch_retired_files": 2, "H_new_batch_freed_bytes": 23121920}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。
+
+控制任务本次结束 w62-d-geometry-nominal-c15c774e77-a-e30（passed，30.000s）、w62-d-geometry-nominal-c15c774e77-b-e30（passed，30.000s）。
+
+matrix-e7df0d4a12/c-hybrid-a-footlocal-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 3、释放后异足配对 0、达标 0。向外 1.1638 m，回家误差 0.0066 m。首个达标事件 None。
+
+matrix-e7df0d4a12/c-hybrid-b-footlocal-candidate-response-base/query/result.json 完成 80000 个 query 子步，终止 task_unmet，指定 source 1、释放后异足配对 0、达标 0。向外 1.1327 m，回家误差 0.0154 m。首个达标事件 None。
+
+GitHub Release 已核累计 91 项、10483316053 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 3f5f41bb，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 11051 项、4453863424 字节；原 W61 批次单列，D57 已确认释放 0 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+D57 当前实际 16/16 槽，启动以来观测峰值 16。整机配额占用 17.49/25 核，可回收后 RAM 余量 23.12 GiB，GPU 空余 53533 MiB、全机利用率 0%，IO pressure 2.13%，scratch 余 181.7 GiB。各 PID/命令/实时时钟见索引。
+
+按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。
+
 <!-- W62 Shanghai events end -->
 
 最新可读研究总结：[2026-11-30 W61复核与W62计划](#20261130w61review-and-w62-plan)。本文件继续作为唯一每日文件；每日日新增与累计分开，状态重复不计新增工作。各历史段保留其形成日期。
