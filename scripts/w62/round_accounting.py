@@ -186,6 +186,26 @@ def component_evidence(compact):
                  f"F 四法三种子的首轮各自完成，共 {len(initial)} 对、{len(branches)} 条真实 16 s 查询，查询物理 {sum(q['n_steps'] for q in branches)} 步。"
                  f"本轮使用训练材料 {material_names}，入射与间隔为 {conditions}，完整任务达成 {success}/{len(branches)}。A、C 实际非零块更新分别为 {accepted_A}/{accepted_C} 次，"
                  f"simultaneous 的三个头中 {joint} 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。")
+        complete_rounds={int(i):g for i,g in data.get("groups",{}).get("training_rounds",{}).items()
+                         if g.get("closed_signed_pairs")==12 and g.get("true_queries")==24}
+        if len(complete_rounds)>=2:
+            strata={}
+            for _,result in data["outcomes"].items():
+                if result["phase"]!="train" or result["index"] not in complete_rounds:continue
+                for q in result["queries"]:
+                    label=q["case"]+"/"+q["regime"]
+                    g=strata.setdefault(label,Counter())
+                    g.update(windows=1,success=int(bool(q["success"])),pairs=q["pairs"],matches=q["matches"],
+                             zero_mature_C=int(q.get("active_plans")==0))
+            lines=[f"{case} 达成 {g['success']}/{g['windows']} 个任务，实有异足对 {g['pairs']} 个，"
+                   f"符合间隔 {g['matches']} 个，{g['zero_mature_C']} 条查询未执行成熟 C 决策"
+                   for case,g in sorted(strata.items())]
+            frozen=[r["update_attribution"] for r in complete_rounds.values()]
+            total=sum(r["nonzero_updates"] for r in frozen);cal_only=sum(r["nonzero_update_only_calibration_differs_in_joint_cost"] for r in frozen)
+            keep("F/"+data["source_identity"]+"/completed-rounds-by-history",
+                 dict(rounds=sorted(complete_rounds),strata=strata,nonzero_updates=total,calibration_only=cal_only),
+                 f"F 已有 {len(complete_rounds)} 轮全部 12 个头完成同一训练条件的正负查询。"+"。".join(lines)+
+                 f"。{total} 个非零外层更新中，有 {cal_only} 个配对的物理成本相等，联合成本差仅来自校准项。每对内部复用同一真实支撑前序。")
         for name,r in sorted(data["outcomes"].items()):
             if r["phase"]!="train" or len(r["queries"])!=2:continue
             detail=r.get("pair_cost_attribution",{})
