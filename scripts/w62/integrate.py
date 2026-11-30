@@ -13,7 +13,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
-from round_accounting import motion_epochs,joint_rounds,short_model_summary
+from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence
 
 ROOT=Path(__file__).resolve().parents[2]
 BASE=Path('/root/autodl-tmp/MCP-RL-w62')
@@ -127,11 +127,12 @@ def step():
     recorded_updates={k:v for k,v in c.items() if k.startswith('E_')}
     live_e,days_e,e_clocks=measured_e(ROOT/REL,LEARNING)
     e_findings=measured_e_findings(ROOT/REL)
+    joint_evidence=component_evidence(ROOT/REL)
     # New scientific events and sealed batches still drive publication. Individual live ticks are sampled separately.
     e_events={k:live_e[k] for k in ('E_collector_batches_released','E_original_evaluations_closed','E_curve_episodes_closed',
         'E_legacy_windows_closed','E_reachable_queries_closed')}
     marker=mark([day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
-                 E_ACCOUNTING,e_events,{k:v['sha256'] for k,v in e_findings.items()}])
+                 E_ACCOUNTING,e_events,{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
         if git('rev-parse','HEAD')!=git('rev-parse','origin/main'):push()
@@ -160,6 +161,7 @@ def step():
         E_acquisition=dict(runtimes=e_clocks,settled_update_receipt_totals=recorded_updates,
             definition="Requested and closed use the actual request and event ledgers. Used requires a sealed optimizer update. Active physics uses the most recent flushed substep clock. Native qualification, curve, reachable protocol and additional secant steps are separate."),
         E_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in e_findings.items()},
+        component_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in joint_evidence.items()},
         motion_support_by_case=motion_support,F_actual_physical_runs=f_clocks,F_runtime_versions=f_versions,
         F_source="Each physical F support/query is attributed to its original runtime and phase. See F_runtime_versions, F_actual_physical_runs, F_closed_rounds and F_eligibility.",
         A2_independent_evidence=(dict(status=a['heldout_status'],model_sha256=a.get('sha256'),evaluation_substeps=a.get('evaluation_real_steps')) if a else {}),
@@ -190,6 +192,9 @@ def step():
     for key,r in e_findings.items():
         if prior_e.get(key,{}).get('sha256')!=r['sha256']:
             lines += [r['text']+f" [实际记录](../{REL.as_posix()}/{r['path']})",'']
+    for key,r in joint_evidence.items():
+        if old.get('component_scientific_evidence',{}).get(key,{}).get('sha256')!=r['sha256']:
+            lines += [r['text']+f" [配对执行记录](../{REL.as_posix()}/{r['path']})",'']
     newx=[k for k in x if k not in old.get('controller_episodes',{})]
     if newx:lines+=['控制任务本次结束 '+ '、'.join(f"{k}（{x[k]['stage']}，{x[k]['s']:.3f}s）" for k in newx)+'。','']
     newm=[k for k in motion if k not in old.get('motion_episodes',{})]

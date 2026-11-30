@@ -2,6 +2,7 @@
 from collections import Counter
 from pathlib import Path
 import json
+import hashlib
 
 
 def read(path):
@@ -41,6 +42,7 @@ def joint_rounds(work,previous):
         r=read(p);spec=r["config"]
         runtimes[p.parent.name]=dict(sha=r["source"],execution_tree=r["root"],identity=spec["identity"],
                protocol=spec.get("task_protocol"),case=spec.get("case"),primary_history=spec.get("primary_history"),
+               entry_gap_by_case=spec.get("entries"),training_case_schedule=spec.get("training_cases"),
                source=str(p),release_condition=spec.get("development_release"),checkpoint_sha256=r.get("checkpoint_sha256"))
     for p in work.glob("w62-f16-world-response-v*/*/*/*/support/support-result.json"):
         clock(p.parents[1])["support_steps"]=read(p)["physical_steps"]
@@ -78,6 +80,32 @@ def short_model_summary(record):
         m=record["metrics"][h]
         signs=[r["direction_agrees"] for r in record["paired_first_decisions"] if r["horizon_ms"]==int(h)]
         rows.append(f"{h} ms 的足力分量 RMSE 为 {m['per_force_coordinate_rmse_N']:.2f} N，实测短成本差方向相符 {sum(signs)}/{len(signs)}")
-    return (f"A2 的独立 B 案评价实际新增 {record['evaluation_real_steps']} 个物理步。"+"。".join(rows)+
+    return (f"A2 的独立 B 案评价共使用 {record['evaluation_real_steps']} 个物理步。"+"。".join(rows)+
             "。以上比较同一起点的两个有限扰动候选。自然终端价值和长时梯度仍无使用资格。")
 
+
+
+def component_evidence(compact):
+    source=compact/"motion/component-interactions.json"
+    if not source.exists():return {}
+    grouped=read(source);evidence={}
+    def keep(key,record,text):
+        encoded=json.dumps(record,sort_keys=True,ensure_ascii=False).encode()
+        evidence[key]=dict(sha256=hashlib.sha256(encoded).hexdigest(),path=str(source.relative_to(compact)),text=text)
+    for key,r in grouped.get("initial_projection",{}).items():
+        if r.get("status")!="measured_same_initial_publication":continue
+        arm="足内私有历史" if "-footlocal-" in key else "历史重置" if "-reset-" in key else None
+        if arm is None:continue
+        case=key.split("/")[0].upper()
+        keep("projection/"+key,r,
+            f"C 的 {case} 案在 {r['time_s']:.3f} s 比较共享历史与{arm}的同状态首个候选。模式选择为 {r['winner']}。意图力差 {r['force_intent_difference_norm']:.5f} N，"
+            f"MPC 力差 {r['force_MPC_difference_norm']:.5f} N，受约束分配与 WBC 力差分别为 {r['force_redistributed_difference_norm']:.5f} 和 {r['force_WBC_difference_norm']:.5f} N。"
+            f"100 ms 后实测力差 {r['measured_force_difference_after_100ms_N']:.6f} N。该比较的曝光范围为首个决策。")
+    for family in ("A_by_C","B_by_D"):
+        for case,r in grouped.get(family,{}).items():
+            if r.get("status")!="four_complete_windows":continue
+            d=r["cellwise_11_minus_10_minus_01_plus_00"]
+            methods="A × C" if family=="A_by_C" else "B × D"
+            q=sum(outcome=="task_complete" for outcome in r["task_outcomes"])
+            keep(family+"/"+case,r,f"{methods} 在 {case.upper()} 案已有四个完整配对窗口，{q}/4 达成预登记任务。按 11−10−01+00 计算，机械功交互项为 {d['absolute_work_J']:+.2f} J，推进量交互项 {d['progress_m']:+.4f} m，滑移量交互项 {d['slip_m']:+.4f} m。")
+    return evidence
