@@ -12,6 +12,8 @@ import sys
 import time
 from zoneinfo import ZoneInfo
 
+from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
+
 ROOT=Path(__file__).resolve().parents[2]
 BASE=Path('/root/autodl-tmp/MCP-RL-w62')
 CONTROL=BASE.with_name(BASE.name+'-control')
@@ -90,7 +92,7 @@ def fields():
                     ('new_physical_steps','E_training_substeps'),('new_response_physical_steps','E_secant_substeps')]:c[n]+=d.get(f,0)
         c['E_batches_updated']+=int(d['new_used']>0)
         a=d.get('algorithm',{})
-        for k0 in ('actor_steps_accepted','actor_accepted','accepted_steps','actor_updates'):
+        for k0 in ('accepted_actor_steps','actor_steps_accepted','actor_accepted','accepted_steps','actor_updates'):
             if isinstance(a.get(k0),(int,float)):c['E_actor_steps']+=int(a[k0]);break
         if isinstance(a.get('critic_updates'),(int,float)):c['E_critic_updates']+=a['critic_updates']
     c['E_8192']=sum(v==8192 for v in E.values())
@@ -137,12 +139,27 @@ def step():
     pool=read(WORK/'pool/state.json')
     # Update on scientific/delivery events; stable clocks remain in the live sampler.
     branches={b:git('rev-parse',b) for b in BRANCHES}
-    marker=mark([day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width']])
+    recorded_updates={k:v for k,v in c.items() if k.startswith('E_')}
+    live_e,days_e,e_clocks=measured_e(ROOT/REL,LEARNING)
+    e_findings=measured_e_findings(ROOT/REL)
+    # New scientific events and sealed batches still drive publication. Individual live ticks are sampled separately.
+    e_events={k:live_e[k] for k in ('E_collector_batches_released','E_original_evaluations_closed','E_curve_episodes_closed',
+        'E_legacy_windows_closed','E_reachable_queries_closed')}
+    marker=mark([day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
+                 E_ACCOUNTING,e_events,{k:v['sha256'] for k,v in e_findings.items()}])
+    for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
         if git('rev-parse','HEAD')!=git('rev-parse','origin/main'):push()
         return
     prior=old.get('actual',{});delta={k:v-prior.get(k,0) for k,v in c.items() if v!=prior.get(k,0)}
+    e_reconciled=bool(e_clocks and old and old.get('E_accounting_revision')!=E_ACCOUNTING)
+    if e_reconciled:
+        # Reclassification of historical receipts is not another experimental increment.
+        delta={k:v for k,v in delta.items() if k not in live_e}
     daily=dict(old.get('daily_entered',{}));counts=Counter(daily.get(day,{}));counts.update(delta);daily[day]=dict(counts)
+    for key,values in days_e.items():
+        # Use observed end-of-Shanghai-day stocks for acquisition, and separately for credited updates.
+        daily[key]={**daily.get(key,{}),**dict(values)}
     release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research'
     failed=[k for k,d in x.items() if d['stage']!='passed'];passed=[k for k,d in x.items() if d['stage']=='passed']
     pool_path=WORK/'pool/samples.jsonl'
@@ -154,6 +171,10 @@ def step():
     cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
     snap=dict(status='executing',shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
         daily_entered=daily,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
+        E_accounting_revision=E_ACCOUNTING,
+        E_acquisition=dict(runtimes=e_clocks,settled_update_receipt_totals=recorded_updates,
+            definition="Requested and closed use the actual request and event ledgers. Used requires a sealed optimizer update. Active physics uses the most recent flushed substep clock. Native qualification, curve, reachable protocol and additional secant steps are separate."),
+        E_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in e_findings.items()},
         F_source='work/w62/w62-f16-world-response-v3; early v1 failed at Torch interop, v2 had real support then failed before query on a misplaced path',
         formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
         published_GitHub_assets=proof,release=release,pool=cap,active_physical_leases=live,
@@ -173,6 +194,15 @@ def step():
         lines+=['本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。','']
     lines += [f"这一事件累计记录 {len(passed)} 个通过的控制任务、{len(failed)} 个未通过的控制任务。E 正式入训 {c['E_real_used']}/122880，F 正式闭合 {c['F_train_pairs']}/144 对、实际正式 query {c['F_train_queries']}/288。开发、短模型和响应估计另计。",
               '',f"本次新增入账 {json.dumps(delta,ensure_ascii=False)}。当天累计 {json.dumps(daily[day],ensure_ascii=False)}。控制物理按原执行子步计，E 的 8192 按去重 used 计，尚在跑的轨迹仅报现场时钟。",'']
+    if e_reconciled:
+        lines+=['E 的旧累计从已结算优化批次读取。现已将实际采集请求、闭合事件、物理步数与优化器真正使用的样本分别归账。各历史日的修订采用上海日界实测快照，本次新增字段保留实际新工作的口径。','']
+        for closed_day,v in sorted(days_e.items()):
+            if closed_day<day:
+                lines += [f"上海 {closed_day} 归集修订后，当日实际请求 {v['E_requested']}、闭合 {v['E_closed']}、入训 {v['E_real_used']}，采集物理下限 {v['E_training_substeps']} 步、接受 actor 更新 {v['E_actor_steps']} 次、critic 更新 {v['E_critic_updates']} 次。",'']
+    prior_e=old.get('E_scientific_evidence',{})
+    for key,r in e_findings.items():
+        if prior_e.get(key,{}).get('sha256')!=r['sha256']:
+            lines += [r['text']+f" [实际记录](../{REL.as_posix()}/{r['path']})",'']
     newx=[k for k in x if k not in old.get('controller_episodes',{})]
     if newx:lines+=['控制任务本次结束 '+ '、'.join(f"{k}（{x[k]['stage']}，{x[k]['s']:.3f}s）" for k in newx)+'。','']
     newm=[k for k in motion if k not in old.get('motion_episodes',{})]
