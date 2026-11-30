@@ -263,4 +263,12 @@ def component_evidence(compact):
              f"W62 动态池对同一锁占用下的并发申请共享一个实测 CPU 窗。现场 {shared['sampled_job_receipts']} 份复用读数的感知用时中位数为 {shared['sensor_query_median_s']:.3f} s，"
              f"{fresh['sampled_job_receipts']} 份重新测量为 {fresh['sensor_query_median_s']:.3f} s，复用读数最大年龄为 {shared['max_reading_age_s']:.3f} s。"
              "每次申请仍检查 RAM、显存、IO、磁盘及原子租约。本项测量覆盖准入感知过程。")
+    source=compact/"operations/admission-cpu-followup.json"
+    if source.is_file():
+        v=read(source);b=v["before"];a=v["after"]
+        keep("pool/observed-followup",v,
+             f"同为 16 槽物理池，准入调整前、后两个约一小时窗口的实际采样间隔中位数分别为 {b['actual_sample_interval_p50_p95_s'][0]:.2f}/{a['actual_sample_interval_p50_p95_s'][0]:.2f} s，"
+             f"时间加权占用 {b['mean_occupied_physical_slots']:.2f}/{a['mean_occupied_physical_slots']:.2f} 槽，"
+             f"有资源合格的等待票据时，未占用的槽时为 {b['unused_slot_hours_with_resource_eligible_waiters']:.3f}/{a['unused_slot_hours_with_resource_eligible_waiters']:.3f} 槽·小时。"
+             f"两窗口等待数中位数 {b['waiting_tickets_median']:.0f}/{a['waiting_tickets_median']:.0f}，整机负载与任务组合同时变化。单个剩余槽仍须等待双采集的第二槽。")
     return evidence
