@@ -38,6 +38,7 @@ def joint_rounds(work,previous,compact=None):
     def clock(job):
         key=str(job.relative_to(work))
         return clocks.setdefault(key,dict(phase=job.name.split("-")[0],support_steps=0,query_steps_by_branch={}))
+    frozen={}
     if compact is not None:
         summary=compact/"joint/f16-mixed-results.json"
         if summary.exists():
@@ -86,7 +87,7 @@ def joint_rounds(work,previous,compact=None):
             successful_queries=sum(bool(q.get("success")) for q in o["queries"]),
             query_matches=sum(q.get("matches",0) for q in o["queries"]),
             real_query_substeps=sum(q["query_steps"] for q in o["queries"]),
-            support_digest=o.get("physical_support_digest"),
+            support_digest=o.get("physical_support_digest"),optimizer_losses=o.get("objective"),
             measured_branches={name:{k:q.get(k) for k in ("physical_cost","calibration_cost","joint_cost","completed","success","reason","query_steps",
                    "source_opportunities","matches","case","gap_regime","route_returned","active_C_decisions","physical_progress_m")}
                 for name,q in zip(o.get("query_names",[]),o["queries"])})
@@ -110,6 +111,14 @@ def joint_rounds(work,previous,compact=None):
             counters["F_train_pairs"]+=int(record["queries"]==2)
             counters["F_A_updates"]+=record["updates_A"]
             counters["F_C_updates"]+=record["updates_C"]
+    if frozen:
+        identity=frozen["source_identity"]
+        for key,r in frozen["outcomes"].items():
+            ref=identity+"/"+key+"/outcome.json"
+            if ref in rounds and "pair_cost_attribution" in r:
+                rounds[ref]["pair_cost_attribution"]=r["pair_cost_attribution"]
+        if identity in runtimes and "update_attribution_all_train" in frozen["groups"]:
+            runtimes[identity]["actual_update_attribution"]=frozen["groups"]["update_attribution_all_train"]
     return rounds,clocks,runtimes,counters
 
 
@@ -177,23 +186,17 @@ def component_evidence(compact):
                  f"F 四法三种子的首轮各自完成，共 {len(initial)} 对、{len(branches)} 条真实 16 s 查询，查询物理 {sum(q['n_steps'] for q in branches)} 步。"
                  f"本轮使用训练材料 {material_names}，入射与间隔为 {conditions}，完整任务达成 {success}/{len(branches)}。A、C 实际非零块更新分别为 {accepted_A}/{accepted_C} 次，"
                  f"simultaneous 的三个头中 {joint} 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。")
-        examples=[]
-        work=Path("/root/autodl-tmp/MCP-RL-w62/work/w62")/data["source_identity"]
-        for name,r in sorted(data.get("outcomes",{}).items()):
-            if r.get("phase")!="train" or len(r.get("queries",[]))!=2:continue
-            queries=r["queries"]
-            if not all(q.get("regime")=="recovered" and q.get("active_plans")==0 for q in queries):continue
-            raw=work/name/"outcome.json"
-            if not raw.is_file():continue
-            pair=read(raw);q0,q1=pair["queries"]
-            if q0.get("physical_cost")==q1.get("physical_cost") and q0.get("joint_cost")!=q1.get("joint_cost"):
-                examples.append((name,pair,q0,q1,queries[0]));break
-        if examples:
-            name,pair,q0,q1,detail=examples[0]
-            keep("F/"+data["source_identity"]+"/calibration-only-unexposed",dict(name=name,pair_costs=[q0["joint_cost"],q1["joint_cost"]],physical=q0["physical_cost"]),
-                f"材料 {detail['material']} 的 {detail['case']} 案 {detail['regime']}，{pair['arm']} 种子 {pair['seed']} 第 {pair['index']} 项两支都走完真实查询，成熟后 C 决策均为 0。"
-                f"两支物理成本均为 {q0['physical_cost']:.8f}，材料校准损失为 {q0['calibration_cost']:.8f}/{q1['calibration_cost']:.8f}，"
-                f"含校准项的优化目标为 {q0['joint_cost']:.8f}/{q1['joint_cost']:.8f}。该对的 A/C 非零更新 {pair['updates_A']}/{pair['updates_C']}，成本差异来自校准项。")
+        for name,r in sorted(data["outcomes"].items()):
+            if r["phase"]!="train" or len(r["queries"])!=2:continue
+            detail=r.get("pair_cost_attribution",{})
+            if not (all(q.get("regime")=="recovered" and q.get("active_plans")==0 for q in r["queries"])
+                    and detail.get("plus_minus_physical_cost")==0 and detail.get("plus_minus_joint_cost",0)!=0):continue
+            q0,q1=r["queries"]
+            keep("F/"+data["source_identity"]+"/calibration-only-unexposed",dict(name=name,cost=detail,physical=q0["physical_cost"]),
+                f"材料 {q0['material']} 的 {q0['case']} 案 {q0['regime']}，{r['arm']} 种子 {r['seed']} 第 {r['index']} 项两支均走完真实查询，成熟后 C 决策为 0/0。"
+                f"两支物理成本均为 {q0['physical_cost']:.8f}，含校准项的联合成本正减负为 {detail['plus_minus_joint_cost']:.8f}。"
+                f"该阶段优化器实际采用 {detail['optimizer_objective']}，正负差 {detail['plus_minus_optimizer_loss']:.8f}，A/C 非零更新 {r['A_updates']}/{r['C_updates']}。")
+            break
         for key,head_result in sorted(data.get("groups",{}).get("by_head",{}).items()):
             if not key.startswith("train/") or head_result.get("signed_pairs",0)!=12:continue
             keep("F/"+data["source_identity"]+"/"+key,head_result,
