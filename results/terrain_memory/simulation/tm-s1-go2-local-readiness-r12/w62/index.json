@@ -303,8 +303,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T04:02:08.036587+08:00",
-  "event_signature": "27ecbaca1f02a3",
+  "shanghai": "2026-12-01T04:06:53.474032+08:00",
+  "event_signature": "e7d6123b06a792",
   "source_branches": {
     "codex/w62": "ced106b549262164d824788e53b072fd11abf754",
     "codex/w62-control": "0118fcc984e5939bd512e12f96cd8d6b148f3884",
@@ -330,18 +330,18 @@
     "E_actor_steps": 273,
     "E_critic_updates": 688,
     "E_8192": 0,
-    "F_support_substeps": 450000,
-    "F_train_pairs": 3,
-    "F_A_updates": 3,
+    "F_support_substeps": 480000,
+    "F_train_pairs": 4,
+    "F_A_updates": 4,
     "F_C_updates": 0,
     "F_development_queries": 12,
     "F_development_query_substeps": 960000,
     "F_development_observed_queries": 12,
     "F_development_query_substeps_observed_lower_bound": 960000,
-    "F_train_queries": 7,
-    "F_train_query_substeps": 560000,
+    "F_train_queries": 8,
+    "F_train_query_substeps": 640000,
     "F_train_observed_queries": 11,
-    "F_train_query_substeps_observed_lower_bound": 680000,
+    "F_train_query_substeps_observed_lower_bound": 815000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
     "F_final_observed_queries": 0,
@@ -350,12 +350,12 @@
     "F_factorial_query_substeps": 0,
     "F_factorial_observed_queries": 0,
     "F_factorial_query_substeps_observed_lower_bound": 0,
-    "F_support_substeps_observed_lower_bound": 450000,
+    "F_support_substeps_observed_lower_bound": 480000,
     "A_GPU_updates": 600,
     "A_fit_horizon_rows": 1896,
     "A_paired_validation_substeps": 96000,
-    "github_assets": 351,
-    "github_bytes": 66696820294,
+    "github_assets": 352,
+    "github_bytes": 67004817015,
     "H_new_batch_retired_files": 59654,
     "H_new_batch_freed_bytes": 53594320896,
     "H_W61_prior_retired_files": 17142,
@@ -441,8 +441,8 @@
       "motion_closed": 49,
       "motion_query_substeps": 3920000,
       "motion_support_substeps": 1350000,
-      "github_assets": 290,
-      "github_bytes": 59684808809,
+      "github_assets": 291,
+      "github_bytes": 59992805530,
       "E_real_used": 10240,
       "E_closed": 8912,
       "E_requested": 8904,
@@ -475,20 +475,20 @@
       "E_development_substeps": 0,
       "E_development_secant_substeps": 0,
       "E_release_margin_development_substeps": 171400,
-      "F_support_substeps": 330000,
+      "F_support_substeps": 360000,
       "F_development_queries": 8,
       "F_development_query_substeps": 640000,
       "E_control_legacy_substeps": 0,
       "E_control_legacy_windows_closed": 0,
-      "F_train_queries": 7,
-      "F_train_query_substeps": 560000,
-      "F_train_pairs": 3,
-      "F_A_updates": 3,
+      "F_train_queries": 8,
+      "F_train_query_substeps": 640000,
+      "F_train_pairs": 4,
+      "F_A_updates": 4,
       "F_development_observed_queries": 8,
       "F_development_query_substeps_observed_lower_bound": 640000,
       "F_train_observed_queries": 11,
-      "F_train_query_substeps_observed_lower_bound": 680000,
-      "F_support_substeps_observed_lower_bound": 330000,
+      "F_train_query_substeps_observed_lower_bound": 815000,
+      "F_support_substeps_observed_lower_bound": 360000,
       "F_C_updates": 0,
       "F_final_queries": 0,
       "F_final_query_substeps": 0,
@@ -1671,6 +1671,21 @@
       "successful_queries": 2,
       "query_matches": 2,
       "real_query_substeps": 160000
+    },
+    "w62-f16-world-response-v4/alternating/6281/train-00/outcome.json": {
+      "status": "complete",
+      "arm": "alternating",
+      "seed": 6281,
+      "phase": "train",
+      "idx": 0,
+      "queries": 2,
+      "updates_A": 1,
+      "updates_C": 0,
+      "specimen": 6272011,
+      "completed_windows": 2,
+      "successful_queries": 2,
+      "query_matches": 2,
+      "real_query_substeps": 160000
     }
   },
   "F_eligibility": {
@@ -1823,8 +1838,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T04:02:08+08:00",
-        "observation_end": "2026-12-01T04:02:08+08:00",
+        "observation_start": "2026-12-01T04:06:53+08:00",
+        "observation_end": "2026-12-01T04:06:53+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -2629,7 +2644,8 @@
       "phase": "train",
       "support_steps": 30000,
       "query_steps_by_branch": {
-        "plus": 80000
+        "plus": 80000,
+        "minus": 80000
       },
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
@@ -2642,7 +2658,7 @@
       "query_steps_by_branch": {},
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
-        "plus": 25000
+        "plus": 60000
       }
     },
     "w62-f16-world-response-v4/alternating/6283/train-00": {
@@ -2651,7 +2667,7 @@
       "query_steps_by_branch": {},
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
-        "plus": 25000
+        "plus": 60000
       }
     },
     "w62-f16-world-response-v4/independent/6281/train-00": {
@@ -2660,8 +2676,14 @@
       "query_steps_by_branch": {},
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
-        "plus": 20000
+        "plus": 55000
       }
+    },
+    "w62-f16-world-response-v4/independent/6282/train-00": {
+      "phase": "train",
+      "support_steps": 30000,
+      "query_steps_by_branch": {},
+      "support_observed_lower_bound": 30000
     }
   },
   "F_runtime_versions": {
@@ -3500,6 +3522,11 @@
       "size": 311985158,
       "digest": "sha256:9a424ff93975536122e261ba2a41d9e17dba819a46b0cca3fb176bd0033d33ac",
       "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-f16-v4-train-A_then_C-6283-00-originals-001.zip"
+    },
+    "w62-f16-v4-train-alternating-6281-00-originals-001.zip": {
+      "size": 307996721,
+      "digest": "sha256:1605e1eaedb3fdb850fd6dc43cd80b8e5b5bffa62829ddef6341a3e0acff7be1",
+      "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-f16-v4-train-alternating-6281-00-originals-001.zip"
     },
     "w62-b0-dev-v1-A-originals-001.zip": {
       "size": 176839781,
@@ -4516,8 +4543,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T04:02:01+08:00",
-    "wall": 1796068921.13491,
+    "at": "2026-12-01T04:06:50+08:00",
+    "wall": 1796069210.6457613,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-alternating-6282-00",
@@ -4528,7 +4555,7 @@
       "5": "w62-f16-v4-train-alternating-6283-00",
       "6": "w62-bd-b1_material-base-67bc295f1b-b-e300",
       "7": "w62-bd-library-geometry_phase-67bc295f1b-a-e300",
-      "8": "w62-f16-v4-train-alternating-6281-00",
+      "8": "w62-f16-v4-train-independent-6282-00",
       "9": "w62-c0-d80f11c159-b-e600",
       "10": "w62-c0-d80f11c159-a-e600",
       "11": "w62-f16-v4-train-independent-6281-00",
@@ -4569,12 +4596,6 @@
         "scratch_gib": 2.0
       },
       "w62-f16-v4-train-simultaneous-6282-00": {
-        "cores": 1.4,
-        "ram_gib": 2.6,
-        "gpu_mib": 0,
-        "scratch_gib": 0.95
-      },
-      "w62-f16-v4-train-independent-6282-00": {
         "cores": 1.4,
         "ram_gib": 2.6,
         "gpu_mib": 0,
@@ -4771,96 +4792,102 @@
         "ram_gib": 2.6,
         "gpu_mib": 0,
         "scratch_gib": 0.95
+      },
+      "w62-f16-v4-train-alternating-6281-01": {
+        "cores": 1.4,
+        "ram_gib": 2.6,
+        "gpu_mib": 0,
+        "scratch_gib": 0.95
       }
     },
     "resources": {
-      "total_cpu_cores": 22.45490925179148,
+      "total_cpu_cores": 19.564990995849634,
       "quota_cores": 25.0,
-      "available_ram_gib": 59.66994857788086,
-      "free_gpu_mib": 63258,
-      "gpu_util_percent": 7,
+      "available_ram_gib": 56.70195007324219,
+      "free_gpu_mib": 63256,
+      "gpu_util_percent": 6,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 294.89856719970703,
-      "scratch_free_inodes": 1472412141
+      "scratch_free_gib": 292.5548286437988,
+      "scratch_free_inodes": 1472410050
     },
     "clocks": {
       "w62-reduced-53a65aa07d-b-e600": {
-        "sim_s": 207.00200000462468,
-        "updated": 1796068908.5994334,
+        "sim_s": 219.50200000503963,
+        "updated": 1796069205.7681859,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-b-e600/live.json"
       },
       "w62-reduced-53a65aa07d-a-e600": {
-        "sim_s": 203.5020000045085,
-        "updated": 1796068911.895487,
+        "sim_s": 215.00200000489025,
+        "updated": 1796069205.9241884,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-53a65aa07dee/work/w62-results/w62-reduced-53a65aa07d/raw/w62-reduced-53a65aa07d-a-e600/live.json"
       },
       "w62-c0-d80f11c159-a-e600": {
-        "sim_s": 203.0020000044919,
-        "updated": 1796068914.4355288,
+        "sim_s": 214.50200000487365,
+        "updated": 1796069207.120207,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-a-e600/live.json"
       },
       "w62-c0-d80f11c159-b-e600": {
-        "sim_s": 193.50200000417652,
-        "updated": 1796068919.5236118,
+        "sim_s": 202.0020000044587,
+        "updated": 1796069207.7682173,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-d80f11c1597f/work/w62-results/w62-c0-d80f11c159/raw/w62-c0-d80f11c159-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e300": {
-        "sim_s": 124.50200000188597,
-        "updated": 1796068915.4755456,
+        "sim_s": 132.50200000215153,
+        "updated": 1796069210.2602565,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e300": {
-        "sim_s": 118.5020000016868,
-        "updated": 1796068915.3355434,
+        "sim_s": 128.50200000201875,
+        "updated": 1796069199.2560837,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 107.00200000130503,
-        "updated": 1796068904.7553704,
+        "sim_s": 119.0020000017034,
+        "updated": 1796069204.0881596,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 90.0020000007407,
-        "updated": 1796068919.2636075,
+        "sim_s": 102.00200000113905,
+        "updated": 1796069198.0920653,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e300": {
-        "sim_s": 94.50200000089008,
-        "updated": 1796068919.2636075,
+        "sim_s": 104.50200000122204,
+        "updated": 1796069191.507962,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e300": {
-        "sim_s": 84.50200000055811,
-        "updated": 1796068920.3036244,
+        "sim_s": 95.00200000090668,
+        "updated": 1796069199.840093,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e300": {
-        "sim_s": 79.00200000037553,
-        "updated": 1796068906.2233944,
+        "sim_s": 87.0020000006411,
+        "updated": 1796069199.1800826,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e300/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e300": {
-        "sim_s": 62.00199999988218,
-        "updated": 1796068905.9873905,
+        "sim_s": 73.00200000017635,
+        "updated": 1796069203.2561464,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e300/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.029732287459355432,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.02541125258689029,
-      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.04304337280560246,
-      "w62-c0-d80f11c159-b-e600": 0.04825554801523389,
-      "w62-reduced-53a65aa07d-a-e600": 0.031889702533743944,
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.027636071728911506,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.030651778690402427,
-      "w62-bd-library-base-67bc295f1b-a-e300": 0.0429546239732396,
-      "w62-bd-library-base-67bc295f1b-b-e300": 0.024341026374841795,
-      "w62-c0-d80f11c159-a-e600": 0.03202174254730773,
-      "w62-reduced-53a65aa07d-b-e600": 0.03537010572870559,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.034354254563835354
+      "w62-bd-b1_material-base-67bc295f1b-a-e300": 0.036157950516415925,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e300": 0.045396054084528195,
+      "w62-bd-b1_material-base-67bc295f1b-b-e300": 0.024144878204246076,
+      "w62-c0-d80f11c159-b-e600": 0.024605912139461436,
+      "w62-reduced-53a65aa07d-a-e600": 0.045544920902320395,
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e300": 0.041199088693286014,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e300": 0.035111807515746565,
+      "w62-bd-library-base-67bc295f1b-a-e300": 0.025488994992056483,
+      "w62-bd-library-base-67bc295f1b-b-e300": 0.04256701324745159,
+      "w62-c0-d80f11c159-a-e600": 0.046107722832721285,
+      "w62-reduced-53a65aa07d-b-e600": 0.037435769932321554,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e300": 0.03381066654323983
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 0,
+    "eligible_requests": 39,
     "paired_ratio": null
   },
   "active_physical_leases": [
@@ -5102,9 +5129,9 @@
     },
     {
       "job": "w62-f16-v4-train-independent-6282-00",
-      "state": "waiting",
+      "state": "running",
       "owner_pid": 367315,
-      "pid": null,
+      "pid": 437103,
       "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
       "command": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -5117,9 +5144,11 @@
         "6282",
         "0"
       ],
-      "slots": null,
+      "slots": [
+        8
+      ],
       "registered": "2026-12-01T02:35:18+08:00",
-      "started": null
+      "started": "2026-12-01T04:05:43+08:00"
     },
     {
       "job": "w62-f16-v4-train-alternating-6282-00",
@@ -5339,29 +5368,6 @@
       ],
       "registered": "2026-12-01T02:24:54+08:00",
       "started": "2026-12-01T03:27:19+08:00"
-    },
-    {
-      "job": "w62-f16-v4-train-alternating-6281-00",
-      "state": "running",
-      "owner_pid": 367322,
-      "pid": 422517,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-u",
-        "-m",
-        "w62.joint.campaign",
-        "work",
-        "train",
-        "alternating",
-        "6281",
-        "0"
-      ],
-      "slots": [
-        8
-      ],
-      "registered": "2026-12-01T02:35:18+08:00",
-      "started": "2026-12-01T03:45:05+08:00"
     },
     {
       "job": "w62-f16-v4-train-simultaneous-6281-00",
@@ -6133,11 +6139,32 @@
       "slots": null,
       "registered": "2026-12-01T03:58:28+08:00",
       "started": null
+    },
+    {
+      "job": "w62-f16-v4-train-alternating-6281-01",
+      "state": "waiting",
+      "owner_pid": 437023,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "-m",
+        "w62.joint.campaign",
+        "work",
+        "train",
+        "alternating",
+        "6281",
+        "1"
+      ],
+      "slots": null,
+      "registered": "2026-12-01T04:05:33+08:00",
+      "started": null
     }
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T04:01:52+08:00",
+      "at": "2026-12-01T04:06:31+08:00",
       "pid": 330681,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -6754,10 +6781,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "6aa4fca362fbb8"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "14c4c3141babe0"
     },
     {
@@ -6871,6 +6894,10 @@
     {
       "date": "2026-12-01",
       "marker": "27ecbaca1f02a3"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "e7d6123b06a792"
     }
   ]
 }
