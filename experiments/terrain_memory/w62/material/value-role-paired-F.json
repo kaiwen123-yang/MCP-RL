@@ -1,0 +1,68 @@
+{
+  "id": "W62-A2-E-frozen-terminal-value-on-F-forks-v1",
+  "frozen_kernel_readout_sha256": "b7b57e395c3964ee5c7d0bede28cf4220d3622ea657d2ea4c151b0ed10f3bdd2",
+  "frozen_A2_sha256": "bb8988c6624f94b23a2732cd7e8655dd1047b4042aca910c2516093a65a8125a",
+  "task": "Use the unchanged version-specific F physical terminal cost from the robot evaluator for each candidate, excluding the separate support calibration term. Do not rescore v3 B-short as v4 B-recovered.",
+  "development_pairs": [
+    {
+      "source": "w62-f16-world-response-v3",
+      "indices": [
+        0,
+        1
+      ],
+      "branches": [
+        "plus",
+        "minus"
+      ],
+      "cases": [
+        "B",
+        "B"
+      ],
+      "gap": [
+        "short",
+        "short"
+      ]
+    },
+    {
+      "source": "w62-f16-world-response-v4",
+      "indices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "branches": [
+        "fixed_B0",
+        "fixed_AC"
+      ],
+      "cases": [
+        "A",
+        "B",
+        "A",
+        "B"
+      ],
+      "gap": [
+        "short",
+        "recovered",
+        "short",
+        "recovered"
+      ]
+    }
+  ],
+  "seed": 6281,
+  "material_instances": [
+    6272021,
+    6272022
+  ],
+  "eligibility": "Two old v3 and all four pre-existing v4 development supports, without success filtering or replacement. The v3 pairs are retrospectively selected as the entire frozen development stage. Some v4 windows were already closed; none of their rewards are used to choose or refit a model.",
+  "predictions": [
+    "At query start evaluate a common prebranch prediction from the shared measured support with a common published-library context and compare to both measured futures and their equally weighted mean. Enforce full support-state and causal-input alignment.",
+    "At the first query policy publication, evaluate each completed candidate using its own current action with the frozen 20/100/350ms response, same raw physical state and the previously declared known controller family. Report whether pre-action robot observations truly align, actual return difference and absolute regret. Average over tied predicted winners.",
+    "At 4/8/12s report separate observed-path calibration after the candidate has acted. Record all missing landmarks and terminal failures."
+  ],
+  "inference": "A first action and known continuation family condition a whole return. Multiple later actions can evolve differently; a fixed_B0 versus fixed_AC contrast changes the complete executing policy and does not identify a local derivative. Count independent support, physical material and travel condition separately. Shared physical state with indistinguishable exposed actions can have nonzero measured future spread.",
+  "computation": "No additional physical tasks, F updates, E samples or hyperparameter selection. Frozen readout applies directly and stores per-branch predictions, labels and signatures.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
