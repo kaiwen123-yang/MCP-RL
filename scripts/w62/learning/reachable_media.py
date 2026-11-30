@@ -79,6 +79,8 @@ def move_items(worker):
             if (d/"support").is_dir():
                 worker.publish(label+"-support",[("support",d/"support"),("case.json",result),("evaluation-manifest.json",p)])
             for arm in row.get("arms",{}):
+                prior=worker.dest/"delivery"/f"w62-E-{worker.revision}-{label}-{arm}.json"
+                if prior.exists() and read(prior)["status"]=="verified":continue
                 q=d/arm
                 if not q.is_dir():
                     continue
