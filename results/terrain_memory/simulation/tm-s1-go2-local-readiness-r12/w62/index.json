@@ -303,8 +303,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T04:57:23.539300+08:00",
-  "event_signature": "f41232356a27dd",
+  "shanghai": "2026-12-01T04:57:30.370847+08:00",
+  "event_signature": "437db7cb075770",
   "source_branches": {
     "codex/w62": "ced106b549262164d824788e53b072fd11abf754",
     "codex/w62-control": "0118fcc984e5939bd512e12f96cd8d6b148f3884",
@@ -320,9 +320,9 @@
     "E_development_substeps": 96000,
     "E_development_secant_substeps": 70680,
     "E_real_used": 11008,
-    "E_closed": 11225,
-    "E_requested": 11227,
-    "E_observed": 11225,
+    "E_closed": 11227,
+    "E_requested": 11229,
+    "E_observed": 11227,
     "E_excluded": 0,
     "E_training_substeps": 15848570,
     "E_secant_substeps": 424080,
@@ -444,9 +444,9 @@
       "github_assets": 299,
       "github_bytes": 62466749233,
       "E_real_used": 10240,
-      "E_closed": 9129,
-      "E_requested": 9123,
-      "E_observed": 9129,
+      "E_closed": 9131,
+      "E_requested": 9125,
+      "E_observed": 9131,
       "E_training_substeps": 12872570,
       "E_batches_updated": 40,
       "E_critic_updates": 640,
@@ -498,6 +498,96 @@
       "F_factorial_query_substeps": 0,
       "F_factorial_observed_queries": 0,
       "F_factorial_query_substeps_observed_lower_bound": 0
+    }
+  },
+  "daily_curated_findings": {
+    "2026-12-01": {
+      "共同控制": {
+        "rank": 0,
+        "id": "X/original-failure-allocation",
+        "text": "已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。",
+        "path": "control/replay-wrench.json",
+        "sha256": "b328ce291a733386c076c84a39d90b348a45aa6b4cc7c340728a14c5c7d0b791"
+      },
+      "材料与价值": {
+        "rank": 0,
+        "id": "A2/terminal-return-increment",
+        "text": "A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。",
+        "path": "material/value-role.json",
+        "sha256": "4daf15310f5d1831addb06dac1811614152025ce5f4d17d455df9f86f086dd6f"
+      },
+      "步态与规划": {
+        "rank": 0,
+        "id": "A_by_C/a",
+        "text": "A × C 在 A 案已有四个完整配对窗口，2/4 达成预登记任务。按 11−10−01+00 计算，机械功交互项为 -6.25 J，推进量交互项 +0.0078 m，滑移量交互项 +0.0052 m。",
+        "path": "motion/component-interactions.json",
+        "sha256": "b6719f9d81df0fed71748d075466e0e90a8622e893dc472ef9d850d377e14896"
+      },
+      "策略": {
+        "rank": 0,
+        "id": "93c793039076/execution-geometry",
+        "text": "相同初始参数、真实事件与新 critic 下，三种子的 E-exec 相对 E-nominal 实际 actor 参数更新差为名义步范数的 20.74% 至 23.27%。三个头分别在首批 256 个已观测状态上的贪心模式变化均为零。实际任务收益仍待冻结评价。",
+        "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/first-updates/e-exec-vs-nominal-s6203.json",
+        "sha256": "4984aa65c4ac753e2c8b102d49e41b28457ca1574dea059de96250887cd471cc"
+      },
+      "联合": {
+        "rank": 0,
+        "id": "F/w62-f16-world-response-v4/first-all-heads",
+        "text": "F 四法三种子的首轮各自完成，共 12 对、24 条真实 16 s 查询，查询物理 1920000 步。本轮的训练材料为 [6272011]，完整任务达成 24/24。A、C 实际非零块更新分别为 12/3 次，simultaneous 的三个头中 3 个在同一轮同时更新两块。这是新身份上的联合执行证据，等预算完整训练、未见与独立四格评价分别计量。",
+        "path": "joint/f16-mixed-results.json",
+        "sha256": "45b5738db2c314383f62e5543b2dd7f2937ebacc7b99f13005e14aae1c9dc2af"
+      }
+    }
+  },
+  "pool_day_accounting": {
+    "offset": 5837889,
+    "days": {
+      "2026-11-30": {
+        "samples": 93,
+        "sum_total_cores": 1582.7887457440647,
+        "peak_slots": 16,
+        "min_available_ram_GiB": 18.120498657226562,
+        "min_free_gpu_MiB": 44893,
+        "max_io_pressure_pct": 3.54,
+        "max_gpu_util_pct": 57
+      },
+      "2026-12-01": {
+        "samples": 564,
+        "sum_total_cores": 10887.685180511684,
+        "peak_slots": 16,
+        "min_available_ram_GiB": 4.638301849365234,
+        "min_free_gpu_MiB": 36473,
+        "max_io_pressure_pct": 2.99,
+        "max_gpu_util_pct": 57
+      }
+    }
+  },
+  "daily_video_examples": {
+    "2026-11-30": {
+      "report": "motion/observations/w62-b0-dev-v1-A.json",
+      "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-b0-dev-v1-A-full.mp4",
+      "frames": 550,
+      "fps": 25,
+      "end_s": 21.99999919128418,
+      "event": {
+        "event": "source",
+        "time_s": 7.424000000006818,
+        "pts_s": 7.44,
+        "frame": 186
+      }
+    },
+    "2026-12-01": {
+      "report": "motion/observations/w62-motion-708cc48c16-b-b1-b-shared-candidate-response-base.json",
+      "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-708cc48c16-b-b1-b-shared-candidate-response-base-full.mp4",
+      "frames": 550,
+      "fps": 25,
+      "end_s": 21.99999919128418,
+      "event": {
+        "event": "source",
+        "time_s": 7.1688000000062795,
+        "pts_s": 7.16,
+        "frame": 179
+      }
     }
   },
   "controller_episodes": {
@@ -1958,8 +2048,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T04:57:23+08:00",
-        "observation_end": "2026-12-01T04:57:23+08:00",
+        "observation_start": "2026-12-01T04:57:30+08:00",
+        "observation_end": "2026-12-01T04:57:30+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -1967,8 +2057,8 @@
           }
         ],
         "formal": {
-          "requested": 11227,
-          "closed": 11225,
+          "requested": 11229,
+          "closed": 11227,
           "physical_steps_lower_bound": 15848570,
           "updates": 43,
           "actor_accepted": 273,
@@ -2088,8 +2178,8 @@
             "released_batches": 3
           },
           "e-fisher-s6202": {
-            "requested": 987,
-            "closed": 985,
+            "requested": 989,
+            "closed": 987,
             "physical_steps_lower_bound": 1396960,
             "updates": 3,
             "actor_accepted": 3,
@@ -7032,10 +7122,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "43893a40140e2c"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "8d8edcd100ccba"
     },
     {
@@ -7149,6 +7235,10 @@
     {
       "date": "2026-12-01",
       "marker": "f41232356a27dd"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "437db7cb075770"
     }
   ]
 }
