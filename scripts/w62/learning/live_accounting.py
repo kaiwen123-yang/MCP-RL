@@ -81,6 +81,14 @@ def science(compact):
             put(tag+"/legacy-goals",p,f"旧十二目标评估器在首个长窗前登记了任务目标接线修正。U1/U2 的原评分地块分别为 {goals['U1']}/{goals['U2']}，"
                 f"执行器的既有 B0 输入现接收同一公开目标。登记前已启动旧长窗 {d['legacy_windows_previously_launched']} 条。学习头预登记 {d['learned_windows_registered']} 条，"
                 f"零 actor 与固定动作的同条件基线另列 {d['untrained_controls_registered']} 条，修订评估源码 {d['evaluator'][:12]}。")
+        p=directory/"legacy-public-goal-exposure.json"
+        if p.exists():
+            r=read(p)
+            for key,v in r["observed"].items():
+                put(tag+"/legacy-actual-goal/"+key,p,
+                    f"旧十二目标 {key} 的真实终评已在 {v['start_s']:.3f} s 发布并闭合首个事件。评分地块 {v['scored_key']}，"
+                    f"B0 目标 {v['configured_B0_world_key']}，实际传入策略与控制器的位置为 {v['controller_target_xy_m']} m。"
+                    f"整个公开目标链的实测一致性为 {v['declared_goal_matches_complete_chain']}。")
         p=directory/"initial-target-mode-exposure.json"
         if p.exists():
             d=read(p); selected=[r for r in d["events"] if r["mode"]==2]
