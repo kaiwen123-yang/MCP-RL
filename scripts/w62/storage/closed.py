@@ -51,6 +51,7 @@ def links_open():
     return found
 
 from raw_policy import list_candidates, valid_row
+from disturbance_closure import nominal_pin
 
 def old_candidates():
     rows=[]
@@ -113,6 +114,10 @@ def valid(row):
     p=Path(row['path'])
     if not p.is_file() or p.is_symlink() or p.parent!=p.parent.resolve():return False
     kind=row['kind']
+    if kind=='H_verified_prior_consumer_released':
+        data=read(Path(row['prior_receipt']))
+        return (data.get('phase')=='H_verified_D57_retired' and not nominal_pin(p,DATA/'comparisons') and
+                sha(p)==row['sha256'] and read(Path(row['release_receipt'])).get('status')=='verified')
     if kind=='verified_closed_W62_native_source':return valid_row(row)
     if kind=='expanded_W43_release_package':
         d=read(Path(row['source']))
@@ -138,7 +143,7 @@ def historical_paths(paths):
         with sqlite3.connect(db.as_uri()+'?mode=ro',uri=True) as c:
             if not c.execute("select 1 from sqlite_master where type='table' and name='files'").fetchone():continue
             for i in range(0,len(paths),500):
-                batch=paths[i:i+500]; query='select path from files where path in ('+','.join('?' for _ in batch)+')'
+                batch=paths[i:i+500]; query="select path from files where status not like 'retained_%' and path in ("+','.join('?' for _ in batch)+')'
                 seen.update(x for (x,) in c.execute(query,batch))
     return seen
 
@@ -162,6 +167,19 @@ def retirement_evidence(directory):
 
 def select(historical):
     rows=(old_candidates() if historical else [])+closed_videos()+list_candidates()
+    for older in CTL.glob('batch-*'):
+        ack=older/'H-client-final.json'
+        if not ack.is_file():continue
+        with sqlite3.connect((older/'source.sqlite').as_uri()+'?mode=ro',uri=True) as db:
+            waiting=db.execute("select path,h,n from files where status like 'retained_%'").fetchall()
+        reasons={x['path']:x for x in read(older/'candidate-provenance.json')} if waiting else {}
+        for path,dig,n in waiting:
+            prior=reasons[path]
+            # Only the precisely identified D nominal comparison was held by this rule.
+            if (Path(path).name!='trajectory.npz' or 'w62-c0-d80f11c159' not in path or not Path(path).is_file()
+                    or nominal_pin(path,DATA/'comparisons')):continue
+            rows.append(dict(path=path,kind='H_verified_prior_consumer_released',sha256=dig,size=n,prior_receipt=str(ack),
+                release_receipt=prior['source'],release=prior['release']))
     paths=[r['path'] for r in rows]
     seen=historical_paths(paths);pinned,dirs=project_pins();opens=links_open();out={}
     for row in rows:
@@ -188,6 +206,7 @@ def launch(rows):
     (dest/'d57_process.py').write_text(data.replace(old,cutoff))
     shutil.copyfile(Path(__file__),dest/'closed_policy.py')
     shutil.copyfile(Path(__file__).with_name('raw_policy.py'),dest/'raw_policy.py')
+    shutil.copyfile(Path(__file__).with_name('disturbance_closure.py'),dest/'disturbance_closure.py')
     (dest/'dependencies.py').write_text("from pathlib import Path\nfrom closed_policy import retirement_evidence as check\ndef retirement_evidence(meta,connection):return check(Path(__file__).resolve().parent)\n")
     names=sorted(row['path'] for row in rows)
     blob=b''.join((json.dumps(p)+'\n').encode() for p in names);(dest/'eligible.jsonl').write_bytes(blob)

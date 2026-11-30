@@ -13,6 +13,7 @@ DATA=CONTROL/REL/'control'
 POOL=BASE/'MCP-RL-w61-joint/work/w61/pool/jobs'
 sys.path.insert(0,str(CONTROL/'scripts'))
 from s1_w57_release_parts import groups_for,source_signature
+from disturbance_closure import groups as disturbance_groups, nominal_pin
 
 
 def read(p):return json.loads(Path(p).read_text())
@@ -86,6 +87,11 @@ def evidence_for_control():
                        archive_member_prefix='episode/',closed_consumers=['same-case X execution comparison','stage qualification; own compact prerequisite retained',
                        'measured soft-force coverage, normal bounds and terminal records','500Hz trajectory and phase comparison','post-release video and PTS'],current_downstream_dependencies=[],
                        local_evidence=str(matched),qualification=rec['stage_status']))
+    for rec,receipt,comparison in disturbance_groups(DATA):
+        out.append(dict(exact_source_directory=rec['raw'],release_receipt=str(receipt),release_receipt_sha256=sha(receipt),
+             archive_member_prefix='episode/',closed_consumers=['original stage evaluation',
+             'all eligible methods measured on same physical clock','complete stored video and Release'],
+             current_downstream_dependencies=[],local_evidence=str(comparison),qualification=rec['stage_status']))
     return out
 
 
@@ -117,12 +123,14 @@ def condition(candidate):
             if (x.get('exact_source_directory')==candidate['exact_source_directory'] and x.get('current_downstream_dependencies')==[]
                 and x.get('release_receipt_sha256')==candidate['release_receipt_sha256']):return True
         return False
-    return candidate.get('qualification')=='passed' and all(v['stage_status']=='passed' for v in read(path)['by_controller'].values())
+    facts=read(path)
+    return candidate.get('qualification')=='passed' and ('by_method' in facts or all(v['stage_status']=='passed' for v in facts['by_controller'].values()))
 
 
 def list_candidates():
     published_members.cache_clear()
     rows=[]
+    latest_owner_state.cache_clear()
     for d in [*evidence_for_control(),*owner_documents()]:
         root=Path(d['exact_source_directory'])
         receipt=Path(d['release_receipt'])
@@ -142,12 +150,13 @@ def latest_owner_state(receipt,notice_hash,evidence,root):
     if Path(evidence).name=='retirement-candidates.json':
         return any(d.get('exact_source_directory')==root and d.get('current_downstream_dependencies')==[] and
               d.get('release_receipt_sha256')==notice_hash for d in read(evidence).get('candidates',[]))
-    return all(v['stage_status']=='passed' for v in read(evidence)['by_controller'].values())
+    facts=read(evidence)
+    return 'by_method' in facts or all(v['stage_status']=='passed' for v in facts['by_controller'].values())
 
 
 def valid_row(row):
     d=row['owner_notice'];p=Path(row['path'])
-    return (p.is_relative_to(row['directory']) and
+    return (not nominal_pin(p,DATA/'comparisons') and p.is_relative_to(row['directory']) and
             latest_owner_state(row['source'],d['release_receipt_sha256'],d['local_evidence'],row['directory']) and
             published_members(row['source']).get(row['path'])==row['part'])
 
