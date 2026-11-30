@@ -41,10 +41,20 @@ def main(args):
     files=list(spec['w57_execution_sources'])+['scripts/w62_reduced.py','scripts/w62_control_backend.py','scripts/w62/qualify.py']
     if args.controller!='reduced':
         files+=['scripts/w62_common.py','scripts/w62_material_force.py']
+    perturbation={}
+    if args.d_method is not None:
+        dspec=read(ROOT/'experiments/terrain_memory/w62/d-dynamics.json')
+        perturbation=dspec['disturbances'][args.disturbance]
+        files+=['scripts/w62_task_dynamics.py','scripts/w62_perturbation.py','scripts/w61_natural_wbc.py',
+                'scripts/w61_wbc_internal_model.py','experiments/terrain_memory/w62/d-dynamics.json']
+        if perturbation:
+            from w62_perturbation import install_perturbation
+            install_perturbation(perturbation)
     sources={f:sha(ROOT/f) for f in sorted(set(files))}
     commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
     model='work/r11-frozen/S5-r41'
-    build='S5-w62-'+args.controller+'-'+stable_digest(sources)[:12]
+    variant=args.controller if args.d_method is None else 'd-'+args.d_method+'-'+args.disturbance
+    build='S5-w62-'+variant+'-'+stable_digest(sources)[:12]
     art=dict(route='F',experiment_window='W62',configuration_source='experiments/terrain_memory/s1-w56-f-r60.json',
              physical_model_source=model,backend_source='scripts/w62_control_backend.py',controller_build=build,
              source_commit=commit,sources=sources,original_physics_identity=spec['reuse']['controller_artifact'])
@@ -52,7 +62,7 @@ def main(args):
     ident.parent.mkdir(parents=True,exist_ok=True)
     # A and B use equivalent source hashes. The original actor/condition remain case-specific.
     if not ident.exists(): ident.write_text(json.dumps(art,indent=2)+'\n')
-    run=f'w62-{args.controller}-{commit[:10]}'
+    run=f'w62-{variant}-{commit[:10]}'
     target=Path('work/w62-results')/run
     stage=args.level.lower(); attempt=f'{run}-{args.case.lower()}-{stage}'
     parent_dir=ROOT/target; parent_dir.mkdir(parents=True,exist_ok=True)
@@ -67,7 +77,7 @@ def main(args):
     configure=run_s1_w59_research.configure_episode
     def configure_w62(c,contract):
         configure(c,contract)
-        c['w54_f']['w62']={'controller':args.controller}
+        c['w54_f']['w62']=dict(controller=args.controller,d_method=args.d_method,disturbance=args.disturbance,perturbation=perturbation)
         c.update(implementation_status='W62 original stages',w54_backend_source='scripts/w62_control_backend.py')
     run_s1_w59_research.configure_episode=configure_w62
     a=SimpleNamespace(attempt=attempt,contract=str(contract),group='PANN_PPO_S5',seed=old['seed'],
@@ -83,5 +93,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--case',choices=['A','B'],required=True)
     p.add_argument('--controller',choices=['reduced','c0'],required=True)
+    p.add_argument('--d-method',choices=['base','eso','geometry','phase','geometry_phase'])
+    p.add_argument('--disturbance',choices=['nominal','load','friction','delay-bias','combined'],default='nominal')
     p.add_argument('--level',choices=['E30','E60','E300','E600'],required=True)
     sys.exit(main(p.parse_args()))
