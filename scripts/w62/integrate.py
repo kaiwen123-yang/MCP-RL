@@ -14,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
 from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence
+from settlement import summarize as settlement_summary
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'scripts'))
@@ -148,11 +149,13 @@ def step():
     transport_file=ROOT/REL/'operations/github-transport.json'
     transport=read(transport_file) if transport_file.is_file() else {}
     eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
+    settlement=settlement_summary(ROOT/REL,BASE,CONTROL,MOTION,x,f_versions,eligibility,pool,arch,old_h)
     # New scientific events and sealed batches still drive publication. Individual live ticks are sampled separately.
     e_events={k:live_e[k] for k in ('E_collector_batches_released','E_original_evaluations_closed','E_curve_episodes_closed',
         'E_legacy_windows_closed','E_reachable_queries_closed')}
-    marker=mark([day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
-                 E_ACCOUNTING,e_events,eligibility,transport.get('verified_GitHub_main'),{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
+    marker_day="after_science_settlement" if settlement["science_status"].startswith("settled") else day
+    marker=mark([marker_day,branches,dict(c),motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
+                 E_ACCOUNTING,e_events,eligibility,settlement['science_status'],settlement['can_finish_project_publisher'],transport.get('verified_GitHub_main'),{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
         if git('rev-parse','HEAD')!=upstream:push()
@@ -174,7 +177,7 @@ def step():
     live_files=list(POOL.glob('jobs/w62*.json'));jobs=[read(p) for p in live_files]
     live=[{key:j.get(key) for key in ('job','state','owner_pid','pid','runtime','command','slots','registered','started')} for j in jobs if j['state'] in ('running','waiting')]
     cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
-    snap=dict(status='executing',shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
+    snap=dict(status=settlement['science_status'],settlement=settlement,execution_domain=dict(platform='D57 Go2/MuJoCo simulation',hardware_episodes=0,NX_timing_measured=False),shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
         daily_entered=daily,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
         E_accounting_revision=E_ACCOUNTING,GitHub_transport_recovery=transport,
         E_acquisition=dict(runtimes=e_clocks,settled_update_receipt_totals=recorded_updates,
@@ -184,7 +187,9 @@ def step():
         motion_support_by_case=motion_support,F_actual_physical_runs=f_clocks,F_runtime_versions=f_versions,
         F_source="Each physical F support/query is attributed to its original runtime and phase. See F_runtime_versions, F_actual_physical_runs, F_closed_rounds and F_eligibility.",
         A2_independent_evidence=(dict(status=a['heldout_status'],model_sha256=a.get('sha256'),evaluation_substeps=a.get('evaluation_real_steps')) if a else {}),
-        formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
+        formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,separate_untrained_legacy_controls=16,
+            separate_learned_reachable_protocol=90,separate_untrained_reachable_controls=12,
+            F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
         published_GitHub_assets=proof,release=release,pool=cap,active_physical_leases=live,
         archive=dict(supplement=arch,prior_W61_batch_manifest=read(H61/'manifest-meta.json'),prior_W61_D57_final=old_h),
         source_root=str(BASE),single_log='docs/S1_DAILY_WORKLOG.md',background=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False))
@@ -255,6 +260,15 @@ def step():
     r=pool['resources']
     lines += [f"D57 当前实际 {len(pool['slots'])}/{pool['width']} 槽，启动以来观测峰值 {peak}。整机配额占用 {r['total_cpu_cores']:.2f}/{r['quota_cores']:.0f} 核，可回收后 RAM 余量 {r['available_ram_gib']:.2f} GiB，GPU 空余 {r['free_gpu_mib']} MiB、全机利用率 {r['gpu_util_percent']}%，IO pressure {r['io_pressure_pct']}%，scratch 余 {r['scratch_free_gib']:.1f} GiB。各 PID/命令/实时时钟见索引。",'',
               '按同身份逐级处理后继。E 在双方 E60 与 B0 冻结后从零采样，F 需完整开发窗已有指定历史机会。方法收益、未见材料泛化与 NX 时延随各自证据更新。','']
+    if settlement["science_status"].startswith("settled") and old.get("status")!=settlement["science_status"]:
+        lines += [f"W62 的已登记科学队列按自然状态收尾。E 实际入训 {c['E_real_used']}/122880，真正训练到 8192 的头有 {c['E_8192']} 个，旧十二目标学习头长窗实际结束 {c['E_legacy_windows_closed']}/120。"
+                  f"F 实际训练 {c['F_train_pairs']}/144 对、{c['F_train_queries']}/288 个真实查询，未见评价 {c['F_final_queries']}/96、另行四格 {c['F_factorial_queries']}/96。"
+                  "各身份的失败与条件未运行项见最终 E 结果、F 头终态及运行索引。所述物理为 D57 的 Go2 仿真；实机回合为零，NX 时延未测。",'']
+        cur=IDX.parent.parent/'current.json'
+        current=read(cur)
+        if current.get('actual_counts_source')==str(IDX.relative_to(ROOT)):
+            current.update(status='W62 '+settlement['science_status'],current_task='W62 released research outcomes',latest_execution_state=str(IDX.relative_to(ROOT)))
+            atomic(cur,current)
     snap['recent_events']=(old.get('recent_events',[])+[dict(date=day,marker=marker)])[-30:];atomic(IDX,snap)
     block='\n'.join(lines)
     if BEGIN not in t:
@@ -298,7 +312,7 @@ def push():
 
 
 if __name__=='__main__':
-    sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),
+    sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),Path(__file__).with_name('settlement.py'),
              Path(__file__).parent/'learning/live_accounting.py',Path(__file__).parent/'learning/counts.py']
     def implementation():
         return [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
@@ -310,6 +324,11 @@ if __name__=='__main__':
             except subprocess.CalledProcessError as e:
                 if git('ls-files','-u'):raise
                 print('Git transport or concurrent publication',e,flush=True)
+            if IDX.is_file() and read(IDX).get('settlement',{}).get('can_finish_project_publisher'):
+                receipt_file=WORK/'main-receipt.json'
+                if receipt_file.is_file() and read(receipt_file).get('commit')==git('rev-parse','HEAD'):
+                    print('W62 scientific queues, publications and current H closure accounted',flush=True)
+                    break
             if implementation()!=launched:
                 # A merged accounting change takes effect between complete steps under the same single-writer service.
                 os.execv(sys.executable,[sys.executable,'-u',str(Path(__file__).resolve())])
