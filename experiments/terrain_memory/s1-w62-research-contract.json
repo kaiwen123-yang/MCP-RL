@@ -1,0 +1,320 @@
+{
+  "schema": "s1_w62_research_contract_v1",
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "status": "planned_not_started",
+  "review_source_commit": "1fd85c6c64dcbca81076733ed79718b03ccd4fa5",
+  "plan": "docs/S1_W62_RESEARCH_PLAN.md",
+  "review": "docs/S1_W61_REVIEW_20261130.md",
+  "start_prompt": "docs/S1_W62_START_PROMPT.md",
+  "daily_log": "docs/S1_DAILY_WORKLOG.md",
+  "scope": "New controller, action authority and mechanism protocol; never relabel continued W61 heads after semantic changes.",
+  "execution_at_publication": {
+    "training_started": false,
+    "physics_started": false,
+    "new_training_used": 0,
+    "new_simulator_substeps": 0,
+    "hardware_started": false,
+    "live_server_inspected": false
+  },
+  "long_term_goal": "Causally estimated world-cell recoverable material history changes cross-foot/step/return support and executable actions, with attributable task benefit, independent module improvements, robustness, generalization and Go2+NX deployment.",
+  "frozen_history": {
+    "W59_commit": "c8378beae4be371eb4f104782b75e5d295b6f59a",
+    "W59_handoff": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json",
+    "W61_index": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/index.json",
+    "W61_review": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W61-review/handoff.json",
+    "no_cross_identity_qualification": true,
+    "preserve_valid_inflight_old_jobs": true
+  },
+  "common_baseline": {
+    "name": "W62-C0",
+    "control": "fixed gait + strong contact-force QP MPC + articulated WBC + original command mapping",
+    "versioned_changes": [
+      "equality_reduced_solver_only",
+      "common_causal_material_force_domain_and_constrained_wrench_allocation"
+    ],
+    "qualification_order": [
+      "E30",
+      "E60",
+      "conditional_E300",
+      "conditional_E600"
+    ],
+    "cases": [
+      "A",
+      "B"
+    ],
+    "first_belief_provider": "Frozen nominal prior and causal observer; not unseen specimen true law and not a dependency on new A training.",
+    "plant_hard_limits_unchanged": true,
+    "no_standing_success_substitute": true,
+    "no_silent_target_clipping": true,
+    "X_diagnostics": [
+      "7 available exact E failure matrices at original OSQP version and 4000 iterations",
+      "find missing eighth matrix through receipt",
+      "required wrench and weighted allocation matrix SVD/rank",
+      "four huge target inverse errors",
+      "near-zero brent lower/upper residuals",
+      "material state/ownership/dt agreement"
+    ],
+    "truth_permissions": "True material state is for simulator state reset and diagnostics only; deployment modules consume declared causal observations/belief."
+  },
+  "lanes": {
+    "A": {
+      "method": "material identity/history split, constrained conditional constitutive adaptation, calibrated admissible forces, short execution response model",
+      "controls": [
+        "frozen_PANN",
+        "ordinary_KV",
+        "spectrum_NNLS",
+        "embedding",
+        "conditional_lowrank"
+      ],
+      "forecast_roles_separate": [
+        "ranking",
+        "critic_terminal_value",
+        "pathwise_gradient"
+      ],
+      "horizons_s": [
+        0.02,
+        0.1,
+        0.35
+      ],
+      "extrapolation_only_s": [
+        0.64,
+        1.3,
+        2.0
+      ],
+      "avoid_repeating": [
+        "old_50k_supplement",
+        "unchanged_implicit_FK_attempts"
+      ]
+    },
+    "B": {
+      "method": "reachable footprint orbit family + real-contact phase feedback + feasible transition",
+      "shared_B0_independent_of_B1_success": true,
+      "direct_external_comparator": "Select and freeze one official CPG-RL/style or AugMPC flight-injection adaptation before formal B comparison",
+      "old_12_target_protocol_immutable": true,
+      "new_protocol_preregistered": true,
+      "history_arms": [
+        "shared",
+        "private",
+        "reset"
+      ],
+      "report": [
+        "source_opportunities",
+        "pair",
+        "footprint_match",
+        "action_change",
+        "task_benefit"
+      ]
+    },
+    "C": {
+      "method": "topology-specific proposals, common material scenarios, GPU short prediction, finite local refinement with executable force domain",
+      "controls": [
+        "strong_CPU_force_QP",
+        "weighted_mean_MPPI",
+        "multistart_local",
+        "topology_sampling_refinement"
+      ],
+      "comparisons": [
+        "equal_candidate_budget",
+        "equal_end_to_end_compute_budget"
+      ],
+      "history_decision_exposure_required_for_claim": true,
+      "quadratic_proposal_must_affect_a_later_round": true
+    },
+    "D": {
+      "method": "feasible task dynamics, contact-rank transitions and hybrid internal model under common constraints",
+      "controls": [
+        "C0",
+        "ESO",
+        "task_geometry",
+        "phase_internal_model",
+        "geometry_plus_internal_model"
+      ],
+      "disturbances": [
+        "nominal",
+        "load",
+        "friction",
+        "delay_bias",
+        "combined"
+      ],
+      "B_D_factorial": [
+        "B0D0",
+        "B1D0",
+        "B0D1",
+        "B1D1"
+      ]
+    },
+    "E": {
+      "method": "hybrid event score optimization with matched nominal and post-QP response geometry",
+      "methods": [
+        "ppo",
+        "spo",
+        "e_fisher",
+        "e_nominal",
+        "e_exec"
+      ],
+      "seeds": [
+        6201,
+        6202,
+        6203
+      ],
+      "heads_planned": 15,
+      "distinct_real_used_per_head": 8192,
+      "distinct_real_used_total_planned": 122880,
+      "curve_nodes": [
+        2048,
+        4096,
+        8192
+      ],
+      "filter_seed_by_reward_sign": false,
+      "imagined_budget_at_initial_launch": 0,
+      "same_action_observation_critic_reward_backend": true,
+      "nominal_response_reimplemented_for_new_action_space": true,
+      "response_includes_future_phases": true,
+      "response_physical_overhead_separately_counted": true,
+      "qualification_A_B_E30_E60_max_planned": 60,
+      "legacy_long_windows_per_head": 8,
+      "legacy_long_windows_total_planned": 120,
+      "long_factor": [
+        "case_A_B",
+        "short_recovered",
+        "two_entry_phases"
+      ],
+      "qualification_curve_zero_actor_fixed_action_new_protocol_costs_in_addition": true,
+      "blocked_heads_preserved": true
+    },
+    "F": {
+      "method": "same-component real support/adaptation/query joint optimization",
+      "arms": [
+        "independent",
+        "A_then_C",
+        "alternating",
+        "simultaneous"
+      ],
+      "seeds": [
+        6281,
+        6282,
+        6283
+      ],
+      "rounds_per_arm_seed": 12,
+      "pairs_per_round": 1,
+      "training_pairs_planned": 144,
+      "training_real_queries_planned": 288,
+      "query_physical_window_s": 16.0,
+      "training_material_instances": 3,
+      "development_material_instances": 2,
+      "heldout_material_instances": 8,
+      "matched_frozen_unseen_queries_planned": 96,
+      "factorial_source": "simultaneous final heads only",
+      "factorial_cells": [
+        "A0C0",
+        "A1C0",
+        "A0C1",
+        "A1C1"
+      ],
+      "factorial_queries_planned": 96,
+      "all_outer_parameters_frozen_during_final_query": true,
+      "support_inner_adaptation_rule_equal_across_cells": true,
+      "primary_match": "equal real query budget, support, adaptation and candidate compute",
+      "block_update_counts_not_claimed_equal": true,
+      "expected_block_updates_per_head_if_even_schedule": {
+        "single_block_arms": {
+          "A": 6,
+          "C": 6
+        },
+        "simultaneous": {
+          "A": 12,
+          "C": 12
+        }
+      },
+      "each_candidate_recomputes_own_A_adaptation_from_same_raw_support": true,
+      "plant_state_clone_includes_true_material_state_but_no_decision_leakage": true,
+      "task_unmet_no_source_pair_counts_as_query_failure": true,
+      "legacy_subsecond_task_regression_only": true
+    }
+  },
+  "before_formal_manifest_must_freeze": [
+    "source/config/runtime/weights/normalizer/evaluator/backend/workers",
+    "action modes/fields/masks/bounds",
+    "material train/dev/heldout identities and history splits",
+    "source/target feet, world positions, gap and clear conditions",
+    "support length and inner adaptation K",
+    "cost weights and failure/truncation handling",
+    "response estimation times, dimensions, units, normalization, finite state/direction/physics budgets",
+    "history interventions and all consumers including force-domain API",
+    "exact seed/RNG states and matched scene streams"
+  ],
+  "minimal_release_dependencies": {
+    "A_C_D_physics": "Qualified X plus required baseline interfaces; no wait for B1/D1 research success",
+    "E_formal": "Qualified X + frozen minimal B0 action/evaluator protocol",
+    "F_formal": "Qualified X + A/C interfaces + development-verified B0 history task; no wait for E/D results"
+  },
+  "parallel": {
+    "research_lanes": 6,
+    "one_shared_physical_pool": true,
+    "dual_collector_atomic_slots": 2,
+    "single_evaluation_slots": 1,
+    "use_actual_quota_other_projects_RAM_VRAM_IO_disk_native_workers": true,
+    "previous_observed_peak_slots": 16,
+    "prior_observed_candidate_widths": [
+      6,
+      8,
+      10,
+      12,
+      14,
+      16
+    ],
+    "no_fixed_six_slot_cap": true,
+    "no_unconditional_sixteen_slots": true,
+    "useful_gpu_work": [
+      "material_and_WM_batches",
+      "candidate_prediction",
+      "learning_when_efficient"
+    ],
+    "render_after_physics_lease_release": true,
+    "no_dummy_VRAM_fill": true
+  },
+  "background": {
+    "deadline": null,
+    "wall_deadline_enabled": false,
+    "kill_on_conversation_end": false,
+    "preserve_natural_physical_sample_update_budgets": true,
+    "preserve_control_compute_budget": true
+  },
+  "delivery": {
+    "destination": "GitHub",
+    "non_force_integration": true,
+    "large_assets_direct_execution_host_to_release": true,
+    "verify": [
+      "size",
+      "digest",
+      "URL"
+    ],
+    "PC_archive": false,
+    "PC_mirror": false,
+    "new_automatic_migration": false,
+    "new_automatic_delete": false,
+    "preserve_referenced_checkpoints_and_resume": true,
+    "preexisting_separately_authorized_H_jobs_not_modified": true
+  },
+  "daily_record": {
+    "single_file": "docs/S1_DAILY_WORKLOG.md",
+    "timezone": "Asia/Shanghai",
+    "event_id_unique": true,
+    "single_integrator": true,
+    "daily_readable_summary_then_events": true,
+    "fields": [
+      "goals_and_hypotheses",
+      "actual_files_methods_changes",
+      "commands_environment_build_runtime",
+      "new_and_cumulative_samples_queries_updates_physics",
+      "resolved_and_unresolved_with_evidence",
+      "negative_unexposed_unrun_results",
+      "video_PTS_and_physical_events",
+      "CPU_GPU_RAM_IO_overlap_throughput",
+      "paper_reading_and_implemented_changes",
+      "GitHub_receipts",
+      "next_dependencies_and_resume"
+    ]
+  }
+}

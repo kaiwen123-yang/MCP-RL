@@ -1,3 +1,23 @@
+# 当前入口：W61 已复核，W62 六线成组研究已规划（2026-11-30）
+
+先读 [W61完整复核](docs/S1_W61_REVIEW_20261130.md)、[W62研究计划](docs/S1_W62_RESEARCH_PLAN.md)、[启动提示词](docs/S1_W62_START_PROMPT.md)、[机器合同](experiments/terrain_memory/s1-w62-research-contract.json)、[当前交接](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W61-review/handoff.json)和[每日记录](docs/S1_DAILY_WORKLOG.md)。本入口覆盖下方各历史“当前/待执行”；历史运行仍遵守各自冻结合同。
+
+审查快照1fd85c6c：W61正式E used59392/73728，七个正式头达8192；额外Fisher单计。112终评=40原E30/E60通过+59完整机制不达标+13技术中断；59完整窗708目标仅100达成，均走完身体路线回家。F真joint已48pairs/96query/12次双头改变，但query仅.76s、四臂unseen均3/6，联合优势未成立。50k补评、RNG修复、weighted-mean MPPI、等式消元局部E60都已做，不重复旧TODO。源码和原件确认无约束载荷分配→QP前材料反解→缺共同材料力域；四次异常target1.3kN至25.7MN，实测64–77N。七份新E失败QP原硬约束LP可行，不等于已同预算OSQP修好或真实闭环安全。
+
+W62改变共同控制器/可达接触任务/动作权限，必须新身份；本次仅审查、只读复算和计划发布，新训练/物理=0，未核服务器实时状态。启动先查实际PID/tmux/物理时钟/租约/已有修改，保留有效W61原任务，不重复开W61或热换运行语义。旧W59、W61资格/失败/分母不改，不跨版本借E600。
+
+公共X由D主责：复用等式消元、约束载荷分配与因果材料可达力域、确定近零反解边界；C0先用冻结名义先验/observer，不等待A新模型。A材料c/z和短模型，B公共B0及独立B1足印轨道，C真实执行映射MPC，D任务几何/内模，E五臂执行几何，F完整历史query联合。六线开发并行，C/E/F不等B1获胜；满足最小共享接口后继续正式实验。单模块阴性不禁止预登记A+C/B+D交互。每线主方法和强对照，不能只交修bug或空框架。
+
+E五法PPO/SPO/E-Fisher/E-nominal/E-exec×6201/6202/6203×8192=122880 planned used；曲线2048/4096/8192、不筛seed。旧机制120 planned长窗，资格/曲线另计。F四方式×三seed×12pairs=144pairs/288query，16s完整历史任务；96unseen+simultaneous三头96个2×2。主比较等真实query，块更新次数披露；query缺机会仍计task_unmet，不删除或重采。详细定义以W62合同为准。
+
+六研发线共享一个动态物理池，双collector原子两槽，单评价一槽，native workers全计量。W61峰值16、14槽有有效观测，末6槽空队列不是最优证明。按25核/96GB及其他项目实际CPU/RAM/VRAM/IO余量与吞吐准入；GPU用于有收益的批量模型/候选，视频物理释放后制作，不为显存占满造工作。
+
+所有新后台deadline=null、wall_deadline_enabled=false、kill_on_conversation_end=false；保留科学预算、自然物理/数值终止及控制周期预算。GitHub正常非强推，必要原件运行端直传Release并核size/digest；交付后不在用户电脑二次下载/镜像/归档。本计划不新发迁移/删除、不改变此前另行授权H任务、不动他项目。唯一docs/S1_DAILY_WORKLOG.md按上海日期/事件ID写详细可读总结，新增/累计分开，保留负结果/未运行/视频PTS/资源/回执和续接。
+
+---
+
+## 以下为2026-11-28至29形成的W61入口及更早历史
+
 # 当前入口 · W61 六线实验已在 D57 原工作树执行
 
 按 [W61 运行索引](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/index.json)、[上海日期的工作记录](docs/S1_DAILY_WORKLOG.md)与 [W61 合同](experiments/terrain_memory/s1-w61-research-contract.json)续接相应的固定运行。研究数据和实际运行的资格按[具体基线身份](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W59-review/handoff.json)追溯。六条研发线共用 D57 的同一个物理池。2026-11-29 用户授权在六槽实测基础上试八槽及以上。当前试运行宽度、已证实宽度及共享余量见[并发实测](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/capacity-20261129/width-selection.json)，双采集任务原子持两槽。按用户 2026-11-28 的新指令，已关闭、后继不再读取的项目过程文件可并行归档至 H 盘，目标端逐项读回并复核源身份后释放相应 D57 副本。正在采样、恢复、训练、验证或被其他工作树引用的输入继续在线。
