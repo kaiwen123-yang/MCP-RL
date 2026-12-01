@@ -42,7 +42,13 @@
     "ordinary_spare_cores": 3,
     "dedicated_quiet_spare_cores": 2,
     "existing_tickets": "original margin",
-    "scope": "new W62 tickets only; concurrent non-W62 use, cgroup CPU pressure or throttling restore the ordinary margin; stale probe also restores the original 3 cores."
+    "scope": "new W62 tickets only; concurrent non-W62 use, cgroup CPU pressure or throttling restore the ordinary margin; stale probe also restores the original 3 cores.",
+    "new_E_pair_below_sampling_preference": {
+      "identity": "w62-measured-E-pair-margin-v1",
+      "eligibility": "Only new dual E collection tickets below the live preferred E width; all previously registered tickets retain their admission policy.",
+      "working_margin_cores": "Within the existing six quiet cgroup windows, max(1.0, maximum measured non-W62 cores + 0.5), capped at the prior margin of 2.0. Any ordinary, pressured or stale window keeps the original measured margin.",
+      "other_resources": "Atomic pair locks, startup demand, RAM, VRAM, disk, IO and other-project admission are unchanged."
+    }
   },
   "E_sampling": {
     "preferred_active_E_collectors": 10,
