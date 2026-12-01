@@ -1,0 +1,65 @@
+"""Pin independent execution acceleration on future eligible frozen legacy and original evaluations."""
+from hashlib import sha256
+import fcntl
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+from w62.register_m1_sampling import POOL,ROOT,SCIENCE,read,stamp,write
+
+REL=Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations')
+BASE=REL/'formal-m1-cache'
+SOURCES=('scripts/s1_go2_joint_material.py','src/tm02/s1_contact.py','scripts/s1_w60_cpu_observer.py',
+         'scripts/s1_go2_r11_policy.py','scripts/s1_w57_material.py','work/w57-m/material.so')
+
+
+def digest(p):
+    return sha256(p.read_bytes()).hexdigest()
+
+
+def main():
+    commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    code=subprocess.check_output(['git','show',commit+':scripts/w62/native_frozen_physics.py'],cwd=ROOT)
+    world=read(ROOT/BASE/'ordered-world-registration.json')['implementation']
+    m1=read(ROOT/BASE/'registration.json')['implementation']
+    physics=dict(binary=m1['binary'],binary_sha256=m1['binary_sha256'],m1_loader=m1['launcher'],
+                 m1_loader_sha256=m1['launcher_sha256'],
+                 **{k:world[k] for k in ('ordered_world','ordered_world_sha256','ordered_world_loader','ordered_world_loader_sha256')})
+    for key in ('binary','m1_loader','ordered_world','ordered_world_loader'):
+        if digest(Path(physics[key]))!=physics[key+'_sha256']:
+            raise ValueError('Frozen execution component changed: '+key)
+    shared={s:digest(SCIENCE/s) for s in SOURCES}
+    routes={}
+    for marker in ('w62-e-original-staged-route.json','w62-e-legacy-public-goal.json'):
+        route=read(POOL/marker);runtime=Path(route['evaluator_runtime'])
+        if {s:digest(runtime/s) for s in SOURCES}!=shared or digest(Path(route['entry']))!=route['entry_sha256']:
+            raise ValueError('Frozen evaluator does not match the measured W62 physical sources')
+        routes[route['entry']]=dict(runtime=str(runtime),evaluator_commit=route['evaluator'],entry_sha256=route['entry_sha256'],
+            final_sha256=digest(runtime/'scripts/w62/learning/final.py'),native_runtime_sha256=digest(runtime/'scripts/s1_go2_r11_runtime.py'))
+    from json import dumps
+    identity='native-frozen-e-'+sha256(code+dumps([routes,physics],sort_keys=True).encode()).hexdigest()[:20]
+    folder=ROOT/'work/w62/production'/identity
+    impl=dict(id=identity,source_commit=commit,entry=str(folder/'native_frozen_physics.py'),
+              entry_sha256=sha256(code).hexdigest(),routes=routes,physics=physics,shared_original_sha256=shared)
+    if not folder.exists():
+        with TemporaryDirectory(dir=folder.parent) as scratch:
+            stage=Path(scratch)/'bundle';stage.mkdir()
+            (stage/'native_frozen_physics.py').write_bytes(code)
+            write(stage/'implementation.json',impl);stage.rename(folder)
+    with (POOL/'admission.lock').open() as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        active=POOL/'w62-frozen-e-physics.json'
+        already=[j for p in (POOL/'jobs').glob('w62-e-final-*-v032-*.json') if (j:=read(p))['state'] in ('running','waiting')]
+        fixed=dict(registered=stamp(),**impl,existing_ticket_names=[j['job'] for j in already],
+                   scope='Newly registered earned learned v032 original stages and U1/U2 short/recovered windows. Original prerequisite, checkpoint and evaluation worker count reside in the frozen evaluator.',
+                   source_proofs=[str(BASE/'first-credited-batch.json'),str(BASE/'ordered-world-native.json'),
+                        'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/w61-e-execution-speed-v2/vector/native.json'])
+        if active.exists() and read(active)['id']==identity:fixed=read(active)
+        write(active,fixed)
+        destination=ROOT/REL/'native-frozen-physics'/'registration.json'
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        write(destination,fixed)
+    print(fixed['registered'],identity,'previous active tickets',len(fixed['existing_ticket_names']),flush=True)
+
+if __name__=='__main__':
+    main()
