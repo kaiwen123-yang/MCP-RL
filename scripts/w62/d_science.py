@@ -28,6 +28,7 @@ OUT=DATA/'d-scientific-outcome.json'
 sys.path.insert(0,str(ROOT/'scripts'))
 from w62.d_measure import measure
 from w62.d_failed_wbc import analyze as replay_wbc
+from w62.d_accounting import summarize as scientific_findings
 SPEC=json.loads((ROOT/'experiments/terrain_memory/w62/d-dynamics.json').read_text())
 METHODS=SPEC['methods']
 REDUCER=hashlib.sha256((ROOT/'scripts/w62/d_measure.py').read_bytes()).hexdigest()
@@ -290,6 +291,7 @@ def scan():
         solver_replays=replays,cells=rows,matched_groups=packed,reducer_source_sha256=REDUCER,physical_substeps_added_by_reduction=0,
         status=('all_eligible_science_settled' if len(native)+counts['blocked_own_E30']+counts['interrupted_before_native_result']==100 and not pending and not active and
                 all(r['evidence']['archive_status']=='verified' for r in native) else 'executing_or_awaiting_constituent_evidence'))
+    out['scientific_findings']=scientific_findings(out)
     return out,pending
 
 

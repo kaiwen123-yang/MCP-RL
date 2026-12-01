@@ -12,7 +12,7 @@ def git(*args):
 
 while True:
     candidates=[*(DATA/'replay-inverse').glob('*.json'),*(DATA/'comparisons').glob('*.json'),
-                *(DATA/'storage').glob('*.json'),DATA.parent/'release-volumes.json']
+                *(DATA/'storage').glob('*.json'),DATA.parent/'release-volumes.json',DATA/'d-scientific-outcome.json']
     for p in sorted((DATA/'delivery').glob('*.json')):
         try: info=json.loads(p.read_text())
         except json.JSONDecodeError: continue  # The adjacent publisher is replacing a partial receipt.
