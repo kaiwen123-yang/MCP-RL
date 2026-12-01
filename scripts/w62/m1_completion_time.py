@@ -8,6 +8,7 @@ from statistics import median
 
 from w61.lease import POOL,write
 from w62.record_m1_sampling import OUT,REG,ROOT,REL,STUDY,read
+from w62.frozen_stage_timing import ORIGINAL_SECONDS, WINDOW_SECONDS, case_weighted_costs, native_stage_costs
 
 
 def timestamp(text):
@@ -108,10 +109,9 @@ def estimate():
                     remaining_h=max(finished.values(),default=0.)/60)
     def med(predicate):
         return median(minutes(j) for j in complete if predicate(j['job']))
-    durations={kind:med(lambda name:name.startswith('w62-e-final-') and '-'+kind+'-' in name) for kind in ('short','recovered')}
-    original={k:med(lambda n:n.startswith('w62-e-final-') and 'continuous-v2' in n and '-'+k+'-nominal' in n) for k in ('e30','e60','e300')}
-    e600=[minutes(j) for j in complete if j['job'].startswith('w62-e-final-') and 'continuous-v2' in j['job'] and '-e600-nominal' in j['job']]
-    original['e600']=median(e600) if e600 else med(lambda n:n.startswith(('w62-bd-','w62-c0-','w62-reduced-')) and n.endswith('-e600'))
+    native_costs = native_stage_costs(jobs, ledger)
+    durations = case_weighted_costs(native_costs, WINDOW_SECONDS)
+    original = case_weighted_costs(native_costs, ORIGINAL_SECONDS)
     F=ROOT/'work/w62/w62-f16-world-response-v4'
     count={k:len(list(F.glob('*/*/'+k+'-*/*/candidate.json'))) for k in ('final','factorial')}
     fone=med(lambda n:n.startswith('w62-f16-v4-final-'))
@@ -129,8 +129,11 @@ def estimate():
         F_train_pairs=len(list(F.glob('*/*/train-*/outcome.json'))),F_unseen_queries=count['final'],F_factorial_queries=count['factorial'],
         F_remaining_eval_slot_hours=hrs,F_unseen_minutes_per_case=fone,F_factorial_minutes_per_four=four,
         old_mechanism_planned=120,native_mechanism_minutes=durations,learned_mechanism_slot_hours_if_all_eligible=sum(durations.values()),
-        conditional_original_minutes=original,original_slot_hours_if_all_advance=30*sum(original.values())/60,E600_from_native_X_if_missing=not bool(e600),
-        delivery_explanation='Evaluation begins as heads freeze; the 12-worker native evaluator, media, direct GitHub delivery and H readback share the remaining resources. ETA is a scenario, never a deadline.',
+        conditional_original_minutes=original,original_slot_hours_if_all_advance=30*sum(original.values())/60,
+        native_stage_costs_by_case=native_costs,
+        remaining_native_slot_hours_if_all_advance=sum(row['remaining_slot_h'] for stages in native_costs.values() for row in stages.values()),
+        E600_from_native_X_if_missing=False,
+        delivery_explanation='Evaluations begin as heads freeze. Learned full native leases calibrate only their own material and stage. The common physics pool, media, GitHub delivery and H readback share resources. ETA is a scenario, never a deadline.',
         deadline=None)
 
 
