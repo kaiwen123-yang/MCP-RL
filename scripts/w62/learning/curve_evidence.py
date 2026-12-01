@@ -7,6 +7,8 @@ from w62.learning.policy import SPEC
 
 
 def record_curve(worker,compact,raw,receipt):
+    from w62.learning.curve_references import input_record
+    input_record(worker,raw)
     r=json.loads(compact.read_text());run=json.loads((raw/"result.json").read_text())
     path=worker.dest/"curve-metrics"/compact.parent.name/compact.name
     rows=[json.loads(s) for s in (raw/"events.jsonl").read_text().splitlines()] if (raw/"events.jsonl").exists() else []
