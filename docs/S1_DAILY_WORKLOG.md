@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至22:03）
+### 2026-12-01 上海日结（截至22:04）
 
-当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 56,585、闭合 56,587 个事件，实际入训 57,344 条，接受 actor 更新 1,387 次、critic 更新 3,584 次。采集物理时钟日界增量为 79,265,680 步，执行几何另有 4,453,170 步。
+当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 56,616、闭合 56,618 个事件，实际入训 57,344 条，接受 actor 更新 1,387 次、critic 更新 3,584 次。采集物理时钟日界增量为 79,308,180 步，执行几何另有 4,470,670 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -30,12 +30,13 @@
 - **F 冻结视频编码**　F 冻结任务 w62-f16-v4-final-independent-6283-07 使用 h264_nvenc 编码 400 帧，片长 16.00 秒，取帧和编码共耗时 1.74 秒。 GitHub 已接收 173,175,396 字节的正式原件包。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-media/first-encoding.json)
 - **E 正式曲线视频编码**　E 正式学习曲线 w62-e-curve-e-fisher-s6203-v016-A-93c793039076 使用 h264_nvenc 编码 1004 帧，片长 40.16 秒，取帧和编码共耗时 1.89 秒。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-media/first-E-curve.json)
 - **训练入槽与入训速度**　截至 22:02，新采样准入已使 PPO/6203 v016 在同一读数下获得两槽，当时可用 CPU 由 1.88 变为 2.22 核，两路物理时钟均推进。共享池实占 22 槽，其中 E 训练占 6 槽。E 近两小时平均每小时实际入训 6,528 条，迄今 25 个使用精确缓存的正式批次耗时中位数 11.00 分钟。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-physics/production-throughput.json)
+- **物理子步记录**　w62-e-streams-ppo-s6202-v016-93c793039076 的 A/B 两路在正式采样中使用连续 float32 记录缓冲区。核验的 4 个已封口 NPZ 共保存 40,000 个 5 kHz 物理子步，每步 58 列。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-m1-cache/substep-buffer-live.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 23 槽。3,781 个资源快照中，共享 cgroup 平均 19.05/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 23 槽。3,783 个资源快照中，共享 cgroup 平均 19.05/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -6813,6 +6814,13 @@ F 本次新增 0 个闭合训练对、0 条结束的真实训练查询，A/C 非
 E 本次结束原资格 0 条、学习头/未训练对照曲线 2/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 0/0 条。
 
 截至 22:02，新采样准入已使 PPO/6203 v016 在同一读数下获得两槽，当时可用 CPU 由 1.88 变为 2.22 核，两路物理时钟均推进。共享池实占 22 槽，其中 E 训练占 6 槽。E 近两小时平均每小时实际入训 6,528 条，迄今 25 个使用精确缓存的正式批次耗时中位数 11.00 分钟。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-physics/production-throughput.json)
+
+
+### 2026-12-01 22:04 上海 · w62/a57fe923fc7c7a
+
+E 本次增加 31 个请求、31 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+w62-e-streams-ppo-s6202-v016-93c793039076 的 A/B 两路在正式采样中使用连续 float32 记录缓冲区。核验的 4 个已封口 NPZ 共保存 40,000 个 5 kHz 物理子步，每步 58 列。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-m1-cache/substep-buffer-live.json)
 
 <!-- W62 Shanghai events end -->
 
