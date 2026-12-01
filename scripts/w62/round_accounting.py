@@ -376,7 +376,7 @@ def component_evidence(compact,physical_observations=None):
              f"真实 D 延迟/偏置 A 案的共同基线申请 {receipt['requested_scratch_GiB']:.1f} GiB，当时总 CPU 为 {receipt['aggregate_CPU_cores']:.2f}/25 核。"
              f"八条 E600 的已封同盘独占物理分片为 {receipt['actual_closed_same_device_credit_GiB']:.2f} GiB，扣除真实占用承诺及其他项目保留，"
              f"旧口径可用 {receipt['old_remaining_GiB']:.2f} GiB，校正后 {receipt['corrected_remaining_GiB']:.2f} GiB。"
-             f"D 在槽 {receipt['launching_slot_ids'][0]} 真实执行 {q['physical_substeps']:,} 子步，在 {q['simulation_s']:.3f} s 的 WBC 原始不可行判定处停止，保留该次失败。"
+             f"D 在槽 {receipt['launching_slot_ids'][0]} 真实执行 {q['physical_substeps']:,} 子步，WBC 求解器在 {q['simulation_s']:.3f} s 报告 primal infeasible，此次运行停止。"
              f"原 E-Fisher/6202 的等候票据亦按原规则同时取得 {e['atomic_slots']} 两槽，两个采集器的独立物理时钟均有记录。")
     return evidence
 
