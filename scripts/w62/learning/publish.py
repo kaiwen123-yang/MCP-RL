@@ -34,9 +34,10 @@ class Publisher:
         delivery.ROOT,delivery.STATE,delivery.WORK=ROOT,self.dest,self.raw
         delivery.TAG=delivery.release.TAG=TAG
         delivery.release.ROOT,delivery.release.SMALL,delivery.release.LARGE=ROOT,self.dest,self.raw
-        release=json.loads(delivery.github("api",f"repos/{delivery.release.REPO}/releases/tags/{TAG}"))
-        atomic_json(self.dest/"release.json",dict(databaseId=release["id"],url=release["html_url"],tagName=TAG,
-                                                  targetCommitish=release["target_commitish"]))
+        if not (self.dest/"release.json").is_file():
+            release=json.loads(delivery.github("api",f"repos/{delivery.release.REPO}/releases/tags/{TAG}"))
+            atomic_json(self.dest/"release.json",dict(databaseId=release["id"],url=release["html_url"],tagName=TAG,
+                                                      targetCommitish=release["target_commitish"]))
 
     def compact(self,path):
         dst=self.dest/path.relative_to(self.ledger)
@@ -189,7 +190,15 @@ if __name__=="__main__":
             implementations={str(p):sha for p,sha in zip(implementations,loaded)},primary_release=release_volumes.PRIMARY))
         print("Loaded E owner release routing",os.getpid(),loaded[3],flush=True)
         while True:
-            job.sync()
+            try:
+                job.sync()
+            except release_volumes.TransportFailure:
+                # A later pass resumes only missing Release parts from their signed file receipts.
+                partial=[p.name for p in (job.dest/"delivery").glob("*.json") if read(p).get("status")!="verified"]
+                atomic_json(job.raw/"last-release-transport-interruption.json",dict(observed_unix_s=time.time(),partial_receipts=partial))
+                print("Temporary Release metadata or transfer connection unavailable:",len(partial),"incomplete receipts",flush=True)
+                time.sleep(45)
+                continue
             admission=job.ledger/"admission.json"
             if admission.exists() and read(admission)["status"]=="blocked_common_qualification":
                 break
