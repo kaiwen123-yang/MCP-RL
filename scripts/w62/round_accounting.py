@@ -369,6 +369,15 @@ def component_evidence(compact,physical_observations=None):
              f"时间加权占用 {b['mean_occupied_physical_slots']:.2f}/{a['mean_occupied_physical_slots']:.2f} 槽，"
              f"有资源合格的等待票据时，未占用的槽时为 {b['unused_slot_hours_with_resource_eligible_waiters']:.3f}/{a['unused_slot_hours_with_resource_eligible_waiters']:.3f} 槽·小时。"
              f"两窗口等待数中位数 {b['waiting_tickets_median']:.0f}/{a['waiting_tickets_median']:.0f}，整机负载与任务组合同时变化。单个剩余槽仍须等待双采集的第二槽。")
+    source=compact/"operations/native-e600-claims-first-admission.json"
+    if source.is_file():
+        receipt=read(source);q=receipt["research_result"];e=receipt["oldest_preserved_E_dual"]
+        keep("pool/sealed-native-disk-first-admission",dict(ticket=receipt["ticket_sha256"],research=q["sha256"],accepted=e["atomic_slots"]),
+             f"真实 D 延迟/偏置 A 案的共同基线申请 {receipt['requested_scratch_GiB']:.1f} GiB，当时总 CPU 为 {receipt['aggregate_CPU_cores']:.2f}/25 核。"
+             f"八条 E600 的已封同盘独占物理分片为 {receipt['actual_closed_same_device_credit_GiB']:.2f} GiB，扣除真实占用承诺及其他项目保留，"
+             f"旧口径可用 {receipt['old_remaining_GiB']:.2f} GiB，校正后 {receipt['corrected_remaining_GiB']:.2f} GiB。"
+             f"D 在槽 {receipt['launching_slot_ids'][0]} 真实执行 {q['physical_substeps']:,} 子步，在 {q['simulation_s']:.3f} s 的 WBC 原始不可行判定处停止，保留该次失败。"
+             f"原 E-Fisher/6202 的等候票据亦按原规则同时取得 {e['atomic_slots']} 两槽，两个采集器的独立物理时钟均有记录。")
     return evidence
 
 
