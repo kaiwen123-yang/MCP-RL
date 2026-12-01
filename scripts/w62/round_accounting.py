@@ -36,7 +36,7 @@ def motion_epochs(compact,source,previous):
 def joint_rounds(work,previous,compact=None):
     clocks=dict(previous.get("F_actual_physical_runs",{}))
     rounds=dict(previous.get("F_closed_rounds",{}))
-    runtimes={}
+    runtimes={};protocols={}
     def clock(job):
         key=str(job.relative_to(work))
         return clocks.setdefault(key,dict(phase=job.name.split("-")[0],support_steps=0,query_steps_by_branch={}))
@@ -59,7 +59,7 @@ def joint_rounds(work,previous,compact=None):
                          query_matches=sum(q["matches"] for q in o["queries"]),real_query_substeps=sum(q["n_steps"] for q in o["queries"]),
                          material=o["queries"][0]["material"] if o["queries"] else None,source=str(summary))
     for p in sorted(work.glob("w62-f16-world-response-v*/runtime.json")):
-        r=read(p);spec=r["config"]
+        r=read(p);spec=r["config"];protocols[p.parent.name]=r.get("protocol",{})
         runtimes[p.parent.name]=dict(sha=r["source"],execution_tree=r["root"],identity=spec["identity"],
                protocol=spec.get("task_protocol"),case=spec.get("case"),primary_history=spec.get("primary_history"),
                entry_gap_by_case=spec.get("entries"),training_case_schedule=spec.get("training_cases"),
@@ -68,6 +68,26 @@ def joint_rounds(work,previous,compact=None):
         clock(p.parents[1])["support_steps"]=read(p)["physical_steps"]
     for p in work.glob("w62-f16-world-response-v*/*/*/*/*/candidate.json"):
         info=read(p);clock(p.parents[1])["query_steps_by_branch"][p.parent.name]=info["query_steps"]
+    for p in work.glob("w62-f16-world-response-v4/*/*/*/*/result.json"):
+        job=p.parents[1];branch=p.parent.name
+        measured=clock(job).setdefault("registered_history_by_branch",{})
+        if branch in measured:continue
+        query=read(p);h=query.get("history")
+        if not h:continue
+        task=protocols[job.parents[2].name]
+        lo,hi=task["predeclared_gap_s"][h["gap_class"]];strict=h["gap_class"]=="short"
+        pairs=[]
+        for pair in h["pairs"]:
+            duration=pair["gap_s"]
+            side=("below" if duration<lo or strict and duration==lo else
+                  "above" if duration>hi or strict and duration==hi else "inside")
+            pairs.append(dict(**pair,interval_relation=side,positive_area=pair["overlap_m2"]>0))
+        measured[branch]=dict(specimen=query["specimen"],case=query["case"],query_steps=query["query_steps"],
+            route_returned=query["route_returned"],success=query["success"],reason=query["reason"],
+            source_leg=task["source_leg"],target_leg=task["target_leg"],cell=h["target_key"],condition=h["gap_class"],
+            interval_s=[lo,hi],inclusive=not strict,source_opportunities=h["source_opportunities"],
+            first_next_RR=h["first_next_RR"],released_pairs=h["released_pairs"],registered_matches=h["matches"],
+            actual_pairs=pairs,raw_result=str(p),raw_sha256=hashlib.sha256(p.read_bytes()).hexdigest())
     for p in work.glob("w62-f16-world-response-v*/*/*/*/*/live.json"):
         info=read(p)
         if "steps" not in info:continue
@@ -136,7 +156,7 @@ def short_model_summary(record):
 
 
 
-def component_evidence(compact):
+def component_evidence(compact,physical_observations=None):
     source=compact/"motion/component-interactions.json"
     if not source.exists():return {}
     grouped=read(source);evidence={}
@@ -191,24 +211,40 @@ def component_evidence(compact):
         complete_rounds={int(i):g for i,g in data.get("groups",{}).get("training_rounds",{}).items()
                          if g.get("closed_signed_pairs")==12 and g.get("true_queries")==24}
         if len(complete_rounds)>=2:
-            strata={}
-            for _,result in data["outcomes"].items():
+            strata={};durations={}
+            for key,result in data["outcomes"].items():
                 if result["phase"]!="train" or result["index"] not in complete_rounds:continue
+                physical=(physical_observations or {}).get(data["source_identity"]+"/"+key,{}).get("registered_history_by_branch",{})
                 for q in result["queries"]:
-                    label=q["case"]+"/"+q["regime"]
+                    label=f"{q['material']}/{q['case']}/{q['regime']}"
                     g=strata.setdefault(label,Counter())
                     g.update(windows=1,success=int(bool(q["success"])),pairs=q["pairs"],matches=q["matches"],
                              zero_mature_C=int(q.get("active_plans")==0))
-            lines=[f"{case} 达成 {g['success']}/{g['windows']} 个任务，实有异足对 {g['pairs']} 个，"
-                   f"符合间隔 {g['matches']} 个，{g['zero_mature_C']} 条查询未执行成熟 C 决策"
-                   for case,g in sorted(strata.items())]
+                    observed=physical.get(q["name"])
+                    if observed is None:continue
+                    g.update(known=1,no_pair=int(observed["released_pairs"]==0))
+                    for pair in observed["actual_pairs"]:
+                        g.update(outside_short=int(pair["interval_relation"]=="below"),outside_long=int(pair["interval_relation"]=="above"),
+                                 zero_overlap=int(not pair["positive_area"]))
+                        durations.setdefault(label,[]).append(pair["gap_s"])
+            lines=[]
+            for label,g in sorted(strata.items()):
+                text=(f"{label} 达成 {g['success']}/{g['windows']}，异足对 {g['pairs']} 个，间隔匹配 {g['matches']} 个，"
+                      f"{g['zero_mature_C']} 条无成熟 C 决策")
+                if g["known"]==g["windows"]:
+                    span=durations.get(label,[])
+                    text+=(f"；{g['no_pair']} 条无对，{g['outside_short']} 对过短、{g['outside_long']} 对过长，{g['zero_overlap']} 对面积为零")
+                    if span:text+=f"，实测离足间隔 {min(span):.4f} 至 {max(span):.4f} s"
+                lines.append(text)
             frozen=[r["update_attribution"] for r in complete_rounds.values()]
             total=sum(r["nonzero_updates"] for r in frozen);cal_only=sum(r["nonzero_update_only_calibration_differs_in_joint_cost"] for r in frozen)
             keep("F/"+data["source_identity"]+"/completed-rounds-by-history",
-                 dict(rounds=sorted(complete_rounds),strata=strata,nonzero_updates=total,calibration_only=cal_only),
+                 dict(rounds=sorted(complete_rounds),strata=strata,durations=durations,nonzero_updates=total,calibration_only=cal_only),
                  f"F 已有 {len(complete_rounds)} 轮全部 12 个头完成同一训练条件的正负查询。"+"。".join(lines)+
                  f"。{total} 个非零外层更新中，有 {cal_only} 个配对的物理成本相等，联合成本差仅来自校准项。每对内部复用同一真实支撑前序。")
             closed=max(r["lease_end"] for r in data["outcomes"].values() if r["phase"]=="train" and r["index"] in complete_rounds)
+            if physical_observations:
+                evidence["F/"+data["source_identity"]+"/completed-rounds-by-history"]["path"]="index.json"
             evidence["F/"+data["source_identity"]+"/completed-rounds-by-history"]["measured_day"]=datetime.fromtimestamp(closed,ZoneInfo("Asia/Shanghai")).date().isoformat()
         for name,r in sorted(data["outcomes"].items()):
             if r["phase"]!="train" or len(r["queries"])!=2:continue
