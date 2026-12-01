@@ -371,7 +371,7 @@ def push():
         except subprocess.CalledProcessError:
             # One verified fast-forward can already have completed before a lost acknowledgement.
             # A subsequent native push uses the same commit and never forces a divergent ref.
-            print('GitHub Git database transport unavailable; attempting normal native Git',flush=True)
+            print('Attempting native Git after a GitHub database transport interruption',flush=True)
         except ValueError as error:
             if not str(error).startswith('Additional Git header '):raise
     if remote is None:
