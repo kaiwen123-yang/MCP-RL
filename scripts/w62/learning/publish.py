@@ -215,6 +215,8 @@ if __name__=="__main__":
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        from w62.learning.publisher_readiness import attest
+        attest('primary', job)
         atomic_json(job.raw/"publisher-implementation.json",dict(pid=os.getpid(),loaded_unix_s=time.time(),
             roles=["native, curves and checkpoints","reachable query and support movies","closed original path offers"],
             implementations={str(p):sha for p,sha in zip(implementations,loaded)},primary_release=release_volumes.PRIMARY))

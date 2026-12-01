@@ -12,6 +12,8 @@ def main(revision):
     worker = Publisher(revision)
     with (worker.raw/'native-original-sender.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        from w62.learning.publisher_readiness import attest
+        attest('native', worker)
         print('Native original sender', os.getpid(), revision, flush=True)
         while True:
             try:
