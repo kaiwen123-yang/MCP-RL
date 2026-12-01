@@ -47,7 +47,8 @@ def clock_paths(row):
     if job.startswith('w62-e-final-'):
         # The separately versioned evaluator writes to the registered policy runtime's output root.
         policy=BASE.parent/'MCP-RL-w62-learning/work/w62/snapshots/93c793039076'
-        return [(p/'work/w62/learning'/E_STUDY/'final-originals'/job/'live.json') for p in {rt,policy}]
+        case=re.sub(r'-[0-9a-f]{12}$','',job)
+        return [root/'work/w62/learning'/E_STUDY/'final-originals'/case/'live.json' for root in {rt,policy}]
     return list((rt/'work/w62-results').glob('*/raw/'+job+'/live.json'))
 
 
