@@ -130,10 +130,18 @@ def staged_controls(worker):
                  initial_qpos=start["initial_qpos"],initial_qvel=start["initial_qvel"],final_qpos=d["final_qpos"],final_qvel=d["final_qvel"])
         return v
     for small in sorted(worker.ledger.glob("final-evaluation/*-continuous-v2/*-physical.json")):
-        name=small.name.removesuffix("-physical.json");r=read(small);key="/".join([r["head"],r["case"],r["stage"]])
+        name=small.name.removesuffix("-physical.json");r=read(small)
+        if not r.get("physical_samples"):
+            incomplete=report.setdefault("incomplete_prerequisites",{})
+            if name not in incomplete:
+                incomplete[name]=dict(status=r["stage_status"],return_code=r.get("rc"),reported_physical_samples=r.get("physical_samples"),
+                                      receipt_sha256=hashlib.sha256(small.read_bytes()).hexdigest())
+                changed=True
+            continue
+        key="/".join([r["head"],r["case"],r["stage"]])
         if key in report["cases"]:continue
         primary=small.with_name(name+".json");issued=small.with_name(name+"-resolved.json")
-        if not primary.is_file() or not issued.is_file() or not r.get("physical_samples"):continue
+        if not primary.is_file() or not issued.is_file():continue
         new=actual(primary,small,issued)
         old_name=name.replace("-continuous-v2","");prior=small.parent.with_name(r["head"])
         old_file=prior/(old_name+".json")
