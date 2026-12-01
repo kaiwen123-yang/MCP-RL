@@ -116,6 +116,7 @@ def claim(args):
             layout=[config["cpu_ids"][3*n:3*n+3] for n in range(config["physical_slots"])]
         locks, reserved = [], [0., 0., 0.]
         occupied_by_job={}
+        continuation_slot_busy = False
         scratch_claim = 0.
         scratch_gross = 0.
         scratch_credits = {}
@@ -135,6 +136,7 @@ def claim(args):
                 lock.seek(0)
                 entry = json.loads(lock.read())
                 occupied_by_job[entry["job"]]=occupied_by_job.get(entry["job"],0)+1
+                continuation_slot_busy |= entry.get('promoted_original_continuation', False)
                 if time.time() - entry["start"] < config["startup_s"]:
                     for i, name in enumerate(("cores", "ram", "gpu")):
                         reserved[i] += entry[name]
@@ -194,6 +196,8 @@ def claim(args):
         waiting=[];pair_policy_owners=set();responses=[]
         peer_versions = {}
         eligible_exec = []
+        eligible_continuations = []
+        compatible_mechanisms = {}
         comparison_methods = ("PPO", "SPO", "E-Fisher", "E-nominal")
         reservable_curves=set()
         waiting_on_second_core=[]
@@ -237,6 +241,11 @@ def claim(args):
                 if job.get('curve_yields_second_core'):
                     reservable_curves.add(job["job"])
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
+                if job.get("yields_to_earned_original") and job["slots_requested"] == 1:
+                    compatible_mechanisms[job["job"]] = job["runtime"]
+                predecessor = job.get("earned_original_predecessor")
+                if predecessor and job["slots_requested"] == 1:
+                    eligible_continuations.append((waiting[-1], job["runtime"], predecessor))
                 if job.get("critical_E_exec_pair") and job["slots_requested"] == 2:
                     _, seed, version = job["command"][-3:]
                     eligible_exec.append((waiting[-1], job["runtime"], seed, int(version)))
@@ -287,6 +296,13 @@ def claim(args):
                             same_seed_registered_peer_versions=peers, free_slots=free_count)
                         _, first, width = ticket
                         break
+            if width == 1 and first in compatible_mechanisms and not continuation_slot_busy:
+                for ticket, runtime, predecessor in sorted(eligible_continuations):
+                    if runtime == compatible_mechanisms[first]:
+                        snap["earned_original_continuation_admission"] = dict(
+                            selected=ticket[1], deferred_mechanism=first, predecessor=predecessor)
+                        _, first, width = ticket
+                        break
             snap.update(preferred_active_E_collectors=target,occupied_E_collectors=occupied_E,
                         E_pair_priority_applied=favor_pair,selected_eligible_ticket=first)
         if first!=args.job or free_count<width:
@@ -314,7 +330,9 @@ def claim(args):
         for n, lock in chosen:
             lock.seek(0)
             lock.truncate()
-            json.dump(dict(job=args.job, start=time.time(), cores=granted_cores/args.slots,
+            promoted = snap.get('earned_original_continuation_admission', {}).get('selected') == args.job
+            json.dump(dict(job=args.job, start=time.time(), promoted_original_continuation=promoted,
+                           cores=granted_cores/args.slots,
                            ram=args.ram_gib/args.slots, gpu=args.gpu_mib/args.slots,
                            scratch_gib=args.scratch_gib/args.slots), lock)
             lock.flush()
@@ -344,6 +362,29 @@ def legacy_public_target(args, command, previous):
         raise ValueError("Registered legacy evaluation entry changed")
     return fixed
 
+
+
+def earned_original_predecessor(runtime, command):
+    """Identify the passed native receipt for the immediately preceding stage of this frozen actor."""
+    method, seed, version, case, stage, condition = command[3:]
+    preceding = {"E60": "E30", "E300": "E60", "E600": "E300"}.get(stage)
+    if not preceding:
+        return None
+    head = f"{method.lower()}-s{seed}"
+    study = runtime / "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1"
+    freeze_file = study / head / "freeze-08192.json"
+    proof_file = (study / "final-evaluation" / head /
+                  f"w62-e-final-{head}-v{int(version):03d}-{case.lower()}-{preceding.lower()}-{condition}-physical.json")
+    if not freeze_file.is_file() or not proof_file.is_file():
+        return None
+    freeze = json.loads(freeze_file.read_bytes())
+    proof = json.loads(proof_file.read_bytes())
+    if (freeze["method"] == method and freeze["seed"] == int(seed) and freeze["cumulative_used"] == 8192
+            and proof.get("head") == head and proof.get("case") == case and proof.get("stage") == preceding
+            and proof.get("condition") == condition and proof.get("stage_status") == "passed"
+            and proof.get("qualification_usable") and proof.get("actor_sha256") == freeze["new_checkpoint_sha256"]):
+        return dict(file=str(proof_file), stage=preceding, actor_sha256=proof["actor_sha256"])
+    return None
 
 
 def original_staged_route(args, command, previous):
@@ -522,6 +563,17 @@ def main(args):
         if original is not None:
             executed=[command[0],original["entry"],*command[3:]]
             data.update(original_staged_route=original,executed_command=executed)
+        if args.slots == 1 and (original or legacy) and command[5] == "32":
+            if prev is None and original:
+                predecessor = earned_original_predecessor(args.runtime.resolve(), command)
+                if predecessor:
+                    data["earned_original_predecessor"] = predecessor
+            elif prev is None and legacy and command[3] in ("PPO", "SPO", "E-Fisher", "E-nominal", "E-exec"):
+                data["yields_to_earned_original"] = True
+            elif prev:
+                for key in ("earned_original_predecessor", "yields_to_earned_original"):
+                    if key in prev:
+                        data[key] = prev[key]
         if (legacy or original) and command[5] == '32' and command[3] in ('PPO','SPO','E-Fisher','E-nominal','E-exec'):
             marker=POOL/'w62-frozen-e-physics.json'
             native=prev.get('w62_frozen_e_physics') if prev is not None else (
