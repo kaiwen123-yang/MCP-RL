@@ -4,15 +4,15 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至22:45）
+### 2026-12-01 上海日结（截至22:47）
 
-当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 61,891、闭合 61,877 个事件，实际入训 61,952 条，接受 actor 更新 1,491 次、critic 更新 3,872 次。采集物理时钟日界增量为 86,704,770 步，执行几何另有 4,899,040 步。
+当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 62,187、闭合 62,176 个事件，实际入训 62,208 条，接受 actor 更新 1,498 次、critic 更新 3,888 次。采集物理时钟日界增量为 87,125,360 步，执行几何另有 4,899,040 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
 当天A1 新完成 36 个六法回放与 12 个同参数历史干预回放，A2 独立机器人验证新增 96,000 个物理步，E 释放边界复放新增 171,400 个物理步。
 
-当天 F 开发查询结束 8 条，正式训练闭合 144 对、结束 288 条真实查询，A/C 非零块更新 90/63 次。截至当日，E 累计实际入训 62,720/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 84/96、39/96。
+当天 F 开发查询结束 8 条，正式训练闭合 144 对、结束 288 条真实查询，A/C 非零块更新 90/63 次。截至当日，E 累计实际入训 62,976/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 84/96、39/96。
 
 - **共同控制**　已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wrench.json)
 - **材料与价值**　A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/value-role.json)
@@ -31,10 +31,11 @@
 - **E 正式曲线视频编码**　E 正式学习曲线 w62-e-curve-e-fisher-s6203-v016-A-93c793039076 使用 h264_nvenc 编码 1004 帧，片长 40.16 秒，取帧和编码共耗时 1.89 秒。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-media/first-E-curve.json)
 - **训练入槽与入训速度**　截至 22:02，新采样准入已使 PPO/6203 v016 在同一读数下获得两槽，当时可用 CPU 由 1.88 变为 2.22 核，两路物理时钟均推进。共享池实占 22 槽，其中 E 训练占 6 槽。E 近两小时平均每小时实际入训 6,528 条，迄今 25 个使用精确缓存的正式批次耗时中位数 11.00 分钟。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-physics/production-throughput.json)
 - **物理子步记录**　w62-e-streams-ppo-s6202-v016-93c793039076 的 A/B 两路在正式采样中使用连续 float32 记录缓冲区。核验的 4 个已封口 NPZ 共保存 40,000 个 5 kHz 物理子步，每步 58 列。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-m1-cache/substep-buffer-live.json)
+- **材料原件压缩与采样**　正式 E-nominal/6201 v017 两路已用 CUDA 压缩全地块材料表。A 路 22,451,232 字节的 NPY 成员分 343 块，传输、GPU 压缩和取回共 0.061 秒，重组并核对 CRC 用 0.030 秒，整份 NPZ 用 0.196 秒。早期单流实现的一个 3.72 MB 成员用 3.19 秒，新票已切到分块实现。E-exec/6202 v013 按同 seed 实际进度优先取得两个槽。另一次 35.4 秒窗口中有 16 个采集器同步推进，闭合 96 个事件。近两小时 E 实际每小时入训 6,784 条。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-material/production-summary.json)
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 26 槽。3,911 个资源快照中，共享 cgroup 平均 19.12/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 26 槽。3,917 个资源快照中，共享 cgroup 平均 19.12/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -6973,6 +6974,15 @@ E 本次增加 346 个请求、344 个闭合事件，实际入训 768 条，接�
 F 本次新增 0 个闭合训练对、0 条结束的真实训练查询，A/C 非零更新 0/0 次，未见与四格查询 0/1 条。
 
 专用 GPU 扩容后，共享物理池实占峰值 26 槽，已有吞吐证据的档位至 22 槽，当前准入目标 26。同一原生时钟按真实文件去重，16、18 槽满载窗口分别实测 0.625、0.646 仿真秒/墙秒，原始总吞吐变化 +3.3%。两路采集继续一次锁定两槽，所有已在运行的控制器与训练头按原身份完成。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
+
+
+### 2026-12-01 22:47 上海 · w62/677bde30ca46ce
+
+E 本次增加 296 个请求、299 个闭合事件，实际入训 256 条，接受 actor 更新 7 次、critic 更新 16 次。
+
+E 本次结束原资格 1 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 0/0 条。
+
+正式 E-nominal/6201 v017 两路已用 CUDA 压缩全地块材料表。A 路 22,451,232 字节的 NPY 成员分 343 块，传输、GPU 压缩和取回共 0.061 秒，重组并核对 CRC 用 0.030 秒，整份 NPZ 用 0.196 秒。早期单流实现的一个 3.72 MB 成员用 3.19 秒，新票已切到分块实现。E-exec/6202 v013 按同 seed 实际进度优先取得两个槽。另一次 35.4 秒窗口中有 16 个采集器同步推进，闭合 96 个事件。近两小时 E 实际每小时入训 6,784 条。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-material/production-summary.json)
 
 <!-- W62 Shanghai events end -->
 
