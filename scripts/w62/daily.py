@@ -53,6 +53,7 @@ def selected_facts(day,old,allfacts,changed):
         "F 冻结视频编码":("dedicated/media/first-encoding",),
         "E 正式曲线视频编码":("dedicated/media/first-E-curve",),
         "训练入槽与入训速度":("dedicated/production-throughput",),
+        "物理子步记录":("dedicated/substep-recording",),
         "正式材料观察器":("dedicated/formal-M1-cache",),
         "真实轨迹采集":("dedicated/collectors",),
         "专用计算资源":("dedicated/physics",),
