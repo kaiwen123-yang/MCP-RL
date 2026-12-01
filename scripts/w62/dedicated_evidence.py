@@ -30,6 +30,13 @@ def evidence(compact):
     if d.get('archive',{}).get('batches'):
         a=d['archive'];add('dedicated/disk',a,
            f"已完成的 B×D 原路线按同阶段四组合保留摘要，H 回读和源身份复核后，编号时序文件 {a['removed']:,} 项实际释放 {a['freed_B']:,} B。原路径上的模型、轨迹总表和下一阶段资格文件继续可读。")
+    sample=d.get('E_sampling',{}).get('measured',{})
+    if sample:
+        slots=max(map(int,sample));v=sample[str(slots)]
+        add('dedicated/collectors',[slots,v['from_shanghai'],v['to_shanghai'],v['newly_closed_events_in_observed_streams']],
+            f"E 按 8 路真实采集设置优先准入，每个头原子取得 A/B 两槽，超过目标时由全池按资源继续安排。"
+            f"实测 {v['from_shanghai']} 至 {v['to_shanghai']}，{v['distinct_policy_heads']} 个独立策略头合计 {slots} 个原生仿真进程，"
+            f"每个 PID 的物理时钟和闭合事件均增长，合计新增闭合 {v['newly_closed_events_in_observed_streams']} 个事件。该窗口只记一次，与正式 used 分开。")
     return records
 
 
