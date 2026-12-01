@@ -169,6 +169,15 @@ def science(compact):
         if p.exists():
             d=read(p);stream=d["observed_robot_stream_overlap"];hw=d["shared_cgroup_and_GPU"]
             put(tag+"/resource-overlap",p,f"E 首批 30 条真实采集共 {d['simulated_total_s']:.2f} 模拟秒，首个双槽准入至最后一组释放经过 {d['lease_overlap']['elapsed_s']:.1f} 墙秒。E 采集合计 {d['E_sim_s_per_end_to_end_wall_s']:.4f} 模拟秒/墙秒。按各机器人实际时钟计，采集流峰值并行 {stream['peak']} 条，平均 {stream['mean_concurrent_including_idle']:.2f} 条。采集进程实耗平均 {d['mean_E_collector_cores_over_matched_matrix_span']:.2f} 核，同期共享 cgroup 的中位用量 {hw['total_cpu_cores']['median']:.2f}/25 核。期间槽宽和其他项目负载共同变化。")
+        p=directory/"raw-publication-cadence.json"
+        if p.exists():
+            d=read(p);hw=d.get("observed_spare_CPU_and_nonpositive_unclaimed_disk")
+            reason=""
+            if hw:
+                reason=(f"采样 {hw['at']} 显示已占 {hw['occupied']}/{hw['width']} 槽，CPU 实耗 {hw['measured_cpu_cores']:.2f}/25 核。"
+                        f"扣除已占槽的写盘承诺和其他项目 {hw['other_project_fixed_disk_floor_GiB']:.0f} GiB 余量，剩余 {hw['remaining_after_claims_GiB']:.2f} GiB。")
+            put(tag+"/early-raw-transport",p,f"E 在 {d['head_count']} 个已使用 1,024 条事件的头中实点 {d['eligible_files']:,} 个封存原件、{d['eligible_logical_bytes']:,} 逻辑字节。"
+                +reason+"原件从 D57 分段直传，逐件 GitHub 及 H 核验后才可释放源路径。正式曲线固定在 2,048、4,096、8,192 个入训事件。")
         p=directory/"first-physics-delivery.json"
         if p.exists():
             d=read(p)
