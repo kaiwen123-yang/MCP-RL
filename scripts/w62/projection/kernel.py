@@ -23,7 +23,7 @@ def stack(rows,names,device):
 
 def inputs(rows,factors,device):
     data=stack(rows,('base','rotation','com_velocity','nominal_feet','feet','clock','component','grid','memory','spectrum',
-        'calibr_rmse','issued','issued_mode','other_action','other_mode','q_joint','v_joint','required_wrench','foot_vel','tau_total'),device)
+        'calibr_rmse','issued','issued_mode','other_action','other_mode','q_joint','v_joint','required_wrench','tau_total'),device)
     fac=stack(factors,('z0','T','B','low','high','scales','Minv','bias','gain','force_gain','cmd','cmd_bias',
                        'Fref','constant_violation'),device)
     return data,fac
@@ -71,7 +71,7 @@ def material(s,pos,ids,a,mode,device):
     ix=torch.arange(3,device=device)
     off=torch.cartesian_prod(ix,ix)
     corners=torch.floor((pos-half)/cell).long()[:,:,:,None,:]+off
-    low=corners*cell
+    low=corners.to(pos)*cell
     area=(torch.minimum(pos[:,:,:,None,:]+half,low+cell)-torch.maximum(pos[:,:,:,None,:]-half,low)).clamp_min(0).prod(-1)/.001
     bb=torch.arange(b,device=device)[:,None];g=s['grid'][bb,ids].long()
     gi=corners-g[:,None,:,None,:]+4
