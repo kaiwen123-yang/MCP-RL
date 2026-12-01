@@ -25,12 +25,30 @@ def latest_rows(path,seconds=1800):
             for line in reversed(lines):
                 if not line:continue
                 row=json.loads(line)
-                if row['wall']<end-seconds:return list(reversed(rows))
+                if row['wall']<end-seconds:return with_sealed_clocks(list(reversed(rows)))
                 rows.append(row)
         if tail:
             row=json.loads(tail)
             if row['wall']>=end-seconds:rows.append(row)
-    return list(reversed(rows))
+    return with_sealed_clocks(list(reversed(rows)))
+
+
+def with_sealed_clocks(rows):
+    path=WORK/'initial-native-clocks.json'
+    if not rows or not path.exists():return rows
+    data=json.loads(path.read_bytes())
+    if rows[0]['wall']>data['last_wall']:return rows
+    for row in rows:
+        if row['wall']>data['last_wall']:break
+        owners=set(row['slots'].values())
+        for job,record in data['jobs'].items():
+            key=record['path']
+            if job not in owners or key in row['streams']:continue
+            matches=[c for c in record['chunks'] if c[0]<=row['wall']]
+            if matches:
+                t,position,_=matches[-1]
+                row['streams'][key]=dict(job=job,family=record['family'],sim_s=position,written=t)
+    return rows
 
 
 def window(rows,width,since=0.,until=float('inf')):
