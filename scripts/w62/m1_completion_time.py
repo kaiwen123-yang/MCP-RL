@@ -52,12 +52,33 @@ def estimate():
     pooled=sum(fast.values(),[])
     if not pooled:raise ValueError('An actual completed cache-enabled collection is required for this estimate')
     first=read(OUT/'first-credited-batch.json')
+    # Four existing registrations can still carry the original unbatched GPU writer.
+    # Estimate their remaining physical work from their own two native clocks.
+    live_path=ROOT/'work/w62/dedicated-gpu/current-e-collectors.json'
+    live=read(live_path) if live_path.is_file() else {}
+    measured_serial={}
+    for name, pair in live.get('live_pairs',{}).items():
+        j=training.get(name)
+        implementation=(j or {}).get('w62_m1_execution') or {}
+        if not implementation.get('gpu_material_writer') or implementation.get('deflate_components'):
+            continue
+        arms=list(pair['cases'].values())
+        if len(arms)!=2 or any(not a['episode'].endswith('-ep000') for a in arms):
+            continue
+        behind=min(a['closed'] for a in arms)
+        if not 32<=behind<=128:
+            continue
+        elapsed=(live['wall']-timestamp(j['started']))/60
+        measured_serial[name]=elapsed*128/behind
     def schedule(collectors,q):
         resources=[0.]*(collectors//2);ready=[];overrides={};finished={}
         def service(m,s,v):
             ticket=training.get(f'w62-e-streams-{m.lower()}-s{s}-v{v:03d}-93c793039076')
             cached=bool(ticket.get('w62_m1_execution')) if ticket else v>=registration['first_new_training_version'][m.lower()+'-s'+s]
             if not cached:return percentile(old[m],q)
+            implementation=(ticket or {}).get('w62_m1_execution') or {}
+            if implementation.get('gpu_material_writer') and not implementation.get('deflate_components') and measured_serial:
+                return measured_serial.get(ticket['job'],percentile(measured_serial.values(),q))
             vals=fast[m] if len(fast.get(m,[]))>=3 else pooled
             value=percentile(vals,q)
             if q>.5 and len(vals)<3:value=max(value,percentile(old[m],q))
@@ -103,7 +124,7 @@ def estimate():
         E_finished_8192=sum(n>=8192 for n in used.values()),preexisting_head_blockers=blocked,
         cached_batches=examples,sample_count=len(pooled),cached_service_min_median=median(pooled),
         per_head_cutover=registration['first_new_training_version'],E_exec_last8h_completed_to_credit_min_median=median(credit['E-exec']),
-        E_trailing_credited_used_per_hour=recent,training_scenarios=[schedule(c,q) for c,q in ((10,.5),(8,.5),(8,.75),(6,.75),(4,.75))],
+        E_trailing_credited_used_per_hour=recent,monolithic_job_projected_total_min=measured_serial,training_scenarios=[schedule(c,q) for c,q in ((16,.5),(12,.5),(10,.5),(8,.5),(8,.75),(6,.75),(4,.75))],
         assumptions='Completed real cached collection leases supply timings. Ungraded cached methods use pooled cached service. Existing tickets use their registered implementation. Slow scenarios keep the prior measured upper quartile if there are fewer than three cached samples. Per-method collection-to-update delays use ordinary updates from the preceding eight hours; completed or running parts count once.',
         F_train_pairs=len(list(F.glob('*/*/train-*/outcome.json'))),F_unseen_queries=count['final'],F_factorial_queries=count['factorial'],
         F_remaining_eval_slot_hours=hrs,F_unseen_minutes_per_case=fone,F_factorial_minutes_per_four=four,
