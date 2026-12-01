@@ -12,6 +12,12 @@ import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+if __package__:
+    from .sampling_cpu_margin import E_PAIR_MARGIN, sampling_pair_margin
+else:
+    from sampling_cpu_margin import E_PAIR_MARGIN, sampling_pair_margin
+
+
 POOL = Path(os.environ.get("W61_POOL", "/root/autodl-tmp/MCP-RL-w61-joint/work/w61/pool"))
 CG = Path("/sys/fs/cgroup")
 GIB = 2**30
@@ -161,7 +167,10 @@ def claim(args):
                         verified_written_native_credit_by_live_holder=scratch_credits)
         available_cpu = snap["quota_cores"]-snap["total_cpu_cores"]-config["spare_cpu"]-reserved[0]
         fresh_margin=w62_cpu_margin(config) if args.job.startswith('w62-') else config['spare_cpu']
-        snap['measured_new_W62_margin_cores']=fresh_margin
+        occupied_e = sum(n for name, n in occupied_by_job.items() if name.startswith('w62-e-streams-'))
+        pair_margin = sampling_pair_margin(POOL, fresh_margin, occupied_e) if args.job.startswith('w62-') else fresh_margin
+        snap.update(measured_new_W62_margin_cores=fresh_margin, E_pair_cpu_margin_cores=pair_margin,
+                    admission_startup_reserved_cores=reserved[0])
         available_ram = snap["available_ram_gib"]-config["spare_ram_gib"]-reserved[1]
         available_gpu = snap["free_gpu_mib"]-config["spare_gpu_mib"]-reserved[2]
         available_disk = snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_claim
@@ -182,6 +191,8 @@ def claim(args):
             room_for_ticket=available_cpu
             if job.get('cpu_margin_policy')=='measured_dedicated_W62':
                 room_for_ticket+=config['spare_cpu']-fresh_margin
+                if job.get('E_pair_cpu_policy') == E_PAIR_MARGIN and job['slots_requested'] == 2 and demands['cores'] == 2:
+                    room_for_ticket += fresh_margin - pair_margin
             if (room_for_ticket>=demands["cores"] and available_ram>=demands["ram_gib"] and
                 (not demands["gpu_mib"] or available_gpu>=demands["gpu_mib"]) and disk_for_ticket>=demands["scratch_gib"]):
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
@@ -361,13 +372,19 @@ def offer_newly_frozen_head(args,command):
 def w62_sampling_implementation(args, command, previous):
     if previous is not None:
         return previous.get('w62_m1_execution')
-    if not args.job.startswith(('w62-e-streams-','w62-e-response-')):
+    if not args.job.startswith(('w62-e-streams-','w62-e-response-','w62-e-curve-')):
         return None
     registration=POOL/'w62-production-execution.json'
     if not registration.is_file():
         return None
     spec=json.loads(registration.read_bytes())
-    if str(args.runtime.resolve())!=spec['runtime'] or Path(command[1]).name!='split_budget.py':
+    if str(args.runtime.resolve()) != spec['runtime']:
+        return None
+    if args.job.startswith('w62-e-curve-'):
+        if command[1:3] == ['-m', 'w62.learning.collect'] and '--role' in command and command[command.index('--role') + 1] == 'curve':
+            return spec['implementation']
+        return None
+    if Path(command[1]).name!='split_budget.py':
         return None
     action,method,seed,version=command[-4:]
     if action=='collect':
@@ -409,6 +426,8 @@ def main(args):
             data['cpu_margin_policy']='measured_dedicated_W62'
         if args.job.startswith('w62-') and (prev is None or prev.get('real_sampling_admission')=='w62-atomic-pair-target-v1'):
             data['real_sampling_admission']='w62-atomic-pair-target-v1'
+        if args.job.startswith('w62-e-streams-') and args.slots == 2 and (prev is None or prev.get('E_pair_cpu_policy') == E_PAIR_MARGIN):
+            data['E_pair_cpu_policy'] = E_PAIR_MARGIN
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
