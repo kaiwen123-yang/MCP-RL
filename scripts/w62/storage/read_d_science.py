@@ -42,6 +42,11 @@ def indexed(request):
     return found
 
 
+def ssh_result(returncode,error):
+    if returncode==255:raise ConnectionError(error.decode(errors='replace')[-900:])
+    if returncode:raise RuntimeError(error.decode(errors='replace')[-1000:])
+
+
 def process(request):
     found=indexed(request)
     if len(found)!=len(request['files']):
@@ -68,7 +73,7 @@ def process(request):
                     with (opened[outer].open(member) if member is not None else outer.open('rb')) as src:
                         for block in iter(lambda:src.read(1024*1024),b''):ps.stdin.write(block)
                 ps.stdin.close();error=ps.stderr.read();rc=ps.wait()
-                if rc:raise RuntimeError(error.decode(errors='replace')[-1000:])
+                ssh_result(rc,error)
         return True,[]
     with ExitStack() as files:
         opened={}
@@ -86,7 +91,7 @@ def process(request):
     packet['H_volume_serial']='6063F4DA'
     raw=json.dumps(packet,allow_nan=False,separators=(',',':')).encode()
     check=subprocess.run(SSH+['cd '+BASE+' && exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python scripts/w62/d_science.py --accept-H'],input=raw,capture_output=True,timeout=180)
-    if check.returncode:raise RuntimeError(check.stderr.decode(errors='replace')[-900:])
+    ssh_result(check.returncode,check.stderr)
     return True,[]
 
 
@@ -108,8 +113,12 @@ def main():
             if key in handled:continue
             if not same_volume():break
             try:success,missing=process(request)
-            except (OSError,subprocess.TimeoutExpired) as error:
-                if same_volume() and isinstance(error,OSError) and getattr(error,'winerror',None) not in (21,55,64,1167):raise
+            except (ConnectionError,subprocess.TimeoutExpired):
+                # Receipt transport may stop after the D57 calculation already committed.
+                # The next authoritative pending query, keyed by input digest, decides whether to resend.
+                break
+            except OSError as error:
+                if same_volume() and getattr(error,'winerror',None) not in (21,55,64,1167):raise
                 break
             if success:
                 handled.add(key);print(name,request['ends'],'verified native members',len(request['files']),flush=True)
