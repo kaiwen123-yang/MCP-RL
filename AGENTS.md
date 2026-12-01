@@ -10,6 +10,8 @@
 
 2026-12-01 18:24（上海）起，按用户指令将 E 的优先采样目标从 8 路提高到 10 路。五个已就绪的独立策略头各原子取得一对 A/B 槽，每个头按自己的 128＋128 个闭合事件更新。资源允许时先补足采样路数，达到目标后恢复全池次序。每路用真实 PID、同版本物理时钟和闭合事件的增长验收。[当前调度配置](experiments/terrain_memory/w62/operations/dedicated-gpu.json)。
 
+2026-12-01 20:33（上海）起，后续新登记的 E 正式 A/B 采样按各头的版本切换点加载已发布的 M1 精确 FP64 包内缓存。E-exec 的实物响应继承产生其数据的那一批的执行实现。每个实际采集器在第一次命中时写入 PID、库摘要和缓存计数，正式事件以原更新回执计入。[切换登记](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-m1-cache/registration.json)。
+
 ## 2026-11-30 审查与计划发布时的入口
 
 
