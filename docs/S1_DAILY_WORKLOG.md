@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至23:10）
+### 2026-12-01 上海日结（截至23:12）
 
-当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 66,530、闭合 66,518 个事件，实际入训 66,304 条，接受 actor 更新 1,614 次、critic 更新 4,144 次。采集物理时钟日界增量为 93,259,490 步，执行几何另有 5,160,530 步。
+当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 66,982、闭合 66,968 个事件，实际入训 66,304 条，接受 actor 更新 1,614 次、critic 更新 4,144 次。采集物理时钟日界增量为 93,879,490 步，执行几何另有 5,193,490 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -37,13 +37,13 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 26 槽。3,991 个资源快照中，共享 cgroup 平均 19.13/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 26 槽。3,998 个资源快照中，共享 cgroup 平均 19.13/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
 旧十二目标的 fixed-b0-s6201 在 A/recovered/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.7678、6.7700、15.0950 s，对应 MP4 的呈现时刻为 6.767、6.767、15.100 s。离足间隔 8.3250 s，足印重叠 232.204 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-E-93c793039076-w62-e-final-fixed-b0-s6201-v000-a-recovered-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-fixed-b0-s6201-v000-a-recovered-u1.json)
 
-当天纳入 GitHub 核验的资产 1,331 项、407,611,871,482 字节，累计 1,392 项。H 补档当天按实际读回释放 D57 空间 258,656,378,880 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 1,333 项、408,230,242,552 字节，累计 1,394 项。H 补档当天按实际读回释放 D57 空间 258,656,378,880 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -7062,6 +7062,33 @@ F 本次新增 0 个闭合训练对、0 条结束的真实训练查询，A/C 非
 F 的 w62-f16-world-response-v4、factorial、simultaneous 种子 6281 第 3 项闭合。真实 query 4 个、320000 个子步，完成整窗 4 个，机制命中 0 个，A/C 块更新分别 0/0 次。
 
 H 盘补档已回读并实际释放 189229 项、263087120384 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 H-transfer-or-readback。
+
+
+### 2026-12-01 23:12 上海 · w62/492bc775a3d7a7
+
+E 本次增加 452 个请求、450 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+旧十二目标的 recovered 已完成零 actor 与固定 B0 的全部 8 个 288 s 长窗。各条件采用相同初始机器人与目标，A/U1 为 1→2、A/U2 为 0→6、B/U1 为 0→2、B/U2 为 1→2。零 actor 共达成 2/48 个预登记目标，固定动作 12/48，8/8 走完 23 次穿越并稳定返回，0/8 满足全部十二目标。各目标嵌套在四个配对条件内，属于未训练控制器比较，学习头的 120 窗单列。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
+
+旧十二目标 A/recovered/U2 的零 actor 与固定 B0 共完成两个整窗，同一初始机器人、材料、入射与地块，2/2 稳定返回。零 actor 达成 0/12，固定 B0 达成 6/12。逐目标固定 B0 新增 6 个、丢失 0 个，两者均达成 0 个。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
+
+旧十二目标 B/recovered/U2 的零 actor 与固定 B0 共完成两个整窗，同一初始机器人、材料、入射与地块，2/2 稳定返回。零 actor 达成 1/12，固定 B0 达成 2/12。逐目标固定 B0 新增 2 个、丢失 1 个，两者均达成 0 个。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
+
+旧十二目标未训练对照 fixed-b0-s6201 在 B 案 recovered/U2 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 2/12 达标。其余目标中 5 个没有源足加载、5 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/fixed-b0-s6201/w62-e-final-fixed-b0-s6201-v000-b-recovered-u2-physical.json)
+
+旧十二目标未训练对照 zero-actor-s6201 在 A 案 recovered/U2 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 0/12 达标。其余目标中 3 个没有源足加载、7 个有源足但无对、2 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/zero-actor-s6201/w62-e-final-zero-actor-s6201-v000-a-recovered-u2-physical.json)
+
+旧十二目标未训练对照 zero-actor-s6201 在 B 案 recovered/U2 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 1/12 达标。其余目标中 5 个没有源足加载、6 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/zero-actor-s6201/w62-e-final-zero-actor-s6201-v000-b-recovered-u2-physical.json)
+
+E 修正原路线 fixed-b0-s6201 的 A 案 E600，实际发出 long 任务，仿真 599.9999999926597 s，结果 passed。合法往返 10/10 圈。末端连续稳定 134.762 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/fixed-b0-s6201-continuous-v2/w62-e-final-fixed-b0-s6201-continuous-v2-v000-a-e600-nominal-physical.json)
+
+E 修正原路线 fixed-b0-s6201 的 B 案 E600，实际发出 long 任务，仿真 599.9999999926597 s，结果 passed。合法往返 10/10 圈。末端连续稳定 130.034 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/fixed-b0-s6201-continuous-v2/w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e600-nominal-physical.json)
+
+E 修正原路线 zero-actor-s6201 的 A 案 E600，实际发出 long 任务，仿真 599.9999999926597 s，结果 passed。合法往返 10/10 圈。末端连续稳定 135.344 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/zero-actor-s6201-continuous-v2/w62-e-final-zero-actor-s6201-continuous-v2-v000-a-e600-nominal-physical.json)
+
+E 修正原路线 zero-actor-s6201 的 B 案 E600，实际发出 long 任务，仿真 599.9999999926597 s，结果 passed。合法往返 10/10 圈。末端连续稳定 130.734 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/zero-actor-s6201-continuous-v2/w62-e-final-zero-actor-s6201-continuous-v2-v000-b-e600-nominal-physical.json)
+
+GitHub Release 已核累计 1394 项、415242254037 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 0cae5cf07，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
