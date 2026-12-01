@@ -178,6 +178,19 @@ def science(compact):
                         f"扣除已占槽的写盘承诺和其他项目 {hw['other_project_fixed_disk_floor_GiB']:.0f} GiB 余量，剩余 {hw['remaining_after_claims_GiB']:.2f} GiB。")
             put(tag+"/early-raw-transport",p,f"E 在 {d['head_count']} 个已使用 1,024 条事件的头中实点 {d['eligible_files']:,} 个封存原件、{d['eligible_logical_bytes']:,} 逻辑字节。"
                 +reason+"原件从 D57 分段直传，逐件 GitHub 及 H 核验后才可释放源路径。正式曲线固定在 2,048、4,096、8,192 个入训事件。")
+        early_assets=[read(file) for file in sorted((directory/"delivery").glob("*-closed-rollouts.json"))]
+        sealed=[v for v in early_assets if v.get("status")=="verified"]
+        owner_H=compact/"control/storage/e-closed-raw.json"
+        if sealed and owner_H.exists():
+            hf=read(owner_H);freed=[r for r in hf.get("groups",[]) if "-closed-rollouts-" in r["label"]]
+            proof=dict(blocks=len(sealed),assets=sum(len(v["assets"]) for v in sealed),
+                release_bytes=sum(a["size"] for v in sealed for a in v["assets"]),H_groups=len(freed),
+                H_paths=sum(r["H_verified_files"] for r in freed),H_logical=sum(r["H_logical_bytes"] for r in freed),
+                D57_released=sum(r["D57_freed_bytes"] for r in freed))
+            put(tag+"/verified-intermediate-transport",owner_H,f"E 已按真实进度交付 {proof['blocks']} 个中间原件块、"
+                f"{proof['assets']} 个 GitHub 资产，共 {proof['release_bytes']:,} 字节。H 已核 {proof['H_groups']} 个目录、"
+                f"{proof['H_paths']:,} 个原路径和 {proof['H_logical']:,} 逻辑字节，D57 源侧实际释放 {proof['D57_released']:,} 字节。"
+                "这些传输增加的正式训练样本和曲线评价均为零。",record=proof)
         p=directory/"first-physics-delivery.json"
         if p.exists():
             d=read(p)
