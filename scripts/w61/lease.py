@@ -502,6 +502,13 @@ def main(args):
         if original is not None:
             executed=[command[0],original["entry"],*command[3:]]
             data.update(original_staged_route=original,executed_command=executed)
+        if (legacy or original) and command[5] == '32' and command[3] in ('PPO','SPO','E-Fisher','E-nominal','E-exec'):
+            marker=POOL/'w62-frozen-e-physics.json'
+            native=prev.get('w62_frozen_e_physics') if prev is not None else (
+                json.loads(marker.read_bytes()) if marker.is_file() else None)
+            if native and executed[1] in native['routes']:
+                executed=[executed[0],native['entry'],args.job,*executed[1:]]
+                data.update(w62_frozen_e_physics=native,executed_command=executed)
         if backend:
             recorded=prev.get("within_pair_continuation") if prev is not None else None
             registration=POOL/"e-within-pair-execution.json"
