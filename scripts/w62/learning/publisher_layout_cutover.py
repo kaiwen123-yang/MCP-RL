@@ -51,7 +51,7 @@ def boundaries(proc):
             if '/release-volumes/labels/' in dest:
                 labels.add(dest)
             elif ('/release-volumes/names/' in dest or '/release-volumes/capacity/' in dest or
-                  '/w59-parts-' in dest or dest.endswith(('.zip','.npz','.mp4','.pending','.writing'))):
+                  '/w59-parts-' in dest or dest.endswith(('.zip','.npz','.mp4','.pending','.writing','.tmp','.new'))):
                 busy = True
             elif dest.endswith('.json'):
                 flags = next(v for v in (proc/'fdinfo'/fd.name).read_text().splitlines() if v.startswith('flags:'))
@@ -124,6 +124,8 @@ def handover(raw, role, revision, target):
             if pstate(proc) in (None,'Z'):
                 continue
             owner(pid,role,revision)
+            if live_role(raw, role, target):
+                continue
             labels,busy = boundaries(proc)
             if labels or busy or start_ticks(pid) != tick:
                 continue
@@ -157,6 +159,10 @@ def main(revision, extra):
             source='scripts/'+module.replace('.','/')+'.py'
             target['role_files'][role]={source:committed_hash(source)}
         target_file=folder/'target.json'
+        if target_file.is_file():
+            old=read(target_file)
+            if all(old.get(k)==target[k] for k in ('revision','source_sha256','role_files')):
+                target=old
         save(target_file,target)
         with ThreadPoolExecutor(len(ROLES)) as pool:
             jobs={role:pool.submit(handover,raw,role,revision,target) for role in ROLES}
