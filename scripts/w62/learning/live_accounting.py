@@ -218,6 +218,25 @@ def science(compact):
             completed=[r for r in branches if r["reason"]=="response_window"]
             guided=[r for r in completed if r.get("first_RR_swing") and r["first_RR_swing"].get("guided")]
             put(tag+"/release-margin",p,f"冻结的目标边界复放在实际事件 {d['source_event']} 比较普通/目标转移与释放时长正负扰动。{len(completed)}/{len(branches)} 个分支完成规定的 350 ms 响应，首次 RR 起摆实际导引 {len(guided)} 次。开发新增 {d['new_physical_steps']} 个物理步，其中 {d['prefix_physical_steps']} 步为真实前缀，正式 used 增量为零。")
+        p=directory/"curve-matched-controls.json"
+        if p.is_file():
+            observations=read(p)["comparisons"];combined={}
+            for key,cell in observations.items():
+                arms=cell["vs"]
+                if set(arms)!={"zero-actor-s6201","fixed-b0-s6201"}:continue
+                if not all(v["matched_task_and_observation"] and "learned_minus_reference_original_event_return" in v for v in arms.values()):continue
+                combined.setdefault((cell["head"],cell["used"]),{})[cell["case"]]=arms
+            for (head,node),cases in combined.items():
+                if set(cases)!={"A","B"}:continue
+                phrases=[]
+                for case,arms in sorted(cases.items()):
+                    zero,fixed=arms["zero-actor-s6201"],arms["fixed-b0-s6201"]
+                    r=zero["learned"]
+                    routes="/".join(str(int(bool(v["task_success"]))) for v in (r,zero["reference"],fixed["reference"]))
+                    phrases.append(f"{case} 案学习头、零 actor、固定 B0 的达成分别为 {routes}，原事件回报依次为 "
+                        f"{r['original_event_return']:.4f}/{zero['reference']['original_event_return']:.4f}/{fixed['reference']['original_event_return']:.4f}")
+                put(tag+"/matched-curve-result/"+head+"/"+str(node),p,f"{head} 在 {node:,} 实际入训事件的冻点评价与两种未训练参考使用相同模型、初态与首次决策观测。"
+                    +"。".join(phrases)+"。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。",record=cases)
         for p in directory.glob("curve-metrics/*/*.json"):
             d=read(p)
             reward=(f"{d['original_event_return']:.4f}" if d["original_event_return"] is not None else "未观测")
