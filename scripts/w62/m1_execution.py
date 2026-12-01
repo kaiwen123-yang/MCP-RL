@@ -75,6 +75,11 @@ def main(args):
     sys.path[0]=os.getcwd()
     install(binding,receipt)
     sys.argv=[module,*args[2:]]
+    if 'collector' in binding:
+        receipt['collector_sha256'] = binding['collector_sha256']
+        receipt['substep_recording'] = 'preallocated_float32_10000x58'
+        runpy.run_path(binding['collector'], run_name='__main__')
+        return
     runpy.run_module(module,run_name='__main__',alter_sys=True)
 
 
