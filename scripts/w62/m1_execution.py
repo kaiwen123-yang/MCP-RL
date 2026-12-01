@@ -81,7 +81,16 @@ def main(args):
     if 'collector' in binding:
         receipt['collector_sha256'] = binding['collector_sha256']
         receipt['substep_recording'] = 'preallocated_float32_10000x58'
-        runpy.run_path(binding['collector'], run_name='__main__')
+        if 'gpu_material_writer' in binding:
+            output = Path(args[args.index('--out') + 1])
+            writer = runpy.run_path(binding['gpu_material_writer'])['install'](binding, output)
+            try:
+                runpy.run_path(binding['collector'], run_name='__main__')
+            finally:
+                writer.worker.shutdown(wait=True)
+                writer.drain()
+        else:
+            runpy.run_path(binding['collector'], run_name='__main__')
         return
     runpy.run_module(module,run_name='__main__',alter_sys=True)
 
