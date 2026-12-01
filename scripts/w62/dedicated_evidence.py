@@ -74,6 +74,13 @@ def evidence(compact):
                 f"核验的 {len(blocks)} 个已封口 NPZ 共保存 {rows:,} 个 5 kHz 物理子步，每步 {blocks[0]['shape'][1]} 列。")
         records["dedicated/substep-recording"] = dict(path=buffer.relative_to(compact).as_posix(),
             sha256=hashlib.sha256(buffer.read_bytes()).hexdigest(), text=text)
+    early = compact / "learning/w62-e-b0-execution-v1/runs/93c793039076/first-sealed-native-material.json"
+    if early.is_file():
+        proof = json.loads(early.read_bytes())
+        text = (f"冻结评估 {proof['lease']} 的首个已封口材料分包取得 GitHub 签收，"
+                f"大小 {proof['asset']['size']:,} 字节。整案仍按其物理、视频与完整清单分别入账。")
+        records["dedicated/early-native-originals"] = dict(path=early.relative_to(compact).as_posix(),
+            sha256=hashlib.sha256(early.read_bytes()).hexdigest(), text=text)
     target = compact / "operations/completion-target/d57-execution.json"
     if target.is_file():
         rollout = json.loads(target.read_bytes())
