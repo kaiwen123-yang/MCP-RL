@@ -163,8 +163,14 @@ def claim(args):
             if job["state"]!="waiting" or not Path(f"/proc/{job['owner_pid']}").exists():
                 continue
             demands=job.get("demand",dict(cores=job['slots_requested'],ram_gib=2*job['slots_requested'],gpu_mib=0,scratch_gib=1))
+            # Each existing ticket retains the admission semantics that its own waiting process can execute.
+            # Once the original full-reservation rule can supply it, its original FIFO timestamp wins.
+            supports_sealed=(job.get("scratch_accounting")=="verified_closed_bd_e600_chunks" or
+                             "verified_written_native_credit_gib" in job.get("resource_sample",{}))
+            disk_for_ticket=(available_disk if supports_sealed else
+                             snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_gross)
             if (available_cpu>=demands["cores"] and available_ram>=demands["ram_gib"] and
-                (not demands["gpu_mib"] or available_gpu>=demands["gpu_mib"]) and available_disk>=demands["scratch_gib"]):
+                (not demands["gpu_mib"] or available_gpu>=demands["gpu_mib"]) and disk_for_ticket>=demands["scratch_gib"]):
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
         if not waiting:
             return None,snap
@@ -344,6 +350,7 @@ def main(args):
         data = dict(job=args.job, runtime=str(args.runtime.resolve()), command=command, slots_requested=args.slots,
                     registered=stamp(), owner_pid=os.getpid(), state="waiting", deadline=None,
                     wall_deadline_enabled=False, kill_on_conversation_end=False)
+        if args.job.startswith("w62-"):data["scratch_accounting"]="verified_closed_bd_e600_chunks"
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
