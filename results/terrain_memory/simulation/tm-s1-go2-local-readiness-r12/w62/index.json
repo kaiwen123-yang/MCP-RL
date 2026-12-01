@@ -248,8 +248,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T17:07:58.500761+08:00",
-  "event_signature": "59b6e9661c2d28",
+  "shanghai": "2026-12-01T17:08:07.176440+08:00",
+  "event_signature": "1afd070009f0b6",
   "source_branches": {
     "codex/w62": "731633519ec5d39c0d807c30468fe698f553f227",
     "codex/w62-control": "f46f0e49ba547ef72c61a000843d8fd2b921bb5d",
@@ -286,7 +286,7 @@
     "F_train_queries": 245,
     "F_train_query_substeps": 19600000,
     "F_train_observed_queries": 254,
-    "F_train_query_substeps_observed_lower_bound": 20035000,
+    "F_train_query_substeps_observed_lower_bound": 20050000,
     "F_final_queries": 3,
     "F_final_query_substeps": 240000,
     "F_final_observed_queries": 3,
@@ -314,14 +314,14 @@
     "H_W61_prior_retired_files": 17142,
     "H_W61_prior_freed_bytes": 161476788224,
     "E_collector_batches_released": 128,
-    "E_original_evaluation_substeps": 16337510,
+    "E_original_evaluation_substeps": 16340010,
     "E_original_evaluations_closed": 24,
-    "E_original_corrected_staged_substeps": 8537510,
+    "E_original_corrected_staged_substeps": 8540010,
     "E_original_corrected_stages_closed": 12,
     "E_original_corrected_stages_passed": 12,
     "E_legacy_mechanism_substeps": 0,
     "E_legacy_windows_closed": 0,
-    "E_control_legacy_substeps": 17830030,
+    "E_control_legacy_substeps": 17832530,
     "E_control_legacy_windows_closed": 13,
     "E_curve_substeps": 4834240,
     "E_curve_episodes_closed": 24,
@@ -425,7 +425,7 @@
       "E_actor_steps": 793,
       "E_collector_batches_released": 122,
       "E_8192": 0,
-      "E_original_evaluation_substeps": 15737510,
+      "E_original_evaluation_substeps": 15740010,
       "E_original_evaluations_closed": 20,
       "E_legacy_mechanism_substeps": 0,
       "E_legacy_windows_closed": 0,
@@ -441,7 +441,7 @@
       "F_support_substeps": 4080000,
       "F_development_queries": 8,
       "F_development_query_substeps": 640000,
-      "E_control_legacy_substeps": 17830030,
+      "E_control_legacy_substeps": 17832530,
       "E_control_legacy_windows_closed": 13,
       "F_train_queries": 245,
       "F_train_query_substeps": 19600000,
@@ -450,7 +450,7 @@
       "F_development_observed_queries": 8,
       "F_development_query_substeps_observed_lower_bound": 640000,
       "F_train_observed_queries": 254,
-      "F_train_query_substeps_observed_lower_bound": 20035000,
+      "F_train_query_substeps_observed_lower_bound": 20050000,
       "F_support_substeps_observed_lower_bound": 4080000,
       "F_C_updates": 46,
       "F_final_queries": 3,
@@ -461,7 +461,7 @@
       "F_factorial_query_substeps": 0,
       "F_factorial_observed_queries": 0,
       "F_factorial_query_substeps_observed_lower_bound": 0,
-      "E_original_corrected_staged_substeps": 8537510,
+      "E_original_corrected_staged_substeps": 8540010,
       "E_original_corrected_stages_closed": 12,
       "E_original_corrected_stages_passed": 12,
       "A1_registered_windows": 6,
@@ -531,6 +531,27 @@
         "text": "D 的 B 偏载任务在相同 +0.9 kg 与原条件下，基准运行 9.614 s 技术中断，ESO、几何、相位及几何加相位均原 E30 通过。五法按上述顺序，在共同实际运动 7.612 s 内，平面速度 RMSE 为 0.195 / 0.130 / 0.156 / 0.124 / 0.135 m/s。按共同路径 1.872 m 对齐，机械功为 218.5 / 205.7 / 215.5 / 203.7 / 203.8 J。5 kHz 观测的触地后 20 ms 峰值 P95 为 119.8 / 207.4 / 170.1 / 208.0 / 199.3 N，四种补偿在该 B 案的跟踪与机械功改善均伴随更大的触地峰值分位数。",
         "path": "control/d-scientific-outcome.json",
         "sha256": "0ad55f7949d99e93221c7617e1c3d1954fb7ddba5dddc3981aac6eb49f49c23c"
+      },
+      "专用计算资源": {
+        "rank": 0,
+        "id": "dedicated/physics",
+        "text": "专用 GPU 扩容后，共享物理池实占峰值 19 槽，已有吞吐证据的档位至 18 槽，当前准入目标 20。同一原生时钟按真实文件去重，16、18 槽满载窗口分别实测 0.625、0.646 仿真秒/墙秒，原始总吞吐变化 +3.3%。两路采集继续一次锁定两槽，所有已在运行的控制器与训练头按原身份完成。",
+        "path": "operations/dedicated-capacity.json",
+        "sha256": "c2f908f985900ec7671305c1cb904e88b24ef5d29a36d4b07055c423ce720051"
+      },
+      "GPU 执行响应": {
+        "rank": 0,
+        "id": "dedicated/E",
+        "text": "E 执行响应在 28,928 条真实训练事件上拟合，用 17 个已有原生正负分支起点检验。同一留出折的双线程 CPU 为 23.285 s，CUDA 为 0.686 s，显存实际峰值 13.06 GiB。独立比较器将响应算子交给原策略优化步骤，正式训练样本和更新继续按原台账入账。",
+        "path": "operations/dedicated-capacity.json",
+        "sha256": "905f08c240ead3fa16a19e4d1bda6438786afd0dc1ca1fe345b0ffa548d190cc"
+      },
+      "GPU 候选求解": {
+        "rank": 0,
+        "id": "dedicated/CF",
+        "text": "C/F 在已有真实支撑与关节/接触状态上累计计算 62,512,632 个约束程序，检验原生接触与释放两种模式。相同输入的两组有限迭代 CUDA 与双线程 CPU 相比，端到端求解用时比分别为 43.4 和 48.6 倍。两者均单列共同矩阵装配时间。物理收益仍按相同前序的真实任务成败与成本评价。",
+        "path": "operations/dedicated-capacity.json",
+        "sha256": "d55caffa34a5bc309618e372033e8c44c0e40b0fdb07af275bebcdc3478a4699"
       }
     }
   },
@@ -10362,8 +10383,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T17:07:58+08:00",
-        "observation_end": "2026-12-01T17:07:58+08:00",
+        "observation_start": "2026-12-01T17:08:07+08:00",
+        "observation_end": "2026-12-01T17:08:07+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -11183,7 +11204,7 @@
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-a-recovered-u2",
-            "steps": 1405010,
+            "steps": 1407510,
             "status": "running_lower_bound"
           },
           {
@@ -11193,7 +11214,7 @@
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e600-nominal",
-            "steps": 737510,
+            "steps": 740010,
             "status": "running_lower_bound"
           }
         ],
@@ -11854,6 +11875,22 @@
     }
   },
   "component_scientific_evidence": {
+    "dedicated/physics": {
+      "sha256": "c2f908f985900ec7671305c1cb904e88b24ef5d29a36d4b07055c423ce720051",
+      "path": "operations/dedicated-capacity.json"
+    },
+    "dedicated/E": {
+      "sha256": "905f08c240ead3fa16a19e4d1bda6438786afd0dc1ca1fe345b0ffa548d190cc",
+      "path": "operations/dedicated-capacity.json"
+    },
+    "dedicated/CF": {
+      "sha256": "d55caffa34a5bc309618e372033e8c44c0e40b0fdb07af275bebcdc3478a4699",
+      "path": "operations/dedicated-capacity.json"
+    },
+    "dedicated/disk": {
+      "sha256": "f08aec959a56dce86c74955aa6eeaa78d79bd72a5c594f35cee809b11dd40337",
+      "path": "operations/dedicated-capacity.json"
+    },
     "projection/a/w62-motion-e7df0d4a12-c-hybrid-a-footlocal-candidate-response-base": {
       "sha256": "08b65b4723ba139ebbc82218a4f44ca4e10a3e61b989aa00c09b118bc0709d7e",
       "path": "motion/component-interactions.json"
@@ -23993,7 +24030,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 70000,
-        "minus": 70000
+        "minus": 75000
       },
       "registered_history_by_branch": {
         "plus": {
@@ -24103,7 +24140,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 70000,
-        "minus": 70000
+        "minus": 75000
       },
       "registered_history_by_branch": {
         "plus": {
@@ -24268,7 +24305,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 75000,
-        "minus": 10000
+        "minus": 15000
       },
       "registered_history_by_branch": {
         "plus": {
@@ -33284,32 +33321,32 @@
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 19,
     "measured_admission_after_claims": {
-      "at": "2026-12-01T17:07:55+08:00",
-      "ticket": "w62-e-streams-e-nominal-s6203-v009-93c793039076",
+      "at": "2026-12-01T17:08:07+08:00",
+      "ticket": "w62-e-final-zero-actor-s6201-continuous-v2-v000-a-e600-nominal-36eb46b98647",
       "target": 20,
       "occupied": 19,
       "free_slots": 1,
-      "actually_free_scratch_GiB": 124.4706802368164,
+      "actually_free_scratch_GiB": 124.35684204101562,
       "existing_scratch_claims_GiB": 118.92341232299808,
       "gross_slot_commitment_GiB": 118.92341232299808,
       "applied_verified_sealed_output_credit_GiB": 0.0,
       "other_project_disk_floor_GiB": 6,
-      "remaining_scratch_after_claims_and_floor_GiB": -0.45273208618166905,
-      "measured_total_cpu_cores": 20.435056139043546,
-      "available_RAM_GiB": 76.8145980834961,
+      "remaining_scratch_after_claims_and_floor_GiB": -0.5665702819824503,
+      "measured_total_cpu_cores": 21.06720406391455,
+      "available_RAM_GiB": 76.4847297668457,
       "free_GPU_MiB": 79280,
       "io_pressure_pct": 0.0,
       "demand": {
-        "cores": 2.0,
-        "ram_gib": 5.5,
-        "gpu_mib": 1400,
-        "scratch_gib": 9.0
+        "cores": 1.0,
+        "ram_gib": 5.0,
+        "gpu_mib": 700,
+        "scratch_gib": 40.0
       },
       "note": "This resource sample is taken under the kernel admission lock. The governor gross ready count is before existing scratch claims. Only new admission processes can deduct evidenced closed same-device chunks, with a whole-run reference floor. Flushed F branch clocks include the shared support; per-query and per-support steps are in F_actual_physical_runs."
     },
     "sealed_native_disk_blocks": {
       "schema": "w62-bd-original-e600-scratch-completed-chunks-v1",
-      "observed_shanghai": "2026-12-01T17:07:56+08:00",
+      "observed_shanghai": "2026-12-01T17:08:05+08:00",
       "reference": "/root/autodl-tmp/MCP-RL-w62-publish/results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/native-e600-block-reference.json",
       "reference_sha256": "3b845ca8ee99f7b442722a446bcaad15267e0ea76b0b9542b5ad8a970864f14a",
       "jobs": {},
@@ -33642,10 +33679,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 117211,
-          "physical_clock_s": 281.0020000070812,
+          "physical_clock_s": 281.5020000070978,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796116076.695399,
+          "last_flush_unix_s": 1796116082.3473766,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-zero-actor-s6201-v000-a-recovered-u2/live.json"
         }
       }
@@ -33733,10 +33770,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 228585,
-          "physical_clock_s": 147.50200000264948,
+          "physical_clock_s": 148.00200000266608,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796116073.9274101,
+          "last_flush_unix_s": 1796116086.8033588,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/36eb46b98647/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e600-nominal/live.json"
         }
       }
@@ -34364,10 +34401,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 306336,
-          "physical_clock_s": 9.502000000004532,
+          "physical_clock_s": 10.002000000003367,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796116060.2554646,
+          "last_flush_unix_s": 1796116079.455388,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709/work/w62-results/w62-d-geometry-load-c15c774e77/raw/w62-d-geometry-load-c15c774e77-a-e60/live.json"
         }
       }
@@ -34580,10 +34617,10 @@
         },
         "minus": {
           "pid": 300524,
-          "physical_clock_s": 19.999999999980066,
-          "reported_native_steps": 100000,
+          "physical_clock_s": 20.999999999977735,
+          "reported_native_steps": 105000,
           "stage_closed": false,
-          "last_flush_unix_s": 1796116050.7635026,
+          "last_flush_unix_s": 1796116084.1473694,
           "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/simultaneous/6283/train-09/minus/live.json"
         }
       }
@@ -34876,10 +34913,10 @@
         },
         "minus": {
           "pid": 309368,
-          "physical_clock_s": 8.000000000008033,
-          "reported_native_steps": 40000,
+          "physical_clock_s": 9.000000000005702,
+          "reported_native_steps": 45000,
           "stage_closed": false,
-          "last_flush_unix_s": 1796116055.2474847,
+          "last_flush_unix_s": 1796116085.7833629,
           "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/A_then_C/6282/train-10/minus/live.json"
         }
       }
@@ -35207,7 +35244,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T17:07:36+08:00",
+      "at": "2026-12-01T17:08:06+08:00",
       "pid": 276433,
       "state": "H-transfer-or-readback",
       "current": "batch-0130",
@@ -37070,10 +37107,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "df4d61512e0164"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "c309655d01d526"
     },
     {
@@ -37187,6 +37220,10 @@
     {
       "date": "2026-12-01",
       "marker": "59b6e9661c2d28"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "1afd070009f0b6"
     }
   ]
 }
