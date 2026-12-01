@@ -108,7 +108,7 @@ def compare(so,packets,model):
     lib.w61_destroy.argtypes=[ptr];lib.w61_destroy.restype=None
     def cpu_item(r):
         state,settled,loaded=(r[k].copy() for k in ('state','settled','loaded'))
-        fo,st,tr,di=(np.empty_like(r[k]) for k in ('ref_forces','ref_stats','ref_trace','ref_diag'))
+        fo,st,tr,di=(np.zeros_like(r[k]) for k in ('ref_forces','ref_stats','ref_trace','ref_diag'))
         bad=native(model,r['n'],TICKS,r['dt'],r['normal'],r['area'],r['owner'],r['gamma'],state,settled,loaded,fo,st,tr,r['correct'],r['measured'],di)
         return (bad,state,settled,loaded,fo,st,tr,di)
     rows=[]
@@ -155,7 +155,27 @@ def compare(so,packets,model):
 
 
 def main():
-    WORK.mkdir(exist_ok=True,parents=True);so=build();packets,model=sources()
+    import argparse
+    parser=argparse.ArgumentParser();parser.add_argument('--from-capture',action='store_true');args=parser.parse_args()
+    WORK.mkdir(exist_ok=True,parents=True)
+    if args.from_capture:
+        so=WORK/'fused26.so'
+        if digest(so)!=json.loads((WORK/'build.json').read_text())['binary_sha256']:raise ValueError('Changed registered CUDA image')
+        params=json.loads((ROOT/'experiments/tm02/r2-multihistory.json').read_text())['reference_material']['parameters']
+        model=observer(OLD,params,ROOT/'work/assets/B_random1000--ideal-potentials.npz').ground.law.model.copy()
+        packets=[]
+        documents=json.loads((WORK/'input-sources.json').read_text())['streams']
+        for i,doc in enumerate(documents):
+            with np.load(WORK/f'stream-{i+1:02d}.npz') as f:
+                rs=[{k.split('_',1)[1]:f[k] for k in f.files if k.startswith(f'p{j}_')} for j in range(len(POINTS))]
+            check=hashlib.sha256()
+            for r in rs:
+                for k in ('dt','normal','area','state','owner','settled','loaded','measured'):check.update(r[k].tobytes())
+                r['n']=int(r['n']);r['gamma']=float(r['gamma']);r['correct']=int(r['correct']);r['bad']=int(r['bad'])
+            if check.hexdigest()!=doc['fingerprint']:raise ValueError('Saved packet identity differs')
+            packets.append(rs)
+    else:
+        so=build();packets,model=sources()
     if len(packets)<2:raise RuntimeError('Fewer than two distinct eligible real input streams')
     compare(so,packets,model)
 
