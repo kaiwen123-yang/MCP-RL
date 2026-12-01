@@ -1,5 +1,6 @@
 """Resolve owner's closed-source manifests to verified Release ZIP members on the live D57 node."""
 from functools import lru_cache
+import re
 import hashlib
 import json
 from pathlib import Path
@@ -98,7 +99,30 @@ def evidence_for_control():
              archive_member_prefix='episode/',closed_consumers=['original stage evaluation',
              'all eligible methods measured on same physical clock','complete stored video and Release'],
              current_downstream_dependencies=[],local_evidence=str(comparison),qualification=rec['stage_status']))
+    # Release whole original-run chunk groups progressively; each case's published
+    # part signatures remain verifiable until that complete group is accepted by H.
+    bd_out=[]
+    for matched in (DATA/'comparisons').glob('BD-original-*.json'):
+        table=read(matched)['by_method']
+        if len(table)!=4:continue
+        for d in table.values():
+            name=d['attempt'];raw=Path(d['raw']);rec=Path(d['release_receipt'])
+            if not any(raw.glob('material-[0-9][0-9][0-9][0-9].npz')):continue
+            if read(POOL/(name+'.json'))['state']!='ended' or d['status']!='passed' or sha(rec)!=d['release_receipt_sha256']:continue
+            bd_out.append((d['initial_eligible_native_chunks_allocated_B'],name,dict(
+                exact_source_directory=str(raw),release_receipt=str(rec),release_receipt_sha256=sha(rec),
+                archive_member_prefix='episode/',closed_consumers=['Completed original E30/E60/E300/E600 ladder for all eight case/combination pairs',
+                      'Full common-stage matched motion and stored video/PTS, original trajectory and model retained'],
+                current_downstream_dependencies=[],local_evidence=str(matched),qualification='passed',numbered_bd_chunks=True)))
+    bd_size=0
+    for size,name,candidate in sorted(bd_out):
+        if bd_size and bd_size+size>8*1024**3:break
+        out.append(candidate);bd_size+=size
     return out
+
+
+def is_numbered_chunk(path,root):
+    return re.fullmatch(r'(?:material|physical|w55-f/control)-[0-9]+\.npz',path.relative_to(root).as_posix()) is not None
 
 
 def owner_documents():
@@ -153,6 +177,7 @@ def list_candidates():
             p=Path(path)
             if not p.is_relative_to(root) or not p.is_file() or p.is_symlink():continue
             if not owned and not part['member'].startswith(d['archive_member_prefix']):continue
+            if d.get('numbered_bd_chunks') and not is_numbered_chunk(p,root):continue
             if (p.suffix in ('.pt','.pth','.safetensors') or p.name.startswith('resume-state')) and not (owned and p.name=='rng-end.pt'):continue
             row=dict(path=path,kind='verified_closed_W62_native_source',source=str(receipt),
                      directory=str(root),owner_notice=d,part=part,release=release)
@@ -182,6 +207,7 @@ def owned_members(evidence,root,rec):
 
 def valid_row(row):
     d=row['owner_notice'];p=Path(row['path'])
+    if d.get('numbered_bd_chunks') and not is_numbered_chunk(p,Path(row['directory'])):return False
     return (not nominal_pin(p,DATA/'comparisons') and p.is_relative_to(row['directory']) and
             latest_owner_state(row['source'],d['release_receipt_sha256'],d['local_evidence'],row['directory']) and
             (owned_members(d['local_evidence'],row['directory'],row['source']) if Path(d['local_evidence']).name=='retirement-candidates.json' else published_members(row['source'])).get(row['path'])==row['part'])
