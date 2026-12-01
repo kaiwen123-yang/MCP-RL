@@ -74,6 +74,11 @@ def evidence(compact):
                 f"核验的 {len(blocks)} 个已封口 NPZ 共保存 {rows:,} 个 5 kHz 物理子步，每步 {blocks[0]['shape'][1]} 列。")
         records["dedicated/substep-recording"] = dict(path=buffer.relative_to(compact).as_posix(),
             sha256=hashlib.sha256(buffer.read_bytes()).hexdigest(), text=text)
+    target = compact / "operations/completion-target/d57-execution.json"
+    if target.is_file():
+        rollout = json.loads(target.read_bytes())
+        records["dedicated/completion-target"] = dict(path=target.relative_to(compact).as_posix(),
+            sha256=hashlib.sha256(target.read_bytes()).hexdigest(), text=rollout["worklog"])
     acceleration = compact / "operations/formal-gpu-material/production-summary.json"
     if acceleration.is_file():
         measurement = json.loads(acceleration.read_bytes())
