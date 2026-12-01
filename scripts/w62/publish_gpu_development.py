@@ -117,6 +117,17 @@ def deliver_additional():
             files.update({'sources/'+q.name:q for q in (control/'scripts/w62/performance').glob('*') if q.is_file()})
             changed|=send(label,files,dict(profile='complete saved D observer streams and original hard-constraint witnesses',new_physics=0,used_training=0))
             copy_json(p,P/'D/M1-recorded-cpu.json');copy_json(c/'native-certificate-devices.json',P/'D/native-certificate-devices.json')
+    wide=c/'wide-material-GPU.json'
+    wide_label='w62-dedicated-D-observed-26-stream-physics-packets'
+    if wide.is_file() and not (P/'delivery'/(wide_label+'.json')).exists():
+        row=read(wide);records=row['rows']
+        if len(records) and records[-1]['distinct_streams']==row['len_distinct_collected'] and all(x['CPU_replay_exact'] for x in records):
+            raw=control/'work/w62/control-performance/wide-m1'
+            sources={'wide-material-GPU.json':wide,'source/wide_observer.py':control/'scripts/w62/performance/wide_observer.py'}
+            sources.update({'captures/'+q.name:q for q in raw.iterdir() if q.is_file()})
+            changed|=send(wide_label,sources,dict(unique_original_streams=row['len_distinct_collected'],widths=[x['distinct_streams'] for x in records],
+                scope='Real observed 5kHz substeps from closed science, independent FP64 material publications, zero new physics.'))
+            copy_json(wide,P/'D/wide-material-GPU.json')
     return changed
 
 
