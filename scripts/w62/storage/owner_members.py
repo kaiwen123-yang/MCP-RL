@@ -1,4 +1,5 @@
 """Resolve released files with a lane owner's exact current manifest and verified GitHub identities."""
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 import hashlib
 import json
@@ -58,9 +59,13 @@ def verified_publication(delivered):
     inv=_github_inventory(window)
     if inv is None or not release_volumes.verified_receipt(delivered,inv):return False
     accepted={}
-    for a in delivered['assets']:
-        asset_id=a.get('asset_id',a.get('id'))
-        row=_github_asset(window,asset_id)
+    assets = delivered['assets']
+    asset_ids = [a.get('asset_id', a.get('id')) for a in assets]
+    # The inventory and every per-ID GET remain independently required.
+    # These reads share the existing 30-second verification window.
+    with ThreadPoolExecutor(max_workers=4) as fetch:
+        rows = list(fetch.map(lambda asset_id: _github_asset(window, asset_id), asset_ids))
+    for a, asset_id, row in zip(assets, asset_ids, rows, strict=True):
         source=inv['assets'][a['name']]
         if row is None or row['state']!='uploaded' or (row['id'],row['name'],row['size'],row['digest'],row['browser_download_url'])!=(
                 source['id'],source['name'],source['size'],source['digest'],source['browser_download_url']):return False
