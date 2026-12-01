@@ -36,7 +36,7 @@ def load_set(caps):
     return d,anchors,raw_indices
 
 
-def fold_data(d,anchors,held_seed):
+def fold_data(d,anchors,held_seed,unique_fit_cap=None):
     train=(d["seed"]!=held_seed)&d["valid"].all(1);test=np.flatnonzero(d["seed"]==held_seed)
     held_anchors=[a for a in anchors if d["seed"][a["global_index"]]==held_seed]
     forbidden=d["obs_hash"][[a["global_index"] for a in held_anchors]]
@@ -49,7 +49,7 @@ def fold_data(d,anchors,held_seed):
     y=np.zeros((len(unique),future.shape[1],future.shape[2]),np.float64)
     np.add.at(y,inv,future);y/=counts[:,None,None]
     selection=np.arange(len(unique))
-    cap=SPEC["kernel"]["unique_fit_cap"]
+    cap=SPEC["kernel"]["unique_fit_cap"] if unique_fit_cap is None else unique_fit_cap
     if len(selection)>cap:
         buckets=defaultdict(list)
         for j,row in enumerate(unique):
