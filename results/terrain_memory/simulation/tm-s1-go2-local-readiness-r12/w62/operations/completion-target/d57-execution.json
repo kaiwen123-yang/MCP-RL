@@ -1,7 +1,7 @@
 {
-  "observed": "2026-12-01T23:38:47+08:00",
+  "observed": "2026-12-02T01:28:57+08:00",
   "scope": "D57 only",
-  "target_shanghai": "2026-12-02T19:00+08:00",
+  "target_shanghai": "2026-12-02T19:00:00+08:00",
   "deadline": null,
   "wall_deadline_enabled": false,
   "previous_slot_ceiling": 26,
@@ -29,23 +29,25 @@
     ]
   ],
   "frozen_dispatcher": {
-    "observed": "2026-12-01T23:38:46+08:00",
+    "observed": "2026-12-02T01:28:49+08:00",
     "pid": 642072,
-    "frozen_heads": [],
-    "eligible_without_physical_receipt": 0,
+    "frozen_heads": [
+      "e-fisher-s6202"
+    ],
+    "eligible_without_physical_receipt": 10,
     "shared_capacity": 30,
-    "active_registered": 0,
-    "outstanding_local": 0,
-    "offered": 0,
+    "active_registered": 10,
+    "outstanding_local": 10,
+    "offered": 10,
     "planned_windows": 120,
     "deadline": null
   },
   "single_physics_identity": "Frozen W62 campaigns share one blocking lock and one canonical job ledger per native experiment, including with the original media dispatcher.",
-  "native_implementation": "native-frozen-e-3576f2f4eab0a09f658f",
+  "native_implementation": "native-frozen-e-d115a95c11b354e7b0b8",
   "training_implementation": "w62-material-buffer-82e75e50c235bf062dd3",
   "estimates": "remaining-work.json",
   "transfer_sources": "../closed-output-delivery.json",
-  "worklog": "截至 23:38，12 月 2 日 19:00 为 D57 单机整轮交付目标，取代 17:00。25 核 cgroup 下物理槽上限由 26 调为 30，现场实占 24 槽。新冻结物理派发器和原生 NVENC 队列在 tmux 运行，目前有 0 个 8,192 条冻结头，新派发器已提交 0 个实验。同一头原资格四级逐级通过；八个旧机制窗口从该头冻结起独立放行。按 23:31 的真实任务状态，低、中、全晋级估计分别剩余约 360、435、556 槽小时；若持续达到 24 个同速槽，物理排程分别到 12 月 2 日 16:02、19:31 和 12 月 3 日 00:29。仅机制和原资格原件要赶上 19:00，需持续收讫并核验约 23.35、33.29、50.13 GB/h；其他原件及积压另计。已恢复的 E 训练、原生原件按不同案例并发发布。全部物理任务保留自然结束条件。 H 第 135、136 批共收讫并退役 21.25 GB，含批间间隔为 26 分 33 秒，约 48.0 GB/h；第 137 批已出现 4 个不同的正式读源进程。GitHub 两路并发在 16 分 19 秒内核验 27 个正式资产、共 12.07 GB，约 44.38 GB/h。",
+  "worklog": "01:28，目标为北京时间 12 月 2 日 19:00 在 D57 完成全部合格阶段及原件交付。已冻结 1/15 个学习头，已有 2 张学习头原资格或机制票开始执行。双采集器新票扣除同一测量窗口内已经计入 cgroup 的启动用量；首张实证票可用 CPU 由 0.32 核增至 2.31 核，并获两个槽。领先的 E-Fisher/6202 v030、v031 已按各自真实累计入训版本获得双槽，慢头 E-exec 的优先级仍生效。按 24 个当前速度等效槽，全晋级排程的物理结束时间为 2026-12-03 00:14；若只缩短最终学习头的窗口，需要约 28.0% 的整窗耗时下降。新学习长窗的连续材料原件可在发布者与 H 解析器确认同一顺序后预发完整分包；仅完整末端清单、视频和回执齐全才算交付。",
   "revised_at": "2026-12-01T23:30:02+08:00",
   "supersedes_target": "2026-12-02T17:00:00+08:00",
   "earned_media_tmux": "w62-earned-final-media",
@@ -53,8 +55,8 @@
   "media_route": "Native physical receipt triggers an independent NVENC render subject to the same per-case rendering lock as the original dispatcher. No additional physics.",
   "E_delivery": "Two existing authorized W62 publication lanes send different sealed case packages with shared receipt and asset locks.",
   "forecast_basis": "See the assessment timestamp and target in remaining-work.json; interval-dependent rates are recalculated for the revised target.",
-  "forecast_snapshot": "2026-12-01T23:31:43+08:00",
-  "active_training_implementation": "w62-material-buffer-82e75e50c235bf062dd3",
+  "forecast_snapshot": "2026-12-02T01:28:35+08:00",
+  "active_training_implementation": "w62-material-buffer-84c7ab7153cdfb832091",
   "session_panes": {
     "w62-e-93c793039076": "180668 0",
     "w62-earned-final-physics": "642072 0",
@@ -95,5 +97,109 @@
     "E_extended_window_GB_h": 44.38,
     "E_extended_window_s": 979,
     "E_extended_window_assets": 27
-  }
+  },
+  "requested_scenario": "all 15 learning heads, 30 native stage chains through E600 if earned, 120 complete legacy windows and full verified delivery",
+  "learning_head_freezes": {
+    "e-fisher-s6202": {
+      "seed": 6202,
+      "method": "E-Fisher",
+      "checkpoint": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-fisher-s6202/policy-032.pt",
+      "cumulative_used": 8192,
+      "new_checkpoint_sha256": "c68ac9ce7976b7177bbcfdf6d374bc1b78838fc3c9e57891fa2775f079a5b9c9",
+      "frozen_at": "2026-12-02T01:27:06+08:00"
+    }
+  },
+  "earned_native_leases": [
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-a-recovered-u1-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": "2026-12-02T01:28:24+08:00",
+      "slots": [
+        11
+      ],
+      "pid": 763143,
+      "state": "running"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-b-e30-nominal-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-b-short-u2-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-a-short-u2-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-b-recovered-u1-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-a-short-u1-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-a-e30-nominal-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": "2026-12-02T01:28:00+08:00",
+      "slots": [
+        19
+      ],
+      "pid": 762273,
+      "state": "running"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-a-recovered-u2-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-b-short-u1-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-final-e-fisher-s6202-v032-b-recovered-u2-93c793039076",
+      "registered": "2026-12-02T01:27:19+08:00",
+      "started": null,
+      "slots": [],
+      "pid": null,
+      "state": "waiting"
+    }
+  ],
+  "active_physical_slots_at_read": 21,
+  "receipts": [
+    "native-pipeline-admissions.json",
+    "sealed-native-shipping.json",
+    "remaining-work.json",
+    "../closed-output-delivery.json"
+  ]
 }
