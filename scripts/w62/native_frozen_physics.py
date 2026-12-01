@@ -23,19 +23,41 @@ def main():
                  launcher_sha256=registration['entry_sha256'],lease=lease,frozen_runtime=str(runtime))
     runpy.run_path(binding['m1_loader'])['install'](binding,receipt)
     attach=PolicyMaterial.attach
+    recorder=None
     def attach_world(self,model,data,feet,allowed,out,native_model):
+        nonlocal recorder
         vector=dict(binding,id=registration['id'],collector_sha256=route['native_runtime_sha256'])
         runpy.run_path(binding['ordered_world_loader'])['install'](vector,Path(out))
+        storage=registration['material_archive']
+        recorder=runpy.run_path(storage['gpu_material_writer'])['install'](storage,Path(out))
         result=attach(self,model,data,feet,allowed,out,native_model)
+        native_finish=self.finish
+        def finish(result):
+            recorder.drain()
+            flush=self.flush
+            def last_flush():
+                flush()
+                recorder.drain()
+            self.flush=last_flush
+            try:
+                return native_finish(result)
+            finally:
+                self.flush=flush
+        self.finish=finish
         record=dict(implementation=registration['id'],pid=os.getpid(),lease=lease,evaluator=route,
-                    arguments=arguments,observer_mode=getattr(self.observer,'mode',None),
+                    arguments=arguments,material_archive=storage['id'],raw_directory=str(out),observer_mode=getattr(self.observer,'mode',None),
                     m1_sha256=binding['binary_sha256'],world_sha256=binding['ordered_world_sha256'])
         proof=Path(out)/'w62-frozen-physics.json'
         tmp=proof.with_suffix('.writing');tmp.write_text(json.dumps(record,indent=2)+'\n');tmp.replace(proof)
         return result
     PolicyMaterial.attach=attach_world
     sys.argv=[str(entry),*arguments]
-    runpy.run_path(str(entry),run_name='__main__')
+    try:
+        runpy.run_path(str(entry),run_name='__main__')
+    finally:
+        if recorder is not None:
+            recorder.worker.shutdown(wait=True)
+            recorder.drain()
 
 
 if __name__=='__main__':

@@ -1,9 +1,9 @@
 {
-  "registered": "2026-12-01T23:11:19+08:00",
-  "id": "native-frozen-e-e2cf442ea5c65cecd7a3",
-  "source_commit": "6b556acd0ab396ddcf52e7362c07ad3050843cf0",
-  "entry": "/root/autodl-tmp/MCP-RL-w62/work/w62/production/native-frozen-e-e2cf442ea5c65cecd7a3/native_frozen_physics.py",
-  "entry_sha256": "a14c1a8aceda508ee12ef0cb3db5a3ea7e1e757bc08c85eda0177e9908ab518b",
+  "registered": "2026-12-01T23:14:19+08:00",
+  "id": "native-frozen-e-6db71ae31cd3180c9f38",
+  "source_commit": "a6ebd2c672d409cbd97cd2672da7834183526961",
+  "entry": "/root/autodl-tmp/MCP-RL-w62/work/w62/production/native-frozen-e-6db71ae31cd3180c9f38/native_frozen_physics.py",
+  "entry_sha256": "c8d181f2f9cedf0eb81a469ad1078f922375042f12914775f5f685ea9ce01bf0",
   "routes": {
     "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/36eb46b98647/scripts/w62/learning/original_entry.py": {
       "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/36eb46b98647",
@@ -30,6 +30,19 @@
     "ordered_world_loader": "/root/autodl-tmp/MCP-RL-w62/work/w62/production/w62-ordered-world-996c094b99208200d1eb/ordered_world_execution.py",
     "ordered_world_loader_sha256": "81452a5546169a32cc312e5a91d0b662710b7db1f1052bed7efc58963af22632"
   },
+  "material_archive": {
+    "id": "w62-gpu-material-b6f5073212f6ecb1597f",
+    "gpu_material_writer": "/root/autodl-tmp/MCP-RL-w62/work/w62/production/w62-gpu-material-b6f5073212f6ecb1597f/gpu_material_writer.py",
+    "writer_sha256": "e447073ac3d3f6834f15d27df5f4475816c664d4a4111ea443b5bee8227edd28",
+    "nvcomp_path": "/root/autodl-tmp/MCP-RL-w62/work/w62/production/nvcomp-6.0.0.12-cu12",
+    "nvcomp_version": "6.0.0.12",
+    "deflate_components": {
+      "material_gpu_batch.cc": "cdd23134f9010439b5902b1fc5764f9a17b1d29d98bebc5dbc8284fbc773066e",
+      "material_deflate_join.c": "9345a050135f246aa0b5323af364bfdfea05922b00f3a3fbbdaebc10518c5f73",
+      "material_deflate.so": "9b9d5f204944bc2bf464c1ae84b4514e249358b51cf46d23a5dbdabb89603753"
+    },
+    "native_delivery": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-material/native-delivery.json"
+  },
   "shared_original_sha256": {
     "scripts/s1_go2_joint_material.py": "7bbbac1919a1bdfb39df20be74dd48a09a713869f430352485b842b91ddd28e6",
     "src/tm02/s1_contact.py": "c62e97d0f079fa9d7f960797731fb4a364af3220ba951af9f0cfe57f93affdc5",
@@ -44,5 +57,20 @@
     "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-m1-cache/first-credited-batch.json",
     "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-m1-cache/ordered-world-native.json",
     "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/w61-e-execution-speed-v2/vector/native.json"
-  ]
+  ],
+  "material_recording": {
+    "scope": "Original cells.npy members from JointMaterial.flush above 1 MiB, including native long windows. Iteration prefix, material-final, physical and trajectory writers retain their native formats.",
+    "finish": "Drain the previous interval on finish entry, drain the terminal flush before the native material manifest is built, then join and drain at evaluator exit.",
+    "measured_on_prior_native_files": {
+      "attempt": "w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e600-nominal",
+      "material_npz_including_final": 601,
+      "material_disk_bytes": 6107213090,
+      "physical_npz": 20,
+      "physical_disk_bytes": 1197938476,
+      "trajectory_disk_bytes": 289758603,
+      "example": "material-0461.npz",
+      "example_cells_npy_bytes": 50856128
+    },
+    "writer_evidence": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-material/first-batched-archive.json"
+  }
 }

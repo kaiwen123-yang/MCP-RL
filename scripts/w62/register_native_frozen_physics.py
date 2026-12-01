@@ -36,11 +36,18 @@ def main():
             raise ValueError('Frozen evaluator does not match the measured W62 physical sources')
         routes[route['entry']]=dict(runtime=str(runtime),evaluator_commit=route['evaluator'],entry_sha256=route['entry_sha256'],
             final_sha256=digest(runtime/'scripts/w62/learning/final.py'),native_runtime_sha256=digest(runtime/'scripts/s1_go2_r11_runtime.py'))
+    delivery=read(ROOT/REL/'formal-gpu-material'/'native-delivery.json')
+    gpu_root=Path(delivery['runtime_file']).parent
+    gpu=read(gpu_root/'implementation.json')
+    if digest(gpu_root/'material_deflate.so')!=delivery['runtime_sha256'] or digest(Path(gpu['gpu_material_writer']))!=gpu['writer_sha256']:
+        raise ValueError('Native material archive must match the delivered batched codec and writer')
+    archived={k:gpu[k] for k in ('id','gpu_material_writer','writer_sha256','nvcomp_path','nvcomp_version','deflate_components')}
+    archived['native_delivery']=str(REL/'formal-gpu-material'/'native-delivery.json')
     from json import dumps
-    identity='native-frozen-e-'+sha256(code+dumps([routes,physics],sort_keys=True).encode()).hexdigest()[:20]
+    identity='native-frozen-e-'+sha256(code+dumps([routes,physics,archived],sort_keys=True).encode()).hexdigest()[:20]
     folder=ROOT/'work/w62/production'/identity
     impl=dict(id=identity,source_commit=commit,entry=str(folder/'native_frozen_physics.py'),
-              entry_sha256=sha256(code).hexdigest(),routes=routes,physics=physics,shared_original_sha256=shared)
+              entry_sha256=sha256(code).hexdigest(),routes=routes,physics=physics,material_archive=archived,shared_original_sha256=shared)
     if not folder.exists():
         with TemporaryDirectory(dir=folder.parent) as scratch:
             stage=Path(scratch)/'bundle';stage.mkdir()
@@ -54,6 +61,13 @@ def main():
                    scope='Newly registered earned learned v032 original stages and U1/U2 short/recovered windows. Original prerequisite, checkpoint and evaluation worker count reside in the frozen evaluator.',
                    source_proofs=[str(BASE/'first-credited-batch.json'),str(BASE/'ordered-world-native.json'),
                         'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/w61-e-execution-speed-v2/vector/native.json'])
+        fixed['material_recording']=dict(
+            scope='Original cells.npy members from JointMaterial.flush above 1 MiB, including native long windows. Iteration prefix, material-final, physical and trajectory writers retain their native formats.',
+            finish='Drain the previous interval on finish entry, drain the terminal flush before the native material manifest is built, then join and drain at evaluator exit.',
+            measured_on_prior_native_files=dict(attempt='w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e600-nominal',
+                material_npz_including_final=601,material_disk_bytes=6107213090,physical_npz=20,physical_disk_bytes=1197938476,
+                trajectory_disk_bytes=289758603,example='material-0461.npz',example_cells_npy_bytes=50856128),
+            writer_evidence=str(REL/'formal-gpu-material'/'first-batched-archive.json'))
         if active.exists() and read(active)['id']==identity:fixed=read(active)
         write(active,fixed)
         destination=ROOT/REL/'native-frozen-physics'/'registration.json'
