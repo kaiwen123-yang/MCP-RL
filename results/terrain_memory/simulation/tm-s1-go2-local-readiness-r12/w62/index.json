@@ -259,8 +259,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T08:31:31.021608+08:00",
-  "event_signature": "80a59d3f6b978f",
+  "shanghai": "2026-12-01T08:34:42.863819+08:00",
+  "event_signature": "d493018d7655f1",
   "source_branches": {
     "codex/w62": "c81c9890493b6083eda5149b91e1126982fba6c4",
     "codex/w62-control": "ee7e621de0aab4c95fb9d8bcab72f7fa124e7e2b",
@@ -294,10 +294,10 @@
     "F_development_query_substeps": 960000,
     "F_development_observed_queries": 12,
     "F_development_query_substeps_observed_lower_bound": 960000,
-    "F_train_queries": 72,
-    "F_train_query_substeps": 5760000,
-    "F_train_observed_queries": 74,
-    "F_train_query_substeps_observed_lower_bound": 5860000,
+    "F_train_queries": 73,
+    "F_train_query_substeps": 5840000,
+    "F_train_observed_queries": 75,
+    "F_train_query_substeps_observed_lower_bound": 5910000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
     "F_final_observed_queries": 0,
@@ -332,7 +332,7 @@
     "E_original_corrected_stages_passed": 0,
     "E_legacy_mechanism_substeps": 0,
     "E_legacy_windows_closed": 0,
-    "E_control_legacy_substeps": 3997540,
+    "E_control_legacy_substeps": 4095040,
     "E_control_legacy_windows_closed": 4,
     "E_curve_substeps": 0,
     "E_curve_episodes_closed": 0,
@@ -448,16 +448,16 @@
       "F_support_substeps": 1260000,
       "F_development_queries": 8,
       "F_development_query_substeps": 640000,
-      "E_control_legacy_substeps": 3997540,
+      "E_control_legacy_substeps": 4095040,
       "E_control_legacy_windows_closed": 4,
-      "F_train_queries": 72,
-      "F_train_query_substeps": 5760000,
+      "F_train_queries": 73,
+      "F_train_query_substeps": 5840000,
       "F_train_pairs": 36,
       "F_A_updates": 30,
       "F_development_observed_queries": 8,
       "F_development_query_substeps_observed_lower_bound": 640000,
-      "F_train_observed_queries": 74,
-      "F_train_query_substeps_observed_lower_bound": 5860000,
+      "F_train_observed_queries": 75,
+      "F_train_query_substeps_observed_lower_bound": 5910000,
       "F_support_substeps_observed_lower_bound": 1260000,
       "F_C_updates": 9,
       "F_final_queries": 0,
@@ -533,7 +533,7 @@
     }
   },
   "pool_day_accounting": {
-    "offset": 11139997,
+    "offset": 11218291,
     "days": {
       "2026-11-30": {
         "samples": 93,
@@ -545,8 +545,8 @@
         "max_gpu_util_pct": 57
       },
       "2026-12-01": {
-        "samples": 1234,
-        "sum_total_cores": 24048.611942309366,
+        "samples": 1244,
+        "sum_total_cores": 24212.01879078525,
         "peak_slots": 16,
         "min_available_ram_GiB": 4.456768035888672,
         "min_free_gpu_MiB": 35932,
@@ -4742,8 +4742,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T08:31:31+08:00",
-        "observation_end": "2026-12-01T08:31:31+08:00",
+        "observation_start": "2026-12-01T08:34:42+08:00",
+        "observation_end": "2026-12-01T08:34:42+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -5199,22 +5199,22 @@
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-a-short-u2",
-            "steps": 227510,
+            "steps": 252510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-b-short-u2",
-            "steps": 160010,
+            "steps": 185010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-a-short-u2",
-            "steps": 140010,
+            "steps": 162510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-b-short-u2",
-            "steps": 110010,
+            "steps": 135010,
             "status": "running_lower_bound"
           }
         ],
@@ -9474,10 +9474,56 @@
     "w62-f16-world-response-v4/A_then_C/6281/train-03": {
       "phase": "train",
       "support_steps": 30000,
-      "query_steps_by_branch": {},
+      "query_steps_by_branch": {
+        "plus": 80000
+      },
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
-        "plus": 60000
+        "plus": 60000,
+        "minus": 10000
+      },
+      "registered_history_by_branch": {
+        "plus": {
+          "specimen": 6272011,
+          "case": "B",
+          "query_steps": 80000,
+          "route_returned": true,
+          "success": false,
+          "reason": "task_unmet",
+          "source_leg": 1,
+          "target_leg": 3,
+          "cell": [
+            60,
+            -7
+          ],
+          "condition": "recovered",
+          "interval_s": [
+            6.0,
+            16.0
+          ],
+          "inclusive": true,
+          "source_opportunities": 6,
+          "first_next_RR": 1,
+          "released_pairs": 1,
+          "registered_matches": 0,
+          "actual_pairs": [
+            {
+              "source_id": 340,
+              "release_id": 350,
+              "target_id": 608,
+              "source_s": 7.4176000000068045,
+              "release_s": 7.421200000006812,
+              "target_s": 8.588000000006662,
+              "gap_s": 1.1667999999998502,
+              "overlap_m2": 7.341693099616563e-05,
+              "matched": false,
+              "interval_relation": "below",
+              "positive_area": true
+            }
+          ],
+          "raw_result": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/A_then_C/6281/train-03/plus/result.json",
+          "raw_sha256": "cc588362ac9c2e26fb7b94206aae11bab660eb10511eeee10b01090a49ad3173"
+        }
       }
     },
     "w62-f16-world-response-v4/A_then_C/6283/train-03": {
@@ -9486,7 +9532,7 @@
       "query_steps_by_branch": {},
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
-        "plus": 40000
+        "plus": 60000
       }
     }
   },
@@ -13696,8 +13742,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T08:31:15+08:00",
-    "wall": 1796085075.8346817,
+    "at": "2026-12-01T08:34:27+08:00",
+    "wall": 1796085267.290594,
     "width": 16,
     "slots": {
       "1": "w62-e-final-zero-actor-s6201-v000-b-short-u2-93c793039076",
@@ -13904,65 +13950,66 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 16.16009410080829,
+      "total_cpu_cores": 16.31358283309835,
       "quota_cores": 25.0,
-      "available_ram_gib": 27.134967803955078,
+      "available_ram_gib": 45.037418365478516,
       "free_gpu_mib": 52109,
-      "gpu_util_percent": 0,
-      "io_pressure_pct": 2.6,
-      "scratch_free_gib": 199.27941131591797,
-      "scratch_free_inodes": 1472203183
+      "gpu_util_percent": 4,
+      "io_pressure_pct": 1.97,
+      "scratch_free_gib": 198.03907775878906,
+      "scratch_free_inodes": 1472202791
     },
     "clocks": {
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 191.50200000411013,
-        "updated": 1796085067.3353567,
+        "sim_s": 198.5020000043425,
+        "updated": 1796085251.4318576,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 179.00200000369517,
-        "updated": 1796085075.1393702,
+        "sim_s": 184.50200000387775,
+        "updated": 1796085266.311913,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 193.50200000417652,
-        "updated": 1796085070.7273626,
+        "sim_s": 199.5020000043757,
+        "updated": 1796085263.923904,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e600": {
-        "sim_s": 212.00200000479066,
-        "updated": 1796085074.5313692,
+        "sim_s": 219.50200000503963,
+        "updated": 1796085258.3878834,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e600": {
-        "sim_s": 228.0020000053218,
-        "updated": 1796085070.3073618,
+        "sim_s": 236.00200000558738,
+        "updated": 1796085265.3559093,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e600": {
-        "sim_s": 202.0020000044587,
-        "updated": 1796085071.2033634,
+        "sim_s": 208.00200000465787,
+        "updated": 1796085262.6758993,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e600": {
-        "sim_s": 222.50200000513922,
-        "updated": 1796085054.851337,
+        "sim_s": 227.5020000053052,
+        "updated": 1796085257.3878796,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 205.50200000457488,
-        "updated": 1796085071.8113644,
+        "sim_s": 213.50200000484045,
+        "updated": 1796085262.603899,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.02086111443007531,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.05035238714288725,
-      "w62-bd-library-base-67bc295f1b-b-e600": 0.02462565031393395,
-      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.03511230250375631,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.042444753971233935,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.03880776278627717,
-      "w62-bd-library-base-67bc295f1b-a-e600": 0.04495587002049059
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.03538056684247782,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.025009912307549804,
+      "w62-bd-library-base-67bc295f1b-b-e600": 0.03749236553028371,
+      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.043095859854974716,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.029543737722094388,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.044850930814874505,
+      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.03204294965967672,
+      "w62-bd-library-base-67bc295f1b-a-e600": 0.028454255698757487
     },
     "last_change_unix": 1796052843.2695196,
     "eligible_requests": 31,
@@ -14948,7 +14995,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T08:31:07+08:00",
+      "at": "2026-12-01T08:34:37+08:00",
       "pid": 653249,
       "state": "H-transfer-or-readback",
       "current": "batch-0063",
@@ -15873,10 +15920,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "7805966d5a1d9f"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "46fe2d41d19e05"
     },
     {
@@ -15990,6 +16033,10 @@
     {
       "date": "2026-12-01",
       "marker": "80a59d3f6b978f"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "d493018d7655f1"
     }
   ]
 }
