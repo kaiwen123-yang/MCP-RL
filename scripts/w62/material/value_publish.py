@@ -2,9 +2,10 @@
 import argparse
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 import zipfile
-from w62.release_volumes import publish_file
+from w62.release_volumes import publish_file, snapshot
 
 ROOT=Path(__file__).resolve().parents[3]
 STORE=ROOT/"work/w62/value-role-v1"
@@ -12,6 +13,24 @@ OUT=ROOT/"results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/ma
 
 
 def read(p):return json.loads(p.read_text())
+
+
+def published_receipt(path):
+    """Recheck a closed asset by identity without repacking retired sources or later-added code."""
+    if path.is_file():
+        receipt=read(path)
+    else:
+        # The scientific checkout is sparse. An already committed receipt can be read from Git directly.
+        stored=subprocess.run(["git","-C",str(ROOT),"show","HEAD:"+path.relative_to(ROOT).as_posix()],
+                              capture_output=True)
+        if stored.returncode:return None
+        receipt=json.loads(stored.stdout)
+    recorded=receipt["assets"][0]
+    actual=snapshot(force=True)["assets"].get(recorded["name"])
+    if actual is None or actual["id"]!=recorded["asset_id"] or actual["state"]!="uploaded" or (
+        actual["size"],actual["digest"],actual["browser_download_url"])!=(recorded["size"],recorded["digest"],recorded["url"]):
+        raise ValueError("Previously published asset and recorded scientific identity differ")
+    return recorded
 
 
 def package(phase):
@@ -42,6 +61,11 @@ def package(phase):
 
 
 def publish(phase):
+    p=OUT/'delivery'/('w62-A2-E-value-'+phase+'.json')
+    existing=published_receipt(p)
+    if existing:
+        print(json.dumps(existing),flush=True)
+        return
     asset,members=package(phase);checksum='sha256:'+hashlib.sha256(asset.read_bytes()).hexdigest()
     row=publish_file(asset)
     if row is None or row['size']!=asset.stat().st_size or row['digest']!=checksum:
@@ -50,7 +74,7 @@ def publish(phase):
            original_file_count=len(members),roots={k:str(p) for k,p in members.items()},
            member_sha256={k:hashlib.sha256(p.read_bytes()).hexdigest() for k,p in members.items()},
            scope='Derived physical evidence and readout artifacts; existing raw trajectories and source ZIPs retain their original receipts.')
-    p=OUT/'delivery'/('w62-A2-E-value-'+phase+'.json');p.parent.mkdir(parents=True,exist_ok=True)
+    p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(row),flush=True)
 
 
