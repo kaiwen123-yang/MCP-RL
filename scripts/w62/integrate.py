@@ -146,7 +146,7 @@ def step():
     recorded_updates={k:v for k,v in c.items() if k.startswith('E_')}
     live_e,days_e,e_clocks=measured_e(ROOT/REL,LEARNING)
     e_findings=measured_e_findings(ROOT/REL)
-    joint_evidence=component_evidence(ROOT/REL)
+    joint_evidence=component_evidence(ROOT/REL,f_clocks)
     transport_file=ROOT/REL/'operations/github-transport.json'
     transport=read(transport_file) if transport_file.is_file() else {}
     eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
