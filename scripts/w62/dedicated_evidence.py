@@ -74,6 +74,11 @@ def evidence(compact):
                 f"核验的 {len(blocks)} 个已封口 NPZ 共保存 {rows:,} 个 5 kHz 物理子步，每步 {blocks[0]['shape'][1]} 列。")
         records["dedicated/substep-recording"] = dict(path=buffer.relative_to(compact).as_posix(),
             sha256=hashlib.sha256(buffer.read_bytes()).hexdigest(), text=text)
+    acceleration = compact / "operations/formal-gpu-material/production-summary.json"
+    if acceleration.is_file():
+        measurement = json.loads(acceleration.read_bytes())
+        records["dedicated/material-archive"] = dict(path=acceleration.relative_to(compact).as_posix(),
+            sha256=hashlib.sha256(acceleration.read_bytes()).hexdigest(), text=measurement["worklog"])
     throughput = compact / "operations/dedicated-physics/production-throughput.json"
     if throughput.is_file():
         v = json.loads(throughput.read_text())
