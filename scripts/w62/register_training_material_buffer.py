@@ -13,6 +13,9 @@ def main():
     registration=read(ops/'native-frozen-physics/registration.json')
     source=registration['foot_recording']
     contact=registration['contact_classification']
+    maps=registration['reference_intermediates']
+    if digest(Path(maps['source']).read_bytes())!=maps['sha256']:
+        raise ValueError('Original constitutive map caching source changed')
     if digest(Path(contact['source']).read_bytes())!=contact['sha256']:
         raise ValueError('Registered geometry classification source changed')
     for key,hash_key in (('source','sha256'),('loader','loader_sha256')):
@@ -23,12 +26,12 @@ def main():
     with (POOL/'admission.lock').open() as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         r=read(ROLLOUT);old=r['implementation']
-        if old.get('material_recording')==source and old.get('contact_classification')==contact and old['launcher_sha256']==digest(launcher):
+        if old.get('material_recording')==source and old.get('contact_classification')==contact and old.get('reference_intermediates')==maps and old['launcher_sha256']==digest(launcher):
             print(old['id']); return
-        identity=digest(json.dumps([old['id'],source,contact,digest(launcher)],sort_keys=True).encode())[:20]
+        identity=digest(json.dumps([old['id'],source,contact,maps,digest(launcher)],sort_keys=True).encode())[:20]
         folder=ROOT/'work/w62/production'/('w62-material-buffer-'+identity)
         impl=dict(old,id=folder.name,source_commit=commit,launcher=str(folder/'m1_execution.py'),
-                  launcher_sha256=digest(launcher),material_recording=source,contact_classification=contact)
+                  launcher_sha256=digest(launcher),material_recording=source,contact_classification=contact,reference_intermediates=maps)
         if not folder.exists():
             with TemporaryDirectory(dir=folder.parent) as scratch:
                 stage=Path(scratch)/'bundle';stage.mkdir()

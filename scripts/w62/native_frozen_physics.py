@@ -28,6 +28,8 @@ def main():
     recorder=None
     def attach_world(self,model,data,feet,allowed,out,native_model):
         nonlocal recorder
+        maps=registration['reference_intermediates']
+        runpy.run_path(maps['source'])['install'](maps,Path(out))
         contact=registration['contact_classification']
         runpy.run_path(contact['source'])['install'](contact,Path(out))
         vector=dict(binding,id=registration['id'],collector_sha256=route['native_runtime_sha256'])

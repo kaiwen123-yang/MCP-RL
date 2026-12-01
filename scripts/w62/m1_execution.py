@@ -74,6 +74,10 @@ def main(args):
         os.execv(PYTHON,[PYTHON,*args])
     sys.path[0]=os.getcwd()
     install(binding,receipt)
+    if 'reference_intermediates' in binding:
+        maps=binding['reference_intermediates']
+        runpy.run_path(maps['source'])['install'](maps,Path(args[args.index('--out') + 1]))
+        receipt['reference_intermediates_sha256']=maps['sha256']
     if 'contact_classification' in binding:
         contact=binding['contact_classification']
         runpy.run_path(contact['source'])['install'](contact,Path(args[args.index('--out') + 1]))
