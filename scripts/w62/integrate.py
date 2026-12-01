@@ -422,7 +422,7 @@ def push():
             incorporated=subprocess.run(['git','-C',str(ROOT),'merge-base','--is-ancestor',rev,remote],
                                         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
             if not incorporated:
-                transient=('error: 503','error: 502','error: 504','gnutls','connection reset','empty reply','timed out','unexpected eof')
+                transient=('error: 503','error: 502','error: 504','gnutls','connection reset','empty reply','timed out','connection timeout','unexpected eof')
                 if not any(term in result.stderr.lower() for term in transient):
                     raise subprocess.CalledProcessError(result.returncode,command)
                 remote=git_database_push(rev);route=api_route

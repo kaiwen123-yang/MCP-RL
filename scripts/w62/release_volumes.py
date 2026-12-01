@@ -87,7 +87,7 @@ def transient(error):
 
 def get(endpoint, *flags, optional=False, lines=False):
     args=['api','-H','Cache-Control: no-cache',endpoint,*flags]
-    for route in ('direct','academic','clash'):
+    for route in ('academic','direct','clash'):
         row=network(route,args)
         if not row.returncode:
             return [json.loads(line) for line in row.stdout.splitlines() if line] if lines else json.loads(row.stdout)
