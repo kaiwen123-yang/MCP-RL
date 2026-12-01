@@ -119,10 +119,12 @@
   "scientific_measurement": {
     "clocks": "MuJoCo 0.2 ms force-evaluation/end clocks; 2 ms feedback and mapped commands; D57 synchronous timing.",
     "exposure": "All recorded successful and failed windows retained. Compare the five registered cells with terminal dispositions at min observed positive physical duration; conditionally blocked and pre-physics outcomes remain in the denominator.",
-    "distance": "Integral of moving planar base displacement over outbound, turn, return; compare exact equal path distance by interpolation of the final 2 ms interval. Joint mechanical work is sum(abs(actual joint torque * actual joint speed)) on the 500 Hz movement samples.",
+    "distance": "Integral of moving planar base displacement over outbound, turn, return. Compare exact equal path distance and equal active time separately by interpolation of the last 2 ms interval. Joint mechanical work is sum(abs(actual joint torque * actual joint speed)) on the 500 Hz movement samples.",
     "contact": "Native Fz>1N contact onset. A complete next 100 force samples (20ms) defines the impact peak. Rise time/slope are measured from the preceding sub-threshold sample to the first maximum. Confirmed controller touchdown is separately matched to each committed 0.20 s swing.",
     "slip": "500 Hz measured spherical rolling-contact point tangential speed integrated at >1N on movement. Separate 5 kHz geom-centre travel is provided.",
     "force": "Per-leg force and net vertical reference shortfall integrals are time-weighted. Gravity includes imposed sustained load on non-initial phases. Dynamic gravity shortfall includes inertial response; requested-wrench shortfall uses the issued controller request.",
+    "bearing": "Recorded load-bearing loss during consecutive scheduled stance ticks, with outgoing transfer (positive transfer ramp) and other losses separate. Recovery is timed to the next observed bearing tick before a lift or common window edge.",
+    "correction": "The bias and phase observer updates from actual same-chart successor ticks. Report nonzero linear/angular task correction, observed FR/RL phase origins and rank visits; the registered controller has no disturbance classifier.",
     "raw_actuator": "Actual 5 kHz actuator force range, tolerance 1e-6 Nm; independent unclipped-PD exceedance. Predicted 10-substep held torque vs measured, with separate mapped/applied q at 2ms.",
     "return_recovery": "Original far/turn/return/terminal stand/complete events and original stage judge. Measured same-stance bearing regain is separate; there is no disturbance-removal recovery interval for continuous step perturbations.",
     "timing_scope": "Feedback as measured on D57, including actual native control path; transform+setup+solve+mapping and allocation distinguished. Offline postprocessing integrates zero new robot steps.",
@@ -282,26 +284,6 @@
           true,
           false
         ],
-        "actual_qacc": [
-          5.558891085023038,
-          4.88102444192295,
-          7.66573697957957,
-          -24.707080647355166,
-          3.8946923164792517,
-          -0.07511817907700935,
-          41.739138598441045,
-          -50.77580680989052,
-          62.91565047557152,
-          8.592440573665863,
-          -36.073002636241185,
-          62.706699666193664,
-          30.161989335153024,
-          -55.371063695935085,
-          73.43130679026972,
-          32.44478800702288,
-          6.868944575553001,
-          -17.755015542171083
-        ],
         "solved_force_N": [
           [
             82.04145306026207,
@@ -323,6 +305,26 @@
             -4.114579617116333e-15,
             -2.21499574920862e-14
           ]
+        ],
+        "previous_solved_qacc": [
+          5.558891085023038,
+          4.88102444192295,
+          7.66573697957957,
+          -24.707080647355166,
+          3.8946923164792517,
+          -0.07511817907700935,
+          41.739138598441045,
+          -50.77580680989052,
+          62.91565047557152,
+          8.592440573665863,
+          -36.073002636241185,
+          62.706699666193664,
+          30.161989335153024,
+          -55.371063695935085,
+          73.43130679026972,
+          32.44478800702288,
+          6.868944575553001,
+          -17.755015542171083
         ]
       },
       "warm_dual_reconstruction": "Last-tick primal is recorded in the controller stream. Previous physical inequality duals for the 177 warm rows and the failed iterate were not written in the failure NPZ.",
@@ -459,7 +461,33 @@
           "passes_production_status_and_original_rows": false
         }
       },
-      "physical_conclusion": "Recorded closed-loop technical interruption retained. LP tests exact linear inequality feasibility of this tick; replays have their own stated initialization."
+      "physical_conclusion": "Recorded closed-loop technical interruption retained. LP tests exact linear inequality feasibility of this tick; replays have their own stated initialization.",
+      "actual_source_host": "autodl-container-bja8c0fs46-3b3b4908",
+      "replay_interpreter": "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+      "native_cpu_backend": "cpu_mujoco_3.2.3_osqp_1.0.5",
+      "source_current": {
+        "matrix_directory": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709/work/w62-results/w62-d-base-load-c15c774e77/raw/w62-d-base-load-c15c774e77-b-e30/w55-f",
+        "online_all_three": true,
+        "filesystem_dev": 2304
+      },
+      "published_parts": [
+        {
+          "name": "w62-d-base-load-c15c774e77-b-e30-originals-001.zip",
+          "asset_id": 813952759,
+          "size": 92525171,
+          "digest": "sha256:86219372b8acd225bf7bc1d7fd7c8c6a8e2a1739f1396e796d3e31a83d29bdc3",
+          "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-d-base-load-c15c774e77-b-e30-originals-001.zip",
+          "release_id": null
+        },
+        {
+          "name": "w62-d-base-load-c15c774e77-b-e30-full.mp4",
+          "asset_id": 813953589,
+          "size": 3728519,
+          "digest": "sha256:0425c87f403a35bc500acc08437a5d734d24e3b781847a342b4157dfc65eb6e6",
+          "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-d-base-load-c15c774e77-b-e30-full.mp4",
+          "release_id": null
+        }
+      ]
     }
   },
   "cells": {
@@ -16026,6 +16054,369 @@
   "reducer_source_sha256": "352239bbcba55ebe56bd884586d521ce9b25ab5aaa2fcbb85336cd85a8c7209a",
   "physical_substeps_added_by_reduction": 0,
   "status": "executing_or_awaiting_constituent_evidence",
-  "asof": "2026-12-01T09:35:42+08:00",
-  "event_id": "6b2f635d2178ea00d0ac92d85cbae7c76065b8a9b6b1694028871ae5d9a35194"
+  "scientific_findings": {
+    "load_B_solver": {
+      "leg_bounds": [
+        {
+          "leg": "FL",
+          "all_force_fixed_zero": false,
+          "fz_lower_N": 0.0,
+          "fz_upper_N": 1042.0943238743469
+        },
+        {
+          "leg": "FR",
+          "all_force_fixed_zero": false,
+          "fz_lower_N": 14.917486248000003,
+          "fz_upper_N": 1208.2886447050694
+        },
+        {
+          "leg": "RL",
+          "all_force_fixed_zero": false,
+          "fz_lower_N": 14.917486248000003,
+          "fz_upper_N": 1208.4846224413275
+        },
+        {
+          "leg": "RR",
+          "all_force_fixed_zero": true,
+          "fz_lower_N": 0.0,
+          "fz_upper_N": 0.0
+        }
+      ],
+      "original_rows": [
+        190,
+        30
+      ],
+      "online_iterations": 4000,
+      "online_residual": 0.004783764666276935,
+      "online_tolerance": 0.002407368369454815,
+      "original_run_s": 9.614000000004271,
+      "warm_duals_at_original_tick": 177,
+      "saved_exact_old_duals": false,
+      "LP_feasible": true,
+      "LP_max_original_row": 5.795364188543317e-14,
+      "unreduced_cold_status": "maximum iterations reached",
+      "reduced_cold_status": "maximum iterations reached",
+      "reduced_cold_original_row": 0.0026474382893361985,
+      "previous_primal_zero_duals_status": "maximum iterations reached",
+      "interpretation": "The saved linear rows admit a physical-coordinate feasibility witness. All reported same-budget solver replays reached their limit. The original physical task has a technical interruption and no higher-stage qualification for this cell."
+    },
+    "load_B_paired": {
+      "method_order": [
+        "base",
+        "eso",
+        "geometry",
+        "phase",
+        "geometry_phase"
+      ],
+      "stage_status": [
+        "technical_interruption",
+        "passed",
+        "passed",
+        "passed",
+        "passed"
+      ],
+      "full_physical_s": [
+        9.614000000004271,
+        29.99999999995676,
+        29.99999999995676,
+        29.99999999995676,
+        29.99999999995676
+      ],
+      "common_physical_s": 9.614000000004271,
+      "common_moving_path_m": 1.8716664601059994,
+      "common_active_motion_s": 7.612000000000188,
+      "measurements": {
+        "planar_velocity_RMSE_m_s": [
+          0.19478765621548735,
+          0.13010248531610882,
+          0.15594620740858178,
+          0.12433726327716794,
+          0.13535207683047934
+        ],
+        "bearing_rolling_slip_m": [
+          0.12024294721636293,
+          0.09138597045622632,
+          0.09716621133538905,
+          0.08940038505494473,
+          0.09194034610007698
+        ],
+        "impact_p95_N": [
+          119.82203278514781,
+          207.3726883877536,
+          170.14002007091926,
+          207.95289821571436,
+          199.2859583141718
+        ],
+        "force_rise_p95_N_per_s": [
+          289362.4840481895,
+          428932.6908432373,
+          330115.14822433057,
+          607105.4074838571,
+          396744.5139574293
+        ],
+        "peak_measured_normal_N": [
+          457.17205643541604,
+          455.67029583238275,
+          458.80044350176263,
+          454.33082969095443,
+          430.2678235627608
+        ],
+        "equal_path_work_J": [
+          218.49179488068188,
+          205.67767155951347,
+          215.49130643625975,
+          203.7250139089571,
+          203.7877054360906
+        ],
+        "equal_active_time_work_J": [
+          241.33218434078282,
+          208.6638466709934,
+          235.23389805160616,
+          203.7250139089571,
+          215.58777607274314
+        ],
+        "end_to_end_feedback_p95_ms": [
+          63.2503822445868,
+          52.69864536821826,
+          66.14208873361335,
+          54.66266255825757,
+          52.28174645453689
+        ],
+        "hard_joint_saturation_fraction": [
+          0.0013712641287011997,
+          0.00016815754802024824,
+          0.0004906039803064975,
+          0.00018896054365161917,
+          0.00032764718119409193
+        ],
+        "off_support_while_planned_foot_s": [
+          3.7059999999957256,
+          2.8119999999957255,
+          3.144,
+          2.8299999999957253,
+          2.8639999999957255
+        ],
+        "stance_bearing_loss": [
+          110,
+          79,
+          92,
+          82,
+          75
+        ]
+      },
+      "directional_counts_relative_to_base": {
+        "planar_velocity_RMSE_m_s": 4,
+        "bearing_rolling_slip_m": 4,
+        "impact_p95_N": 0,
+        "force_rise_p95_N_per_s": 0,
+        "peak_measured_normal_N": 3,
+        "equal_path_work_J": 4,
+        "equal_active_time_work_J": 4,
+        "end_to_end_feedback_p95_ms": 3,
+        "hard_joint_saturation_fraction": 4,
+        "off_support_while_planned_foot_s": 4,
+        "stance_bearing_loss": 4
+      },
+      "inference_scope": "One frozen case B, +0.9 kg at [0.08,0.07,0.03] m, original E30, shared physical prefix. Four treatment stages continued to 30 s. Lower prefix tracking error and equal-path work coexist with higher touchdown P95; nominal and other disturbances have separate denominators."
+    },
+    "completed_comparisons": {
+      "nominal/A/E30": {
+        "common_s": 29.99999999995676,
+        "equal_path_m": 4.4234440699378474,
+        "equal_moving_s": 27.997999999956946,
+        "measured": [
+          "base",
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "stable_stage": [
+          "base",
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "differences_vs_base": {
+          "eso": {
+            "planar_velocity_RMSE_m_s": -0.005710607213858562,
+            "bearing_rolling_slip_m": -0.0034444940469893215,
+            "equal_path_work_J": -2.9238971238457907,
+            "impact_p95_N": -2.7732870143655006,
+            "end_to_end_feedback_p95_ms": 0.1080583781003881
+          },
+          "geometry": {
+            "planar_velocity_RMSE_m_s": -0.0010127630397823509,
+            "bearing_rolling_slip_m": -0.0034497129508729574,
+            "equal_path_work_J": 2.3271779167627074,
+            "impact_p95_N": -3.6071383861874082,
+            "end_to_end_feedback_p95_ms": -0.09717671200640154
+          },
+          "phase": {
+            "planar_velocity_RMSE_m_s": -0.006450464329342022,
+            "bearing_rolling_slip_m": -0.010917491044580785,
+            "equal_path_work_J": 0.6638312032065414,
+            "impact_p95_N": 1.408454471346154,
+            "end_to_end_feedback_p95_ms": -1.311090867966442
+          },
+          "geometry_phase": {
+            "planar_velocity_RMSE_m_s": -0.002216458864358707,
+            "bearing_rolling_slip_m": -0.005694592693639908,
+            "equal_path_work_J": 4.328996553318461,
+            "impact_p95_N": -4.203859563962986,
+            "end_to_end_feedback_p95_ms": 1.0231779888272214
+          }
+        }
+      },
+      "nominal/B/E30": {
+        "common_s": 29.99999999995676,
+        "equal_path_m": 4.360526581841695,
+        "equal_moving_s": 27.997999999956946,
+        "measured": [
+          "base",
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "stable_stage": [
+          "base",
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "differences_vs_base": {
+          "eso": {
+            "planar_velocity_RMSE_m_s": -0.010502990623639071,
+            "bearing_rolling_slip_m": -0.02153487336129528,
+            "equal_path_work_J": -5.534920164143045,
+            "impact_p95_N": -4.962726908350703,
+            "end_to_end_feedback_p95_ms": 0.14835316687823763
+          },
+          "geometry": {
+            "planar_velocity_RMSE_m_s": -0.0024558101721919856,
+            "bearing_rolling_slip_m": -0.013121668783025953,
+            "equal_path_work_J": -1.9958278811973287,
+            "impact_p95_N": -3.5776087198173556,
+            "end_to_end_feedback_p95_ms": 0.08036987856027622
+          },
+          "phase": {
+            "planar_velocity_RMSE_m_s": -0.008567086738733791,
+            "bearing_rolling_slip_m": -0.0169813961607449,
+            "equal_path_work_J": -6.016303640691035,
+            "impact_p95_N": -1.9381608555077108,
+            "end_to_end_feedback_p95_ms": 0.06695175543428178
+          },
+          "geometry_phase": {
+            "planar_velocity_RMSE_m_s": -0.007562107663588065,
+            "bearing_rolling_slip_m": -0.014801544752368334,
+            "equal_path_work_J": -4.217794922430812,
+            "impact_p95_N": -1.1262162490791425,
+            "end_to_end_feedback_p95_ms": 1.1069271713495183
+          }
+        }
+      },
+      "load/A/E30": {
+        "common_s": 29.99999999995676,
+        "equal_path_m": 5.550674819899063,
+        "equal_moving_s": 27.997999999956946,
+        "measured": [
+          "base",
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "stable_stage": [
+          "base",
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "differences_vs_base": {
+          "eso": {
+            "planar_velocity_RMSE_m_s": -0.02288181166984335,
+            "bearing_rolling_slip_m": -0.017510065063885583,
+            "equal_path_work_J": 0.9588049561500611,
+            "impact_p95_N": 25.168129751246283,
+            "end_to_end_feedback_p95_ms": -1.1268899776041224
+          },
+          "geometry": {
+            "planar_velocity_RMSE_m_s": 0.0028096429605751483,
+            "bearing_rolling_slip_m": -0.0067625288463726285,
+            "equal_path_work_J": 1.2927382106129244,
+            "impact_p95_N": -13.59157267971591,
+            "end_to_end_feedback_p95_ms": 0.6695226766169071
+          },
+          "phase": {
+            "planar_velocity_RMSE_m_s": -0.022031676751195092,
+            "bearing_rolling_slip_m": -0.028447947781012006,
+            "equal_path_work_J": 4.7045688876600025,
+            "impact_p95_N": 26.64202102195611,
+            "end_to_end_feedback_p95_ms": 0.5116503685712743
+          },
+          "geometry_phase": {
+            "planar_velocity_RMSE_m_s": -0.025512323960348124,
+            "bearing_rolling_slip_m": -0.014888587368003359,
+            "equal_path_work_J": 5.281692020125661,
+            "impact_p95_N": 14.063956689339136,
+            "end_to_end_feedback_p95_ms": 0.2077537588775158
+          }
+        }
+      },
+      "load/B/E30": {
+        "common_s": 9.614000000004271,
+        "equal_path_m": 1.8716664601059994,
+        "equal_moving_s": 7.612000000000188,
+        "measured": [
+          "base",
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "stable_stage": [
+          "eso",
+          "geometry",
+          "phase",
+          "geometry_phase"
+        ],
+        "differences_vs_base": {
+          "eso": {
+            "planar_velocity_RMSE_m_s": -0.06468517089937853,
+            "bearing_rolling_slip_m": -0.028856976760136613,
+            "equal_path_work_J": -12.81412332116841,
+            "impact_p95_N": 87.5506556026058,
+            "end_to_end_feedback_p95_ms": -10.551736876368544
+          },
+          "geometry": {
+            "planar_velocity_RMSE_m_s": -0.03884144880690557,
+            "bearing_rolling_slip_m": -0.023076735880973878,
+            "equal_path_work_J": -3.000488444422132,
+            "impact_p95_N": 50.31798728577145,
+            "end_to_end_feedback_p95_ms": 2.8917064890265465
+          },
+          "phase": {
+            "planar_velocity_RMSE_m_s": -0.07045039293831941,
+            "bearing_rolling_slip_m": -0.030842562161418202,
+            "equal_path_work_J": -14.766780971724785,
+            "impact_p95_N": 88.13086543056654,
+            "end_to_end_feedback_p95_ms": -8.58771968632923
+          },
+          "geometry_phase": {
+            "planar_velocity_RMSE_m_s": -0.059435579385008014,
+            "bearing_rolling_slip_m": -0.02830260111628595,
+            "equal_path_work_J": -14.70408944459129,
+            "impact_p95_N": 79.463925529024,
+            "end_to_end_feedback_p95_ms": -10.968635790049909
+          }
+        }
+      }
+    }
+  },
+  "asof": "2026-12-01T09:43:08+08:00",
+  "event_id": "3410832c7752bbb6ea302738152c5405d4802341d3e57ef7c6fcf2d2f0ecfe07"
 }
