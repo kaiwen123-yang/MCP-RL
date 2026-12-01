@@ -116,6 +116,14 @@ def fields(previous):
     a=read(af) if af.is_file() else {}
     c['A_GPU_updates']=a.get('updates',0);c['A_fit_horizon_rows']=a.get('fit_rows',0)
     c['A_paired_validation_substeps']=a.get('evaluation_real_steps',0)
+    registered=compact/"material/registered-revisit.json"
+    if registered.exists():
+        v=read(registered)["coverage"]
+        c.update(A1_registered_windows=v["physical_windows"],A1_registered_distinct_materials=v["distinct_materials"],
+                 A1_registered_model_replays=v["six_method_replays"],A1_registered_intervention_replays=v["within_method_intervention_replays"],
+                 A1_registered_original_query_substeps_reused=v["original_0_2ms_query_steps"],
+                 A1_registered_original_support_substeps_reused=v["original_0_2ms_support_steps"],
+                 A1_registered_new_physics=v["new_physical_steps"],A1_registered_new_training=v["new_training_updates"])
     for p in compact.rglob('delivery/*.json'):
         d=read(p)
         if d.get('status')!='verified':continue
