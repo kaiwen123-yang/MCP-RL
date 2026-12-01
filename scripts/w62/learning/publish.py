@@ -184,8 +184,9 @@ class Publisher:
                 return
             self.publish_native()
 
-    def publish_native(self):
-        for p in self.ledger.glob("final-evaluation/*/*-physical.json"):
+    def publish_native(self, reverse=False):
+        records = list(self.ledger.glob("final-evaluation/*/*-physical.json"))
+        for p in reversed(records) if reverse else records:
             r=read(p); d=Path(r["raw"])
             media=p.with_name(p.name.replace("-physical.json","-media.json"))
             if r.get("physical_samples") and not media.exists():
