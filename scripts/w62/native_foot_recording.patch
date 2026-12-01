@@ -1,0 +1,40 @@
+--- s1_go2_joint_material.py
++++ s1_go2_joint_material.py
+@@ -83,8 +83,17 @@
+         self.force_boundary_bottom=bottom.copy()
+         self.material_wall+=time.perf_counter()-begin
+         if self.full_recording:
+-            self.records.append(np.r_[t,t+dt,self.soft,bottom.ravel(),velocity.ravel(),force.ravel(),
+-                indent,self.ground.max_strain,self.ground.max_residual])
++            row=self.records[self.record_count]
++            row[0]=t
++            row[1]=t+dt
++            row[2:6]=self.soft
++            row[6:18]=bottom.ravel()
++            row[18:30]=velocity.ravel()
++            row[30:42]=force.ravel()
++            row[42:46]=indent
++            row[46]=self.ground.max_strain
++            row[47]=self.ground.max_residual
++            self.record_count+=1
+         if self.ground.domain_exit:
+             self.reason='material_domain_exit'
+             self.failures_file.write(json.dumps(dict(reason=self.reason,**self.ground.domain_exit,
+@@ -129,13 +138,14 @@
+         mission.task['command_speed_m_s']=float(self.cap)
+ 
+     def flush(self):
+-        if self.records or self.cells or self.ground.rate_hist:
++        if self.record_count or self.cells or self.ground.rate_hist:
+             path=self.out/('material-%04d.npz'%len(self.chunks))
+-            np.savez_compressed(path,foot=np.asarray(self.records),
++            foot=self.records[:self.record_count] if self.record_count else self.records.ravel()[:0]
++            np.savez_compressed(path,foot=foot,
+                 cells=np.concatenate(self.cells) if self.cells else np.empty((0,13)),
+                 rates=np.asarray(self.ground.rate_hist))
+             self.chunks.append(path.name)
+-            self.records.clear();self.cells.clear();self.ground.rate_hist.clear()
++            self.record_count=0;self.cells.clear();self.ground.rate_hist.clear()
+         for event in self.ground.events:
+             event['world_key']=list(map(int,np.floor(np.asarray(self.ground.xy[event['patch']])/self.ground.cell)))
+             self.events_file.write(json.dumps(event)+'\n')

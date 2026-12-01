@@ -17,7 +17,12 @@ def main():
     sys.path[:0]=map(str,paths)
     os.chdir(runtime)
     os.environ['W62_M1_LEASE']=lease
+    import numpy as np
+    from s1_go2_joint_material import JointMaterial
     from s1_go2_r11_policy import PolicyMaterial
+    buffered=runpy.run_path(registration['foot_recording']['source'])['JointMaterial']
+    JointMaterial.before_physics=buffered.before_physics
+    JointMaterial.flush=buffered.flush
     binding=registration['physics']
     receipt=dict(implementation=registration['id'],binary=binding['binary'],binary_sha256=binding['binary_sha256'],
                  launcher_sha256=registration['entry_sha256'],lease=lease,frozen_runtime=str(runtime))
@@ -26,6 +31,8 @@ def main():
     recorder=None
     def attach_world(self,model,data,feet,allowed,out,native_model):
         nonlocal recorder
+        self.records=np.empty((5000,48),dtype=np.float64)
+        self.record_count=0
         vector=dict(binding,id=registration['id'],collector_sha256=route['native_runtime_sha256'])
         runpy.run_path(binding['ordered_world_loader'])['install'](vector,Path(out))
         storage=registration['material_archive']
@@ -45,7 +52,7 @@ def main():
                 self.flush=flush
         self.finish=finish
         record=dict(implementation=registration['id'],pid=os.getpid(),lease=lease,evaluator=route,
-                    arguments=arguments,material_archive=storage['id'],raw_directory=str(out),observer_mode=getattr(self.observer,'mode',None),
+                    arguments=arguments,material_archive=storage['id'],foot_source_sha256=registration['foot_recording']['sha256'],raw_directory=str(out),observer_mode=getattr(self.observer,'mode',None),
                     m1_sha256=binding['binary_sha256'],world_sha256=binding['ordered_world_sha256'])
         proof=Path(out)/'w62-frozen-physics.json'
         tmp=proof.with_suffix('.writing');tmp.write_text(json.dumps(record,indent=2)+'\n');tmp.replace(proof)
