@@ -42,6 +42,8 @@ def publish_commit(sha):
                     actual=api('/git/blobs','.sha',payload)
                     if actual!=oid:raise ValueError('Git blob SHA differs for '+entry['path'])
                     entry['sha']=actual
+                    if len(data)>64*1024:
+                        print('verified large Git blob',actual,len(data),entry['path'],flush=True)
             entries.append(entry)
         tree=api('/git/trees','.sha',dict(base_tree=git('rev-parse',base+'^{tree}').decode().strip(),tree=entries))
         if tree!=info['tree']:raise ValueError('Published tree SHA differs for '+sha)
