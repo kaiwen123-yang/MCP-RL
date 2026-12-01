@@ -91,6 +91,34 @@ def deliver_e():
     return changed
 
 
+def deliver_additional():
+    changed=False
+    for path in sorted((E_OUT/'large-support').glob('*/*.json')):
+        stage,seed=path.parent.name,path.stem
+        label=f'w62-dedicated-E-large-{stage}-{seed}'
+        if (P/'delivery'/(label+'.json')).exists():continue
+        d=read(path);files={'comparison.json':path,'registered-study.json':E/'experiments/terrain_memory/w62/learning/dedicated-large-folds.json'}
+        raw=E_RAW/'large-support'/stage/seed
+        if raw.is_dir():
+            files.update({'fit/'+q.name:q for q in raw.iterdir() if q.is_file()})
+        changed|=send(label,files,dict(node=stage,held_seed=seed,status=d['status'],extra_physics=0,formal_updates=0))
+        copy_json(path,P/'E/large-support'/stage/path.name)
+    control=BASE.parent/'MCP-RL-w62-control'
+    c=control/REL/'control/performance'
+    p=c/'M1-recorded-cpu.json'
+    label='w62-dedicated-D-observer-and-QP-witnesses'
+    if p.exists() and (c/'native-certificate-devices.json').exists() and not (P/'delivery'/(label+'.json')).exists():
+        m=read(p)
+        if len(m['cases'])==len(m['registered_sources']):
+            files={q.name:q for q in c.glob('*.json')}
+            build=control/'work/w62/control-performance/m1-build'
+            files.update({'build/'+q.name:q for q in build.iterdir() if q.is_file()})
+            files.update({'sources/'+q.name:q for q in (control/'scripts/w62/performance').glob('*') if q.is_file()})
+            changed|=send(label,files,dict(profile='complete saved D observer streams and original hard-constraint witnesses',new_physics=0,used_training=0))
+            copy_json(p,P/'D/M1-recorded-cpu.json');copy_json(c/'native-certificate-devices.json',P/'D/native-certificate-devices.json')
+    return changed
+
+
 def deliver_cf():
     finished=list((C_RAW/'sweeps').glob('*.json'))
     groups={}
@@ -133,11 +161,15 @@ def main():
             try:
                 e=deliver_e()
                 if e:commit()
-                c=deliver_cf()
-                if e or c or not (DEPOT/'first-gpu-delivery.json').exists():
+                c=deliver_cf(); extra=deliver_additional()
+                if e or c or extra or not (DEPOT/'first-gpu-delivery.json').exists():
                     commit();save(DEPOT/'first-gpu-delivery.json',dict(at=datetime.now().astimezone().isoformat()))
             except volumes.TransportFailure as err:
                 print('GitHub transfer pending',err,flush=True)
+            project=BASE.parent/'MCP-RL-w62-publish'/REL/'index.json'
+            if project.is_file() and read(project).get('settlement',{}).get('can_finish_project_publisher'):
+                expected=list((E_OUT/'large-support').glob('*/*.json'))
+                if all((P/'E/large-support'/p.parent.name/p.name).is_file() for p in expected):return
             time.sleep(40)
 
 
