@@ -54,6 +54,22 @@ def evidence(compact):
             credited=json.loads(batch.read_text())
             text+=f" 首个已完成的新实现更新为 {credited['job']}，实际入训 {credited['used']} 条，正式物理 {credited['physical_steps']} 子步。"
         records[key]=dict(path=cache.relative_to(compact).as_posix(),sha256=hashlib.sha256(text.encode()).hexdigest(),text=text)
+    for name, label in (("first-encoding", "F 冻结任务"), ("first-E-curve", "E 正式学习曲线")):
+        receipt = compact / "operations/formal-gpu-media" / (name + ".json")
+        if receipt.is_file():
+            clip = json.loads(receipt.read_text())
+            stream = clip["stream"]
+            text = (f"{label} {clip['job']} 使用 {clip['encoder']} 编码 {stream['nb_frames']} 帧，"
+                    f"片长 {float(stream['duration']):.2f} 秒，取帧和编码共耗时 {clip['wall_s_including_frame_production']:.2f} 秒。")
+            if clip.get("asset"):
+                text += f" GitHub 已接收 {clip['asset']['size']:,} 字节的正式原件包。"
+            records["dedicated/media/" + name] = dict(path=receipt.relative_to(compact).as_posix(),
+                sha256=hashlib.sha256(receipt.read_bytes()).hexdigest(), text=text)
+    throughput = compact / "operations/dedicated-physics/production-throughput.json"
+    if throughput.is_file():
+        v = json.loads(throughput.read_text())
+        records["dedicated/production-throughput"] = dict(path=throughput.relative_to(compact).as_posix(),
+            sha256=hashlib.sha256(throughput.read_bytes()).hexdigest(), text=v["worklog"])
     return records
 
 
