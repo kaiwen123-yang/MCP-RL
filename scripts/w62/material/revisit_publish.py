@@ -5,12 +5,18 @@ import subprocess
 import zipfile
 
 from w62.release_volumes import publish_file
+from w62.material.value_publish import published_receipt
 from w62.material.revisit_results import ROOT,OUT,STORE,SPEC,read,write,checksum
 
 LABEL="w62-A1-heldout-world-response-v1"
 
 
 def main():
+    receipt_path=OUT/'delivery'/(LABEL+'.json')
+    existing=published_receipt(receipt_path)
+    if existing:
+        print(existing,flush=True)
+        return
     report=OUT/'registered-revisit.json'
     metrics=read(report)
     if metrics['coverage']['six_method_replays']!=36:
@@ -40,7 +46,7 @@ def main():
         assets=[row],original_file_count=len(members),source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
         roots={'derived_inputs_and_results':str(STORE),'result':str(report)},member_sha256={n:checksum(p) for n,p in members.items()},
         shared_route='scripts/w62/release_volumes.py publish_file',scope="Legal robot sensor traces, separate diagnostic labels, per-window frozen fits, physical predictions, timing and source data. Original simulation assets retain their previous verified releases.")
-    write(OUT/'delivery'/(LABEL+'.json'),receipt)
+    write(receipt_path,receipt)
     print(row,flush=True)
 
 
