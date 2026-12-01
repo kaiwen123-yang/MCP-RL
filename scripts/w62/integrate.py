@@ -440,7 +440,8 @@ if __name__=='__main__':
     sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),Path(__file__).with_name('d_accounting.py'),Path(__file__).with_name('settlement.py'),Path(__file__).with_name('daily.py'),
              Path(__file__).parent/'learning/live_accounting.py',Path(__file__).parent/'learning/counts.py',Path(__file__).parent/'storage/sealed_scratch.py']
     def implementation():
-        return [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]
+        tracked=(*sources,Path(__file__).with_name('dedicated_evidence.py'))
+        return [hashlib.sha256(p.read_bytes()).hexdigest() for p in tracked]
     launched=implementation()
     with (WORK/'github-integrator.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
