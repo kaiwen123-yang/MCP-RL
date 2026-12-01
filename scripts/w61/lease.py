@@ -13,8 +13,10 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 
 if __package__:
+    from .startup_cpu import consumed_ticks, startup_ticks
     from .sampling_cpu_margin import E_PAIR_MARGIN, sampling_pair_margin
 else:
+    from startup_cpu import consumed_ticks, startup_ticks
     from sampling_cpu_margin import E_PAIR_MARGIN, sampling_pair_margin
 
 
@@ -40,16 +42,19 @@ def fields(name):
 CPU_SAMPLE_S = .6
 
 
-def measure_cpu():
+def measure_cpu(startups=None):
     start = time.monotonic()
     cpu = int(fields("cpu.stat")["usage_usec"])
+    before = startup_ticks(POOL, startups) if startups else {}
     time.sleep(CPU_SAMPLE_S)
+    consumed = consumed_ticks(before)
     final = int(fields("cpu.stat")["usage_usec"])
     end = time.monotonic()
-    return dict(cores=(final-cpu)/(end-start)/1e6, sample_s=end-start, end_monotonic=end)
+    return dict(cores=(final-cpu)/(end-start)/1e6, sample_s=end-start, end_monotonic=end,
+                startup_observed_cores={name: seconds/(end-start) for name, seconds in consumed.items()})
 
 
-def admission_cpu(occupied_by_job):
+def admission_cpu(occupied_by_job, startups=None):
     """The shared admission lock serializes this file. Keep the same measured 0.6 s CPU window."""
     path=POOL/"w62-admission-cpu-window.json"
     if path.exists():
@@ -57,7 +62,7 @@ def admission_cpu(occupied_by_job):
         age=time.monotonic()-reading["end_monotonic"]
         if 0<=age<CPU_SAMPLE_S and reading["occupied_by_job"]==occupied_by_job:
             return reading,age,True
-    reading=measure_cpu()
+    reading=measure_cpu(startups)
     reading["occupied_by_job"]=occupied_by_job
     write(path,reading)
     return reading,0.,False
@@ -116,6 +121,8 @@ def claim(args):
             layout=[config["cpu_ids"][3*n:3*n+3] for n in range(config["physical_slots"])]
         locks, reserved = [], [0., 0., 0.]
         occupied_by_job={}
+        startup_claims = {}
+        startup_used = {}
         continuation_slot_busy = False
         early_freeze_slot_busy = False
         scratch_claim = 0.
@@ -140,6 +147,9 @@ def claim(args):
                 continuation_slot_busy |= entry.get('promoted_original_continuation', False)
                 early_freeze_slot_busy |= entry.get('promoted_freeze_pair', False)
                 if time.time() - entry["start"] < config["startup_s"]:
+                    if entry["job"].startswith("w62-"):
+                        job_key = entry["job"]
+                        startup_claims[job_key] = startup_claims.get(job_key, 0.) + entry["cores"]
                     for i, name in enumerate(("cores", "ram", "gpu")):
                         reserved[i] += entry[name]
                 if "scratch_gib" in entry:
@@ -168,7 +178,9 @@ def claim(args):
         free_count=max(0,min(len(locks),limit-sum(occupied_by_job.values())))
         sensing=time.monotonic()
         if args.job.startswith("w62-"):
-            cpu,age,reused=admission_cpu(occupied_by_job)
+            cpu,age,reused=admission_cpu(occupied_by_job, startup_claims)
+            startup_used = {name: min(observed, startup_claims[name])
+                            for name, observed in cpu.get('startup_observed_cores', {}).items() if name in startup_claims}
             # RAM, VRAM, IO, scratch and all occupied/reserved slots are read for this claimant.
             snap=resources(cpu["cores"])
             snap.update(cpu_measurement_interval_s=cpu["sample_s"],cpu_measurement_age_s=age,
@@ -189,7 +201,8 @@ def claim(args):
         pair_margin = sampling_pair_margin(POOL, fresh_margin, occupied_e) if args.job.startswith('w62-') else fresh_margin
         snap.update(measured_new_W62_margin_cores=fresh_margin, E_pair_cpu_margin_cores=pair_margin,
                     formal_single_cpu_margin_cores=final_margin,
-                    admission_startup_reserved_cores=reserved[0])
+                    admission_startup_reserved_cores=reserved[0],
+                    startup_cpu_in_cgroup_sample=startup_used)
         available_ram = snap["available_ram_gib"]-config["spare_ram_gib"]-reserved[1]
         available_gpu = snap["free_gpu_mib"]-config["spare_gpu_mib"]-reserved[2]
         available_disk = snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_claim
@@ -229,6 +242,8 @@ def claim(args):
             disk_for_ticket=(available_disk if supports_sealed else
                              snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_gross)
             room_for_ticket=available_cpu
+            if job.get('net_startup_cpu'):
+                room_for_ticket += sum(startup_used.values())
             if job.get('cpu_margin_policy')=='measured_dedicated_W62':
                 room_for_ticket+=config['spare_cpu']-fresh_margin
                 if job.get('E_pair_cpu_policy') == E_PAIR_MARGIN and job['slots_requested'] == 2 and demands['cores'] == 2:
@@ -581,6 +596,8 @@ def main(args):
                 and command[-4:-3] == ['collect'] and command[-3] in ('PPO','SPO','E-Fisher','E-nominal')
                 and (prev is None or prev.get('early_freeze_pair'))):
             data['early_freeze_pair'] = True
+        if args.job.startswith('w62-') and (prev is None or prev.get('net_startup_cpu')):
+            data['net_startup_cpu'] = True
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
