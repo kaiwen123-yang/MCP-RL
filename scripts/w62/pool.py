@@ -58,7 +58,7 @@ def sample(previous):
 
 def main():
     from w62.dedicated_capacity import initialize_layout, adjust
-    from w62.pool_workload import job_family
+    from w62.pool_workload import job_family,settled
 
     WORK.mkdir(parents=True,exist_ok=True)
     lock=(WORK/'service.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -73,6 +73,7 @@ def main():
         write(WORK/'state.json',row)
         with (WORK/'samples.jsonl').open('a') as out:out.write(json.dumps(row)+'\n')
         previous=row
+        if not row['slots'] and not row['waiting'] and settled():return
         time.sleep(18)
 
 

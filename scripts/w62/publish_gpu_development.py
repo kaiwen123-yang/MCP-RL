@@ -161,9 +161,9 @@ def main():
     (P/'delivery').mkdir(exist_ok=True,parents=True)
     with (DEPOT/'gpu-delivery.lock').open('a') as f:
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        implementation_at_start=Path(__file__).stat().st_mtime_ns
         while True:
             try:
-                implementation_at_start=Path(__file__).stat().st_mtime_ns
                 e=deliver_e()
                 if e:commit()
                 c=deliver_cf(); extra=deliver_additional()

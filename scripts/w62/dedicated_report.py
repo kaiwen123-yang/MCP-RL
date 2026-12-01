@@ -7,7 +7,8 @@ import sqlite3
 import subprocess
 import time
 
-from w62.width_measurement import BASE, WORK, summary
+from w62.width_measurement import BASE, WORK, summary, latest_rows, SAMPLES
+from w62.pool_workload import settled
 
 REL=Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62')
 R=BASE/REL/'operations'
@@ -42,7 +43,7 @@ def main():
         while True:
             state=read(BASE/'work/w62/pool/state.json');policy=read(WORK/'tier-policy.json')
             # The continuously sampled kernel-lock receipt is the source of occupancy.
-            peak=max(peak,len(state['slots']))
+            peak=max([peak,len(state['slots'])]+[len(r['slots']) for r in latest_rows(SAMPLES,65)])
             qualified=sorted(int(p.stem.split('-')[-1]) for p in WORK.glob('qualified-*.json'))
             e=[]
             for path in sorted(E_ROOT.glob('*/measured-outcome.json')):
@@ -81,6 +82,7 @@ def main():
                 subprocess.run(['git','-C',str(BASE),'commit','--only','-qm','Record measured dedicated-GPU capacity, workload comparisons and H receipts','--',*paths],check=True)
                 marker=event
                 print(obj['asof'],peak,qualified,len(assets),a['freed_B'],flush=True)
+            if settled():return
             time.sleep(25)
 
 
