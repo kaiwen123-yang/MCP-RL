@@ -159,6 +159,8 @@ def step():
     live_e,days_e,e_clocks=measured_e(ROOT/REL,LEARNING)
     e_findings=measured_e_findings(ROOT/REL)
     joint_evidence=component_evidence(ROOT/REL,f_clocks)
+    from d_accounting import facts as d_disturbance_evidence
+    joint_evidence.update(d_disturbance_evidence(ROOT/REL))
     transport_file=ROOT/REL/'operations/github-transport.json'
     transport=read(transport_file) if transport_file.is_file() else {}
     eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
@@ -215,7 +217,7 @@ def step():
     cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,'measured_admission_after_claims':admission,**pool}
     snap=dict(status=settlement['science_status'],settlement=settlement,execution_domain=dict(platform='D57 Go2/MuJoCo simulation',hardware_episodes=0,NX_timing_measured=False),shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
         daily_entered=daily,daily_curated_findings=curated,pool_day_accounting=pool_day,daily_video_examples=videos,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
-        E_accounting_revision=E_ACCOUNTING,GitHub_transport_recovery=transport,
+        D_disturbance_scientific_outcome='control/d-scientific-outcome.json',E_accounting_revision=E_ACCOUNTING,GitHub_transport_recovery=transport,
         E_acquisition=dict(runtimes=e_clocks,settled_update_receipt_totals=recorded_updates,
             definition="Requested and closed use the actual request and event ledgers. Used requires a sealed optimizer update. Active physics uses the most recent flushed substep clock. Native qualification, curve, reachable protocol and additional secant steps are separate."),
         E_scientific_evidence={k:{n:r[n] for n in ('sha256','path')} for k,r in e_findings.items()},
@@ -400,7 +402,7 @@ def push():
 
 
 if __name__=='__main__':
-    sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),Path(__file__).with_name('settlement.py'),Path(__file__).with_name('daily.py'),
+    sources=[Path(__file__),Path(__file__).with_name('round_accounting.py'),Path(__file__).with_name('d_accounting.py'),Path(__file__).with_name('settlement.py'),Path(__file__).with_name('daily.py'),
              Path(__file__).parent/'learning/live_accounting.py',Path(__file__).parent/'learning/counts.py']
     def implementation():
         return [hashlib.sha256(p.read_bytes()).hexdigest() for p in sources]

@@ -51,6 +51,7 @@ def selected_facts(day,old,allfacts,changed):
     # Each lane has a fixed evidence preference. Detailed outcomes and per-case data remain in the events and the index.
     prefs={
         "共同控制":("X/original-failure-allocation",),
+        "全身控制扰动":("D/load-B-paired","D/load-B-QP","D/matched/","D/matrix"),
         "材料重载":("A1/true-registered-reloads",),
         "材料与价值":("A2/terminal-return-increment","A2/first-effective-action","A2/paired-terminal/v4"),
         "步态与规划":("A_by_C/","B_by_D/","projection/"),
