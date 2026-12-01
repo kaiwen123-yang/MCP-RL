@@ -1,0 +1,100 @@
+{
+  "asof_shanghai": "2026-12-01T21:16:07+08:00",
+  "cached_formal_proof": "w62-e-streams-e-fisher-s6203-v014-93c793039076",
+  "E_used": 52480,
+  "E_remaining": 70400,
+  "updated_batches": 205,
+  "E_finished_8192": 0,
+  "preexisting_head_blockers": [],
+  "cached_batches": [
+    {
+      "lease": "w62-e-streams-e-fisher-s6203-v014-93c793039076",
+      "service_min": 11.033333333333333,
+      "used": 256
+    },
+    {
+      "lease": "w62-e-streams-e-fisher-s6202-v018-93c793039076",
+      "service_min": 11.15,
+      "used": 256
+    }
+  ],
+  "sample_count": 2,
+  "cached_service_min_median": 11.091666666666667,
+  "per_head_cutover": {
+    "spo-s6203": 14,
+    "ppo-s6201": 14,
+    "spo-s6201": 14,
+    "spo-s6202": 14,
+    "ppo-s6203": 14,
+    "ppo-s6202": 14,
+    "e-fisher-s6201": 15,
+    "e-fisher-s6202": 18,
+    "e-nominal-s6201": 14,
+    "e-exec-s6201": 10,
+    "e-fisher-s6203": 14,
+    "e-exec-s6202": 10,
+    "e-nominal-s6202": 14,
+    "e-exec-s6203": 10,
+    "e-nominal-s6203": 14
+  },
+  "E_exec_last8h_completed_to_credit_min_median": 17.697953855991365,
+  "E_trailing_credited_used_per_hour": {
+    "2": 5504.0,
+    "4": 4928.0,
+    "6": 3925.3333333333335,
+    "8": 3488.0
+  },
+  "training_scenarios": [
+    {
+      "effective_collectors": 10,
+      "service_and_credit_quantile": 0.5,
+      "first_earned_8192": "2026-12-02T03:55+08:00",
+      "final_eligible_head_8192": "2026-12-02T11:14+08:00",
+      "remaining_h": 13.980470533569664
+    },
+    {
+      "effective_collectors": 8,
+      "service_and_credit_quantile": 0.5,
+      "first_earned_8192": "2026-12-02T05:36+08:00",
+      "final_eligible_head_8192": "2026-12-02T13:09+08:00",
+      "remaining_h": 15.892171302636466
+    },
+    {
+      "effective_collectors": 8,
+      "service_and_credit_quantile": 0.75,
+      "first_earned_8192": "2026-12-02T08:31+08:00",
+      "final_eligible_head_8192": "2026-12-02T20:09+08:00",
+      "remaining_h": 22.89734994782341
+    },
+    {
+      "effective_collectors": 6,
+      "service_and_credit_quantile": 0.75,
+      "first_earned_8192": "2026-12-02T12:31+08:00",
+      "final_eligible_head_8192": "2026-12-03T00:16+08:00",
+      "remaining_h": 27.01039684838717
+    }
+  ],
+  "assumptions": "Completed real cached collection leases supply timings. Ungraded cached methods use pooled cached service. Existing tickets use their registered implementation. Slow scenarios keep the prior measured upper quartile if there are fewer than three cached samples. Per-method collection-to-update delays use ordinary updates from the preceding eight hours; completed or running parts count once.",
+  "F_train_pairs": 144,
+  "F_unseen_queries": 66,
+  "F_factorial_queries": 24,
+  "F_remaining_eval_slot_hours": 17.129166666666666,
+  "F_unseen_minutes_per_case": 10.508333333333333,
+  "F_factorial_minutes_per_four": 39.583333333333336,
+  "old_mechanism_planned": 120,
+  "native_mechanism_minutes": {
+    "short": 95.79166666666667,
+    "recovered": 150.45
+  },
+  "learned_mechanism_slot_hours_if_all_eligible": 246.24166666666667,
+  "conditional_original_minutes": {
+    "e30": 11.416666666666668,
+    "e60": 22.883333333333333,
+    "e300": 120.69166666666666,
+    "e600": 248.35
+  },
+  "original_slot_hours_if_all_advance": 201.67083333333332,
+  "E600_from_native_X_if_missing": false,
+  "delivery_explanation": "Evaluation begins as heads freeze; the 12-worker native evaluator, media, direct GitHub delivery and H readback share the remaining resources. ETA is a scenario, never a deadline.",
+  "deadline": null
+}
