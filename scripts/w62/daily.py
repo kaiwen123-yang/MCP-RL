@@ -50,6 +50,9 @@ def incremental(delta,actual):
 def selected_facts(day,old,allfacts,changed):
     # Each lane has a fixed evidence preference. Detailed outcomes and per-case data remain in the events and the index.
     prefs={
+        "专用计算资源":("dedicated/physics",),
+        "GPU 执行响应":("dedicated/E",),
+        "GPU 候选求解":("dedicated/CF",),
         "共同控制":("X/original-failure-allocation",),
         "全身控制扰动":("D/load-B-paired","D/load-B-QP","D/matched/","D/matrix"),
         "材料重载":("A1/true-registered-reloads",),
