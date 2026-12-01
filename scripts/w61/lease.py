@@ -76,12 +76,25 @@ def resources(cpu_rate=None):
                 scratch_free_gib=shutil.disk_usage(POOL).free/GIB, scratch_free_inodes=os.statvfs(POOL).f_favail)
 
 
+def w62_cpu_margins(config):
+    """Return ordinary ticket headroom and measured headroom for a new final singleton."""
+    ordinary = config['spare_cpu']
+    measurement = POOL / 'w62-measured-cpu-margin.json'
+    if not measurement.is_file():
+        return ordinary, ordinary
+    row = json.loads(measurement.read_bytes())
+    if time.time() - row['wall'] > 28:
+        return ordinary, ordinary
+    current = min(ordinary, max(2.0, row['margin']))
+    # Only the existing six quiet cgroup windows distinguish an awarded 2-core
+    # margin from the ordinary setting. Keep one full core for transient activity.
+    if row['margin'] == 2.0 and row['ordinary_margin'] > 2.0 and current == 2.0:
+        return current, min(current, max(1.0, row['maximum_recent_non_W62'] + 0.5))
+    return current, current
+
+
 def w62_cpu_margin(config):
-    measurement=POOL/'w62-measured-cpu-margin.json'
-    if not measurement.is_file():return config['spare_cpu']
-    row=json.loads(measurement.read_bytes())
-    if time.time()-row['wall']>28:return config['spare_cpu']
-    return min(config['spare_cpu'],max(2.,row['margin']))
+    return w62_cpu_margins(config)[0]
 
 
 def current_capacity(config=None):
@@ -166,10 +179,12 @@ def claim(args):
             snap.update(scratch_gross_slot_commitments_gib=scratch_gross,verified_written_native_credit_gib=scratch_gross-scratch_claim,
                         verified_written_native_credit_by_live_holder=scratch_credits)
         available_cpu = snap["quota_cores"]-snap["total_cpu_cores"]-config["spare_cpu"]-reserved[0]
-        fresh_margin=w62_cpu_margin(config) if args.job.startswith('w62-') else config['spare_cpu']
+        fresh_margin, final_margin = (w62_cpu_margins(config) if args.job.startswith('w62-')
+                                      else (config['spare_cpu'], config['spare_cpu']))
         occupied_e = sum(n for name, n in occupied_by_job.items() if name.startswith('w62-e-streams-'))
         pair_margin = sampling_pair_margin(POOL, fresh_margin, occupied_e) if args.job.startswith('w62-') else fresh_margin
         snap.update(measured_new_W62_margin_cores=fresh_margin, E_pair_cpu_margin_cores=pair_margin,
+                    formal_single_cpu_margin_cores=final_margin,
                     admission_startup_reserved_cores=reserved[0])
         available_ram = snap["available_ram_gib"]-config["spare_ram_gib"]-reserved[1]
         available_gpu = snap["free_gpu_mib"]-config["spare_gpu_mib"]-reserved[2]
@@ -210,6 +225,8 @@ def claim(args):
                 room_for_ticket+=config['spare_cpu']-fresh_margin
                 if job.get('E_pair_cpu_policy') == E_PAIR_MARGIN and job['slots_requested'] == 2 and demands['cores'] == 2:
                     room_for_ticket += fresh_margin - pair_margin
+                elif job.get('formal_single_quiet_cpu') and job['slots_requested'] == 1:
+                    room_for_ticket += fresh_margin - final_margin
             resources_ready = (available_ram >= demands["ram_gib"] and
                                (not demands["gpu_mib"] or available_gpu >= demands["gpu_mib"]) and disk_for_ticket >= demands["scratch_gib"])
             if (resources_ready and occupied_e < target and free_count >= 2
@@ -478,6 +495,9 @@ def main(args):
         if args.job.startswith("w62-"):data["scratch_accounting"]="verified_closed_bd_e600_chunks"
         if args.job.startswith('w62-') and (prev is None or prev.get('cpu_margin_policy')=='measured_dedicated_W62'):
             data['cpu_margin_policy']='measured_dedicated_W62'
+            final_kinds = ('w62-e-final-', 'w62-e-history-', 'w62-f16-v4-final-', 'w62-f16-v4-factorial-')
+            if args.slots == 1 and args.job.startswith(final_kinds) and (prev is None or prev.get('formal_single_quiet_cpu')):
+                data['formal_single_quiet_cpu'] = True
         if args.job.startswith('w62-') and (prev is None or prev.get('real_sampling_admission')=='w62-atomic-pair-target-v1'):
             data['real_sampling_admission']='w62-atomic-pair-target-v1'
         if args.job.startswith('w62-e-streams-') and args.slots == 2 and (prev is None or prev.get('E_pair_cpu_policy') == E_PAIR_MARGIN):
