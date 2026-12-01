@@ -177,6 +177,9 @@ def claim(args):
         if not free_count or snap["io_pressure_pct"]>config["max_io_pressure_pct"] or snap["scratch_free_inodes"]<config["spare_inodes"]:
             return None, snap
         waiting=[];pair_policy_owners=set();responses=[]
+        peer_versions = {}
+        eligible_exec = []
+        comparison_methods = ("PPO", "SPO", "E-Fisher", "E-nominal")
         reservable_curves=set()
         waiting_on_second_core=[]
         sampling_target=POOL/'w62-sampling-target.json'
@@ -184,6 +187,15 @@ def claim(args):
                   if args.job.startswith('w62-') and sampling_target.is_file() else 0)
         for row in (POOL/"jobs").glob("*.json"):
             job=json.loads(row.read_text())
+            # A collect ticket for version v uses the checkpoint earned by the previous update.
+            # Keep measurements within the same immutable runtime and paired training seed.
+            if target and job["job"].startswith("w62-e-streams-") and job["slots_requested"] == 2:
+                command = job["command"]
+                if Path(command[1]).name == "split_budget.py" and command[-4] == "collect":
+                    method, seed, version = command[-3:]
+                    if method in comparison_methods:
+                        peers = peer_versions.setdefault((job["runtime"], seed), {})
+                        peers[method] = max(peers.get(method, -1), int(version))
             if job["state"]!="waiting" or not Path(f"/proc/{job['owner_pid']}").exists():
                 continue
             demands=job.get("demand",dict(cores=job['slots_requested'],ram_gib=2*job['slots_requested'],gpu_mib=0,scratch_gib=1))
@@ -208,6 +220,9 @@ def claim(args):
                 if job.get('curve_yields_second_core'):
                     reservable_curves.add(job["job"])
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
+                if job.get("critical_E_exec_pair") and job["slots_requested"] == 2:
+                    _, seed, version = job["command"][-3:]
+                    eligible_exec.append((waiting[-1], job["runtime"], seed, int(version)))
                 if job.get('response_credit_priority') and job['slots_requested'] == 1:
                     responses.append(waiting[-1])
                 if job.get('real_sampling_admission')=='w62-atomic-pair-target-v1':
@@ -242,6 +257,19 @@ def claim(args):
                 favor_pair = False
                 snap['E_response_credit_admission'] = dict(selected=first, prior_ticket=prior,
                                                            free_slots=free_count, active_E_collectors=occupied_E)
+            # Reassign only an already-eligible E collection pair. Compatible new owners
+            # can claim their own tickets; the normal single-response and old FIFO grants stand.
+            if (width == 2 and free_count >= 2 and first in pair_policy_owners
+                    and first.startswith("w62-e-streams-") and not first.startswith("w62-e-streams-e-exec-")
+                    and not any(name.startswith("w62-e-streams-e-exec-") for name in occupied_by_job)):
+                for ticket, runtime, seed, version in sorted(eligible_exec):
+                    peers = peer_versions.get((runtime, seed), {})
+                    if len(peers) == len(comparison_methods) and version < min(peers.values()):
+                        snap["critical_E_exec_admission"] = dict(
+                            selected=ticket[1], prior_ticket=first, seed=seed, version=version,
+                            same_seed_registered_peer_versions=peers, free_slots=free_count)
+                        _, first, width = ticket
+                        break
             snap.update(preferred_active_E_collectors=target,occupied_E_collectors=occupied_E,
                         E_pair_priority_applied=favor_pair,selected_eligible_ticket=first)
         if first!=args.job or free_count<width:
@@ -454,6 +482,10 @@ def main(args):
             data['real_sampling_admission']='w62-atomic-pair-target-v1'
         if args.job.startswith('w62-e-streams-') and args.slots == 2 and (prev is None or prev.get('E_pair_cpu_policy') == E_PAIR_MARGIN):
             data['E_pair_cpu_policy'] = E_PAIR_MARGIN
+        if (args.job.startswith('w62-e-streams-e-exec-') and args.slots == 2
+                and Path(command[1]).name == "split_budget.py" and command[-4:-2] == ["collect", "E-exec"]
+                and (prev is None or prev.get("critical_E_exec_pair"))):
+            data["critical_E_exec_pair"] = True
         if args.job.startswith('w62-e-response-e-exec-') and args.slots == 1 and (prev is None or prev.get('response_credit_priority')):
             data['response_credit_priority'] = True
         if args.job.startswith('w62-e-curve-') and args.slots == 1 and (prev is None or prev.get('curve_yields_second_core')):

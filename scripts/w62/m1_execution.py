@@ -74,6 +74,9 @@ def main(args):
         os.execv(PYTHON,[PYTHON,*args])
     sys.path[0]=os.getcwd()
     install(binding,receipt)
+    if 'ordered_world_loader' in binding:
+        world = runpy.run_path(binding['ordered_world_loader'])
+        world['install'](binding, Path(args[args.index('--out') + 1]))
     sys.argv=[module,*args[2:]]
     if 'collector' in binding:
         receipt['collector_sha256'] = binding['collector_sha256']
