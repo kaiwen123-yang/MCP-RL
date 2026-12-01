@@ -23,7 +23,14 @@ def draw(worker):
     methods=SPEC["training_methods"];seeds=SPEC["learning_seeds"];cases=SPEC["scenarios"]
     colors=["#166a8d","#b65b11","#348763"]
     shapes=["o","s","^"]
-    available={}
+    available={};references={}
+    for method in ("zero-actor","fixed-b0"):
+        head=method+"-s6201"
+        for case in cases:
+            p=worker.dest/"curve-metrics"/head/(f"w62-e-curve-{head}-v000-{case}.json")
+            if p.is_file():
+                r=read(p);references[(method,case)]=dict(return_sum=r["original_event_return"],physical_s=r["deterministic_trajectory_s"],
+                    terminal=r["terminal_kind"],task_success=r["task_success"],evidence=str(p.relative_to(worker.dest)))
     for node in nodes:
         disposition=[]
         for method in methods:
@@ -57,6 +64,9 @@ def draw(worker):
             for col,method in enumerate(methods):
                 for row,case in enumerate(cases):
                     ax=axes[row,col]
+                    for baseline,style in (("zero-actor",":"),("fixed-b0","--")):
+                        current=references.get((baseline,case),{}).get("return_sum")
+                        if current is not None:ax.axhline(current,color="#55585a",linestyle=style,lw=.7,zorder=0)
                     for si,seed in enumerate(seeds):
                         scores=[];items=[]
                         for n in previous:
@@ -75,13 +85,17 @@ def draw(worker):
                     ax.set_xticks([2,4,8],["2,048","4,096","8,192"],rotation=25)
                     ax.set_xlim(1,9)
             handles=[Line2D([],[],color=colors[i],marker=shapes[i],linewidth=.8,markersize=4,label=str(s)) for i,s in enumerate(seeds)]
-            fig.legend(handles=handles,loc="upper center",ncol=3,frameon=False,title="Learning seed",bbox_to_anchor=(.5,1.01))
+            handles.extend(Line2D([],[],color="#55585a",ls=ls,lw=.9,label=label)
+                           for key,label,ls in (("zero-actor","Zero actor",":"),("fixed-b0","Fixed B0","--"))
+                           if any(method==key and v["return_sum"] is not None for (method,case),v in references.items()))
+            fig.legend(handles=handles,loc="upper center",ncol=len(handles),frameon=False,title="Learning seed and untrained references",bbox_to_anchor=(.5,1.01))
             fig.text(.5,.105,"Distinct real events used for training",ha="center")
             fig.text(.09,.031,"Filled points completed the route. Open points show measured returns at earlier endings.",fontsize=7.)
             fig.savefig(out/"curves.png",dpi=400)
             fig.savefig(out/"curves.svg")
             plt.close(fig)
         atomic_json(out/"node.json",dict(node=node,disposition=disposition,figure="curves.png",
+            untrained_reference={m+"/"+c:r for (m,c),r in references.items()},
             unit="Sum of original event rewards over each real deterministic evaluation. Each point is one head and case.",
             source_metrics=str(worker.dest/"curve-metrics")))
 

@@ -62,7 +62,7 @@ class Publisher:
         self.commit(label+" verified delivery")
 
     def sync(self):
-        for name in ("b0-e-development.json","admission.json","formal-freeze.json","training-lifecycle.json","original-continuous-v2-controls.json"):
+        for name in ("b0-e-development.json","admission.json","formal-freeze.json","training-lifecycle.json","original-continuous-v2-controls.json","curve-untrained-reference-lifecycle.json"):
             path=self.ledger/name
             if path.exists():
                 self.compact(path)

@@ -92,6 +92,17 @@ def study_outcome(worker):
     controls={name:dict(original=original(name,v),previous_single_mission_source=original(name,v,previous=True),
                         reachable=new_protocol(name)) for name,v in refs}
     for name,v in refs:
+        if (worker.dest/"curve-untrained-reference-registration.json").is_file():
+            reference={}
+            for case in ("A","B"):
+                label=f"w62-e-curve-{name}-v000-{case}"
+                compact=worker.ledger/name/(label+".json")
+                if not compact.exists():
+                    pending.append("untrained-curve/"+label);continue
+                source=read(compact);path=worker.dest/"curve-metrics"/name/(label+".json")
+                if source.get("physical_steps") or Path(source["raw"]).is_dir():evidence(label)
+                reference[case]=read(path) if path.exists() else source
+            controls[name]["deterministic_curve_reference"]=reference
         extra={}
         for case in ("A","B"):
             for gap in ("short","recovered"):
