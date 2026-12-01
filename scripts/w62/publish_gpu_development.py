@@ -39,6 +39,12 @@ def save(p,d):
     tmp=p.with_suffix('.pending');tmp.write_text(json.dumps(d,ensure_ascii=False,indent=2,allow_nan=False)+'\n');tmp.replace(p)
 
 
+def add_member(archive,name,data,compressed=True):
+    info=zipfile.ZipInfo(name,(2026,12,1,0,0,0))
+    info.external_attr=0o100644<<16
+    archive.writestr(info,data,compress_type=zipfile.ZIP_DEFLATED if compressed else zipfile.ZIP_STORED,compresslevel=1)
+
+
 def send(label,files,metadata):
     rec=P/'delivery'/(label+'.json')
     if rec.is_file():return False
@@ -48,8 +54,8 @@ def send(label,files,metadata):
             for member,p in sorted(files.items()):
                 data=p.read_bytes()
                 entries.append(dict(member=member,sha256=hashlib.sha256(data).hexdigest(),size=len(data)))
-                z.writestr(member,data,compress_type=zipfile.ZIP_STORED if p.suffix=='.npz' else zipfile.ZIP_DEFLATED)
-            z.writestr('originals-manifest.json',json.dumps(dict(metadata=metadata,entries=entries),sort_keys=True))
+                add_member(z,member,data,p.suffix!='.npz')
+            add_member(z,'originals-manifest.json',json.dumps(dict(metadata=metadata,entries=entries),sort_keys=True).encode())
         asset=volumes.publish_file(archive)
         save(rec,dict(status='verified',label=label,release=asset.get('release'),assets=[asset],original_file_count=len(entries),
               metadata=metadata,originals_retained=True,verified_at=datetime.now().astimezone().isoformat()))
@@ -125,7 +131,9 @@ def main():
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
             try:
-                e=deliver_e(); c=deliver_cf()
+                e=deliver_e()
+                if e:commit()
+                c=deliver_cf()
                 if e or c or not (DEPOT/'first-gpu-delivery.json').exists():
                     commit();save(DEPOT/'first-gpu-delivery.json',dict(at=datetime.now().astimezone().isoformat()))
             except volumes.TransportFailure as err:
