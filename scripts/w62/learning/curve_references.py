@@ -44,7 +44,7 @@ def compare(worker):
         first=worker.dest/"curve-beginnings"/(p.stem+".json")
         if not first.is_file():continue
         case=measured["case"];key=p.stem;obs=json.loads(first.read_bytes())
-        pairs=current["comparisons"].setdefault(key,dict(head=p.parent.name,case=case,used=measured["version"]*256,vs={}))
+        pairs=current["comparisons"].get(key,dict(head=p.parent.name,case=case,used=measured["version"]*256,vs={}))
         for ref in ("zero-actor-s6201","fixed-b0-s6201"):
             if ref in pairs["vs"]:continue
             label=f"w62-e-curve-{ref}-v000-{case}";path=metrics/ref/(label+".json")
@@ -64,5 +64,29 @@ def compare(worker):
                 if measured["task_success"] and base["task_success"]:
                     out["learned_minus_reference_time_to_complete_s"]=measured["deterministic_trajectory_s"]-base["deterministic_trajectory_s"]
             pairs["vs"][ref]=out
+        if pairs["vs"]:current["comparisons"][key]=pairs
     if current["comparisons"] and (not dest.is_file() or json.loads(dest.read_bytes())!=current):atomic_json(dest,current)
 
+
+
+def restore_initial(verified_receipt,destination):
+    """Read only the original small event and identity ZIP members from a verified retired D57 curve."""
+    import zipfile
+    from w62.learning.restore_legacy_video_events import release_file
+    delivery=json.loads(verified_receipt.read_bytes());needed={"episode/events.jsonl","episode/identity.json"};found={};parts=[]
+    for asset in delivery["assets"]:
+        if not asset["name"].endswith(".zip"):continue
+        remote=release_file(asset)
+        with zipfile.ZipFile(remote) as archive:
+            for n in needed.intersection(archive.namelist()):
+                found[n]=archive.read(n)
+        parts.append(dict(id=asset["asset_id"],name=asset["name"],size=asset["size"],digest=asset["digest"],
+                          url=asset["url"],bytes_read=remote.retrieved))
+        if found.keys()==needed:break
+    if found.keys()!=needed:raise ValueError("Native curve Release is missing its identity or event ledger")
+    first=found["episode/events.jsonl"].splitlines()[0]
+    summary=initial_signature(json.loads(found["episode/identity.json"]),json.loads(first))
+    summary.update(first_event_record_sha256=hashlib.sha256(first).hexdigest(),source_access="D57 verified selected GitHub ZIP members",
+        source_files={k:hashlib.sha256(v).hexdigest() for k,v in found.items()},release_ranges=parts)
+    atomic_json(destination,summary)
+    return summary
