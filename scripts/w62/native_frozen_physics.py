@@ -17,12 +17,9 @@ def main():
     sys.path[:0]=map(str,paths)
     os.chdir(runtime)
     os.environ['W62_M1_LEASE']=lease
-    import numpy as np
-    from s1_go2_joint_material import JointMaterial
     from s1_go2_r11_policy import PolicyMaterial
-    buffered=runpy.run_path(registration['foot_recording']['source'])['JointMaterial']
-    JointMaterial.before_physics=buffered.before_physics
-    JointMaterial.flush=buffered.flush
+    recording=registration['foot_recording']
+    runpy.run_path(recording['loader'])['install'](recording['source'])
     binding=registration['physics']
     receipt=dict(implementation=registration['id'],binary=binding['binary'],binary_sha256=binding['binary_sha256'],
                  launcher_sha256=registration['entry_sha256'],lease=lease,frozen_runtime=str(runtime))
@@ -31,8 +28,6 @@ def main():
     recorder=None
     def attach_world(self,model,data,feet,allowed,out,native_model):
         nonlocal recorder
-        self.records=np.empty((5000,48),dtype=np.float64)
-        self.record_count=0
         vector=dict(binding,id=registration['id'],collector_sha256=route['native_runtime_sha256'])
         runpy.run_path(binding['ordered_world_loader'])['install'](vector,Path(out))
         storage=registration['material_archive']
