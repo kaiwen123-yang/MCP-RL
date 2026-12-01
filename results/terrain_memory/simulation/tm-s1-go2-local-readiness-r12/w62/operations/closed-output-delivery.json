@@ -348,7 +348,7 @@
     }
   },
   "H_retirement_preflight": {
-    "observed": "2026-12-02T01:05:28+08:00",
+    "observed": "2026-12-02T01:13:15+08:00",
     "scope": "Retirement preflight and deletion on D57 after H already finished complete readback.",
     "batches": [
       {
@@ -480,7 +480,7 @@
       "distinct_candidate_directories": 39,
       "distinct_release_receipts": 11,
       "versioned_owner_notice_files": 1,
-      "owner_notice_size_at_review_B": 1295379,
+      "owner_notice_size_at_review_B": 1313035,
       "eligible_owner_notice_lookup_groups": 38,
       "previous_local_notice_parses_across_two_functions": 76
     },
@@ -493,7 +493,94 @@
       "previous_selector": 276433,
       "preserved_inflight_batch": 142
     },
-    "source_catalog": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130"
+    "source_catalog": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130",
+    "first_new_batch_evidence": {
+      "batch": "batch-0143",
+      "preflight": {
+        "at": "2026-12-02T01:11:23+08:00",
+        "files": 3407,
+        "retained": 0,
+        "local_inventory_and_pins_s": 0.49201004207134247,
+        "all_per_file_eligibility_and_release_s": 12.747337527573109,
+        "owner_notice_parse": {
+          "hits": 47,
+          "misses": 1,
+          "maxsize": 8,
+          "currsize": 1
+        },
+        "remote_inventory": {
+          "hits": 28,
+          "misses": 2,
+          "maxsize": 2,
+          "currsize": 2
+        },
+        "individual_remote_assets": {
+          "hits": 76,
+          "misses": 19,
+          "maxsize": 2048,
+          "currsize": 19
+        }
+      },
+      "D57_final": {
+        "at": "2026-12-02T01:11:26+08:00",
+        "counts": [
+          [
+            "removed",
+            3407,
+            4355053338,
+            4362166272
+          ]
+        ],
+        "space_after": {
+          "scratch": 752939696128,
+          "personal": 214748364800
+        },
+        "files": 3407,
+        "manifest_sha256": "b2811d5cd05f43a15cbb5f9c90dacadc538fecfbe0eab5aabb8634256f6b650a"
+      },
+      "H_final": {
+        "authorized": true,
+        "phase": "H_verified_D57_retired",
+        "at": "2026-12-02T01:11:32+08:00",
+        "cutoff": "2026-12-02T01:06:38+08:00",
+        "source_manifest_sha256": "b2811d5cd05f43a15cbb5f9c90dacadc538fecfbe0eab5aabb8634256f6b650a",
+        "H_final_sha256": "3c7230958ff9c22e3c7c3bdcd1da4e90b5bf60bf279cb5f65b57f31e79389f79",
+        "D57_final_sha256": "6639205227c4dcbf88431a6a2fe207f940b6f36901547b4c78ca79fa8be015d9",
+        "files": 3407,
+        "outcomes": [
+          [
+            "removed",
+            3407,
+            4355053338,
+            4362166272
+          ]
+        ]
+      }
+    },
+    "material_first_verified_final_order": {
+      "marker": {
+        "ready": true,
+        "status": "ready",
+        "at": "2026-12-02T01:12:37+08:00",
+        "accepted_archive_order": "material_chunks_first",
+        "selector_pid": 731095,
+        "selector_commit": "9ad2704d99739d535e6c075270457630f6371464",
+        "selector": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130/runtimes/9ad2704d99739d535e6c075270457630f6371464/closed.py",
+        "resolver": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130/runtimes/9ad2704d99739d535e6c075270457630f6371464/raw_policy.py",
+        "resolver_sha256": "dbea693afdb3f9a04af569d81818ac36ae0e6af6f0c75e909cbb5fe7232bd813",
+        "groups_source": "/root/autodl-tmp/MCP-RL-w62-control/scripts/s1_w57_release_parts.py",
+        "groups_for_sha256": "264a21ff610df254a8da3a39da506c1af64bf5b6cbec151638a736ca3cbb1110",
+        "previous_closed_batch": 143,
+        "D57_manifest_sha256": "b2811d5cd05f43a15cbb5f9c90dacadc538fecfbe0eab5aabb8634256f6b650a",
+        "H_final_sha256": "3c7230958ff9c22e3c7c3bdcd1da4e90b5bf60bf279cb5f65b57f31e79389f79",
+        "scope": "Current selector and future naturally selected batches. The complete verified final receipt must name this archive_order, and all members and dependency constraints still apply."
+      },
+      "marker_path": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130/material-first-ready.json",
+      "marker_sha256": "66ad958c11ed978e1ee7d1c85a69f969e985a9d7926ab221d0f952971b46e7dc",
+      "first_natural_batch": 144,
+      "first_batch_resolver_sha256": "dbea693afdb3f9a04af569d81818ac36ae0e6af6f0c75e909cbb5fe7232bd813",
+      "scope": "Only a fully verified final terminal receipt can select chronological material order; the first matching learned v032 terminal receipt is still pending."
+    }
   },
   "deadline_dec02_1900": {
     "observed": "2026-12-02T01:10:15+08:00",
