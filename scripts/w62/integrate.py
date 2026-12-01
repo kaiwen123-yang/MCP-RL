@@ -13,7 +13,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
-from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence
+from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence,active_telemetry
 from settlement import summarize as settlement_summary
 from daily import pool_days,incremental,selected_facts,video_examples,control_day_milestones,section as daily_section,install as install_summaries
 
@@ -211,8 +211,8 @@ def step():
     control_marks=control_day_milestones(x)
     archived_state=arch.get('state')
     live_files=list(POOL.glob('jobs/w62*.json'));jobs=[read(p) for p in live_files]
-    live=[{key:j.get(key) for key in ('job','state','owner_pid','pid','runtime','command','slots','registered','started')} for j in jobs if j['state'] in ('running','waiting')]
-    cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
+    live,admission=active_telemetry(jobs,WORK,pool,POOL)
+    cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,'measured_admission_after_claims':admission,**pool}
     snap=dict(status=settlement['science_status'],settlement=settlement,execution_domain=dict(platform='D57 Go2/MuJoCo simulation',hardware_episodes=0,NX_timing_measured=False),shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
         daily_entered=daily,daily_curated_findings=curated,pool_day_accounting=pool_day,daily_video_examples=videos,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
         E_accounting_revision=E_ACCOUNTING,GitHub_transport_recovery=transport,
