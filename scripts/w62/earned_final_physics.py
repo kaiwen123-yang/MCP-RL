@@ -80,7 +80,7 @@ def submit(choice):
 def main():
     WORK.mkdir(parents=True, exist_ok=True)
     revision = subprocess.check_output(['git','rev-parse','--short=12','HEAD'], text=True).strip()
-    with (WORK/'dispatcher.lock').open('a') as guard, ThreadPoolExecutor(max_workers=len(read(POOL/'capacity.json')['cpu_groups'])) as workers:
+    with (WORK/'dispatcher.lock').open('a') as guard, ThreadPoolExecutor(max_workers=len(read(POOL/'capacity.json')['cpu_groups']) + 1) as workers:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
         active = {}
         offered = 0
@@ -93,13 +93,17 @@ def main():
             heads = list(ready_heads())
             choices = next_jobs(heads)
             cap = capacity()
-            registered = {p.name[:-5]: read(p) for p in (POOL/'jobs').glob('w62-e-final-*-v032-*.json')}
+            registered = {p.name[:-5]: read(p) for p in (POOL/'jobs').glob(f'w62-e-final-*-v{VERSIONS:03d}-*.json')}
             live = {key for key, value in registered.items() if value['state'] in ('running', 'waiting')}
             for choice in choices:
-                if len(live | active.keys()) >= cap:
-                    break
                 key = choice[1] + '-' + revision
                 if key in registered or key in active:
+                    continue
+                # One extra administrative ticket can represent an earned stage continuation
+                # even when the normal ticket list is full. It obtains a real slot only from
+                # the same shared lease as every other case.
+                added = 1 if choice[5] in STAGES[1:] else 0
+                if len(live | active.keys()) >= cap + added:
                     continue
                 # The original and this submitter use the identical job lock, command and runtime.
                 # Only the original watcher renders; this submitter never writes scientific receipts.
