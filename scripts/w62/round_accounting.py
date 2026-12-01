@@ -264,6 +264,24 @@ def component_evidence(compact,physical_observations=None):
             keep("F/"+data["source_identity"]+"/"+key,head_result,
                  f"F 的 {key} 已完成 12 个匹配训练对、{head_result['real_queries']} 个当前候选真实查询。完成整窗 {head_result['full_window']} 个，"
                  f"达成完整任务 {head_result['tasks_met']} 个。冻结后的独立实例与组件交换单列。")
+    source=compact/"material/registered-revisit.json"
+    if source.is_file():
+        a1=read(source);c=a1["coverage"];by=a1["material_balanced_estimates"]["all"]
+        shared=by["world_response"]["equal_material_then_equal_window"]
+        private=by["world_response-private"]["equal_material_then_equal_window"]
+        embedding=by["embedding"]["equal_material_then_equal_window"]
+        local=a1["per_registered_reload"]
+        improved=sum(r["methods"]["world_response"]["error_given_measured_boundary_N"]<
+                     r["methods"]["world_response-private"]["error_given_measured_boundary_N"] for r in local)
+        delayed=a1["prospective_last_measured_Fz_baseline"]["equal_material_RMSE_N"]
+        keep("A1/true-registered-reloads",dict(coverage=c,material=shared,private=private,embedding=embedding,
+            last_force=delayed,reloads=[(r["material"],r["RR_id"]) for r in local],lower=improved),
+            f"A1 的六种冻结模型在 {c['distinct_materials']} 种材料、{c['physical_windows']} 条真实固定 B0 查询上完成 {c['six_method_replays']} 次匹配回放。"
+            f"{c['positive_FR_RR_pairs']} 次正重叠跨足重载分属 {len(set(r['material'] for r in local))} 种材料，其中 {c['matched_targets']} 次满足指定间隔。"
+            f"给定已观测的足底边界，{improved}/{len(local)} 次 RR 加载瞬间的全足载荷估计均以共享历史误差较低。"
+            f"按材料等权汇总整窗承载力，世界共享、逐足私有和 embedding 的 RMSE 分别为 {shared['conditioned_bearing_force_RMSE_N']:.3f}、{private['conditioned_bearing_force_RMSE_N']:.3f}、{embedding['conditioned_bearing_force_RMSE_N']:.3f} N。"
+            f"只使用上一次足端状态与速度预测后续 8 ms 时，世界共享的 RMSE 为 {shared['prospective_eight_ms_bearing_RMSE_N']:.3f} N，直接沿用上次测力为 {delayed:.3f} N。"
+            f"复用了 {c['original_0_2ms_support_steps']+c['original_0_2ms_query_steps']:,} 个旧仿真子步，新增物理 {c['new_physical_steps']} 步。")
     source=compact/"material/value-role.json"
     if source.is_file():
         v=read(source);study=v["shuttle"];scores=study["scores"]
