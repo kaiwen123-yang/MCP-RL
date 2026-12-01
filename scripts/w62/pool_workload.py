@@ -65,7 +65,7 @@ def active_clocks(owners):
                 continue
             position=next((info[k] for k in CONTROL_CLOCK_FIELDS if k in info),None)
             if position is not None:
-                streams[str(path)]=dict(job=job,family=job_family(job),sim_s=float(position),written=written)
+                streams[str(path.resolve())]=dict(job=job,family=job_family(job),sim_s=float(position),written=written)
     return streams
 
 

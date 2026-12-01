@@ -1,6 +1,7 @@
 """Measure completed physical-clock increments at the requested concurrency on the D57 pool."""
 from collections import Counter, defaultdict
 import json
+import os
 from pathlib import Path
 import statistics
 import time
@@ -35,19 +36,23 @@ def latest_rows(path,seconds=1800):
 
 def with_sealed_clocks(rows):
     path=WORK/'initial-native-clocks.json'
-    if not rows or not path.exists():return rows
-    data=json.loads(path.read_bytes())
-    if rows[0]['wall']>data['last_wall']:return rows
+    data=json.loads(path.read_bytes()) if path.is_file() else dict(last_wall=0,jobs={})
+    physical_paths={}
     for row in rows:
-        if row['wall']>data['last_wall']:break
         owners=set(row['slots'].values())
         for job,record in data['jobs'].items():
             key=record['path']
-            if job not in owners or key in row['streams']:continue
+            if row['wall']>data['last_wall'] or job not in owners or key in row['streams']:continue
             matches=[c for c in record['chunks'] if c[0]<=row['wall']]
             if matches:
                 t,position,_=matches[-1]
                 row['streams'][key]=dict(job=job,family=record['family'],sim_s=position,written=t)
+        distinct={}
+        for source,info in row['streams'].items():
+            if source not in physical_paths:physical_paths[source]=os.path.realpath(source)
+            key=physical_paths[source]
+            if key not in distinct or info['written']>=distinct[key]['written']:distinct[key]=info
+        row['streams']=distinct
     return rows
 
 
