@@ -63,38 +63,40 @@ def load_fixed_rows(path,indices):
         for i,n in enumerate(ix):rowdict[n]={k:v[i] for k,v in data.items()}
     return rowdict,start
 
-def causal_memory(trace,idx,nominal,load):
-    # Measured finite-area indentation at completed ticks. This local recovery descriptor
-    # intentionally does not read simulator strain/stress or an unexecuted contact.
-    half=np.sqrt(.001)/2.;step=.02
-    # Around this predicted endpoint all admissible 22x15mm shifts and the finite sole fit in 9x9 cells.
-    centers=np.floor(nominal[:,:2]/step).astype(int)
-    ix,iy=np.meshgrid(np.arange(-4,5),np.arange(-4,5),indexing='ij')
-    cells=centers[:,None,:]+np.stack((ix.ravel(),iy.ravel()),axis=-1)[None]
-    recent=trace[:idx+1:4]  # completed causal physical measurements at 8 ms spacing
-    xy=recent[:,62:74].reshape(-1,4,3)
-    previous_force=recent[:,74:86].reshape(-1,4,3)[:,:,2]
-    soft=recent[:,106:110].astype(bool)
-    hist=np.zeros((4,81,3))
-    # latest last bearing contact, owner and age; all visibility comparisons see identical true X caps.
-    for leg in range(4):
-        low=cells[leg]*step;center=xy[:,:,:2]
-        for foot in range(4):
-            mask=soft[:,foot] & (previous_force[:,foot]>1.)
-            ids=np.flatnonzero(mask)
-            if not len(ids):continue
-            pos=center[ids,foot]
-            left=np.maximum(pos[:,None]-half,low[None])
-            right=np.minimum(pos[:,None]+half,low[None]+step)
-            intersects=np.all(right>left,axis=-1)
-            seen=intersects.any(axis=0)
-            where=len(ids)-1-np.argmax(intersects[::-1],axis=0)
-            stamps=recent[ids[where],0]
-            choose=seen & (stamps>hist[leg,:,1])
-            h=hist[leg,choose];ii=ids[where[choose]]
-            h[:,0]=np.maximum(0.,load[foot]-xy[ii,foot,2]);h[:,1]=recent[ii,0];h[:,2]=foot+1
-            hist[leg,choose]=h
-    return centers,hist
+class HistoryIndex:
+    """Index measured-bearing world cells; every lookup is bounded by its physical tick."""
+    def __init__(self,trace,radii):
+        r=trace[::4]
+        xy=r[:,62:74].reshape(-1,4,3)
+        fz=r[:,74:86].reshape(-1,4,3)[:,:,2]
+        times,legs=np.nonzero(r[:,106:110].astype(bool)&(fz>1.))
+        positions=xy[times,legs]
+        half=np.sqrt(.001)/2.
+        dx,dy=np.meshgrid(np.arange(3),np.arange(3),indexing='ij')
+        off=np.stack((dx.ravel(),dy.ravel()),axis=-1)
+        cells=np.floor((positions[:,:2]-half)/.02).astype('i8')[:,None]+off
+        lows=cells*.02
+        mask=np.all(np.minimum(positions[:,None,:2]+half,lows+.02)>np.maximum(positions[:,None,:2]-half,lows),axis=-1)
+        row,j=np.nonzero(mask)
+        cell=cells[row,j];leg=legs[row];stamp=r[times[row],0].astype(float)
+        key=(cell[:,0]*10000+cell[:,1]+5000)*1000000+np.rint(stamp/.002).astype('i8')
+        order=np.lexsort((fz[times[row],leg],key))
+        self.keys=key[order]
+        self.values=np.stack((np.maximum(0.,radii[leg]-positions[row,2]),stamp,leg+1),axis=-1)[order]
+        xx,yy=np.meshgrid(np.arange(-4,5),np.arange(-4,5),indexing='ij')
+        self.neighbours=np.stack((xx.ravel(),yy.ravel()),axis=-1)
+
+    def lookup(self,tick,nominal):
+        centers=np.floor(nominal[:,:2]/.02).astype('i8')
+        cells=centers[:,None]+self.neighbours
+        key=cells[...,0]*10000+cells[...,1]+5000
+        memory=np.zeros((4,81,3))
+        if len(self.keys):
+            where=np.searchsorted(self.keys,key*1000000+tick,side='right')-1
+            keep=(where>=0)&(self.keys[np.maximum(where,0)]//1000000==key)
+            memory[keep]=self.values[where[keep]]
+        return centers,memory
+
 
 def process(path):
     out=read(path);folder=path.parent
@@ -138,7 +140,7 @@ def process(path):
         indices={round(ev[i]['time_s']/.002)+off for i in chosen for off in (-1,50,175)}
         rows,start=load_fixed_rows(p,indices)
         concat=np.vstack((support,tr))
-        base_tick=round(float(concat[0,0])/.002)
+        history=HistoryIndex(concat,model(case)[0].geom_size[model(case)[2],0])
         for ei in chosen:
             event=ev[ei];tick=round(event['time_s']/.002);local=tick-start
             for off in (-1,50,175):
@@ -147,7 +149,7 @@ def process(path):
                 rr=rows[n].copy();ti=n-start;z=tr[ti]
                 geom=kinematics(case,z[1:20],z[20:38]);nom=geom['nominal_feet'].copy()
                 nom[:,:2]+=.35*geom['com_velocity'][:2]
-                grid,hist=causal_memory(concat,n-base_tick,nom,geom['radii'])
+                grid,hist=history.lookup(n,nom)
                 # For a predecision comparison data through tick -1 are common even if the chosen actions differ.
                 rid=hashlib.blake2b(digest_size=16)
                 for v in (z[:38],rr['w62_caps_N'],rr['active_wbc_contact'],rr['required_wrench'],rr['redistributed_force_target'],rr['qacc']):
