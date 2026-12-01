@@ -4,15 +4,15 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至10:30）
+### 2026-12-01 上海日结（截至10:38）
 
-当天结束控制任务 55 个、B/C 物理查询 58 个。E 当天请求 16,571、闭合 16,577 个事件，实际入训 17,664 条，接受 actor 更新 444 次、critic 更新 1,104 次。采集物理时钟日界增量为 23,252,570 步，执行几何另有 743,100 步。
+当天结束控制任务 55 个、B/C 物理查询 58 个。E 当天请求 16,709、闭合 16,715 个事件，实际入训 17,920 条，接受 actor 更新 445 次、critic 更新 1,120 次。采集物理时钟日界增量为 23,454,730 步，执行几何另有 743,100 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
 当天A1 新完成 36 个六法回放与 12 个同参数历史干预回放，A2 独立机器人验证新增 96,000 个物理步，E 释放边界复放新增 171,400 个物理步。
 
-当天 F 开发查询结束 8 条，正式训练闭合 45 对、结束 90 条真实查询，A/C 非零块更新 34/9 次。截至当日，E 累计实际入训 18,432/122,880，达到 8,192 的头为 0/15；F 累计训练 45/144 对、90/288 条，未见和单独四格分别 0/96、0/96。
+当天 F 开发查询结束 8 条，正式训练闭合 45 对、结束 91 条真实查询，A/C 非零块更新 34/9 次。截至当日，E 累计实际入训 18,688/122,880，达到 8,192 的头为 0/15；F 累计训练 45/144 对、91/288 条，未见和单独四格分别 0/96、0/96。
 
 - **共同控制**　已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wrench.json)
 - **材料与价值**　A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/value-role.json)
@@ -27,13 +27,13 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。1,607 个资源快照中，共享 cgroup 平均 19.22/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 35,282 MiB，IO pressure 最高 4.01%。
+共享物理池当日峰值 16 槽。1,632 个资源快照中，共享 cgroup 平均 19.18/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 35,282 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
 旧十二目标的 fixed-b0-s6201 在 A/short/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.8148、6.8188、8.0438 s，对应 MP4 的呈现时刻为 6.800、6.833、8.033 s。离足间隔 1.2250 s，足印重叠 376.188 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-E-93c793039076-w62-e-final-fixed-b0-s6201-v000-a-short-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-fixed-b0-s6201-v000-a-short-u1.json)
 
-当天纳入 GitHub 核验的资产 638 项、191,228,880,020 字节，累计 699 项。H 补档当天按实际读回释放 D57 空间 130,792,419,328 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 641 项、192,544,925,400 字节，累计 702 项。H 补档当天按实际读回释放 D57 空间 132,214,276,096 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -3422,6 +3422,17 @@ F 的 w62-f16-world-response-v4、train、independent 种子 6282 第 4 项闭�
 E 本次增加 44 个请求、44 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 GitHub Release 已核累计 699 项、198240891505 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 58acc9dd6，发布进程会核对远端 main。
+
+
+### 2026-12-01 10:38 上海 · w62/3f8d2109e0ec3c
+
+E 本次增加 138 个请求、138 个闭合事件，实际入训 256 条，接受 actor 更新 1 次、critic 更新 16 次。
+
+F 本次新增 0 个闭合训练对、1 条结束的真实训练查询，A/C 非零更新 0/0 次，未见与四格查询 0/0 条。
+
+GitHub Release 已核累计 702 项、199556936885 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 91796883f，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 145797 项、136645017600 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
 
 <!-- W62 Shanghai events end -->
 
