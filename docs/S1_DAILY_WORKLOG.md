@@ -6,7 +6,7 @@
 <!-- W62 daily readable summaries begin -->
 ### 2026-12-01 上海日结（截至09:51）
 
-当天结束控制任务 55 个、B/C 物理查询 58 个。E 当天请求 15,960、闭合 15,966 个事件，实际入训 17,152 条，接受 actor 更新 442 次、critic 更新 1,072 次。采集物理时钟日界增量为 22,401,150 步，执行几何另有 743,100 步。
+当天结束控制任务 55 个、B/C 物理查询 58 个。E 当天请求 15,962、闭合 15,968 个事件，实际入训 17,152 条，接受 actor 更新 442 次、critic 更新 1,072 次。采集物理时钟日界增量为 22,406,150 步，执行几何另有 743,100 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -3307,6 +3307,13 @@ E 本次增加 69 个请求、69 个闭合事件，实际入训 0 条，接受 a
 旧十二目标未训练对照 fixed-b0-s6201 在 A 案 short/U2 完成 168.000 s，身体穿越 23 次，稳定回家为是。按原分母 5/12 达标。其余目标中 5 个没有源足加载、2 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/fixed-b0-s6201/w62-e-final-fixed-b0-s6201-v000-a-short-u2-physical.json)
 
 GitHub Release 已核累计 679 项、189898408666 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 0dba87124，发布进程会核对远端 main。
+
+
+### 2026-12-01 09:51 上海 · w62/d9158fdbb0d995
+
+E 本次增加 2 个请求、2 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+D 的 w62-d-base-delay-bias-c15c774e77-a-e30 在 3.150 s 保存了原 WBC 硬约束。在线 OSQP 状态 primal infeasible，HiGHS 检验同一组原行不可行。在同为 4,000 次上限的重放中，消元冷解为 primal infeasible，前一实际原变量加零对偶为 primal infeasible。归一化非负 Farkas 乘子对原约束右端的加权和为 -18.8632，转置映射残差 1.23e-17。退出时的求解器输出没有对应可执行命令，原资格失败保留。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/d-scientific-outcome.json)
 
 <!-- W62 Shanghai events end -->
 
