@@ -366,3 +366,53 @@ def component_evidence(compact,physical_observations=None):
              f"有资源合格的等待票据时，未占用的槽时为 {b['unused_slot_hours_with_resource_eligible_waiters']:.3f}/{a['unused_slot_hours_with_resource_eligible_waiters']:.3f} 槽·小时。"
              f"两窗口等待数中位数 {b['waiting_tickets_median']:.0f}/{a['waiting_tickets_median']:.0f}，整机负载与任务组合同时变化。单个剩余槽仍须等待双采集的第二槽。")
     return evidence
+
+
+def active_telemetry(jobs,work,pool,lease_root):
+    """Join PIDs and flushed physical clocks to the actual kernel lease, including both E collectors."""
+    live=[]
+    for job in jobs:
+        if job['state'] not in ('running','waiting'):continue
+        row={key:job.get(key) for key in ('job','state','owner_pid','pid','runtime','command','executed_command','slots','slots_requested','registered','started','demand')}
+        live.append(row)
+        if job['state']!='running':continue
+        name=job['job'];args=job['command'];runtime=Path(job['runtime'])
+        paths=[]
+        if name in pool['clocks']:paths.append(('native',Path(pool['clocks'][name]['path'])))
+        if len(args)>=3 and args[2] in ('collect','measure') and Path(args[1]).name=='split_budget.py':
+            method,seed,version=args[-3:];base=runtime/'work/w62/learning/w62-e-b0-execution-v1'/(method.lower()+'-s'+seed)
+            if args[2]=='collect':
+                for case in ('A','B'):
+                    paths.extend((case+'/'+p.parent.name,p) for p in (base/f'train-{int(version):03d}-{case}').glob('*/live.json'))
+            else:
+                paths.extend((p.parent.name,p) for p in (base/f'geometry-{int(version):03d}').glob('*/live.json'))
+        elif len(args)>=3 and args[1:3]==['-m','w62.learning.final']:
+            stem=name.removesuffix('-'+runtime.name);d=runtime/'work/w62/learning/w62-e-b0-execution-v1/final-originals'/stem
+            paths.append(('native R12',d/'live.json'))
+        elif name.startswith('w62-f16-v4-') and 'w62.joint.campaign' in args:
+            phase,arm,seed,index=args[-4:]
+            d=work/'w62-f16-world-response-v4'/arm/seed/(phase+'-'+f'{int(index):02d}')
+            paths.extend((p.parent.name,p) for p in d.glob('*/live.json'))
+        elif '--out' in args:
+            d=Path(args[args.index('--out')+1])
+            paths.extend((p.parent.name,p) for p in [d/'live.json',*d.glob('*/live.json')])
+        readouts={}
+        for label,p in paths:
+            if not p.is_file():continue
+            q=read(p);t=q.get('physical_s',q.get('physical_time_s'))
+            if t is None:continue
+            readouts[label]=dict(pid=q.get('pid'),physical_clock_s=t,reported_native_steps=q.get('steps'),
+                stage_closed=(p.parent/'result.json').is_file() or (p.parent/'support-result.json').is_file(),
+                last_flush_unix_s=p.stat().st_mtime,path=str(p))
+        row['flushed_physical_clocks']=readouts
+    queued=[j for j in jobs if j['state']=='waiting' and j.get('resource_sample',{}).get('scratch_claims_gib') is not None]
+    admission={}
+    if queued:
+        last=max(queued,key=lambda j:j['sampled']);s=last['resource_sample'];floor=read(lease_root/'capacity.json')['spare_scratch_gib']
+        admission=dict(at=last['sampled'],ticket=last['job'],target=s['physical_slot_target'],occupied=s['physical_slots_occupied'],
+            free_slots=s['assignable_physical_slots'],actually_free_scratch_GiB=s['scratch_free_gib'],existing_scratch_claims_GiB=s['scratch_claims_gib'],
+            other_project_disk_floor_GiB=floor,remaining_scratch_after_claims_and_floor_GiB=s['scratch_free_gib']-s['scratch_claims_gib']-floor,
+            measured_total_cpu_cores=s['total_cpu_cores'],available_RAM_GiB=s['available_ram_gib'],free_GPU_MiB=s['free_gpu_mib'],
+            io_pressure_pct=s['io_pressure_pct'],demand=last['demand'],
+            note='This resource sample is taken under the kernel admission lock. The governor gross ready count is before existing scratch claims. Flushed F branch clocks include the shared support; per-query and per-support steps are in F_actual_physical_runs.')
+    return live,admission
