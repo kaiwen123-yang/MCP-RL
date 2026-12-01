@@ -4,21 +4,21 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至00:15）
+### 2026-12-02 上海日结（截至00:17）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 3,107、闭合 3,107 个事件，实际入训 3,072 条，接受 actor 更新 78 次、critic 更新 192 次。采集物理时钟日界增量为 4,350,930 步，执行几何另有 633,930 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 3,561、闭合 3,560 个事件，实际入训 3,328 条，接受 actor 更新 79 次、critic 更新 208 次。采集物理时钟日界增量为 4,973,620 步，执行几何另有 714,930 步。
 
-当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 79,872/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 89/96、60/96。
+当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 80,128/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 89/96、60/96。
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 23 槽。50 个资源快照中，共享 cgroup 平均 20.30/25 核，可回收后 RAM 最低 65.41 GiB，GPU 最低余 72,310 MiB，IO pressure 最高 0.04%。
+共享物理池当日峰值 23 槽。57 个资源快照中，共享 cgroup 平均 20.49/25 核，可回收后 RAM 最低 63.92 GiB，GPU 最低余 71,284 MiB，IO pressure 最高 0.04%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 178.667 s（物理 178.680 s）、释放 PTS 179.100 s（物理 179.086 s）、异足重载 PTS 187.100 s（物理 187.092 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-zero-actor-s6201-v000-b-recovered-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-zero-actor-s6201-v000-b-recovered-u2.json)
 
-当天纳入 GitHub 核验的资产 35 项、12,177,365,989 字节，累计 1,510 项。H 补档当天按实际读回释放 D57 空间 17,403,453,440 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 38 项、12,566,468,228 字节，累计 1,513 项。H 补档当天按实际读回释放 D57 空间 17,403,453,440 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -7404,6 +7404,13 @@ H 盘补档已回读并实际释放 210497 项、332218388480 字节；原 W61 �
 E 本次增加 410 个请求、412 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 GitHub Release 已核累计 1510 项、456467299810 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 dd2707e60，发布进程会核对远端 main。
+
+
+### 2026-12-02 00:17 上海 · w62/fd2b1113fe6c0a
+
+E 本次增加 454 个请求、453 个闭合事件，实际入训 256 条，接受 actor 更新 1 次、critic 更新 16 次。
+
+GitHub Release 已核累计 1513 项、456856402049 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 ed81ce362，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
