@@ -45,10 +45,10 @@
     "scope": "new W62 tickets only; concurrent non-W62 use, cgroup CPU pressure or throttling restore the ordinary margin; stale probe also restores the original 3 cores."
   },
   "E_sampling": {
-    "preferred_active_E_collectors": 8,
+    "preferred_active_E_collectors": 10,
     "collectors_per_head": 2,
     "events_per_case_per_batch": 128,
-    "admission": "Prefer the oldest feasible A/B E pair while fewer than eight E collectors own real slots. Keep earlier FIFO-only ticket semantics, without preempting any holder; return to common ordering at target. Eight is a preference, not a cap.",
+    "admission": "Prioritize the oldest eligible A/B collection pair until the preferred number of E collectors is active. Preserve the ordering of FIFO-only predecessors. Above the preference, use the shared resource queue.",
     "requires": "Per-job CPU, RAM, GPU, disk and inode headroom, two free physical kernel locks, current on-policy head checkpoint and preserved scenario/RNG streams."
   }
 }
