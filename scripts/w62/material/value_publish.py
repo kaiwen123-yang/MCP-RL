@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 import zipfile
 from w62.release_volumes import publish_file, snapshot
@@ -16,8 +17,15 @@ def read(p):return json.loads(p.read_text())
 
 def published_receipt(path):
     """Recheck a closed asset by identity without repacking retired sources or later-added code."""
-    if not path.is_file():return None
-    recorded=read(path)["assets"][0]
+    if path.is_file():
+        receipt=read(path)
+    else:
+        # The scientific checkout is sparse. An already committed receipt can be read from Git directly.
+        stored=subprocess.run(["git","-C",str(ROOT),"show","HEAD:"+path.relative_to(ROOT).as_posix()],
+                              capture_output=True)
+        if stored.returncode:return None
+        receipt=json.loads(stored.stdout)
+    recorded=receipt["assets"][0]
     actual=snapshot(force=True)["assets"].get(recorded["name"])
     if actual is None or actual["id"]!=recorded["asset_id"] or actual["state"]!="uploaded" or (
         actual["size"],actual["digest"],actual["browser_download_url"])!=(recorded["size"],recorded["digest"],recorded["url"]):
