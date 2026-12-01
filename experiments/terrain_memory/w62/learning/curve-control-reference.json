@@ -1,0 +1,23 @@
+{
+  "identity": "w62-e-curve-matched-untrained-v1",
+  "training_runtime": "93c793039076b7e2b8bb379ece89cb38377a0b08",
+  "physical_entry": "scripts/w62/learning/collect.py --role curve --duration 60 --quota 100000",
+  "same_as_earned_2048_4096_8192": "Same robot, two declared held-out initial yaw/lateral-velocity cases, common B0, terrain, controller/actuator authority, reward, physical and numerical termination and 0.2-ms steps. One frozen reference per method and case is sufficient for all curve nodes.",
+  "controls": {
+    "Zero-actor": "seed 6201 policy-000, deterministic masked categorical argmax and Gaussian mean",
+    "Fixed-B0": "seed 6201 policy-000, B0 targeted transfer (mode 2), all four raw coordinates zero, identical action map"
+  },
+  "conditions": [
+    "A",
+    "B"
+  ],
+  "registration": {
+    "count": 4,
+    "separate_from_90_learned_curve_cases": true,
+    "separate_from_120_learned_mechanism_windows": true,
+    "planned_additional_formal_training_used": 0
+  },
+  "simulation_horizon_s": 60,
+  "wall_deadline": null
+}
+
