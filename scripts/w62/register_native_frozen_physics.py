@@ -43,15 +43,23 @@ def main():
         raise ValueError('Native material archive must match the delivered batched codec and writer')
     archived={k:gpu[k] for k in ('id','gpu_material_writer','writer_sha256','nvcomp_path','nvcomp_version','deflate_components')}
     archived['native_delivery']=str(REL/'formal-gpu-material'/'native-delivery.json')
+    foot_patch=subprocess.check_output(['git','show',commit+':scripts/w62/native_foot_recording.patch'],cwd=ROOT)
+    foot_source=SCIENCE/'scripts/s1_go2_joint_material.py'
+    foot=subprocess.check_output(['patch','--silent','--fuzz=0','--output=-',str(foot_source)],input=foot_patch)
     from json import dumps
-    identity='native-frozen-e-'+sha256(code+dumps([routes,physics,archived],sort_keys=True).encode()).hexdigest()[:20]
+    identity='native-frozen-e-'+sha256(code+foot+dumps([routes,physics,archived],sort_keys=True).encode()).hexdigest()[:20]
     folder=ROOT/'work/w62/production'/identity
     impl=dict(id=identity,source_commit=commit,entry=str(folder/'native_frozen_physics.py'),
               entry_sha256=sha256(code).hexdigest(),routes=routes,physics=physics,material_archive=archived,shared_original_sha256=shared)
+    impl['foot_recording']=dict(source=str(folder/'buffered_joint_material.py'),sha256=sha256(foot).hexdigest(),
+        patch_sha256=sha256(foot_patch).hexdigest(),original_sha256=digest(foot_source),dtype='float64',width=48,rows_per_buffer=5000,
+        fields='Original foot.npy order. One row at each native before_physics recording; unchanged success, domain-exit and final partial flush boundaries.',
+        host_lifetime='Small ZIPs finish synchronously. For large cell archives the writer seals foot, cells and rates in the source NPZ before releasing this buffer.')
     if not folder.exists():
         with TemporaryDirectory(dir=folder.parent) as scratch:
             stage=Path(scratch)/'bundle';stage.mkdir()
             (stage/'native_frozen_physics.py').write_bytes(code)
+            (stage/'buffered_joint_material.py').write_bytes(foot)
             write(stage/'implementation.json',impl);stage.rename(folder)
     with (POOL/'admission.lock').open() as guard:
         fcntl.flock(guard,fcntl.LOCK_EX)
