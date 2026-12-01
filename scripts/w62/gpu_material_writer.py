@@ -1,9 +1,10 @@
 """Pack newly recorded W62 material tables on CUDA without blocking the next physics interval."""
+import ctypes
+from functools import lru_cache
 import fcntl
 import json
 import os
 from pathlib import Path
-import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from types import FunctionType
@@ -25,39 +26,75 @@ class DeflatePayload:
         return b''
 
 
+
+
+@lru_cache(maxsize=1)
+def compression_library(bundle):
+    lib = ctypes.CDLL(str(bundle / 'material_deflate.so'))
+    ptr = ctypes.c_void_p
+    size = ctypes.c_size_t
+    lib.w62_deflate_stride.argtypes = []
+    lib.w62_deflate_stride.restype = size
+    lib.w62_deflate_chunks.argtypes = [ptr, size, ptr, size, ptr, ptr, size]
+    lib.w62_deflate_chunks.restype = ctypes.c_int
+    lib.w62_join_deflate.argtypes = [ptr, size, ptr, size, ptr, size, ptr, ptr]
+    lib.w62_join_deflate.restype = ctypes.c_int
+    return lib
+
+
+def encode_cells(raw, expected_crc, binding):
+    lib = compression_library(Path(binding['gpu_material_writer']).parent)
+    chunk_bytes = 65536
+    count = (len(raw) + chunk_bytes - 1) // chunk_bytes
+    stride = lib.w62_deflate_stride()
+    if not stride:
+        raise RuntimeError('nvCOMP could not determine the output stride')
+    blocks = np.empty((count, stride), dtype=np.uint8)
+    sizes = np.empty(count, dtype=np.uintp)
+    error = ctypes.create_string_buffer(512)
+    queue = Path(binding['nvcomp_path']).parent / 'material-deflate-batch.lock'
+    with queue.open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        start = time.monotonic()
+        status = lib.w62_deflate_chunks(ctypes.c_char_p(raw), len(raw), blocks.ctypes.data, stride,
+                                       sizes.ctypes.data, error, len(error))
+        cuda_s = time.monotonic() - start
+    if status:
+        raise RuntimeError(error.value.decode(errors='replace') or f'nvCOMP status {status}')
+    join_start = time.monotonic()
+    joined = np.empty(int(sizes.sum()) + 6 * count, dtype=np.uint8)
+    written, crc = ctypes.c_size_t(), ctypes.c_uint32()
+    status = lib.w62_join_deflate(blocks.ctypes.data, stride, sizes.ctypes.data, count, joined.ctypes.data,
+                                  joined.size, ctypes.byref(written), ctypes.byref(crc))
+    if status or crc.value != expected_crc:
+        raise ValueError(f'GPU material archive assembly failed: status={status}, CRC={crc.value}/{expected_crc}')
+    stats = dict(raw_bytes=len(raw), compressed_bytes=written.value, crc32=expected_crc,
+                 chunk_bytes=chunk_bytes, gpu_chunks=count, copy_encode_readback_s=cuda_s,
+                 assemble_and_crc_s=time.monotonic() - join_start)
+    return memoryview(joined)[:written.value], stats
+
+
+
 def material_archive(path, native, binding, output):
-    from nvidia import nvcomp
 
     temporary = path.with_suffix('.gpu-writing')
     started = time.monotonic()
-    lock_path = Path(binding['nvcomp_path']).parent / 'material-deflate.lock'
     with zipfile.ZipFile(native) as source, zipfile.ZipFile(temporary, 'w', zipfile.ZIP_DEFLATED) as dest:
         for member in source.infolist():
             raw = source.read(member)
             if member.filename != 'cells.npy':
                 dest.writestr(member.filename, raw)
                 continue
-            with lock_path.open('a') as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX)
-                gpu_start = time.monotonic()
-                codec = nvcomp.Codec(algorithm='Deflate', bitstream_kind=nvcomp.BitstreamKind.RAW,
-                                     algorithm_type=4, device_id=0)
-                on_device = nvcomp.as_array(np.frombuffer(bytearray(raw), dtype=np.uint8)).cuda()
-                payload = codec.encode(on_device)
-                encoded = bytes(payload.cpu())
-                del payload, on_device, codec
-                gpu_s = time.monotonic() - gpu_start
+            encoded, cell_stats = encode_cells(raw, member.CRC, binding)
             info = zipfile.ZipInfo(member.filename)
             info.compress_type = zipfile.ZIP_DEFLATED
             with dest.open(info, 'w', force_zip64=True) as stream:
                 # zipfile retains responsibility for the CRC, sizes, local header and central directory.
                 stream._compressor = DeflatePayload(encoded)
                 stream.write(raw)
-            cell_stats = dict(raw_bytes=len(raw), compressed_bytes=len(encoded), crc32=member.CRC,
-                              copy_encode_readback_s=gpu_s)
     temporary.replace(path)
     native.unlink()
-    record = dict(file=path.name, pid=os.getpid(), backend='nvCOMP raw Deflate',
+    record = dict(file=path.name, pid=os.getpid(), backend='nvCOMP batched raw Deflate',
                   library_version=binding['nvcomp_version'], implementation=binding['id'],
                   wall_s=time.monotonic() - started, archive_bytes=path.stat().st_size, cells=cell_stats)
     with (output / 'gpu-material-chunks.jsonl').open('a') as log:
@@ -112,11 +149,6 @@ def install(binding, output):
     from s1_go2_joint_material import JointMaterial
     import s1_w59_learner_critic as ledger
 
-    import nvidia
-    sys.path.insert(0, binding['nvcomp_path'])
-    # D57's PyTorch wheel provides a regular nvidia package; attach the two
-    # isolated nvCOMP subpackages to it only in this native collector.
-    nvidia.__path__.append(str(Path(binding['nvcomp_path']) / 'nvidia'))
     recorder = MaterialRecorder(binding, output)
     original = JointMaterial.flush
     # Replace only this recorder's numpy binding. All other NumPy writers and all
