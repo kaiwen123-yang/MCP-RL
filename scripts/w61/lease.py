@@ -358,6 +358,28 @@ def offer_newly_frozen_head(args,command):
     return dict(observed_ready_unix=began,registered_first_long=released,wait_s=time.time()-began)
 
 
+def w62_sampling_implementation(args, command, previous):
+    if previous is not None:
+        return previous.get('w62_m1_execution')
+    if not args.job.startswith(('w62-e-streams-','w62-e-response-')):
+        return None
+    registration=POOL/'w62-production-execution.json'
+    if not registration.is_file():
+        return None
+    spec=json.loads(registration.read_bytes())
+    if str(args.runtime.resolve())!=spec['runtime'] or Path(command[1]).name!='split_budget.py':
+        return None
+    action,method,seed,version=command[-4:]
+    if action=='collect':
+        if int(version)>=spec['first_new_training_version'][method.lower()+'-s'+seed]:
+            return spec['implementation']
+    elif action=='measure' and method=='E-exec':
+        # Every native response branch reproduces its own collected version's implementation.
+        training=args.job.replace('w62-e-response-','w62-e-streams-',1)
+        return json.loads((POOL/'jobs'/(training+'.json')).read_bytes()).get('w62_m1_execution')
+    return None
+
+
 def main(args):
     # Future frozen workers own an independent process session. An administrative
     # dispatcher may drain or exit without delivering a terminal hangup to them.
@@ -413,6 +435,10 @@ def main(args):
                 executed=[*executed[:2],recorded["wrapper"],*executed[2:]]
                 data["within_pair_continuation"]=recorded
             data.update(material_execution=backend,executed_command=executed)
+        exact=w62_sampling_implementation(args,command,prev)
+        if exact:
+            executed=[executed[0],'-u',exact['launcher'],*executed[1:]]
+            data.update(w62_m1_execution=exact,executed_command=executed)
         data["demand"]=dict(cores=args.cores,ram_gib=args.ram_gib,gpu_mib=args.gpu_mib,scratch_gib=args.scratch_gib)
         write(record,data)
         while True:
@@ -430,6 +456,8 @@ def main(args):
             env = dict(os.environ, W61_SLOTS=",".join(map(str,ids)), W61_PAIR_CPUS=json.dumps(groups),
                        S1_W58_PAIR_CPUS=json.dumps(groups), S1_W59_PAIR_CPUS=json.dumps(groups),
                        OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", MKL_NUM_THREADS="1", NUMEXPR_NUM_THREADS="1")
+            if exact:
+                env.update(W62_M1_LEASE=args.job,W62_M1_RUNTIME=str(args.runtime.resolve()))
             if backend:env.update(W61_EXACT_BUILD=backend["build"],W61_EXACT_ROOT=backend["root"])
             if args.max_column_workers>1:
                 granted=snap["column_workers_per_collector"]
