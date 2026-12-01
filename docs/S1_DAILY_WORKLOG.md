@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至14:00）
+### 2026-12-01 上海日结（截至14:01）
 
-当天结束控制任务 85 个、B/C 物理查询 58 个。E 当天请求 25,133、闭合 25,137 个事件，实际入训 26,112 条，接受 actor 更新 634 次、critic 更新 1,632 次。采集物理时钟日界增量为 35,285,020 步，执行几何另有 1,375,560 步。
+当天结束控制任务 86 个、B/C 物理查询 58 个。E 当天请求 25,178、闭合 25,182 个事件，实际入训 26,112 条，接受 actor 更新 634 次、critic 更新 1,632 次。采集物理时钟日界增量为 35,345,020 步，执行几何另有 1,435,200 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -27,7 +27,7 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。2,264 个资源快照中，共享 cgroup 平均 18.83/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 16 槽。2,269 个资源快照中，共享 cgroup 平均 18.83/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -4325,6 +4325,17 @@ F 的 w62-f16-world-response-v4、train、independent 种子 6281 第 6 项闭�
 E 本次增加 84 个请求、85 个闭合事件，实际入训 512 条，接受 actor 更新 2 次、critic 更新 32 次。
 
 GitHub Release 已核累计 982 项、298850409214 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 4802c7849，发布进程会核对远端 main。
+
+
+### 2026-12-01 14:01 上海 · w62/8c41357094de75
+
+E 本次增加 45 个请求、45 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+D 原扰动矩阵登记 50 个 E30 和最多 50 个按各自前级放行的 E60。累计新增 48 条 D 原生物理任务、4,430,014 子步，另引用 4 条同一 W62 C0 名义资格。当前 E30 通过 29，技术中断 7，E60 通过 2。已复算 52 条完整测量、10 个共同物理时钟组，21 项 E60 受自身前级阻塞。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/d-scientific-outcome.json)
+
+D 的 combined/B/E30 已在共同 3.151 s 完成匹配比较，取得该原阶段资格的方法为 无。几何加相位相对基准的平面速度 RMSE 变化 -0.0578 m/s，承载接触点滚动滑移积分变化 -0.0079 m。共同运动路径 0.304 m 的机械功变化 -1.77 J，触地冲击 20 ms 峰值 P95 变化 -74.80 N。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/d-scientific-outcome.json)
+
+控制任务本次结束 w62-d-geometry_phase-combined-c15c774e77-b-e30（physical_material_failure，3.258s）。
 
 <!-- W62 Shanghai events end -->
 
