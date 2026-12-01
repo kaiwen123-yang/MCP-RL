@@ -3,7 +3,8 @@ from pathlib import Path
 import json
 
 from s1_w59_learner_critic import atomic_json,file_digest
-from w62.learning.policy import ROOT
+from w62.learning.policy import ROOT,SPEC
+from w62.learning.sealed_rollouts import archive_label
 
 
 def read(p):
@@ -90,14 +91,14 @@ def extend(worker):
         lower=0
         for p in sorted(folder.glob("train-*.json")):
             rec=read(p);v=rec["version"]
-            if rec["status"]=="updated" and rec["cumulative_used"] not in (2048,4096,8192):continue
-            name=f"{head}-v{v+1:03d}-{rec['status']}"
+            name=archive_label(head,rec,SPEC["curve_nodes"],(dest/"raw-publication-cadence.json").is_file())
+            if name is None:continue
             proof=verified(name)
             if proof is not None:
                 for j in range(max(1,lower),v+1):
                     for field in (f"train-{j:03d}-A",f"train-{j:03d}-B",f"geometry-{j:03d}"):
                         offer(worker.raw/head/field,proof,name+"-"+field,field+"/",
-                              ["checkpoint/optimizer receipt sealed","curve-node or terminal raw bundle verified","later collections use the retained checkpoint and RNG"])
+                              ["checkpoint and optimizer receipt sealed","the exact incremental physical-original Release is verified","later collections use the retained checkpoint and RNG"])
             lower=v+1
     for p in worker.ledger.glob("*/*-curve-*.json"):
         r=read(p)

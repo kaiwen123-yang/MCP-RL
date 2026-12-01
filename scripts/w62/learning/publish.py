@@ -13,6 +13,7 @@ from s1_w59_learner_critic import atomic_json,file_digest
 import publish_s1_w59 as delivery
 from w61.learning.render import render
 from w62.learning.policy import ROOT,SPEC,STUDY
+from w62.learning.sealed_rollouts import archive_label
 
 SUB=Path("results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning")/STUDY
 TAG="w62-research"
@@ -103,14 +104,19 @@ class Publisher:
             label=label_dir.name
             head=self.raw/label
             last_stage=0
+            previous_receipt=None
+            early=(self.dest/"raw-publication-cadence.json").is_file()
             train=sorted(label_dir.glob("train-*.json"))
             for p in train:
                 rec=read(p)
                 version=rec["version"]
-                closed=rec["status"]!="updated" or rec["cumulative_used"] in SPEC["curve_nodes"]
-                if not closed:
-                    continue
+                key=archive_label(label,rec,SPEC["curve_nodes"],early)
+                if key is None:continue
+                proof=self.dest/"delivery"/f"w62-E-{self.revision}-{key}.json"
+                new_release=not proof.is_file() or read(proof)["status"]!="verified"
                 parts=[("study/formal-freeze.json",self.raw/"formal-freeze.json")]
+                if previous_receipt is not None:
+                    parts.append(("prior-stage/"+previous_receipt.name,previous_receipt))
                 first_physics=self.dest/"first-physics-delivery.json"
                 if last_stage==0 and first_physics.exists():
                     physical_receipt=self.dest/read(first_physics)["receipt"]
@@ -124,12 +130,18 @@ class Publisher:
                     if i==0 and first_physics.exists():
                         continue
                     parts.append((f"updates/train-{i:03d}.json",label_dir/f"train-{i:03d}.json"))
+                    collection=head/f"collection-{i:03d}.json"
+                    if collection.is_file():parts.append(("collector/"+collection.name,collection))
                     for base,relative in ((head,f"policy-{i+1:03d}.pt"),(head,f"used-{i:03d}.json"),(head,f"geometry-{i:03d}"),
                                           (head,f"train-{i:03d}-A"),(head,f"train-{i:03d}-B")):
                         if (base/relative).exists():
                             parts.append((relative,base/relative))
-                self.publish(f"{label}-v{version+1:03d}-{rec['status']}",parts)
-                last_stage=version+1
+                self.publish(key,parts)
+                last_stage=version+1;previous_receipt=proof
+                if new_release and early:
+                    from w62.learning.retirable import extend
+                    extend(self)
+                    self.commit("exact closed raw paths after verified transport block")
             for p in sorted(label_dir.glob("w62-e-curve-*.json")):
                 rec=read(p); d=Path(rec["raw"])
                 if d.is_dir():
@@ -167,7 +179,7 @@ if __name__=="__main__":
     from w62 import release_volumes
     implementations=[Path(__file__),Path(delivery.__file__),Path(delivery.release.__file__),Path(release_volumes.__file__)]+[
         Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py",
-                                              "legacy_video.py","postupdate_execution.py","reachable_media.py")]
+                                              "legacy_video.py","postupdate_execution.py","reachable_media.py","sealed_rollouts.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:

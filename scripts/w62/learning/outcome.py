@@ -5,6 +5,7 @@ import json
 
 from s1_w59_learner_critic import atomic_json,file_digest
 from w62.learning.policy import SPEC
+from w62.learning.sealed_rollouts import archive_label
 
 
 def read(path):
@@ -115,8 +116,8 @@ def study_outcome(worker):
                 totals["extra_execution_steps"]+=r["new_response_physical_steps"]
                 totals["accepted_actor"]+=r.get("algorithm",{}).get("accepted_actor_steps",0)
                 totals["critic_updates"]+=r.get("algorithm",{}).get("critic_updates",0)
-                if r["status"]!="updated" or r["cumulative_used"] in SPEC["curve_nodes"]:
-                    evidence(f"{head}-v{r['version']+1:03d}-{r['status']}")
+                archived=archive_label(head,r,SPEC["curve_nodes"],(worker.dest/"raw-publication-cadence.json").is_file())
+                if archived:evidence(archived)
             if terminal["status"]!="frozen" and not any(r["status"]!="updated" for r in receipts):
                 # A child can terminate before writing a normal scientific update receipt.
                 # Capture its actual inputs, partial physical branches and stderr once.
