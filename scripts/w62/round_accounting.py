@@ -415,8 +415,10 @@ def active_telemetry(jobs,work,pool,lease_root):
         last=max(queued,key=lambda j:j['sampled']);s=last['resource_sample'];floor=read(lease_root/'capacity.json')['spare_scratch_gib']
         admission=dict(at=last['sampled'],ticket=last['job'],target=s['physical_slot_target'],occupied=s['physical_slots_occupied'],
             free_slots=s['assignable_physical_slots'],actually_free_scratch_GiB=s['scratch_free_gib'],existing_scratch_claims_GiB=s['scratch_claims_gib'],
+            gross_slot_commitment_GiB=s.get('scratch_gross_slot_commitments_gib',s['scratch_claims_gib']),
+            applied_verified_sealed_output_credit_GiB=s.get('verified_written_native_credit_gib',0.),
             other_project_disk_floor_GiB=floor,remaining_scratch_after_claims_and_floor_GiB=s['scratch_free_gib']-s['scratch_claims_gib']-floor,
             measured_total_cpu_cores=s['total_cpu_cores'],available_RAM_GiB=s['available_ram_gib'],free_GPU_MiB=s['free_gpu_mib'],
             io_pressure_pct=s['io_pressure_pct'],demand=last['demand'],
-            note='This resource sample is taken under the kernel admission lock. The governor gross ready count is before existing scratch claims. Flushed F branch clocks include the shared support; per-query and per-support steps are in F_actual_physical_runs.')
+            note='This resource sample is taken under the kernel admission lock. The governor gross ready count is before existing scratch claims. Only new admission processes can deduct evidenced closed same-device chunks, with a whole-run reference floor. Flushed F branch clocks include the shared support; per-query and per-support steps are in F_actual_physical_runs.')
     return live,admission
