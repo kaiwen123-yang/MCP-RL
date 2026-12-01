@@ -233,8 +233,10 @@ def component_evidence(compact,physical_observations=None):
                       f"{g['zero_mature_C']} 条无成熟 C 决策")
                 if g["known"]==g["windows"]:
                     span=durations.get(label,[])
-                    text+=(f"；{g['no_pair']} 条无对，{g['outside_short']} 对过短、{g['outside_long']} 对过长，{g['zero_overlap']} 对面积为零")
-                    if span:text+=f"，实测离足间隔 {min(span):.4f} 至 {max(span):.4f} s"
+                    text+=(f"。有 {g['no_pair']} 条未形成配对，{g['outside_short']} 对过短、{g['outside_long']} 对过长，{g['zero_overlap']} 对面积为零")
+                    if span:
+                        text+=(f"，实测离足间隔均为 {span[0]:.4f} s" if min(span)==max(span) else
+                               f"，实测离足间隔 {min(span):.4f} 至 {max(span):.4f} s")
                 lines.append(text)
             frozen=[r["update_attribution"] for r in complete_rounds.values()]
             total=sum(r["nonzero_updates"] for r in frozen);cal_only=sum(r["nonzero_update_only_calibration_differs_in_joint_cost"] for r in frozen)
