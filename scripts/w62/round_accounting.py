@@ -159,7 +159,8 @@ def short_model_summary(record):
 def component_evidence(compact,physical_observations=None):
     source=compact/"motion/component-interactions.json"
     if not source.exists():return {}
-    grouped=read(source);evidence={}
+    from w62.dedicated_evidence import evidence as dedicated_evidence
+    grouped=read(source);evidence=dedicated_evidence(compact)
     def keep(key,record,text):
         encoded=json.dumps(record,sort_keys=True,ensure_ascii=False).encode()
         evidence[key]=dict(sha256=hashlib.sha256(encoded).hexdigest(),path=str(source.relative_to(compact)),text=text)
