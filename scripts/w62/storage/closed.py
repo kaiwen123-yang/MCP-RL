@@ -155,8 +155,11 @@ def project_pins():
     return {str(Path(x).resolve()) for x in [*a,*b['required_queries'],*b['registered_source_plans']]},set(p['directories'])
 
 def retirement_evidence(directory):
+    from raw_policy import _owner_notice, owner_members
+    began = time.monotonic()
     rec=read(directory/'candidate-provenance.json');pinned,dirs=project_pins()
     live=links_open()
+    validation_began = time.monotonic()
     retained=set()
     for row in rec:
         p=Path(row['path'])
@@ -164,6 +167,13 @@ def retirement_evidence(directory):
         st=p.lstat()
         if (str(p) in pinned or any(str(v) in dirs for v in p.parents) or (st.st_dev,st.st_ino) in live or not valid(row)):
             retained.add(str(p))
+    save(directory/'retirement-evidence-timing.json', dict(
+        at=now(), files=len(rec), retained=len(retained),
+        local_inventory_and_pins_s=validation_began-began,
+        all_per_file_eligibility_and_release_s=time.monotonic()-validation_began,
+        owner_notice_parse=_owner_notice.cache_info()._asdict(),
+        remote_inventory=owner_members._github_inventory.cache_info()._asdict(),
+        individual_remote_assets=owner_members._github_asset.cache_info()._asdict()))
     return retained,dirs
 
 def select(historical):

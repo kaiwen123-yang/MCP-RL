@@ -18,7 +18,19 @@ from disturbance_closure import groups as disturbance_groups, nominal_pin
 import owner_members
 
 
-def read(p):return json.loads(Path(p).read_text())
+@lru_cache(maxsize=8)
+def _owner_notice(path, identity):
+    return json.loads(path.read_bytes())
+
+
+def read(p):
+    path = Path(p)
+    if path.name == 'retirement-candidates.json':
+        st = path.stat()
+        # The owner atomically replaces notices as dependencies change. Each new
+        # identity is parsed independently; every original retains its own checks.
+        return _owner_notice(path, (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns))
+    return json.loads(path.read_bytes())
 
 def sha(p):
     with Path(p).open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
