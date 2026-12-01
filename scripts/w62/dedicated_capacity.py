@@ -97,7 +97,7 @@ def adjust(row,recent):
         why='Measured sustained RAM, disk or I/O pressure; above-target holders drain naturally'
     elif width>state['accepted']:
         if now-state['since']>=120:
-            rows=latest_rows(SAMPLES,max(1200,int(now-state['since'])+60))
+            rows=latest_rows(SAMPLES,min(5400,max(1200,int(now-state['since'])+60)))
             trial=window(rows,width,state['since'])
             refpath=WORK/f"qualified-{state['accepted']}.json"
             if refpath.is_file() and trial['measured_wall_s']>=150:
