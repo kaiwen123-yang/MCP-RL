@@ -51,6 +51,7 @@ def selected_facts(day,old,allfacts,changed):
     # Each lane has a fixed evidence preference. Detailed outcomes and per-case data remain in the events and the index.
     prefs={
         "共同控制":("X/original-failure-allocation",),
+        "材料重载":("A1/true-registered-reloads",),
         "材料与价值":("A2/terminal-return-increment","A2/first-effective-action","A2/paired-terminal/v4"),
         "步态与规划":("A_by_C/","B_by_D/","projection/"),
         "策略":("/post-update-execution","/execution-geometry","/first-matrix","/reachable-controls","/initial-exposure"),
@@ -177,6 +178,7 @@ def section(daily,facts,pool,video,current,now,rel,control_stages):
                 labels.append(("完整 C0" if role=="c0" else "消元对照")+"取得 "+reached)
             parts += ["当天按各自冻结身份通过原任务。"+"。".join(labels)+"。",""]
         extra=[]
+        if d["A1_registered_model_replays"]:extra.append(f"A1 新完成 {d['A1_registered_model_replays']} 个六法回放与 {d['A1_registered_intervention_replays']} 个同参数历史干预回放")
         if d["A_GPU_updates"]:extra.append(f"A2 完成 {d['A_GPU_updates']} 个 GPU 更新")
         if d["A_paired_validation_substeps"]:extra.append(f"A2 独立机器人验证新增 {d['A_paired_validation_substeps']:,} 个物理步")
         if d["E_development_substeps"]:extra.append(f"E 的三模式开发新增 {d['E_development_substeps']:,} 个物理步")

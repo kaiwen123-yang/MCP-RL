@@ -13,7 +13,7 @@ import time
 from zoneinfo import ZoneInfo
 
 from learning.live_accounting import REVISION as E_ACCOUNTING, live as measured_e, science as measured_e_findings
-from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence
+from round_accounting import motion_epochs,joint_rounds,short_model_summary,component_evidence,active_telemetry
 from settlement import summarize as settlement_summary
 from daily import pool_days,incremental,selected_facts,video_examples,control_day_milestones,section as daily_section,install as install_summaries
 
@@ -116,6 +116,14 @@ def fields(previous):
     a=read(af) if af.is_file() else {}
     c['A_GPU_updates']=a.get('updates',0);c['A_fit_horizon_rows']=a.get('fit_rows',0)
     c['A_paired_validation_substeps']=a.get('evaluation_real_steps',0)
+    registered=compact/"material/registered-revisit.json"
+    if registered.exists():
+        v=read(registered)["coverage"]
+        c.update(A1_registered_windows=v["physical_windows"],A1_registered_distinct_materials=v["distinct_materials"],
+                 A1_registered_model_replays=v["six_method_replays"],A1_registered_intervention_replays=v["within_method_intervention_replays"],
+                 A1_registered_original_query_substeps_reused=v["original_0_2ms_query_steps"],
+                 A1_registered_original_support_substeps_reused=v["original_0_2ms_support_steps"],
+                 A1_registered_new_physics=v["new_physical_steps"],A1_registered_new_training=v["new_training_updates"])
     for p in compact.rglob('delivery/*.json'):
         d=read(p)
         if d.get('status')!='verified':continue
@@ -150,7 +158,7 @@ def step():
     recorded_updates={k:v for k,v in c.items() if k.startswith('E_')}
     live_e,days_e,e_clocks=measured_e(ROOT/REL,LEARNING)
     e_findings=measured_e_findings(ROOT/REL)
-    joint_evidence=component_evidence(ROOT/REL)
+    joint_evidence=component_evidence(ROOT/REL,f_clocks)
     transport_file=ROOT/REL/'operations/github-transport.json'
     transport=read(transport_file) if transport_file.is_file() else {}
     eligibility={str(p.relative_to(WORK)):read(p) for p in WORK.glob('w62-f16-world-response-*/eligibility.json')}
@@ -203,8 +211,8 @@ def step():
     control_marks=control_day_milestones(x)
     archived_state=arch.get('state')
     live_files=list(POOL.glob('jobs/w62*.json'));jobs=[read(p) for p in live_files]
-    live=[{key:j.get(key) for key in ('job','state','owner_pid','pid','runtime','command','slots','registered','started')} for j in jobs if j['state'] in ('running','waiting')]
-    cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,**pool}
+    live,admission=active_telemetry(jobs,WORK,pool,POOL)
+    cap={'source':str(WORK/'pool/state.json'),'observed_peak_W62_period':peak,'measured_admission_after_claims':admission,**pool}
     snap=dict(status=settlement['science_status'],settlement=settlement,execution_domain=dict(platform='D57 Go2/MuJoCo simulation',hardware_episodes=0,NX_timing_measured=False),shanghai=now.isoformat(),event_signature=marker,source_branches=branches,actual=dict(c),
         daily_entered=daily,daily_curated_findings=curated,pool_day_accounting=pool_day,daily_video_examples=videos,controller_episodes=x,motion_episodes=motion,E_used_by_head=e,F_closed_rounds=f,F_eligibility=eligibility,
         E_accounting_revision=E_ACCOUNTING,GitHub_transport_recovery=transport,

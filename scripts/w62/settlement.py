@@ -44,7 +44,10 @@ def summarize(compact,base,control,motion,episodes,registered_F,eligibility,pool
     material=compact/"material"
     short=material/"short-response.json"
     material_science=bool((material/"robot-force-comparison.json").exists() and short.exists() and read(short)["heldout_status"]=="completed"
-        and (material/"value-role.json").exists() and (material/"value-role-fork-v4.json").exists())
+        and (material/"value-role.json").exists() and (material/"value-role-fork-v4.json").exists()
+        and (material/"registered-revisit.json").is_file() and read(material/"registered-revisit.json")["status"]=="completed"
+        and (material/"delivery/w62-A1-heldout-world-response-v1.json").is_file()
+        and read(material/"delivery/w62-A1-heldout-world-response-v1.json").get("status")=="verified")
     e_runs=sorted(p.parent for p in (compact/"learning").glob("*/runs/*/formal-freeze.json"))
     e_outcomes={d.name:(read(d/"outcome.json")["status"] if (d/"outcome.json").exists() else "training_or_earned_evaluations_open") for d in e_runs}
     newest=max(registered_F,key=lambda n:int(n.rsplit("-v",1)[1])) if registered_F else None
