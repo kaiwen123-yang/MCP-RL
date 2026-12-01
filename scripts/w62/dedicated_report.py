@@ -65,7 +65,13 @@ def main():
             sampling={}
             for path in sorted((R/'dedicated-physics').glob('E-collectors-*.json')):
                 row=read(path);sampling[str(row['confirmed_collectors'])]={k:row[k] for k in ('from_shanghai','to_shanghai','wall_s','newly_closed_events_in_observed_streams','distinct_policy_heads')}
-            event=[state['width'],peak,qualified,sorted(sampling),[v['stage'] for v in e],len(assets),sorted(p.name for p in (R/'dedicated-physics').glob('width-*.json')),
+            target_path=BASE.parent/'MCP-RL-w61-joint/work/w61/pool/w62-sampling-target.json'
+            registration=read(target_path) if target_path.is_file() else {}
+            target_id=registration.get('preferred_active_E_collectors',0)
+            target_file=R/'dedicated-physics'/f'E-sampling-target-{target_id}.json'
+            target_window=read(target_file) if target_file.is_file() else {}
+            if target_window.get('registration')!=registration:target_window={}
+            event=[state['width'],peak,qualified,sorted(sampling),target_id,registration.get('at'),target_window.get('to_shanghai'),[v['stage'] for v in e],len(assets),sorted(p.name for p in (R/'dedicated-physics').glob('width-*.json')),
                    a['batches'],len(memo.get('cases',[])),hpc.get('matrix_count')]
             if event!=marker:
                 q={str(i):summary(read(WORK/f'qualified-{i}.json')) for i in qualified}
@@ -79,8 +85,10 @@ def main():
                     archive=a,unique_verified_GPU_assets=len(assets),verified_GPU_asset_B=sum(x['size'] for x in assets.values()),
                     background=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False),
                     formal_recount='All GPU replays and resource controls add zero new physical steps and zero formal training events. Physical receipt remains the sole source for real E/F counters.')
-                target=BASE.parent/'MCP-RL-w61-joint/work/w61/pool/w62-sampling-target.json'
-                if target.is_file():obj['E_sampling']=dict(registration=read(target),measured=sampling)
+                if registration:
+                    obj['E_sampling']=dict(registration=registration,measured=sampling,
+                        current_registration_window={k:target_window[k] for k in ('confirmed_collectors','distinct_policy_heads',
+                            'from_shanghai','to_shanghai','wall_s','newly_closed_events_in_observed_streams') if k in target_window})
                 wide=CONTROL/'wide-material-GPU.json'
                 if wide.is_file():
                     packets=read(wide);obj['GPU_observer_26']=dict(distinct_streams=packets['len_distinct_collected'],

@@ -90,9 +90,14 @@ def main():
                 elapsed=now['wall']-old['wall']
                 if not 25<=elapsed<=120:continue
                 valid=compare(old,now)
-                for n in (6,8,10,12):
-                    dst=OUT/f'E-collectors-{n}.json'
-                    if len(valid)*2<n or dst.exists():continue
+                registration=read(POOL/'w62-sampling-target.json')
+                target=registration['preferred_active_E_collectors']
+                measurements=[(n,OUT/f'E-collectors-{n}.json',False) for n in (6,8,10,12)]
+                if old['at']>=registration['at']:
+                    measurements.append((target,OUT/f'E-sampling-target-{target}.json',True))
+                for n,dst,is_current_target in measurements:
+                    if len(valid)*2<n:continue
+                    if dst.exists() and (not is_current_target or read(dst).get('registration')==registration):continue
                     chosen=valid[:n//2]
                     assert len({r['head'] for r in chosen})==len(chosen)
                     ids={arm['pid'] for row in chosen for arm in row['cases'].values()}
@@ -101,7 +106,7 @@ def main():
                     write(dst,dict(confirmed_collectors=n,distinct_policy_heads=len(chosen),from_shanghai=old['at'],to_shanghai=now['at'],
                         wall_s=elapsed,newly_closed_events_in_observed_streams=count,observed_closed_per_wall_min=60*count/elapsed,
                         definition='Same live native child PIDs, original A/B locks and same per-head version at both timestamps; each physical clock and closed event count strictly advanced. Observed progress is not an additional update-batch credit.',
-                        registration=read(POOL/'w62-sampling-target.json'),pairs=chosen))
+                        registration=registration,pairs=chosen))
                     print(n,old['at'],now['at'],count,flush=True)
             history.append(now)
             if settled():return
