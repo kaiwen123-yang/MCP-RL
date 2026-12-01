@@ -90,12 +90,14 @@ def summarize(compact,base,control,motion,episodes,registered_F,eligibility,pool
     d_path=compact/'control/d-scientific-outcome.json'
     d_science=read(d_path) if d_path.is_file() else {}
     d_published=(d_science.get('status')=='all_eligible_science_settled')
-    return dict(science_status=status,terminal_lanes=lanes,own_original_stages=original,
+    from w62.dedicated_evidence import delivery_state
+    dedicated=delivery_state(compact,base,status.startswith('settled'),f_run)
+    return dict(science_status=status,terminal_lanes=lanes,own_original_stages=original,dedicated_GPU_delivery=dedicated,
         D_native_postprocessing=dict(status=d_science.get('status','pending'),source='control/d-scientific-outcome.json',
                                     covered=d_science.get('actual',{}).get('measured_full_case_count',0)),
         D_registered_matrices=d_states,BC_matrices=motion_queues,BD_original=original_bd,E_outcomes=e_outcomes,
         F_latest_runtime=newest,F_latest_gate=f_gate.get("state"),F_head_blockers=f_head_blocks,
         actual_W62_active_slots=active,actual_W62_waiting_tickets=waiting,unverified_closed_originals=receipts,
         supplemental_H=dict(E_exact_eligible_directories=eligible_total,E_H_verified_directories=confirmed,current_selection_idle=h_idle,prior_W61_closed=bool(prior_H_final)),
-        can_finish_project_publisher=status.startswith("settled") and h_closed and d_published)
+        can_finish_project_publisher=status.startswith("settled") and h_closed and d_published and dedicated["settled"])
 

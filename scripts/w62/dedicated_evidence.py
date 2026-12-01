@@ -31,3 +31,38 @@ def evidence(compact):
         a=d['archive'];add('dedicated/disk',a,
            f"已完成的 B×D 原路线按同阶段四组合保留摘要，H 回读和源身份复核后，编号时序文件 {a['removed']:,} 项实际释放 {a['freed_B']:,} B。原路径上的模型、轨迹总表和下一阶段资格文件继续可读。")
     return records
+
+
+def delivery_state(compact,base,terminal,run):
+    """Close only officially earned GPU inputs after each immutable original is acknowledged."""
+    directory=compact/'operations/dedicated-gpu/delivery'
+    registered=(compact/'operations/dedicated-capacity.json').is_file()
+    if not registered:return dict(registered=False,settled=True)
+    assets={p.stem for p in directory.glob('*.json') if json.loads(p.read_text()).get('status')=='verified'}
+    if not terminal:return dict(registered=True,settled=False,state='registered_physics_or_learning_still_open',delivered_groups=len(assets))
+    expected={'w62-dedicated-E-response-matched-01024','w62-dedicated-E-response-earned-02048-initial','w62-dedicated-D-observer-and-QP-witnesses'}
+    er=base.parent/'MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1'
+    final=json.loads((er/'current-counters.json').read_text())
+    used=min(v['used'] for v in final['heads'].values())
+    for n in (2048,4096,8192):
+        if used<n:continue
+        name=f'matched-{n:05d}'
+        expected.add('w62-dedicated-E-response-'+name)
+        if n>=4096:
+            expected.update(f'w62-dedicated-E-large-{name}-{seed}' for seed in (6201,6202,6203))
+    missing=[]
+    if run and run.name=='w62-f16-world-response-v4':
+        from collections import Counter
+        counts=Counter()
+        for p in run.glob('*/*/*/outcome.json'):
+            r=json.loads(p.read_text())
+            if r.get('status')!='complete' or r['phase'] not in ('train','development'):continue
+            key='development' if r['phase']=='development' else f"round-{r['index']:02d}"
+            counts['w62-dedicated-CF-'+key]+=1
+        for name,n in counts.items():
+            expected.add(name)
+            path=directory/(name+'.json')
+            if path.exists() and json.loads(path.read_text())['metadata']['physical_fork_pairs']!=n:missing.append(name+' (case coverage)')
+    missing+=sorted(expected-assets)
+    return dict(registered=True,settled=not missing,state='settled' if not missing else 'publishing_earned_development',
+                delivered_groups=len(assets),missing=missing)
