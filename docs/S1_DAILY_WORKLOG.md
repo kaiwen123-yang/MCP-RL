@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至21:58）
+### 2026-12-01 上海日结（截至22:00）
 
-当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 56,211、闭合 56,213 个事件，实际入训 56,832 条，接受 actor 更新 1,363 次、critic 更新 3,552 次。采集物理时钟日界增量为 78,740,850 步，执行几何另有 4,383,160 步。
+当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 56,322、闭合 56,324 个事件，实际入训 56,832 条，接受 actor 更新 1,363 次、critic 更新 3,552 次。采集物理时钟日界增量为 78,883,350 步，执行几何另有 4,383,160 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -28,12 +28,13 @@
 - **真实轨迹采集**　E 优先安排 10 个真实采集器，5 个独立策略头各原子取得 A/B 两槽；每个头按自己的 A/B 各 128 个闭合事件更新。配置生效于 2026-12-01T18:24:01+08:00。本次设置后的同段实测为 2026-12-01T18:24:02+08:00 至 2026-12-01T18:24:27+08:00，10 个 PID 的物理时钟和事件数均增长，合计新增 27 个闭合事件。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 - **正式材料观察器**　w62-e-streams-e-fisher-s6203-v014-93c793039076 的两个原生采集器 PID 516039、516040 已在正式物理中使用 M1 精确材料缓存，各自的已记录包命中 156、119 次。两路在 2026-12-01T20:57:25+08:00 至 2026-12-01T20:57:49+08:00 均持续推进物理时钟和闭合事件。 首个已完成的新实现更新为 w62-e-streams-e-fisher-s6203-v014-93c793039076，实际入训 256 条，正式物理 358880 子步。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-m1-cache/first-live-sampling.json)
 - **F 冻结视频编码**　F 冻结任务 w62-f16-v4-final-independent-6283-07 使用 h264_nvenc 编码 400 帧，片长 16.00 秒，取帧和编码共耗时 1.74 秒。 GitHub 已接收 173,175,396 字节的正式原件包。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-media/first-encoding.json)
+- **E 正式曲线视频编码**　E 正式学习曲线 w62-e-curve-e-fisher-s6203-v016-A-93c793039076 使用 h264_nvenc 编码 1004 帧，片长 40.16 秒，取帧和编码共耗时 1.89 秒。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-media/first-E-curve.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 23 槽。3,763 个资源快照中，共享 cgroup 平均 19.04/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 23 槽。3,769 个资源快照中，共享 cgroup 平均 19.05/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -6784,6 +6785,13 @@ E 本次增加 117 个请求、115 个闭合事件，实际入训 0 条，接受
 F 本次新增 0 个闭合训练对、0 条结束的真实训练查询，A/C 非零更新 0/0 次，未见与四格查询 0/1 条。
 
 E 本次结束原资格 0 条、学习头/未训练对照曲线 1/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 0/0 条。
+
+
+### 2026-12-01 22:00 上海 · w62/25abb6c57ae69d
+
+E 本次增加 111 个请求、111 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+E 正式学习曲线 w62-e-curve-e-fisher-s6203-v016-A-93c793039076 使用 h264_nvenc 编码 1004 帧，片长 40.16 秒，取帧和编码共耗时 1.89 秒。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-media/first-E-curve.json)
 
 <!-- W62 Shanghai events end -->
 
