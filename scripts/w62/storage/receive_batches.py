@@ -36,6 +36,13 @@ def receive(batch):
     # Small rolling batches benefit from indexed lookup in the previous content-addressed catalogs.
     program=program.replace("query='select h,n,archive,member from objects not indexed'","query='select h,n,archive,member from objects where h in ('+','.join('?' for _ in needed)+')' if len(needed)<=500 else 'select h,n,archive,member from objects not indexed'").replace('in c.execute(query):','in c.execute(query,tuple(needed) if "?" in query else ()):')
     program=program.replace("('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json')","('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json','candidate-provenance.json')")
+    helper=Path(__file__).with_name('archive_hash_catalog.py')
+    (tools/'archive_hash_catalog.py').write_bytes(helper.read_bytes())
+    program=program.replace('            if not needed:break',
+        '            if not needed:break\n'
+        '            from archive_hash_catalog import possible_hashes\n'
+        '            needed=possible_hashes(c,p,needed)\n'
+        '            if not needed:continue')
     code=tools/'receive_process.py';code.write_text(program,encoding='utf-8')
     (out/'读取原件.py').write_bytes((SRC/'读取原件.py').read_bytes())
     log=ROOT/'99_transfer_logs'/tag/'receiver.log'
