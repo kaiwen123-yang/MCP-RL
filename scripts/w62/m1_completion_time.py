@@ -103,7 +103,7 @@ def estimate():
         E_finished_8192=sum(n>=8192 for n in used.values()),preexisting_head_blockers=blocked,
         cached_batches=examples,sample_count=len(pooled),cached_service_min_median=median(pooled),
         per_head_cutover=registration['first_new_training_version'],E_exec_last8h_completed_to_credit_min_median=median(credit['E-exec']),
-        E_trailing_credited_used_per_hour=recent,training_scenarios=[schedule(c,q) for c,q in ((10,.5),(8,.5),(8,.75),(6,.75))],
+        E_trailing_credited_used_per_hour=recent,training_scenarios=[schedule(c,q) for c,q in ((10,.5),(8,.5),(8,.75),(6,.75),(4,.75))],
         assumptions='Completed real cached collection leases supply timings. Ungraded cached methods use pooled cached service. Existing tickets use their registered implementation. Slow scenarios keep the prior measured upper quartile if there are fewer than three cached samples. Per-method collection-to-update delays use ordinary updates from the preceding eight hours; completed or running parts count once.',
         F_train_pairs=len(list(F.glob('*/*/train-*/outcome.json'))),F_unseen_queries=count['final'],F_factorial_queries=count['factorial'],
         F_remaining_eval_slot_hours=hrs,F_unseen_minutes_per_case=fone,F_factorial_minutes_per_four=four,
