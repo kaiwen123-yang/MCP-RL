@@ -80,23 +80,52 @@ def publish(label, paths, video=None):
     return publish_parts(label, paths, video, None)
 
 
-def publish_parts(label, paths, video, router):
-    # ZIP bytes and member order belong to the original scientific recording.
+def publish_parts(label, paths, video, router, *, sealed_material=False):
     info, assets = router.existing_assets() if router else bundle_assets()
-    groups, count = release.groups_for(paths, video, release.PART)
     target = STATE/'delivery'/(label+'.json')
     old = json.loads(target.read_text()) if target.exists() else {}
+    ordered = old.get('archive_order') == 'material_chunks_first'
+    if sealed_material:
+        if not router or '-v032-' not in label or not label.startswith('w62-E-93c793039076-w62-e-final-'):
+            raise ValueError('Early material delivery requires a registered W62 learned final case')
+        if old.get('status') == 'verified' or (old and not ordered):
+            return False
+        if not old and any(name.startswith(label+'-originals-') for name in assets):
+            return False
+        ordered = True
+    groups, count = release.groups_for(paths, video, release.PART, material_first=ordered)
+    prepublished = dict(old.get('prepublished_member_signatures', {}))
+    if sealed_material:
+        groups = groups[:-1]  # Later chunks may still extend the last ZIP group.
+        if len(groups) <= len(prepublished):
+            return False
+        groups = groups[:len(prepublished)+1]
+        count = sum(len(group) for group in groups)
     done = {v['name']:v for v in old.get('assets',[])}
     receipts = []
     parts = [(f'{label}-originals-{i:03d}.zip', group) for i,group in enumerate(groups,1)]
     if video is not None:
         parts.append((label+'-full.mp4', None))
 
+    if ordered:
+        membership = dict(parts)
+        for name, signature in prepublished.items():
+            if name not in membership or release.source_signature(membership[name]) != signature:
+                raise ValueError('Prepublished native material membership changed: '+name)
+
     def receipt(state):
         record=dict(label=label,release=info['url'],status=state,original_file_count=count,
                     roots={k:str(v) for k,v in paths},assets=receipts,originals_retained=True)
+        if ordered:
+            record.update(archive_order='material_chunks_first', prepublished_member_signatures=dict(prepublished))
+            if state=='partial':
+                previous={r['name']:r for r in old.get('assets',[])}
+                previous.update((r['name'],r) for r in receipts)
+                record['assets']=list(previous.values())
+            if sealed_material:
+                record['roots']={'episode':str(paths[0][1].parent)}
         if router:
-            volumes=router.receipt_volumes(receipts,info['url'])
+            volumes=router.receipt_volumes(record['assets'],info['url'])
             record.update(primary_release=info['url'],release_volumes=volumes)
             if len(volumes)==1:record['release']=volumes[0]['url']
             router.write(target,record)
@@ -136,6 +165,9 @@ def publish_parts(label, paths, video, router):
                 return False
         return shutil.disk_usage(directory).free >= budget
 
+    if sealed_material and not old:
+        # Persist the immutable order before the first POST, including interrupted POSTs.
+        receipt('partial')
     with tempfile.TemporaryDirectory(prefix='w59-parts-',dir='/dev/shm') as tmp:
         directory = Path(tmp)
         with ThreadPoolExecutor(max_workers=1) as packer:
@@ -168,9 +200,12 @@ def publish_parts(label, paths, video, router):
                     result = cached
                     previous_transfer = None
                 receipts.append(result)
+                if sealed_material:
+                    prepublished[name] = signature
                 if group is not None:
                     receipt('partial')
-    receipt('verified')
+    receipt('partial' if sealed_material else 'verified')
+    return True
 
 
 def render_video(name, dest):

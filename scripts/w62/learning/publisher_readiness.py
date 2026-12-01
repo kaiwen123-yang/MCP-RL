@@ -84,3 +84,21 @@ def live_role(raw, role, target):
     except (ProcessLookupError, FileNotFoundError):
         pass
     return None
+
+
+def current_layout(raw):
+    """Return a live three-sender attestation for the installed target, or None."""
+    raw = Path(raw).resolve()
+    folder = raw/DIRECTORY
+    target_path = folder/'target.json'
+    complete = folder/'complete.json'
+    if not complete.is_file() or not target_path.is_file():
+        return None
+    target_data = target_path.read_bytes()
+    if read(complete)['target_sha256'] != hashlib.sha256(target_data).hexdigest():
+        return None
+    target = json.loads(target_data)
+    roles = {role: live_role(raw, role, target) for role in ROLES}
+    if not all(roles.values()):
+        return None
+    return dict(target=target, roles=roles)
