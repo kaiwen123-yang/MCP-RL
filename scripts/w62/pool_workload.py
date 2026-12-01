@@ -1,6 +1,7 @@
 """Read W62 physical clocks across collectors, support clones and native evaluations."""
 from pathlib import Path
 import json
+import os
 import re
 import time
 
@@ -44,8 +45,9 @@ def clock_paths(row):
         path=BASE/'work/w62'/('w62-f16-world-response-'+version)/arm/seed/f'{phase}-{int(index):02d}'
         return list(path.glob('*/live.json'))
     if job.startswith('w62-e-final-'):
-        study=(rt/'work/w62/learning'/E_STUDY)
-        return [study/'final-originals'/job/'live.json',*(study.glob('**/'+job+'/live.json') if not (study/'final-originals'/job).exists() else [])]
+        # The separately versioned evaluator writes to the registered policy runtime's output root.
+        policy=BASE.parent/'MCP-RL-w62-learning/work/w62/snapshots/93c793039076'
+        return [(p/'work/w62/learning'/E_STUDY/'final-originals'/job/'live.json') for p in {rt,policy}]
     return list((rt/'work/w62-results').glob('*/raw/'+job+'/live.json'))
 
 
@@ -57,7 +59,6 @@ def active_clocks(owners):
             try:
                 with path.open() as f:
                     info=json.load(f)
-                    import os
                     written=os.fstat(f.fileno()).st_mtime
             except FileNotFoundError:
                 continue
