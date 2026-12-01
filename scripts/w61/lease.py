@@ -176,7 +176,7 @@ def claim(args):
         available_disk = snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_claim
         if not free_count or snap["io_pressure_pct"]>config["max_io_pressure_pct"] or snap["scratch_free_inodes"]<config["spare_inodes"]:
             return None, snap
-        waiting=[];pair_policy_owners=set()
+        waiting=[];pair_policy_owners=set();responses=[]
         for row in (POOL/"jobs").glob("*.json"):
             job=json.loads(row.read_text())
             if job["state"]!="waiting" or not Path(f"/proc/{job['owner_pid']}").exists():
@@ -196,6 +196,8 @@ def claim(args):
             if (room_for_ticket>=demands["cores"] and available_ram>=demands["ram_gib"] and
                 (not demands["gpu_mib"] or available_gpu>=demands["gpu_mib"]) and disk_for_ticket>=demands["scratch_gib"]):
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
+                if job.get('response_credit_priority') and job['slots_requested'] == 1:
+                    responses.append(waiting[-1])
                 if job.get('real_sampling_admission')=='w62-atomic-pair-target-v1':
                     pair_policy_owners.add(job['job'])
         if not waiting:
@@ -216,6 +218,17 @@ def claim(args):
                 compat=(oldest[1] in pair_policy_owners or oldest==fifo)
                 if compat and first.startswith('w62-'):
                     _,first,width=oldest;favor_pair=True
+            # A completed E-exec collection cannot update until its physical response returns.
+            # Admit one such singleton when it leaves room for the preferred pair or fills a
+            # lone vacancy ahead of a running pair's atomic release.
+            response_active = any(name.startswith('w62-e-response-') for name in occupied_by_job)
+            pair_room = not favor_pair or free_count >= 3 or (free_count == 1 and occupied_E >= 2)
+            if responses and not response_active and first.startswith('w62-') and pair_room:
+                prior = first
+                _,first,width = min(responses)
+                favor_pair = False
+                snap['E_response_credit_admission'] = dict(selected=first, prior_ticket=prior,
+                                                           free_slots=free_count, active_E_collectors=occupied_E)
             snap.update(preferred_active_E_collectors=target,occupied_E_collectors=occupied_E,
                         E_pair_priority_applied=favor_pair,selected_eligible_ticket=first)
         if first!=args.job or free_count<width:
@@ -428,6 +441,8 @@ def main(args):
             data['real_sampling_admission']='w62-atomic-pair-target-v1'
         if args.job.startswith('w62-e-streams-') and args.slots == 2 and (prev is None or prev.get('E_pair_cpu_policy') == E_PAIR_MARGIN):
             data['E_pair_cpu_policy'] = E_PAIR_MARGIN
+        if args.job.startswith('w62-e-response-e-exec-') and args.slots == 1 and (prev is None or prev.get('response_credit_priority')):
+            data['response_credit_priority'] = True
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
