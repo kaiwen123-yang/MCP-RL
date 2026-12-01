@@ -1,5 +1,5 @@
 {
-  "asof": "2026-12-01T18:07:44.668215+08:00",
+  "asof": "2026-12-01T18:08:56.287579+08:00",
   "event": [
     22,
     22,
@@ -7,6 +7,10 @@
       16,
       18,
       20
+    ],
+    [
+      "6",
+      "8"
     ],
     [
       "earned-02048-initial",
@@ -26,7 +30,7 @@
     7
   ],
   "authority": "2026-12-01 user dedicated GPU and increased research and physical concurrency",
-  "latest_sample_when_recorded": "2026-12-01T18:07:42+08:00",
+  "latest_sample_when_recorded": "2026-12-01T18:08:39+08:00",
   "actual_peak_occupied": 22,
   "current_target_at_event": 22,
   "accepted": 20,
@@ -432,14 +436,14 @@
     }
   },
   "resource_sample": {
-    "total_cpu_cores": 23.93686471675877,
+    "total_cpu_cores": 23.725119796358612,
     "quota_cores": 25.0,
-    "available_ram_gib": 73.45276641845703,
+    "available_ram_gib": 73.11861419677734,
     "free_gpu_mib": 80066,
     "gpu_util_percent": 0,
     "io_pressure_pct": 0.0,
-    "scratch_free_gib": 122.40145492553711,
-    "scratch_free_inodes": 1472449943
+    "scratch_free_gib": 122.03049850463867,
+    "scratch_free_inodes": 1472449700
   },
   "E": [
     {
@@ -573,5 +577,100 @@
     "wall_deadline_enabled": false,
     "kill_on_conversation_end": false
   },
-  "formal_recount": "All GPU replays and resource controls add zero new physical steps and zero formal training events. Physical receipt remains the sole source for real E/F counters."
+  "formal_recount": "All GPU replays and resource controls add zero new physical steps and zero formal training events. Physical receipt remains the sole source for real E/F counters.",
+  "E_sampling": {
+    "registration": {
+      "preferred_active_E_collectors": 8,
+      "collectors_per_head": 2,
+      "events_per_case_per_batch": 128,
+      "admission": "Prefer the oldest feasible A/B E pair while fewer than eight E collectors own real slots. Keep earlier FIFO-only ticket semantics, without preempting any holder; return to common ordering at target. Eight is a preference, not a cap.",
+      "requires": "Per-job CPU, RAM, GPU, disk and inode headroom, two free physical kernel locks, current on-policy head checkpoint and preserved scenario/RNG streams.",
+      "at": "2026-12-01T18:06:27+08:00",
+      "revision": "b8f38c45ab351bccc0efa451a51d5a2ffa094c42"
+    },
+    "measured": {
+      "6": {
+        "from_shanghai": "2026-12-01T18:07:28+08:00",
+        "to_shanghai": "2026-12-01T18:07:54+08:00",
+        "wall_s": 25.421757698059082,
+        "newly_closed_events_in_observed_streams": 16,
+        "distinct_policy_heads": 3
+      },
+      "8": {
+        "from_shanghai": "2026-12-01T18:07:28+08:00",
+        "to_shanghai": "2026-12-01T18:07:54+08:00",
+        "wall_s": 25.421757698059082,
+        "newly_closed_events_in_observed_streams": 28,
+        "distinct_policy_heads": 4
+      }
+    }
+  },
+  "GPU_observer_26": {
+    "distinct_streams": 26,
+    "measured": [
+      {
+        "distinct_streams": 2,
+        "physical_packets": 24,
+        "CPU_two_thread_same_packets_s": 0.062159497290849686,
+        "GPU_pack_copy_compute_CPU_correction_s": 0.23555672727525234,
+        "CPU2_over_GPU": 0.26388334568010524,
+        "GPU_acceptance_and_masks_equal": true,
+        "max_force_error_N": 2.8919089345436078e-11
+      },
+      {
+        "distinct_streams": 8,
+        "physical_packets": 96,
+        "CPU_two_thread_same_packets_s": 0.11794702894985676,
+        "GPU_pack_copy_compute_CPU_correction_s": 0.39370342157781124,
+        "CPU2_over_GPU": 0.2995834490774061,
+        "GPU_acceptance_and_masks_equal": true,
+        "max_force_error_N": 2.8919089345436078e-11
+      },
+      {
+        "distinct_streams": 16,
+        "physical_packets": 192,
+        "CPU_two_thread_same_packets_s": 0.20017209835350513,
+        "GPU_pack_copy_compute_CPU_correction_s": 0.5818685963749886,
+        "CPU2_over_GPU": 0.3440159850532698,
+        "GPU_acceptance_and_masks_equal": true,
+        "max_force_error_N": 1.262634441445698e-10
+      },
+      {
+        "distinct_streams": 20,
+        "physical_packets": 240,
+        "CPU_two_thread_same_packets_s": 0.2846618350595236,
+        "GPU_pack_copy_compute_CPU_correction_s": 0.7283771354705095,
+        "CPU2_over_GPU": 0.3908165443381754,
+        "GPU_acceptance_and_masks_equal": true,
+        "max_force_error_N": 1.262634441445698e-10
+      },
+      {
+        "distinct_streams": 22,
+        "physical_packets": 264,
+        "CPU_two_thread_same_packets_s": 0.24200967699289322,
+        "GPU_pack_copy_compute_CPU_correction_s": 0.7093021143227816,
+        "CPU2_over_GPU": 0.34119407246368655,
+        "GPU_acceptance_and_masks_equal": true,
+        "max_force_error_N": 1.262634441445698e-10
+      },
+      {
+        "distinct_streams": 24,
+        "physical_packets": 288,
+        "CPU_two_thread_same_packets_s": 0.2604698818176985,
+        "GPU_pack_copy_compute_CPU_correction_s": 0.7302434910088778,
+        "CPU2_over_GPU": 0.35668908388055987,
+        "GPU_acceptance_and_masks_equal": true,
+        "max_force_error_N": 1.262634441445698e-10
+      },
+      {
+        "distinct_streams": 26,
+        "physical_packets": 312,
+        "CPU_two_thread_same_packets_s": 0.27272525429725647,
+        "GPU_pack_copy_compute_CPU_correction_s": 0.803552558645606,
+        "CPU2_over_GPU": 0.3393993975415086,
+        "GPU_acceptance_and_masks_equal": true,
+        "max_force_error_N": 1.262634441445698e-10
+      }
+    ]
+  }
 }
