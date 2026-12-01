@@ -76,7 +76,7 @@ def reconcile(floor):
     for i,entry in owners:
         name=entry['job'];r=read(POOL/'jobs'/(name+'.json'))
         if r['state']!='running' or r['slots_requested']!=1:continue
-        candidates={p.parent for p in clock_paths(r) if p.is_file()}
+        candidates={p.parent.resolve() for p in clock_paths(r) if p.is_file()}
         if len(candidates)!=1:continue
         root=candidates.pop();declared=float(r['demand']['scratch_gib'])
         alloc,n,sig=closed_bytes(root,entry['start'],POOL.stat().st_dev)
