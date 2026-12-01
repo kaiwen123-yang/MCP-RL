@@ -1,0 +1,82 @@
+{
+  "asof": "2026-12-01T22:02:11+08:00",
+  "actual_E_update_used": 58112,
+  "E_remaining": 64768,
+  "E_last_2h_used_per_hour": 6528.0,
+  "E_completed_cached_batches": 25,
+  "E_cached_batch_median_min": 11.0,
+  "E_training_scenarios": [
+    {
+      "effective_collectors": 10,
+      "service_and_credit_quantile": 0.5,
+      "first_earned_8192": "2026-12-02T04:01+08:00",
+      "final_eligible_head_8192": "2026-12-02T10:37+08:00",
+      "remaining_h": 12.589773324264419
+    },
+    {
+      "effective_collectors": 8,
+      "service_and_credit_quantile": 0.5,
+      "first_earned_8192": "2026-12-02T05:29+08:00",
+      "final_eligible_head_8192": "2026-12-02T12:37+08:00",
+      "remaining_h": 14.593703520695364
+    },
+    {
+      "effective_collectors": 8,
+      "service_and_credit_quantile": 0.75,
+      "first_earned_8192": "2026-12-02T05:25+08:00",
+      "final_eligible_head_8192": "2026-12-02T15:00+08:00",
+      "remaining_h": 16.97293070607716
+    },
+    {
+      "effective_collectors": 6,
+      "service_and_credit_quantile": 0.75,
+      "first_earned_8192": "2026-12-02T08:01+08:00",
+      "final_eligible_head_8192": "2026-12-02T17:45+08:00",
+      "remaining_h": 19.715758491820758
+    },
+    {
+      "effective_collectors": 4,
+      "service_and_credit_quantile": 0.75,
+      "first_earned_8192": "2026-12-02T13:17+08:00",
+      "final_eligible_head_8192": "2026-12-03T00:12+08:00",
+      "remaining_h": 26.17502517441906
+    }
+  ],
+  "F_unseen": 81,
+  "F_factorial": 30,
+  "pool_live_E_physical_slots": 6,
+  "used_W62_physical_slots": 22,
+  "queued": 14,
+  "tmux": {
+    "w62-e-93c793039076": "180668 0",
+    "w62-f16-mixed-44ec0568": "288960 0",
+    "w62-main-delivery": "788921 0"
+  },
+  "actual_grant_job": "w62-e-streams-ppo-s6203-v016-93c793039076",
+  "available_cores_before": 1.8793197002309157,
+  "single_curve_grants_observed": 10,
+  "registered_buffer_jobs": [
+    {
+      "job": "w62-e-streams-ppo-s6202-v016-93c793039076",
+      "state": "running"
+    },
+    {
+      "job": "w62-e-curve-ppo-s6203-v016-B-93c793039076",
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-streams-spo-s6201-v016-93c793039076",
+      "state": "waiting"
+    },
+    {
+      "job": "w62-e-curve-ppo-s6202-v016-A-93c793039076",
+      "state": "waiting"
+    }
+  ],
+  "F_video": "w62-f16-v4-final-independent-6283-07",
+  "E_curve_video": "w62-e-curve-e-fisher-s6203-v016-A-93c793039076",
+  "gpu_query": "2026/12/01 22:02:11.473, NVIDIA RTX PRO 6000 Blackwell Server Edition, 0, 0, 25256, 97887",
+  "scope": "Actual formal production. Throughput measures all ordinary training updates in the stated wall-clock window. The two hardware-encoder times include producing the recorded frames. No comparative experiment was added.",
+  "available_cores_after": 2.2189278685951344,
+  "worklog": "截至 22:02，新采样准入已使 PPO/6203 v016 在同一读数下获得两槽，当时可用 CPU 由 1.88 变为 2.22 核，两路物理时钟均推进。共享池实占 22 槽，其中 E 训练占 6 槽。E 近两小时平均每小时实际入训 6,528 条，迄今 25 个使用精确缓存的正式批次耗时中位数 11.00 分钟。"
+}
