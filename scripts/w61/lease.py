@@ -167,7 +167,7 @@ def claim(args):
         available_disk = snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_claim
         if not free_count or snap["io_pressure_pct"]>config["max_io_pressure_pct"] or snap["scratch_free_inodes"]<config["spare_inodes"]:
             return None, snap
-        waiting=[]
+        waiting=[];pair_policy_owners=set()
         for row in (POOL/"jobs").glob("*.json"):
             job=json.loads(row.read_text())
             if job["state"]!="waiting" or not Path(f"/proc/{job['owner_pid']}").exists():
@@ -185,9 +185,28 @@ def claim(args):
             if (room_for_ticket>=demands["cores"] and available_ram>=demands["ram_gib"] and
                 (not demands["gpu_mib"] or available_gpu>=demands["gpu_mib"]) and disk_for_ticket>=demands["scratch_gib"]):
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
+                if job.get('real_sampling_admission')=='w62-atomic-pair-target-v1':
+                    pair_policy_owners.add(job['job'])
         if not waiting:
             return None,snap
-        _,first,width=min(waiting)
+        fifo=min(waiting)
+        _,first,width=fifo
+        favor_pair=False
+        sampling_target=POOL/'w62-sampling-target.json'
+        if args.job.startswith('w62-') and sampling_target.is_file():
+            target=json.loads(sampling_target.read_bytes())['preferred_active_E_collectors']
+            occupied_E=sum(n for name,n in occupied_by_job.items() if name.startswith('w62-e-streams-'))
+            pairs=sorted(t for t in waiting if t[2]==2 and t[1].startswith('w62-e-streams-'))
+            if occupied_E<target and pairs:
+                oldest=pairs[0]
+                # A predecessor that began with the FIFO-only launcher can act only
+                # when FIFO grants its turn. Never defer a different owner to an
+                # older Python process that could not accept the preferred grant.
+                compat=(oldest[1] in pair_policy_owners or oldest==fifo)
+                if compat and first.startswith('w62-'):
+                    _,first,width=oldest;favor_pair=True
+            snap.update(preferred_active_E_collectors=target,occupied_E_collectors=occupied_E,
+                        E_pair_priority_applied=favor_pair,selected_eligible_ticket=first)
         if first!=args.job or free_count<width:
             # A currently running atomic pair releases two physical slots together.
             # A free single can do eligible work now; the old waiting pair keeps
@@ -195,7 +214,7 @@ def claim(args):
             # holders, retain the vacancy to assemble the pair as before.
             running_pair=next((name for name,count in occupied_by_job.items() if count==2),None)
             singles=sorted(job for job in waiting if job[2]==1)
-            backfill=(free_count==1 and width==2 and args.slots==1 and running_pair and singles and singles[0][1]==args.job)
+            backfill=(not favor_pair and free_count==1 and width==2 and args.slots==1 and running_pair and singles and singles[0][1]==args.job)
             if not backfill:
                 if free_count<width:snap["assembling_pair"]=first
                 return None,snap
@@ -366,6 +385,8 @@ def main(args):
         if args.job.startswith("w62-"):data["scratch_accounting"]="verified_closed_bd_e600_chunks"
         if args.job.startswith('w62-') and (prev is None or prev.get('cpu_margin_policy')=='measured_dedicated_W62'):
             data['cpu_margin_policy']='measured_dedicated_W62'
+        if args.job.startswith('w62-') and (prev is None or prev.get('real_sampling_admission')=='w62-atomic-pair-target-v1'):
+            data['real_sampling_admission']='w62-atomic-pair-target-v1'
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
