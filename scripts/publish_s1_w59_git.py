@@ -25,7 +25,27 @@ def api(endpoint,field,payload=None,method='POST'):
     if payload is not None:
         cmd+=['--method',method,'--input','-']
         data=json.dumps(payload,ensure_ascii=False).encode()
-    return subprocess.check_output(cmd,input=data,cwd=ROOT,env=env).decode().strip()
+    answer = subprocess.run(cmd, input=data, cwd=ROOT, env=env, capture_output=True)
+    if answer.returncode == 0:
+        return answer.stdout.decode().strip()
+    error = answer.stderr.decode(errors='replace')
+    network_errors = ('unexpected end of json', 'eof', 'timed out', 'timeout', 'error connecting',
+                      'connection reset', 'connection refused', 'http 502', 'http 503', 'http 504')
+    if not endpoint.startswith('/git/') or not any(x in error.lower() for x in network_errors):
+        raise subprocess.CalledProcessError(answer.returncode, cmd, stderr=error)
+    official = ['bash', '-c', 'source scripts/autodl_network.sh academic >/dev/null && exec "$@"', 'w62-git-academic']
+    if method == 'PATCH':
+        # A ref update whose response was interrupted may already be acknowledged.
+        # Re-read the real ref before sending the same non-forced fast-forward.
+        if endpoint != '/git/refs/heads/main' or not payload or payload.get('force') is not False:
+            raise subprocess.CalledProcessError(answer.returncode, cmd, stderr=error)
+        current = subprocess.check_output(official + ['gh', 'api', REPO+'/git/ref/heads/main',
+            '--jq','.object.sha','-H','Cache-Control: no-cache'],cwd=ROOT,env=env).decode().strip()
+        if current == payload['sha']:
+            return current
+        subprocess.run(['git','merge-base','--is-ancestor',current,payload['sha']],cwd=ROOT,check=True)
+    print('Git database', endpoint, 'using D57 academic route after direct transport error', flush=True)
+    return subprocess.check_output(official+cmd,input=data,cwd=ROOT,env=env).decode().strip()
 
 
 def person(value):
