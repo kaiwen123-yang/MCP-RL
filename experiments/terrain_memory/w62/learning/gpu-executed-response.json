@@ -1,0 +1,57 @@
+{
+  "identity": "W62-E-GPU-executed-response-v1",
+  "training_runtime": "93c793039076b7e2b8bb379ece89cb38377a0b08",
+  "origin": "W62 E2 response-geometry development, independent of every formal policy and all final evaluations",
+  "physics_added": 0,
+  "formal_training_events_added": 0,
+  "formal_checkpoints_modified": 0,
+  "horizons_s": [
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.35
+  ],
+  "cases": [
+    "A",
+    "B"
+  ],
+  "seeds": [
+    6201,
+    6202,
+    6203
+  ],
+  "methods": [
+    "e-fisher",
+    "e-nominal",
+    "e-exec",
+    "ppo",
+    "spo"
+  ],
+  "milestones_used_per_head": [
+    1024,
+    2048,
+    4096,
+    8192
+  ],
+  "data": "Use only completed credited on-policy batches. At every event extract the pre-issue 217-dim observation, last strictly earlier 500 Hz measured WBC force/mapped command/GRF and registered next swing pair. No physical future or material truth as input. Labels are the deviations in 12 mapped commands/.10 rad and 12 post-WBC forces/(bodyweight/4) on the next five registered 500Hz clocks, selected within 1ms. Before/after the next issued action are reported separately; the full 350 ms trace can include subsequent decisions. Drop incomplete futures rather than zero fill.",
+  "training_design": "Leave one complete learning seed out; fit other two seeds across all methods on actually present whole on-policy episodes up to the named node; freeze first 1,024 and 2,048 rounds at the available input manifests, and extend to the complete node as additional heads earn it. All closed E-exec real +/- physical branches are grading data only. Remove any training observation byte-identical to an external counterfactual grading anchor. Collapse identical feature/command rows with averaged futures in the fit and retain multiplicity. Separate ordinary heldout trajectory prediction from paired action-response tests; no old 120-target or final unseen information.",
+  "kernel": {
+    "state": "Fixed asinh of original observation, previous causal recorded physical channels in the nominal scaling, next committed pair one-hot. Standardize state features using only fit data, minimum SD 0.05; deterministic isotropic squared exponential with mean square distance.",
+    "action": "Active tanh(raw) coordinates and three-mode one-hot. State-action kernel = state kernel * exp(-2 * squared raw-chart SI-normalized action distance/4 - indicator different modes).",
+    "ridge_diagonal": 0.1,
+    "controls": [
+      "hold previous realized command and WBC force",
+      "same fitted state kernel with action removed"
+    ],
+    "numeric": "Float32 for the ordinary blocked GPU/CPU implementations; Cholesky checked by normalized solve residual; no extra training or numerical adaptation using grades.",
+    "unique_fit_cap": 24576,
+    "selection": "At larger nodes evenly stratify over available head,case,version and event index using deterministic hashes when more than 24,576 distinct eligible rows. Same rows for both fitted kernels. No sampling by outcome."
+  },
+  "external_scoring": "Original E-exec symmetric +/-0.125 branches at the event and active chart direction from every eligible heldout seed batch. Compare predicted vs measured secants in the actual geometry feature dimensions. Report per horizon/group RMS, direction and normalized span, actual nominal/frozen-chart ranking using squared response norms with regret, and registered first-action duration. Report modes/anchors, unique source episodes, train exposures, and both zero and nonzero response denominators.",
+  "optimizer_consumer": "For each heldout E-exec physical anchor, substitute each model's predicted response midpoint and secant into the frozen LocalResponse and original bounded score/trust optimizer on that actual 256-event batch and its own exact pre-update actor, critic and RNG. Compare trial steps with the archived actual E-exec step, in measured execution geometry, realized finite KL, on-policy surrogate and acceptance. Development updates never enter a formal checkpoint; a surrogate is not task-return gain.",
+  "benchmark": "CUDA vs pinned CPU on identical real train/holdout/counterfactual arrays from one real fold, end-to-end wall and peak RAM/VRAM plus numeric predictions, candidate ranks and resulting frozen optimizer directions. Report separately full real-GPU run; do not extrapolate CPU time from a smaller problem.",
+  "resource": "Single visible GPU on D57, first admissible cap 24GiB. Use real measured free device memory, leave room for current producers; blocked kernels and real folds/targets only. Native CPU physics and atomic leases continue unchanged.",
+  "stopping": "A real-time D57 reader follows credited batches; the development worker publishes complete strata as frozen inputs accrue through 1,024/2,048/4,096/8,192 or terminal proven blocks. Persistent with no conversation or wall limit."
+}
+
