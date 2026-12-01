@@ -81,7 +81,7 @@ def network(route, args, fds=()):
 
 
 def transient(error):
-    return any(t in error.lower() for t in ('eof','timed out','timeout','connection reset','connection refused',
+    return any(t in error.lower() for t in ('eof','http2: server sent goaway','timed out','timeout','connection reset','connection refused',
         "invalid character '<' looking for beginning of value",'network is unreachable','error connecting','http 500','http 502','http 503','http 504'))
 
 
