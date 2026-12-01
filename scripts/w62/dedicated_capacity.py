@@ -32,7 +32,9 @@ def initialize_layout():
                 write(registration,dict(**sampling,at=stamp(),source=str(REGISTER)))
         location=POOL/'capacity.json'
         old=read(location)
-        if old.get('W62_dedicated_gpu_policy')==str(REGISTER):return
+        maximum = max(settings['physical_tiers'])
+        if old.get('W62_dedicated_gpu_policy') == str(REGISTER) and len(old['cpu_groups']) >= maximum:
+            return
         allowed=os.sched_getaffinity(0)
         occupied=set(v for grp in old['cpu_groups'] for v in grp)|set(old.get('offpool_render_cpus',[]))
         def core(cpu):
