@@ -159,10 +159,14 @@ def sweep(rows,factors,device,chart,budget=None):
         a=a[:,:budget];mode=mode[:,:budget]
     g,cost,outside,seen,cross=targets(s,fac,a,mode,device,chart)
     y,violation=project(fac,g,CFG['admm_steps'])
+    return finish(s,fac,a,mode,g,cost,outside,seen,cross,y,violation)
+
+
+def finish(s,fac,a,mode,g,cost,outside,seen,cross,y,violation):
     sol=fac['z0'].unsqueeze(-1)+fac['T']@y
     cmd=(fac['cmd']@sol+fac['cmd_bias'][:,:,None]+5*s['v_joint'][:,:,None])/60+s['q_joint'][:,:,None]
     d=(g-y).square().sum(1)
-    n=len(mode[0]);b=len(rows)
+    b,n=mode.shape
     shape=(b,n,2,3,3)
     dv=d[:,1:].reshape(shape)
     vio=violation[:,1:].reshape(shape)
