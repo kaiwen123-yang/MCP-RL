@@ -1,4 +1,8 @@
-"""Register the lossless GPU material recorder for newly admitted formal W62 E jobs."""
+"""Register the lossless GPU material recorder for newly admitted formal W62 E jobs.
+
+Provision only its isolated D57 runtime directory with
+python -m pip install --only-binary=:all: --target work/w62/production/nvcomp-6.0.0.12-cu12 nvidia-nvcomp-cu12==6.0.0.12
+"""
 import fcntl
 import hashlib
 import json

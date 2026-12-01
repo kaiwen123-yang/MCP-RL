@@ -75,7 +75,11 @@ class MaterialRecorder:
     def drain(self):
         if self.pending is not None:
             future, path, native = self.pending
+            before_wait = time.monotonic()
             failure = future.exception()
+            wait = time.monotonic() - before_wait
+            with (self.output / 'gpu-material-wait.jsonl').open('a') as log:
+                log.write(json.dumps(dict(file=path.name, physics_wait_for_writer_s=wait)) + '\n')
             self.pending = None
             if failure is not None:
                 # The sealed file is itself the full original NPZ. Publish it on a codec
@@ -108,7 +112,11 @@ def install(binding, output):
     from s1_go2_joint_material import JointMaterial
     import s1_w59_learner_critic as ledger
 
+    import nvidia
     sys.path.insert(0, binding['nvcomp_path'])
+    # D57's PyTorch wheel provides a regular nvidia package; attach the two
+    # isolated nvCOMP subpackages to it only in this native collector.
+    nvidia.__path__.append(str(Path(binding['nvcomp_path']) / 'nvidia'))
     recorder = MaterialRecorder(binding, output)
     original = JointMaterial.flush
     # Replace only this recorder's numpy binding. All other NumPy writers and all
