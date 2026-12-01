@@ -87,7 +87,19 @@ def write_target(old,target,accepted,why,row):
 
 
 def adjust(row,recent):
-    width=row['width'];cfg=read(POOL/'capacity.json');tiers=[n for n in read(REGISTER)['physical_tiers'] if n<=len(cfg['cpu_groups'])]
+    width=row['width'];cfg=read(POOL/'capacity.json');settings=read(REGISTER)
+    direct=settings.get('production_dispatch',{})
+    if direct.get('mode')=='direct':
+        target=min(direct['maximum_physical_slots'],cfg.get('trial_ceiling',len(cfg['cpu_groups'])),len(cfg['cpu_groups']))
+        state=read(STATE)
+        if width!=target:
+            since=write_target(width,target,state['accepted'],'Direct production admission authorized by user',row)
+            if since is not None:state['since']=since
+        state.update(mode='direct',direct_target=target)
+        row.update(eligible_requests=len(resource_candidates(row,cfg)),last_change_unix=state['since'],
+                   measured_accepted_width=state['accepted'],paired_ratio=None,dispatch_mode='direct')
+        write(STATE,state);return
+    tiers=[n for n in settings['physical_tiers'] if n<=len(cfg['cpu_groups'])]
     target=read(POOL/'capacity-target.json')
     if STATE.exists():state=read(STATE)
     else:state=dict(accepted=target.get('accepted',18),since=target['since'],declined={},last_result='initial measured 16/18 comparison')
