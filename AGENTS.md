@@ -8,7 +8,7 @@
 
 2026-12-01 起，D57 的 RTX PRO 6000 专供 MPC+RL。共享池在实际待运行作业上依次检验 18、20、22、24、26 槽，并按 CPU、RAM、显存、I/O、已承诺写盘量和实测物理吞吐增减准入宽度。已测档位、实际占用峰值、GPU 用途和回执见[专用算力实测](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)。当前票据与正式训练头继续使用各自冻结的科学身份。
 
-2026-12-01 追加采样约定。E 的运行目标为 8 路并行真实轨迹采集，四个已就绪的独立策略头各取得一对 A/B 槽。资源允许时优先补足，达到后恢复全池次序。每路用真实 PID、同版本物理时钟和闭合事件的增长验收。[8 路同时推进的记录](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-physics/E-collectors-8.json)。
+2026-12-01 18:24（上海）起，按用户指令将 E 的优先采样目标从 8 路提高到 10 路。五个已就绪的独立策略头各原子取得一对 A/B 槽，每个头按自己的 128＋128 个闭合事件更新。资源允许时先补足采样路数，达到目标后恢复全池次序。每路用真实 PID、同版本物理时钟和闭合事件的增长验收。[当前调度配置](experiments/terrain_memory/w62/operations/dedicated-gpu.json)。
 
 ## 2026-11-30 审查与计划发布时的入口
 
