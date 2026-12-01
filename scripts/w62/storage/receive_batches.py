@@ -36,6 +36,9 @@ def receive(batch):
     # Small rolling batches benefit from indexed lookup in the previous content-addressed catalogs.
     program=program.replace("query='select h,n,archive,member from objects not indexed'","query='select h,n,archive,member from objects where h in ('+','.join('?' for _ in needed)+')' if len(needed)<=500 else 'select h,n,archive,member from objects not indexed'").replace('in c.execute(query):','in c.execute(query,tuple(needed) if "?" in query else ()):')
     program=program.replace("('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json')","('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json','candidate-provenance.json')")
+    # Each network worker owns one disjoint pack through streaming and full H readback.
+    program=program.replace('with ThreadPoolExecutor(2) as net,ThreadPoolExecutor(1) as disk:',
+                            'with ThreadPoolExecutor(4) as net,ThreadPoolExecutor(1) as disk:')
     helper=Path(__file__).with_name('archive_hash_catalog.py')
     (tools/'archive_hash_catalog.py').write_bytes(helper.read_bytes())
     program=program.replace('            if not needed:break',
