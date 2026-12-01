@@ -31,12 +31,15 @@ def publish_commit(sha):
             if status=='D':entry['sha']=None
             else:
                 data=git('cat-file','blob',oid)
-                try:
-                    decoded=data.decode('utf-8')
-                    if '\0' in decoded:raise ValueError()
-                    entry['content']=decoded
-                except (UnicodeDecodeError,ValueError):
-                    actual=api('/git/blobs','.sha',dict(content=base64.b64encode(data).decode(),encoding='base64'))
+                # Keep the tree request small as the worklog and index grow.
+                if len(data)<=64*1024 and b'\0' not in data:
+                    try:
+                        entry['content']=data.decode('utf-8')
+                    except UnicodeDecodeError:
+                        pass
+                if 'content' not in entry:
+                    payload=dict(content=base64.b64encode(data).decode('ascii'),encoding='base64')
+                    actual=api('/git/blobs','.sha',payload)
                     if actual!=oid:raise ValueError('Git blob SHA differs for '+entry['path'])
                     entry['sha']=actual
             entries.append(entry)
