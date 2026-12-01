@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至04:57）
+### 2026-12-02 上海日结（截至04:59）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 32,614、闭合 32,618 个事件，实际入训 33,024 条，接受 actor 更新 748 次、critic 更新 2,064 次。采集物理时钟日界增量为 45,748,380 步，执行几何另有 4,796,980 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 32,788、闭合 32,794 个事件，实际入训 33,024 条，接受 actor 更新 748 次、critic 更新 2,064 次。采集物理时钟日界增量为 45,987,240 步，执行几何另有 4,799,490 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 109,824/122,880，达到 8,192 的头为 3/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
@@ -17,7 +17,7 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。933 个资源快照中，共享 cgroup 平均 22.15/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
+共享物理池当日峰值 24 槽。939 个资源快照中，共享 cgroup 平均 22.15/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 178.667 s（物理 178.680 s）、释放 PTS 179.100 s（物理 179.086 s）、异足重载 PTS 187.100 s（物理 187.092 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-zero-actor-s6201-v000-b-recovered-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-zero-actor-s6201-v000-b-recovered-u2.json)
 
@@ -8387,6 +8387,11 @@ E 本次结束原资格 0 条、学习头/未训练对照曲线 0/0 条、新可
 旧十二目标冻结学习头 spo-s6201 在 A 案 short/U2 完成 168.000 s，身体穿越 23 次，稳定回家为是。按原分母 3/12 达标。其余目标中 5 个没有源足加载、3 个有源足但无对、1 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/spo-s6201/w62-e-final-spo-s6201-v032-a-short-u2-physical.json)
 
 H 盘补档已回读并实际释放 270948 项、486115643392 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+
+### 2026-12-02 04:59 上海 · w62/152cd3f8f4f3b8
+
+E 本次增加 174 个请求、176 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 <!-- W62 Shanghai events end -->
 
