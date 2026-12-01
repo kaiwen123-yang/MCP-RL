@@ -27,7 +27,7 @@ def reference():
     old=read(BASE.parent/'MCP-RL-w62-publish'/REL/'operations/native-e600-block-reference.json')
     refs=[]
     for src in sorted((control/REL/'control/attempts').glob('w62-bd-*e600.json')):
-        d=read(src);root=Path(d['raw']);rec=read(control/d['receipt'])
+        d=read(src);root=Path(d['raw']);receipt=control/REL/'control'/d['receipt'];rec=read(receipt)
         if not (d['stage_status']=='passed' and rec['status']=='verified'):continue
         chunks=list(root.glob('material-[0-9][0-9][0-9][0-9].npz'))
         if len(chunks)<600:continue
@@ -35,7 +35,7 @@ def reference():
         # The video can already be archived separately before the native stream handoff.
         if not list(root.glob('*.mp4')):
             total+=sum(((a['size']+4095)//4096)*4096 for a in rec['assets'] if a['name'].endswith('.mp4'))
-        refs.append(dict(attempt=d['attempt'],allocated_B=total,receipt=str(control/d['receipt']),chunks=len(chunks)))
+        refs.append(dict(attempt=d['attempt'],allocated_B=total,receipt=str(receipt),chunks=len(chunks)))
     floor=max([old['largest_entire_historic_E600_allocated_B']]+[v['allocated_B'] for v in refs])
     result=dict(at=stamp(),e600_reference_floor_B=floor,previous_floor_B=old['largest_entire_historic_E600_allocated_B'],verified_references=refs)
     write(REFERENCE,result);return result
