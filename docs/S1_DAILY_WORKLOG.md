@@ -4,15 +4,15 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至13:28）
+### 2026-12-01 上海日结（截至13:30）
 
-当天结束控制任务 85 个、B/C 物理查询 58 个。E 当天请求 23,738、闭合 23,742 个事件，实际入训 24,320 条，接受 actor 更新 582 次、critic 更新 1,520 次。采集物理时钟日界增量为 33,316,610 步，执行几何另有 1,346,060 步。
+当天结束控制任务 85 个、B/C 物理查询 58 个。E 当天请求 23,793、闭合 23,797 个事件，实际入训 24,576 条，接受 actor 更新 583 次、critic 更新 1,536 次。采集物理时钟日界增量为 33,394,110 步，执行几何另有 1,375,560 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
 当天A1 新完成 36 个六法回放与 12 个同参数历史干预回放，A2 独立机器人验证新增 96,000 个物理步，E 释放边界复放新增 171,400 个物理步。
 
-当天 F 开发查询结束 8 条，正式训练闭合 73 对、结束 149 条真实查询，A/C 非零块更新 53/17 次。截至当日，E 累计实际入训 25,088/122,880，达到 8,192 的头为 0/15；F 累计训练 73/144 对、149/288 条，未见和单独四格分别 0/96、0/96。
+当天 F 开发查询结束 8 条，正式训练闭合 73 对、结束 149 条真实查询，A/C 非零块更新 53/17 次。截至当日，E 累计实际入训 25,344/122,880，达到 8,192 的头为 0/15；F 累计训练 73/144 对、149/288 条，未见和单独四格分别 0/96、0/96。
 
 - **共同控制**　已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wrench.json)
 - **材料与价值**　A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/value-role.json)
@@ -27,13 +27,13 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。2,164 个资源快照中，共享 cgroup 平均 18.97/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 16 槽。2,169 个资源快照中，共享 cgroup 平均 18.97/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
 旧十二目标的 fixed-b0-s6201 在 A/recovered/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.7678、6.7700、15.0950 s，对应 MP4 的呈现时刻为 6.767、6.767、15.100 s。离足间隔 8.3250 s，足印重叠 232.204 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-E-93c793039076-w62-e-final-fixed-b0-s6201-v000-a-recovered-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-fixed-b0-s6201-v000-a-recovered-u1.json)
 
-当天纳入 GitHub 核验的资产 861 项、273,310,125,132 字节，累计 922 项。H 补档当天按实际读回释放 D57 空间 152,335,249,408 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 890 项、283,639,700,672 字节，累计 951 项。H 补档当天按实际读回释放 D57 空间 152,335,249,408 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -4213,6 +4213,13 @@ E 本次结束原资格 0 条、学习头/未训练对照曲线 0/0 条、新可
 旧十二目标 B/recovered/U1 的零 actor 与固定 B0 共完成两个整窗，同一初始机器人、材料、入射与地块，2/2 稳定返回。零 actor 达成 0/12，固定 B0 达成 2/12。逐目标固定 B0 新增 2 个、丢失 0 个，两者均达成 0 个。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-matched-windows.json)
 
 旧十二目标未训练对照 zero-actor-s6201 在 B 案 recovered/U1 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 0/12 达标。其余目标中 6 个没有源足加载、6 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/zero-actor-s6201/w62-e-final-zero-actor-s6201-v000-b-recovered-u1-physical.json)
+
+
+### 2026-12-01 13:30 上海 · w62/30b2d73394aa8f
+
+E 本次增加 55 个请求、55 个闭合事件，实际入训 256 条，接受 actor 更新 1 次、critic 更新 16 次。
+
+GitHub Release 已核累计 951 项、290651712157 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 5826a3dce，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
