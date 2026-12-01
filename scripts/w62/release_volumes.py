@@ -82,7 +82,7 @@ def network(route, args, fds=()):
 
 def transient(error):
     return any(t in error.lower() for t in ('eof','timed out','timeout','connection reset','connection refused',
-        'network is unreachable','error connecting','http 500','http 502','http 503','http 504'))
+        "invalid character '<' looking for beginning of value",'network is unreachable','error connecting','http 500','http 502','http 503','http 504'))
 
 
 def get(endpoint, *flags, optional=False, lines=False):
@@ -97,13 +97,17 @@ def get(endpoint, *flags, optional=False, lines=False):
     raise TransportFailure(row.stderr.strip())
 
 
-def release_meta(number,optional=False):
+def canonical_meta(number,row):
     wanted=tag(number)
-    row=get(API+'/releases/tags/'+wanted,'--jq',RELEASE_FIELDS,optional=optional)
-    if row is None:return None
     if row['tag_name']!=wanted or row['html_url']!=ORIGIN+'/releases/tag/'+wanted or (number==1 and row['id']!=PRIMARY_ID):
         raise ValueError('Unexpected release identity for '+wanted)
     return dict(number=number,tag=wanted,id=row['id'],url=row['html_url'],target=row['target_commitish'])
+
+
+def release_meta(number,known_id=None,optional=False):
+    endpoint=f'{API}/releases/{known_id}' if known_id else API+'/releases/tags/'+tag(number)
+    row=get(endpoint,'--jq',RELEASE_FIELDS,optional=optional)
+    return canonical_meta(number,row) if row is not None else None
 
 
 def asset_rows(volume):
@@ -122,23 +126,28 @@ def reconcile_catalog(volumes):
 
 def snapshot_locked(force=False):
     path=WORK/'inventory.json'
-    if path.exists() and not force:
-        inv=read(path)
-        # Reservations and recovered uploads are shared even between full API inventories.
-        if time.time()-inv['checked_unix']<25:
-            return inv
-    volumes=[];meta=release_meta(1);assets={}
+    prior=read(path) if path.exists() else {}
+    if prior and not force and time.time()-prior['checked_unix']<25:
+        return prior
+    registered={v['number']:v['id'] for v in read(INDEX)['volumes']} if INDEX.exists() else {1:PRIMARY_ID}
+    previous=prior.get('volumes',[])
+    volumes=[];meta=release_meta(1,PRIMARY_ID);assets={}
     while meta is not None:
         if volumes and meta['target']!=volumes[0]['target']:
             raise ValueError('W62 volume has a different target commit: '+meta['tag'])
-        rows=asset_rows(meta)
+        # Earlier full volumes are immutable to this publisher during ordinary work.
+        # Exact-ID evidence is still checked on reuse. Capacity decisions that might
+        # allocate a new release always enumerate every existing volume afresh.
+        sealed=(not force and meta['number']<len(previous) and
+                previous[meta['number']-1]['id']==meta['id'] and previous[meta['number']-1]['observed_count']>=LIMIT)
+        rows=([r for r in prior['assets'].values() if r['release_id']==meta['id']] if sealed else asset_rows(meta))
         meta['observed_count']=len(rows)
         for r in rows:
             if r['name'] in assets:raise ValueError('Asset name occurs on multiple W62 releases: '+r['name'])
             r.update(release_id=meta['id'],release_tag=meta['tag'],release=meta['url'])
             assets[r['name']]=r
-        volumes.append(meta)
-        meta=release_meta(len(volumes)+1,optional=True)
+        volumes.append(meta);next_number=len(volumes)+1
+        meta=release_meta(next_number,registered.get(next_number),optional=next_number not in registered)
     inv=dict(checked_unix=time.time(),volumes=volumes,assets=assets)
     write(path,inv);reconcile_catalog(volumes)
     return inv
@@ -157,7 +166,7 @@ def existing_assets():
 
 def create_successor(inv):
     current=inv['volumes'][-1]
-    if current['observed_count']<LIMIT:raise ValueError('Creation requires an actually full current release')
+    if any(v['observed_count']<LIMIT for v in inv['volumes']):raise ValueError('Every registered release must actually be full before creation')
     number=current['number']+1; label=tag(number);primary=inv['volumes'][0]
     body=('Continuation of W62 Go2 terrain-memory originals from D57. '
           f'[Primary release]({primary["url"]}). '
@@ -168,9 +177,10 @@ def create_successor(inv):
     for route in ('direct','academic','clash'):
         response=network(route,args)
         # A dropped response after POST may already have created this exact tag.
-        actual=release_meta(number,optional=True)
+        actual=(release_meta(number,json.loads(response.stdout)['id']) if not response.returncode else release_meta(number,optional=True))
         if actual:
             if actual['target']!=primary['target']:raise ValueError('New volume target identity mismatch')
+            reconcile_catalog([*inv['volumes'],actual])
             return actual
         if not response.returncode or not transient(response.stderr):raise RuntimeError('Volume creation not confirmed: '+response.stderr.strip())
     raise TransportFailure('GitHub has not confirmed new W62 release '+label)
@@ -188,25 +198,32 @@ def live_claims(volume, known, skip):
     return names
 
 
+def available(inv,name):
+    for volume in reversed(inv['volumes']):
+        if volume['observed_count']>=LIMIT:continue
+        outstanding=live_claims(volume,inv['assets'],name)
+        if volume['observed_count']+len(outstanding)<LIMIT:
+            return volume
+    return None
+
+
 def reserve(name,size,checksum):
     while True:
         with lock('capacity'):
-            inv=snapshot_locked()
-            row=inv['assets'].get(name)
+            inv=snapshot_locked();row=inv['assets'].get(name)
             if row:return row,None
-            v=inv['volumes'][-1];known=inv['assets']
-            overlap=live_claims(v,known,name)
-            if v['observed_count']+len(overlap)>=LIMIT:
-                # A local reservation alone never causes creation of another release.
-                inv=snapshot_locked(True); row=inv['assets'].get(name)
+            volume=available(inv,name)
+            if volume is None:
+                # A local claim alone never causes creation of another release.
+                inv=snapshot_locked(True);row=inv['assets'].get(name)
                 if row:return row,None
-                v=inv['volumes'][-1];overlap=live_claims(v,inv['assets'],name)
-                if v['observed_count']>=LIMIT:
+                volume=available(inv,name)
+                if volume is None and all(v['observed_count']>=LIMIT for v in inv['volumes']):
                     create_successor(inv)
-                    inv=snapshot_locked(True);v=inv['volumes'][-1];overlap=live_claims(v,inv['assets'],name)
-            if v['observed_count']+len(overlap)<LIMIT:
-                write(WORK/'claims'/(name_key(name)+'.json'),dict(name=name,size=size,digest=checksum,release_id=v['id'],release_tag=v['tag'],pid=os.getpid(),at=timestamp()))
-                return None,v
+                    inv=snapshot_locked(True);volume=available(inv,name)
+            if volume is not None:
+                write(WORK/'claims'/(name_key(name)+'.json'),dict(name=name,size=size,digest=checksum,release_id=volume['id'],release_tag=volume['tag'],pid=os.getpid(),at=timestamp()))
+                return None,volume
         time.sleep(2)
 
 
@@ -286,7 +303,9 @@ def publish_file(path,name=None):
                     snapshot(True);continue
                 if fresh['state']=='starter':
                     retire_failed_starter(r,name,n,checksum);snapshot(True);continue
-                return uploaded(fresh,v,name,n,checksum)
+                result=uploaded(fresh,v,name,n,checksum)
+                (WORK/'claims'/(name_key(name)+'.json')).unlink(missing_ok=True)
+                return result
             route=next(routes,None)
             if route is None:raise TransportFailure('No D57 transfer route confirmed the asset: '+name)
             endpoint=f"https://uploads.github.com/{API}/releases/{volume['id']}/assets?name={quote(name,safe='')}"

@@ -22,6 +22,23 @@ def summary(x,y):
                 predicted_mean=float(np.mean(a[valid])))
 
 
+def recovery_landmarks(source,t,diag,free,method):
+    recovered=[]
+    for span in source['FR_release_spans']:
+        for off in (.016,.064,.256,1.024):
+            j=int(np.searchsorted(t,span['from_s']+off-1e-8))
+            r=dict(release_id=span['release_id'],source_id=span['source_id'],offset_s=off,next_load_s=span['to_s'])
+            if j>=len(t) or t[j]>=span['to_s']-1e-9:r['status']='beyond_actual_clear_interval'
+            elif not np.isfinite(diag['target_loaded'][j]) or diag['target_loaded'][j]!=0:r['status']='no_unloaded_reference_snapshot'
+            elif not np.isfinite(free[j]):r['status']='no_model_world_recovery' if method=='ordinary_KV' else 'missing_model_state'
+            else:
+                r.update(status='scored',time_s=float(t[j]),actual_gap_from_release_s=float(t[j]-span['from_s']),
+                         actual_zero_load_residual_mm=1000*float(diag['target_free_depth'][j]),model_residual_mm=1000*float(free[j]),
+                         label_sigma11_MPa=float(diag['target_raw_sigma11_MPa'][j]))
+            recovered.append(r)
+    return recovered
+
+
 def run(path,method,visibility="shared"):
     source=read(path/'source.json');obs=np.load(path/'observations.npz');diag=np.load(path/'diagnostics.npz')
     t=obs['t'];xyz=obs['xyz'];vel=obs['velocity'];measured=obs['Fz'];soft=soft_mask(xyz[:,:,:2])
@@ -94,19 +111,7 @@ def run(path,method,visibility="shared"):
         return dict(requested=int(mask.sum()),scored=int(available.sum()),empirical_coverage=None if not available.any() or radius is None else
                     float(np.mean(np.abs(predictions-measured)[available]<=radius)))
     ch=soft[probes];loaded=ch&(measured[probes]>1.);valid=loaded&np.isfinite(cap)
-    recovered=[]
-    for span in source['FR_release_spans']:
-        for off in (.016,.064,.256,1.024):
-            j=int(np.searchsorted(t,span['from_s']+off-1e-8))
-            r=dict(release_id=span['release_id'],source_id=span['source_id'],offset_s=off,next_load_s=span['to_s'])
-            if j>=len(t) or t[j]>=span['to_s']-1e-9:r['status']='beyond_actual_clear_interval'
-            elif not np.isfinite(diag['target_loaded'][j]) or diag['target_loaded'][j]!=0:r['status']='no_unloaded_reference_snapshot'
-            elif not np.isfinite(free[j]):r['status']='no_model_world_recovery' if method=='ordinary_KV' else 'missing_model_state'
-            else:
-                r.update(status='scored',time_s=float(t[j]),actual_gap_from_release_s=float(t[j]-span['from_s']),
-                         actual_zero_load_residual_mm=1000*float(diag['target_free_depth'][j]),model_residual_mm=1000*float(free[j]),
-                         label_sigma11_MPa=float(diag['target_raw_sigma11_MPa'][j]))
-            recovered.append(r)
+    recovered=recovery_landmarks(source,t,diag,free,method)
     for r in matched:
         sel=(t>=r['RR_s']-1e-8)&(t<r['RR_s']+.040-1e-8)
         r['RR_first_40ms']=summary(predictions[sel,3],measured[sel,3]);r['bearing_samples_40ms']=int(np.sum(measured[sel,3]>1))

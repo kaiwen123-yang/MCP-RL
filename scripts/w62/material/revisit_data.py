@@ -69,6 +69,19 @@ def reference_probe(law,state,xyz):
     return output
 
 
+def FR_clear_spans(result):
+    spans=[]
+    ordered=result['history']['world_events']
+    for i,event in enumerate(ordered):
+        if event['type']!='release' or event['leg']!=1:continue
+        nxt=next((v for v in ordered[i+1:] if v['type'] in ('load','revisit')),None)
+        stop=nxt['time_s'] if nxt else result['query_end_s']
+        spans.append(dict(source_id=event['previous_load_event_id'],release_id=event['event_id'],from_s=event['time_s'],
+                          to_s=stop,next_load_id=nxt['event_id'] if nxt else None,
+                          next_leg=nxt['leg'] if nxt else None))
+    return spans
+
+
 def capture(item):
     path=Path(item["source"]);qpath=path/item["query"];name=item["id"]
     result=read(qpath/'result.json');support=read(path/'support/support-result.json')
@@ -132,15 +145,7 @@ def capture(item):
     pairs=[dict(pair,source_event=events[pair['source_id']],release_event=events[pair['release_id']],
                 reload_event=events[pair['target_id']],source_measurement=exact[pair['source_id']],
                 release_measurement=exact[pair['release_id']],reload_measurement=exact[pair['target_id']]) for pair in result['history']['pairs']]
-    spans=[]
-    ordered=result['history']['world_events']
-    for i,event in enumerate(ordered):
-        if event['type']!='release' or event['leg']!=1:continue
-        nxt=next((v for v in ordered[i+1:] if v['type']=='load'),None)
-        stop=nxt['time_s'] if nxt else result['query_end_s']
-        spans.append(dict(source_id=event['previous_load_event_id'],release_id=event['event_id'],from_s=event['time_s'],
-                          to_s=stop,next_load_id=nxt['event_id'] if nxt else None,
-                          next_leg=nxt['leg'] if nxt else None))
+    spans=FR_clear_spans(result)
     np.savez_compressed(out/'observations.npz',t=measurements[:,0],xyz=query_xyz,velocity=measurements[:,13:25].reshape(-1,4,3),Fz=force)
     np.savez_compressed(out/'diagnostics.npz',target_free_depth=trued[:,0],target_loaded=trued[:,1],target_owner=trued[:,2],
          target_raw_sigma11_MPa=trued[:,3],target_last_area=trued[:,4],target_last_normal_N=trued[:,5],probe_rows=probes,
