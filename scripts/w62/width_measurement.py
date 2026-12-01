@@ -18,11 +18,14 @@ def latest_rows(path,seconds=1800):
     rows=[]
     with path.open('rb') as f:
         f.seek(0,2)
-        pos=f.tell();tail=b''
+        pos=f.tell();tail=b'';last_block=True
         while pos>0:
             size=min(pos,262144);pos-=size;f.seek(pos)
             lines=(f.read(size)+tail).split(b'\n')
-            tail=lines.pop(0)
+            if last_block:
+                lines.pop()  # consume only records with a terminating newline
+                last_block=False
+            tail=lines.pop(0) if lines else b''
             for line in reversed(lines):
                 if not line:continue
                 row=json.loads(line)

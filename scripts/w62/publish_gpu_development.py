@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import zipfile
@@ -129,7 +130,10 @@ def deliver_cf():
     changed=False;terminal=(RUN/'dispatch-complete.json').exists()
     for label,paths in sorted(groups.items()):
         needed=4 if label.endswith('development') else 12
-        if len(paths)<needed and not terminal or (P/'delivery'/(label+'.json')).exists():continue
+        if terminal:
+            stage='development-*' if label.endswith('development') else 'train-'+label.rsplit('-',1)[1]
+            needed=sum(read(q).get('status')=='complete' for q in RUN.glob('*/*/'+stage+'/outcome.json'))
+        if len(paths)!=needed or (P/'delivery'/(label+'.json')).exists():continue
         files={};grid=0
         for p in paths:
             key=p.stem
@@ -157,6 +161,7 @@ def main():
     (P/'delivery').mkdir(exist_ok=True,parents=True)
     with (DEPOT/'gpu-delivery.lock').open('a') as f:
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        implementation_at_start=Path(__file__).stat().st_mtime_ns
         while True:
             try:
                 e=deliver_e()
@@ -166,6 +171,8 @@ def main():
                     commit();save(DEPOT/'first-gpu-delivery.json',dict(at=datetime.now().astimezone().isoformat()))
             except volumes.TransportFailure as err:
                 print('GitHub transfer pending',err,flush=True)
+            if Path(__file__).stat().st_mtime_ns!=implementation_at_start:
+                os.execv(sys.executable,[sys.executable,'-u','-m','w62.publish_gpu_development'])
             project=BASE.parent/'MCP-RL-w62-publish'/REL/'index.json'
             if project.is_file() and read(project).get('settlement',{}).get('can_finish_project_publisher'):
                 expected=list((E_OUT/'large-support').glob('*/*.json'))

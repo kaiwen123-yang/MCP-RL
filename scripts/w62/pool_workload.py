@@ -69,6 +69,13 @@ def active_clocks(owners):
     return streams
 
 
+def settled():
+    training=BASE.parent/'MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning'/E_STUDY
+    if not (training/'training-lifecycle.json').is_file():return False
+    index=BASE.parent/'MCP-RL-w62-publish/results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json'
+    return read(index).get('settlement',{}).get('can_finish_project_publisher',False)
+
+
 def observe():
     from datetime import datetime
     import fcntl
@@ -83,6 +90,7 @@ def observe():
             out=dict(wall=starts,shanghai=datetime.now().astimezone().isoformat(timespec='seconds'),target=row['width'],
                      slots=row['slots'],sample_wall=row['wall'],resources=row['resources'],streams=streams)
             with (directory/'clocks.jsonl').open('a') as f:f.write(json.dumps(out,separators=(',',':'))+'\n')
+            if settled():return
             time.sleep(10)
 
 

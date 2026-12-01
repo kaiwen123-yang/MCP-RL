@@ -10,7 +10,7 @@ import stat
 import time
 
 from w61.lease import POOL, stamp, write
-from w62.pool_workload import BASE, clock_paths
+from w62.pool_workload import BASE, clock_paths, settled
 
 WORK=BASE/'work/w62/dedicated-gpu'
 REL=Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62')
@@ -116,4 +116,5 @@ if __name__=='__main__':
         floor=reference()['e600_reference_floor_B']
         while True:
             reconcile(floor)
+            if settled():break
             time.sleep(20)
