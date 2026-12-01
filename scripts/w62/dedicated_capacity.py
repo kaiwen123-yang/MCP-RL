@@ -24,6 +24,12 @@ def initialize_layout():
     settings=read(REGISTER)
     with (POOL/'admission.lock').open('a') as gate:
         fcntl.flock(gate,fcntl.LOCK_EX)
+        sampling=settings.get('E_sampling')
+        if sampling:
+            registration=POOL/'w62-sampling-target.json'
+            active=read(registration) if registration.is_file() else {}
+            if any(active.get(k)!=v for k,v in sampling.items()):
+                write(registration,dict(**sampling,at=stamp(),source=str(REGISTER)))
         location=POOL/'capacity.json'
         old=read(location)
         if old.get('W62_dedicated_gpu_policy')==str(REGISTER):return
