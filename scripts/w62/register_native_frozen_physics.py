@@ -56,7 +56,9 @@ def main():
                         'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w61/learning/w61-e-execution-speed-v2/vector/native.json'])
         if active.exists() and read(active)['id']==identity:fixed=read(active)
         write(active,fixed)
-        write(ROOT/REL/'native-frozen-physics'/'registration.json',fixed)
+        destination=ROOT/REL/'native-frozen-physics'/'registration.json'
+        destination.parent.mkdir(parents=True,exist_ok=True)
+        write(destination,fixed)
     print(fixed['registered'],identity,'previous active tickets',len(fixed['existing_ticket_names']),flush=True)
 
 if __name__=='__main__':
