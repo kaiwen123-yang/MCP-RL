@@ -274,11 +274,15 @@ def component_evidence(compact,physical_observations=None):
         improved=sum(r["methods"]["world_response"]["error_given_measured_boundary_N"]<
                      r["methods"]["world_response-private"]["error_given_measured_boundary_N"] for r in local)
         delayed=a1["prospective_last_measured_Fz_baseline"]["equal_material_RMSE_N"]
+        reload_mae={name:a1["reload_force_and_residual_summary"][name]["equal_material_MAE"]["exact_force_abs_error_N"]
+                    for name in ("frozen_PANN","spectrum_nnls","world_response")}
         keep("A1/true-registered-reloads",dict(coverage=c,material=shared,private=private,embedding=embedding,
-            last_force=delayed,reloads=[(r["material"],r["RR_id"]) for r in local],lower=improved),
+            last_force=delayed,reload_mae=reload_mae,reloads=[(r["material"],r["RR_id"]) for r in local],lower=improved),
             f"A1 的六种冻结模型在 {c['distinct_materials']} 种材料、{c['physical_windows']} 条真实固定 B0 查询上完成 {c['six_method_replays']} 次匹配回放。"
             f"{c['positive_FR_RR_pairs']} 次正重叠跨足重载分属 {len(set(r['material'] for r in local))} 种材料，其中 {c['matched_targets']} 次满足指定间隔。"
-            f"给定已观测的足底边界，{improved}/{len(local)} 次 RR 加载瞬间的全足载荷估计均以共享历史误差较低。"
+            f"给定已观测的足底边界，{improved}/{len(local)} 次 RR 加载瞬间的全足载荷估计均以共享历史优于逐足私有。"
+            f"在有重载的材料内等权比较，冻结 PANN、谱 NNLS 和世界共享的瞬时载荷 MAE 为 "
+            f"{reload_mae['frozen_PANN']:.2f}、{reload_mae['spectrum_nnls']:.2f}、{reload_mae['world_response']:.2f} N。"
             f"按材料等权汇总整窗承载力，世界共享、逐足私有和 embedding 的 RMSE 分别为 {shared['conditioned_bearing_force_RMSE_N']:.3f}、{private['conditioned_bearing_force_RMSE_N']:.3f}、{embedding['conditioned_bearing_force_RMSE_N']:.3f} N。"
             f"只使用上一次足端状态与速度预测后续 8 ms 时，世界共享的 RMSE 为 {shared['prospective_eight_ms_bearing_RMSE_N']:.3f} N，直接沿用上次测力为 {delayed:.3f} N。"
             f"复用了 {c['original_0_2ms_support_steps']+c['original_0_2ms_query_steps']:,} 个旧仿真子步，新增物理 {c['new_physical_steps']} 步。")
