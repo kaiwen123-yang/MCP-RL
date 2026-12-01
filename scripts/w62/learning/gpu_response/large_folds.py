@@ -13,7 +13,6 @@ from w62.learning.gpu_response.kernel import Models,tensor,state_kernel,action_k
 from w62.learning.gpu_response.optimize import evaluate
 from w62.learning.gpu_response.paths import ROOT,STORE,DEST,LEDGER,read,write,digest
 from w62.learning.gpu_response.score import ordinary,counterfactuals
-from w62.learning.gpu_response.study import summarize_sets
 
 GIB=2**30
 CONF=ROOT/'experiments/terrain_memory/w62/learning/dedicated-large-folds.json'
@@ -41,8 +40,22 @@ class SerialKernels(Models):
 def run_stage(label):
     stage=STORE/'stages'/label
     scored=DEST/'stages'/label/'measured-outcome.json'
-    if not scored.is_file():return False
     answers=DEST/'large-support'/label
+    terminal=LEDGER/'training-lifecycle.json'
+    if not scored.is_file():
+        if terminal.is_file():
+            from w62.learning.gpu_response.study import caps
+            required=int(label.rsplit('-',1)[1])//256
+            if any(n<required for n in caps().values()):
+                for seed in CFG['held_learning_seeds']:
+                    write(answers/(str(seed)+'.json'),dict(status='blocked_missing_registered_training_node',node=label,seed=seed))
+                return True
+        return False
+    required=int(label.rsplit('-',1)[1])//256
+    if any(n<required for n in read(stage/'dataset.json')['caps'].values()):
+        for seed in CFG['held_learning_seeds']:
+            write(answers/(str(seed)+'.json'),dict(status='blocked_missing_registered_training_node',node=label,seed=seed))
+        return True
     data,anchors,indices=load_set(read(stage/'dataset.json')['caps'])
     for seed in CFG['held_learning_seeds']:
         out=answers/(str(seed)+'.json')
@@ -55,6 +68,16 @@ def run_stage(label):
         room=min(CFG['maximum_device_GiB']*GIB,free-CFG['free_after_budget_GiB']*GIB)
         # One Gram, one factor, room for the cuSOLVER workspace, row tiles and the 120 RHS.
         cap=int(math.sqrt(max(0,room-4*GIB)/12))
+        allocation=STORE/'large-support'/label/str(seed)/'allocation.json'
+        if allocation.is_file():
+            observed=read(allocation)
+            # A denser exact factor needs quadratically more memory. Retain the
+            # measured failing size and use a smaller matrix under the same room.
+            if room<=observed['room_B']*1.1:
+                cap=min(cap,int(.87*observed['attempted_rows']))
+        if cap<=CFG['reference_rows'] and allocation.is_file():
+            write(out,dict(status='no_extra_distinct_rows_fit_this_device_window',seed=seed,prior_allocation=read(allocation)))
+            continue
         if cap<=CFG['reference_rows']:
             write(STORE/'large-support-room.json',dict(free_B=free,needed_more_real_rows_than=CFG['reference_rows'],at=datetime.now().astimezone().isoformat()))
             return False
@@ -62,7 +85,11 @@ def run_stage(label):
         if list(fold['test'])!=list(np.flatnonzero(data['seed']==seed)):raise ValueError('Changed held-out population')
         torch.cuda.set_per_process_memory_fraction(room/total)
         torch.cuda.reset_peak_memory_stats();start=time.perf_counter()
-        model=SerialKernels(fold)
+        try:model=SerialKernels(fold)
+        except torch.cuda.OutOfMemoryError as err:
+            write(allocation,dict(label=label,held_seed=seed,attempted_rows=len(fold['X']),room_B=room,
+                  peak_B=torch.cuda.max_memory_allocated(),reason=str(err),at=datetime.now().astimezone().isoformat()))
+            raise
         scores,_=ordinary(data,fold,model)
         paired,operators=counterfactuals(data,fold,model)
         for k,bank in operators.items():
