@@ -235,7 +235,7 @@ def science(compact):
                     routes="/".join(str(int(bool(v["task_success"]))) for v in (r,zero["reference"],fixed["reference"]))
                     phrases.append(f"{case} 案学习头、零 actor、固定 B0 的达成分别为 {routes}，原事件回报依次为 "
                         f"{r['original_event_return']:.4f}/{zero['reference']['original_event_return']:.4f}/{fixed['reference']['original_event_return']:.4f}")
-                put(tag+"/matched-curve-result/"+head+"/"+str(node),p,f"{head} 在 {node:,} 实际入训事件的冻点评价与两种未训练参考使用相同模型、初态与首次决策观测。"
+                put(tag+"/matched-curve-result/"+head+"/"+str(node),p,f"{head} 在 {node:,} 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。"
                     +"。".join(phrases)+"。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。",record=cases)
         for p in directory.glob("curve-metrics/*/*.json"):
             d=read(p)

@@ -372,33 +372,66 @@ def step():
     push()
 
 
+def recent_verified_routes():
+    log=WORK/'github-integrator.log'
+    if not log.is_file():return []
+    with log.open('rb') as f:
+        f.seek(max(0,log.stat().st_size-262144))
+        lines=f.read().decode(errors='replace').splitlines()
+    receipts=[]
+    for line in lines:
+        fields=line.split(' ',2)
+        if len(fields)==3 and fields[0]=='verified' and len(fields[1])==40 and fields[2].startswith(('native Git push','verified GitHub Git database')):
+            receipts.append((fields[1],fields[2]))
+    return receipts[-3:]
+
+
+def git_database_push(rev):
+    parent=remote_parent()
+    if parent==rev or subprocess.run(['git','-C',str(ROOT),'merge-base','--is-ancestor',rev,parent],
+                                     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
+        return parent
+    git('merge-base','--is-ancestor',parent,rev)
+    from w61.publish import publish as publish_git_database
+    publish_git_database(rev)
+    return authoritative_main()
+
+
 def push():
     rev=git('rev-parse','HEAD')
-    command=['git','-C',str(ROOT),'-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main']
-    result=subprocess.run(command,text=True,capture_output=True)
-    if result.stderr:print(result.stderr.strip(),flush=True)
-    remote=authoritative_main()
-    route='native Git push / authenticated GitHub ref verification'
-    if result.returncode and remote!=rev:
-        # An unknown acknowledgement can already be incorporated into a concurrent fast-forward.
-        incorporated=subprocess.run(['git','-C',str(ROOT),'merge-base','--is-ancestor',rev,remote],
-                                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
-        transient=('error: 503','error: 502','error: 504','gnutls','connection reset','empty reply','timed out','unexpected eof')
-        if not incorporated:
-            if not any(term in result.stderr.lower() for term in transient):
-                raise subprocess.CalledProcessError(result.returncode,command)
-            parent=remote_parent()
-            # Enforce the same full parent chain and never transfer a divergent branch.
-            git('merge-base','--is-ancestor',parent,rev)
-            from w61.publish import publish as publish_git_database
-            publish_git_database(rev)
-            route='verified GitHub Git database replay and fast-forward'
-            remote=authoritative_main()
+    prior=recent_verified_routes()
+    prefer_api=len(prior)==3 and all(r.startswith('verified GitHub Git database') for _,r in prior)
+    api_route='verified GitHub Git database replay and fast-forward'
+    remote=None;route=None
+    if prefer_api:
+        try:
+            remote=git_database_push(rev);route=api_route
+        except subprocess.CalledProcessError:
+            # One verified fast-forward can already have completed before a lost acknowledgement.
+            # A subsequent native push uses the same commit and never forces a divergent ref.
+            print('Attempting native Git after a GitHub database transport interruption',flush=True)
+        except ValueError as error:
+            if not str(error).startswith('Additional Git header '):raise
+    if remote is None:
+        command=['git','-C',str(ROOT),'-c','credential.helper=!gh auth git-credential','push','origin','HEAD:refs/heads/main']
+        result=subprocess.run(command,text=True,capture_output=True)
+        if result.stderr:print(result.stderr.strip(),flush=True)
+        remote=authoritative_main()
+        route='native Git push / authenticated GitHub ref verification'
+        if result.returncode and remote!=rev:
+            incorporated=subprocess.run(['git','-C',str(ROOT),'merge-base','--is-ancestor',rev,remote],
+                                        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0
+            if not incorporated:
+                transient=('error: 503','error: 502','error: 504','gnutls','connection reset','empty reply','timed out','unexpected eof')
+                if not any(term in result.stderr.lower() for term in transient):
+                    raise subprocess.CalledProcessError(result.returncode,command)
+                remote=git_database_push(rev);route=api_route
     if remote!=rev:
         parent=remote_parent()
         git('merge-base','--is-ancestor',rev,parent)
         remote=parent
     atomic(WORK/'main-receipt.json',dict(commit=rev,observed_remote=remote,route=route,
+        verified_prior_acknowledgements=prior,preferred_database_after_three_verified_fallbacks=prefer_api,
         shanghai=datetime.now(ZoneInfo('Asia/Shanghai')).isoformat()))
     print('verified',rev,route,flush=True)
 
