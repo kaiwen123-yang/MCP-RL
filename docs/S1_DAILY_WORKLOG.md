@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至11:26）
+### 2026-12-01 上海日结（截至11:27）
 
-当天结束控制任务 74 个、B/C 物理查询 58 个。E 当天请求 17,496、闭合 17,498 个事件，实际入训 18,432 条，接受 actor 更新 447 次、critic 更新 1,152 次。采集物理时钟日界增量为 24,569,400 步，执行几何另有 743,100 步。
+当天结束控制任务 75 个、B/C 物理查询 58 个。E 当天请求 17,619、闭合 17,621 个事件，实际入训 18,432 条，接受 actor 更新 447 次、critic 更新 1,152 次。采集物理时钟日界增量为 24,729,400 步，执行几何另有 743,100 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -27,13 +27,13 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。1,779 个资源快照中，共享 cgroup 平均 19.16/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 16 槽。1,784 个资源快照中，共享 cgroup 平均 19.16/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
 旧十二目标的 fixed-b0-s6201 在 A/short/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.8148、6.8188、8.0438 s，对应 MP4 的呈现时刻为 6.800、6.833、8.033 s。离足间隔 1.2250 s，足印重叠 376.188 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-E-93c793039076-w62-e-final-fixed-b0-s6201-v000-a-short-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-fixed-b0-s6201-v000-a-short-u1.json)
 
-当天纳入 GitHub 核验的资产 702 项、206,087,475,511 字节，累计 763 项。H 补档当天按实际读回释放 D57 空间 133,673,193,472 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 702 项、206,087,475,511 字节，累计 763 项。H 补档当天按实际读回释放 D57 空间 133,679,067,136 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -3572,6 +3572,15 @@ F 本次新增 0 个闭合训练对、1 条结束的真实训练查询，A/C 非
 GitHub Release 已核累计 763 项、213099486996 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 4f9ab385d，发布进程会核对远端 main。
 
 H 盘补档已回读并实际释放 146537 项、138103934976 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 H-transfer-or-readback。
+
+
+### 2026-12-01 11:27 上海 · w62/18cd4f5c7a2cda
+
+E 本次增加 123 个请求、123 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+控制任务本次结束 w62-bd-library-geometry_phase-67bc295f1b-b-e600（passed，600.000s）。
+
+H 盘补档已回读并实际释放 146543 项、138109808640 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
 
 <!-- W62 Shanghai events end -->
 
