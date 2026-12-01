@@ -4,7 +4,7 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至16:53）
+### 2026-12-01 上海日结（截至16:54）
 
 当天结束控制任务 92 个、B/C 物理查询 58 个。E 当天请求 30,664、闭合 30,672 个事件，实际入训 32,000 条，接受 actor 更新 793 次、critic 更新 2,000 次。采集物理时钟日界增量为 42,935,590 步，执行几何另有 2,150,340 步。
 
@@ -27,7 +27,7 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 18 槽。2,806 个资源快照中，共享 cgroup 平均 18.39/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 18 槽。2,811 个资源快照中，共享 cgroup 平均 18.39/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -5178,6 +5178,11 @@ F 的 w62-f16-world-response-v4、train、alternating 种子 6282 第 9 项闭�
 F 的 w62-f16-world-response-v4、train、independent 种子 6281 第 9 项闭合。真实 query 2 个、160000 个子步，完成整窗 2 个，机制命中 2 个，A/C 块更新分别 0/1 次。
 
 训练材料 6272011、A 案 short。正/负候选物理成本 0.17915/0.17399，含校准项的目标 0.179549/0.174394。已激活 C 决策 66/66 次。优化器实际采用 physical_cost，正减负差 0.005155205。
+
+
+### 2026-12-01 16:54 上海 · w62/636b80598730fe
+
+本次整合的源码与运行回执为 [c1136a1cf Measure physical collectors and compare real D observer streams using independent original, packet and cross-packet native images](https://github.com/kaiwen123-yang/MCP-RL/commit/c1136a1cf5e7f073c93fa4d1c3e9861af8150189)。
 
 <!-- W62 Shanghai events end -->
 
