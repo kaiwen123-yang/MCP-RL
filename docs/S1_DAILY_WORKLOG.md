@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至19:03）
+### 2026-12-01 上海日结（截至19:04）
 
-当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 39,340、闭合 39,340 个事件，实际入训 39,424 条，接受 actor 更新 997 次、critic 更新 2,464 次。采集物理时钟日界增量为 55,093,310 步，执行几何另有 2,996,580 步。
+当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 39,494、闭合 39,494 个事件，实际入训 39,424 条，接受 actor 更新 997 次、critic 更新 2,464 次。采集物理时钟日界增量为 55,295,810 步，执行几何另有 3,041,310 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -27,9 +27,11 @@
 - **GPU 候选求解**　C/F 在已有真实支撑与关节/接触状态上累计计算 76,232,590 个约束程序，检验原生接触与释放两种模式。相同输入的两组有限迭代 CUDA 与双线程 CPU 相比，端到端求解用时比分别为 43.4 和 48.6 倍。两者均单列共同矩阵装配时间。物理收益仍按相同前序的真实任务成败与成本评价。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 - **真实轨迹采集**　E 优先安排 10 个真实采集器，5 个独立策略头各原子取得 A/B 两槽；每个头按自己的 A/B 各 128 个闭合事件更新。配置生效于 2026-12-01T18:24:01+08:00。本次设置后的同段实测为 2026-12-01T18:24:02+08:00 至 2026-12-01T18:24:27+08:00，10 个 PID 的物理时钟和事件数均增长，合计新增 27 个闭合事件。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 
+采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
+
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 22 槽。3,214 个资源快照中，共享 cgroup 平均 18.69/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 22 槽。3,220 个资源快照中，共享 cgroup 平均 18.69/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -5923,6 +5925,11 @@ E 本次增加 151 个请求、153 个闭合事件，实际入训 0 条，接受
 专用 GPU 扩容后，共享物理池实占峰值 22 槽，已有吞吐证据的档位至 22 槽，当前准入目标 24。同一原生时钟按真实文件去重，16、18 槽满载窗口分别实测 0.625、0.646 仿真秒/墙秒，原始总吞吐变化 +3.3%。两路采集继续一次锁定两槽，所有已在运行的控制器与训练头按原身份完成。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 
 D57 此刻占用 21/24 个物理槽，cgroup 实测 21.01/25 核，可回收后 RAM 余 75.57 GiB，GPU 空余 76325 MiB，IO pressure 0.0%，scratch 余 289.6 GiB。
+
+
+### 2026-12-01 19:04 上海 · w62/6c374062e9d7ce
+
+E 本次增加 154 个请求、154 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 <!-- W62 Shanghai events end -->
 
