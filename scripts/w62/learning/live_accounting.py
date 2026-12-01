@@ -105,6 +105,13 @@ def science(compact):
         p=directory/"legacy-matched-windows.json"
         if p.exists():
             d=read(p);by=d["conditions"]
+            for gap,total in d.get("completed_untrained_controls_by_interval",{}).items():
+                span="168" if gap=="short" else "288"
+                per="、".join(f"{r['case']}/{r['entry']} 为 {r['zero_achieved']}→{r['fixed_achieved']}" for r in total["matched_case_entries"])
+                put(tag+"/completed-untrained-legacy/"+gap,p,f"旧十二目标的 {gap} 已完成零 actor 与固定 B0 的全部 {total['full_windows']} 个 {span} s 长窗。"
+                    f"各条件采用相同初始机器人与目标，{per}。零 actor 共达成 {total['zero_achieved']}/48 个预登记目标，固定动作 {total['fixed_achieved']}/48，"
+                    f"{total['completed_routes']}/8 走完 23 次穿越并稳定返回，{total['all_twelve_and_route']}/8 满足全部十二目标。"
+                    f"各目标嵌套在四个配对条件内，属于未训练控制器比较，学习头的 120 窗单列。",record=total)
             for condition,g in by.items():
                 v=g["contrasts"].get("fixed-b0-s6201 minus zero-actor-s6201")
                 if not v or not v["exact_initial_condition_and_full_window"]:continue
