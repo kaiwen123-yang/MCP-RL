@@ -1,0 +1,87 @@
+{
+  "id": "w62-a1-registered-revisit-v1",
+  "source_main": "f5a7aff0564dd46f5be5a0d9332ff1fe4b1297fa",
+  "original_development": "18 prior measurements on W61 materials 612241/612242/612243 remain separate",
+  "windows": [
+    {
+      "id": "Fv4-0",
+      "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/development/6281/development-00",
+      "query": "fixed_B0",
+      "cohort": "F_development_specimens",
+      "material": 6272021,
+      "case": "A",
+      "gap": "short"
+    },
+    {
+      "id": "Fv4-1",
+      "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/development/6281/development-01",
+      "query": "fixed_B0",
+      "cohort": "F_development_specimens",
+      "material": 6272021,
+      "case": "B",
+      "gap": "recovered"
+    },
+    {
+      "id": "Fv4-2",
+      "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/development/6281/development-02",
+      "query": "fixed_B0",
+      "cohort": "F_development_specimens",
+      "material": 6272022,
+      "case": "A",
+      "gap": "short"
+    },
+    {
+      "id": "Fv4-3",
+      "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/development/6281/development-03",
+      "query": "fixed_B0",
+      "cohort": "F_development_specimens",
+      "material": 6272022,
+      "case": "B",
+      "gap": "recovered"
+    },
+    {
+      "id": "B-library-A",
+      "source": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-67bc295f1b/b-library-a-shared-heldout",
+      "query": "query",
+      "cohort": "independent_B_material_entry",
+      "material": 6272401,
+      "case": "A",
+      "gap": "short"
+    },
+    {
+      "id": "B-library-B",
+      "source": "/root/autodl-tmp/MCP-RL-w62-motion/work/w62/motion/matrix-67bc295f1b/b-library-b-shared-heldout",
+      "query": "query",
+      "cohort": "independent_B_material_entry",
+      "material": 6272402,
+      "case": "B",
+      "gap": "short"
+    }
+  ],
+  "methods": [
+    "frozen_PANN",
+    "ordinary_KV",
+    "spectrum_nnls",
+    "embedding",
+    "conditional_lowrank",
+    "world_response"
+  ],
+  "fit": "Six existing frozen methods and 6111 weights, original 8ms causal input clock, zero latent initialization, two updates for the registered iterative estimators or one bounded KV linear fit. First 30 consecutive frames from the first published soft footprint in the six-second support are fit (0.240 s); the following 15 calibrate absolute-error 95th percentile (0.120 s). Earlier known rigid support is virgin for all material cells. Remaining support advances states without refitting; c and weights are fixed for all 16 s. Inputs for scoring never include query forces or true parameters. Frozen analytic and frozen PANN controls keep their original parameter counts.",
+  "conditional_force": "Predict loads conditioned on the actually measured current sole boundary; report bias/RMSE/held calibration coverage on all soft samples and measured-bearing (>1 N) samples.",
+  "forecast": "At every predetermined 80ms query clock use the previous completed observed state and constant-velocity eight-ms projected sole to predict next measured Fz. Count boundary membership changes and missing forecasts.",
+  "recovery": "Use diagnosed world key [60,-7] only. Select every original FR release and the first succeeding load of any leg. At 16/64/256/1024ms take first 8ms sample at or beyond that offset while the cell remains truly unloaded; true residual is -0.05*e11 at matched 500Hz zero-load snapshots. At original FR->RR pair use target event preload_free_e eleven-strain before loading, and model's zero-traction release from the last causal measured 8ms state to the endpoint. Foot-local algebraic KV has no persistent world-cell free-surface state.",
+  "reload": "Exact source, release, target leg, intervals, positive footprint overlap, and match come from each recorded original evaluator. Score RR's true measured normal load on the shared eight-ms grid in [reload,reload+40ms), and separately the smaller true target-cell force at the 0.2ms event; report clock differences, including unmatched gaps and absent sources. Report world_response shared vs per-leg and reset at fixed parameters purely as predictive visibility interventions.",
+  "tangent_envelope": "At the fixed 80ms query grid, perform same-boundary non-committing displacement probes on the model and simulator-reference diagnostic from their prior 8ms states. Symmetric step 10 micrometres inside the registered 1mm normal-compression domain; count invalid/exterior probes. Same imposed upper 1mm trial for empirical normal-force envelope; compare bearing-load coverage and domain-valid true law reference with zero lateral stress. Robot does not observe reference e/q, cell stress, or specimen coefficients. Normal-only models do not certify a three-dimensional strain bound.",
+  "aggregation": "Report each of six fixed-controller paths, four material instances (equal weight per material and then per condition), and the two independent material/entry combinations separately. Deterministic same-physics replicas are not extra observations. Source/gap failures retained. Whole force and cell diagnostics distinguish measured foot load, calculated mean pressure, physical constitutive stress and calibration halfwidth.",
+  "frequency_hz": {
+    "physical": 5000,
+    "diagnostic_cells": 500,
+    "model": 125,
+    "prospective_sensitivity": 12.5
+  },
+  "new_formal_physics": 0,
+  "policy_updates": 0,
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
