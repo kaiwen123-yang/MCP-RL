@@ -179,7 +179,8 @@ def main():
         while True:
             ready=refresh()
             if ready and (FROOT/'dispatch-complete.json').is_file():
-                closed=sum(1 for p in FROOT.glob('*/*/train-*/outcome.json'))+sum(1 for p in FROOT.glob('*/*/development-*/outcome.json'))
+                closed=sum(1 for p in FROOT.glob('*/*/*/outcome.json') if p.parent.name.startswith(('train-','development-')) and read(p).get('status')=='complete')
+                summarize_run()
                 if len(list(RAW.glob('*.json')))>=closed:break
             time.sleep(20)
 
