@@ -189,6 +189,8 @@ def step():
     release='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research'
     volume_file=ROOT/REL/'release-volumes.json'
     volume_directory=read(volume_file) if volume_file.is_file() else {}
+    routing_path=ROOT/REL/'control/release-routing-live.json'
+    routing=read(routing_path) if routing_path.is_file() else None
     failed=[k for k,d in x.items() if d['stage']!='passed'];passed=[k for k,d in x.items() if d['stage']=='passed']
     pool_path=WORK/'pool/samples.jsonl'
     pool_day=pool_days(pool_path,old.get('pool_day_accounting',{}))
@@ -218,7 +220,7 @@ def step():
             separate_learned_reachable_protocol=90,separate_untrained_reachable_controls=12,
             F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
         published_GitHub_assets=proof,release=release,release_catalog=(REL/'release-volumes.json').as_posix(),
-        release_volumes=volume_directory.get('volumes',[]),pool=cap,active_physical_leases=live,
+        release_volumes=volume_directory.get('volumes',[]),release_routing_observation=routing,pool=cap,active_physical_leases=live,
         archive=dict(supplement=arch,prior_W61_batch_manifest=read(H61/'manifest-meta.json'),prior_W61_D57_final=old_h),
         source_root=str(BASE),single_log='docs/S1_DAILY_WORKLOG.md',background=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False))
     atomic(IDX,snap)
@@ -231,6 +233,18 @@ def step():
         d['actual_counts_source']=str(IDX.relative_to(ROOT));atomic(cur,d)
     t=LOG.read_text(); first_day=not any(ev.get('date')==day for ev in old.get('recent_events',[]))
     lines=['',f'### {day} {now:%H:%M} 上海 · w62/{marker}','']
+    if routing and routing!=old.get('release_routing_observation'):
+        accepted=routing['accepted_new_original']
+        lines.extend([f"GitHub 主卷在 {routing['observed_at']} 经实际 API 枚举为 {routing['primary_asset_count']:,} 项。每卷最多接收 1,000 项。"
+                      f"D57 共用发布目录和同名资产锁，按实际可用空间准入。F 的新原件 {accepted['size']:,} 字节已通过新入口上传，"
+                      f"GitHub 资产 ID 为 {accepted['asset_id']}。已发布 B/C 视频重试时复用原资产 ID {routing['existing_motion_asset_id']}。"
+                      f"发布进程、逐项摘要和旧回执核验见[发布记录](../{(REL/'control/release-routing-live.json').as_posix()})。此次行政调整新增机器人仿真子步和策略更新均为 0。",''])
+    prior_ids={v['id'] for v in old.get('release_volumes',[])}
+    for volume in volume_directory.get('volumes',[]):
+        if volume['number']>1 and volume['id'] not in prior_ids:
+            lines.extend([f"GitHub 在已有卷容量用完后为真实待传原件建立第 {volume['number']} 卷，Release ID {volume['id']}。"
+                          f"各资产在原回执中记录实际所属卷、大小和 SHA-256。[本卷原件]({volume['url']}) · [分卷目录](../{(REL/'release-volumes.json').as_posix()})",''])
+
     if first_day:
         lines+=['本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。','']
     lines += [text for sentence in incremental(delta,c) for text in (sentence,"")]
