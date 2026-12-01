@@ -164,6 +164,27 @@ class Publisher:
                 if d.is_dir():
                     movie=d/"complete.mp4"
                     self.publish(p.stem,[("episode",d),("curve.json",p)],movie if movie.exists() else None)
+        self.sync_native()
+        from w62.learning.legacy_evidence import exposure
+        from w62.learning.retirable import extend
+        exposure(self)
+        extend(self)
+        if (self.dest/"curve-metrics").is_dir():
+            from w62.learning.curve_figure import draw
+            draw(self)
+        self.commit("matched closed evaluations and exact eligible original paths")
+
+
+    def sync_native(self):
+        # The direct native sender and the regular scan share one native publisher.
+        with (self.raw/'native-original-delivery.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return
+            self.publish_native()
+
+    def publish_native(self):
         for p in self.ledger.glob("final-evaluation/*/*-physical.json"):
             r=read(p); d=Path(r["raw"])
             media=p.with_name(p.name.replace("-physical.json","-media.json"))
@@ -179,14 +200,6 @@ class Publisher:
                     pp=p.with_name(label+suffix)
                     if pp.exists(): files.append(("native/"+pp.name,pp))
                 self.publish(label,files,Path(read(media)["path"]) if media.exists() else None)
-        from w62.learning.legacy_evidence import exposure
-        from w62.learning.retirable import extend
-        exposure(self)
-        extend(self)
-        if (self.dest/"curve-metrics").is_dir():
-            from w62.learning.curve_figure import draw
-            draw(self)
-        self.commit("matched closed evaluations and exact eligible original paths")
 
 
 if __name__=="__main__":
