@@ -1,14 +1,40 @@
 {
   "effective_date_shanghai": "2026-12-01",
   "dedicated_gpu": "RTX PRO 6000 Blackwell 96GB on autodl-d57",
-  "physical_tiers": [2,4,6,8,10,12,14,16,18,20,22,24,26],
+  "physical_tiers": [
+    2,
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    20,
+    22,
+    24,
+    26
+  ],
   "placement": "Preserve every existing slot and CPU group. For trials above the existing 22 groups use unused physical cores. Every job still obtains the original per-job cgroup, RAM, disk, GPU and inode admission and two collectors acquire their locks atomically.",
   "measurement": "Compare full-occupancy physical work per wall second, common job-family composition, the same surviving streams and cgroup pressure. Drain existing holders on width reductions.",
   "development": {
     "E": "GPU state and state-action response kernels for real native 500Hz outcomes, leave-one-learning-seed-out signed response and trust-region replay",
     "CF": "GPU-batched constrained WBC response with real F support, actions, release phases and independent signed criteria",
-    "allocation": "E currently caps its own process at 24 GiB; the CF grid is capped at 28 GiB and requires 30 GiB free outside its batch. Size actual batches with available rows, not synthetic replication."
+    "allocation": "E currently caps its own process at 24 GiB; the CF grid is capped at 28 GiB and requires 30 GiB free outside its batch. Size actual batches with available rows, not synthetic replication.",
+    "large_earned_folds": {
+      "nodes": [
+        4096,
+        8192
+      ],
+      "maximum_GiB": 72,
+      "retain_unallocated_GiB": 18,
+      "scientific_condition": "Only additional unique real fit rows excluded by the existing 24576-row fit; preserve the same held-out learning seed, physical probes and optimizer inputs.",
+      "protocol": "experiments/terrain_memory/w62/learning/dedicated-large-folds.json"
+    }
   },
   "training_identity": "Existing E and F physical processes, policy versions and learning budgets stay under their registered identities.",
-  "deadline": null, "wall_deadline_enabled": false, "kill_on_conversation_end": false
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
 }
