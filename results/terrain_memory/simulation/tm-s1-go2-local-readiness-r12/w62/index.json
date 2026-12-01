@@ -243,9 +243,11 @@
     "F_latest_runtime": "w62-f16-world-response-v4",
     "F_latest_gate": "qualified",
     "F_head_blockers": [],
-    "actual_W62_active_slots": 15,
-    "actual_W62_waiting_tickets": 30,
-    "unverified_closed_originals": [],
+    "actual_W62_active_slots": 14,
+    "actual_W62_waiting_tickets": 31,
+    "unverified_closed_originals": [
+      "joint/delivery/w62-f16-v4-train-alternating-6283-03.json"
+    ],
     "supplemental_H": {
       "E_exact_eligible_directories": 88,
       "E_H_verified_directories": 88,
@@ -259,8 +261,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T09:14:15.604910+08:00",
-  "event_signature": "03f7866968f9ab",
+  "shanghai": "2026-12-01T09:19:02.031185+08:00",
+  "event_signature": "460373bbdbf7b3",
   "source_branches": {
     "codex/w62": "c81c9890493b6083eda5149b91e1126982fba6c4",
     "codex/w62-control": "69a3de49df83fc4d1f8b7ff6bfd31ba164d6b0fb",
@@ -287,17 +289,17 @@
     "E_critic_updates": 1120,
     "E_8192": 0,
     "F_support_substeps": 1530000,
-    "F_train_pairs": 40,
+    "F_train_pairs": 41,
     "F_A_updates": 33,
     "F_C_updates": 9,
     "F_development_queries": 12,
     "F_development_query_substeps": 960000,
     "F_development_observed_queries": 12,
     "F_development_query_substeps_observed_lower_bound": 960000,
-    "F_train_queries": 82,
-    "F_train_query_substeps": 6560000,
+    "F_train_queries": 83,
+    "F_train_query_substeps": 6640000,
     "F_train_observed_queries": 85,
-    "F_train_query_substeps_observed_lower_bound": 6665000,
+    "F_train_query_substeps_observed_lower_bound": 6770000,
     "F_final_queries": 0,
     "F_final_query_substeps": 0,
     "F_final_observed_queries": 0,
@@ -332,7 +334,7 @@
     "E_original_corrected_stages_passed": 4,
     "E_legacy_mechanism_substeps": 0,
     "E_legacy_windows_closed": 0,
-    "E_control_legacy_substeps": 5222540,
+    "E_control_legacy_substeps": 5352540,
     "E_control_legacy_windows_closed": 4,
     "E_curve_substeps": 0,
     "E_curve_episodes_closed": 0,
@@ -448,16 +450,16 @@
       "F_support_substeps": 1410000,
       "F_development_queries": 8,
       "F_development_query_substeps": 640000,
-      "E_control_legacy_substeps": 5222540,
+      "E_control_legacy_substeps": 5352540,
       "E_control_legacy_windows_closed": 4,
-      "F_train_queries": 82,
-      "F_train_query_substeps": 6560000,
-      "F_train_pairs": 40,
+      "F_train_queries": 83,
+      "F_train_query_substeps": 6640000,
+      "F_train_pairs": 41,
       "F_A_updates": 33,
       "F_development_observed_queries": 8,
       "F_development_query_substeps_observed_lower_bound": 640000,
       "F_train_observed_queries": 85,
-      "F_train_query_substeps_observed_lower_bound": 6665000,
+      "F_train_query_substeps_observed_lower_bound": 6770000,
       "F_support_substeps_observed_lower_bound": 1410000,
       "F_C_updates": 9,
       "F_final_queries": 0,
@@ -533,7 +535,7 @@
     }
   },
   "pool_day_accounting": {
-    "offset": 12175347,
+    "offset": 12291925,
     "days": {
       "2026-11-30": {
         "samples": 93,
@@ -545,8 +547,8 @@
         "max_gpu_util_pct": 57
       },
       "2026-12-01": {
-        "samples": 1368,
-        "sum_total_cores": 26746.925308972946,
+        "samples": 1383,
+        "sum_total_cores": 26998.328096577217,
         "peak_slots": 16,
         "min_available_ram_GiB": 4.352668762207031,
         "min_free_gpu_MiB": 35282,
@@ -4842,6 +4844,69 @@
         "plus_minus_optimizer_loss": 0.0,
         "optimizer_objective": "joint_cost"
       }
+    },
+    "w62-f16-world-response-v4/alternating/6283/train-03/outcome.json": {
+      "status": "complete",
+      "arm": "alternating",
+      "seed": 6283,
+      "phase": "train",
+      "idx": 3,
+      "queries": 2,
+      "updates_A": 0,
+      "updates_C": 0,
+      "specimen": 6272011,
+      "completed_windows": 2,
+      "successful_queries": 0,
+      "query_matches": 0,
+      "real_query_substeps": 160000,
+      "support_digest": "20c21357244fb6f5280a4fb6d7b0067d8f1a79cff4cb2ac08960369874a45ab7",
+      "optimizer_losses": "joint_cost",
+      "measured_branches": {
+        "plus": {
+          "physical_cost": 10.172352570824756,
+          "calibration_cost": 0.024158253493852547,
+          "joint_cost": 10.173560483499449,
+          "completed": true,
+          "success": false,
+          "reason": "task_unmet",
+          "query_steps": 80000,
+          "source_opportunities": 6,
+          "matches": 0,
+          "case": "B",
+          "gap_regime": "recovered",
+          "route_returned": true,
+          "active_C_decisions": 0,
+          "physical_progress_m": 1.1517534870733228
+        },
+        "minus": {
+          "physical_cost": 10.172352570824756,
+          "calibration_cost": 0.024158253493852547,
+          "joint_cost": 10.173560483499449,
+          "completed": true,
+          "success": false,
+          "reason": "task_unmet",
+          "query_steps": 80000,
+          "source_opportunities": 6,
+          "matches": 0,
+          "case": "B",
+          "gap_regime": "recovered",
+          "route_returned": true,
+          "active_C_decisions": 0,
+          "physical_progress_m": 1.1517534870733228
+        }
+      },
+      "pair_cost_attribution": {
+        "nonzero_update": false,
+        "physical_cost_equal": true,
+        "both_branches_no_active_C": true,
+        "calibration_only_joint_difference": false,
+        "plus_minus_physical_cost": 0.0,
+        "plus_minus_calibration_cost": 0.0,
+        "plus_minus_weighted_calibration_cost": 0.0,
+        "plus_minus_joint_cost": 0.0,
+        "plus_minus_optimizer_loss": 0.0,
+        "optimizer_objective": "joint_cost"
+      }
     }
   },
   "F_eligibility": {
@@ -4994,8 +5059,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T09:14:15+08:00",
-        "observation_end": "2026-12-01T09:14:15+08:00",
+        "observation_start": "2026-12-01T09:19:02+08:00",
+        "observation_end": "2026-12-01T09:19:02+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -5499,22 +5564,22 @@
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-a-short-u2",
-            "steps": 535010,
+            "steps": 570010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-b-short-u2",
-            "steps": 465010,
+            "steps": 497510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-a-short-u2",
-            "steps": 445010,
+            "steps": 477510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-zero-actor-s6201-v000-b-short-u2",
-            "steps": 417510,
+            "steps": 447510,
             "status": "running_lower_bound"
           }
         ],
@@ -10179,7 +10244,8 @@
       "phase": "train",
       "support_steps": 30000,
       "query_steps_by_branch": {
-        "plus": 80000
+        "plus": 80000,
+        "minus": 80000
       },
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
@@ -10227,6 +10293,47 @@
           ],
           "raw_result": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/alternating/6283/train-03/plus/result.json",
           "raw_sha256": "5f38eb8fe6a827a8ea30bbb49bdba3ba1310eedf30d53be5abd485ea6030234a"
+        },
+        "minus": {
+          "specimen": 6272011,
+          "case": "B",
+          "query_steps": 80000,
+          "route_returned": true,
+          "success": false,
+          "reason": "task_unmet",
+          "source_leg": 1,
+          "target_leg": 3,
+          "cell": [
+            60,
+            -7
+          ],
+          "condition": "recovered",
+          "interval_s": [
+            6.0,
+            16.0
+          ],
+          "inclusive": true,
+          "source_opportunities": 6,
+          "first_next_RR": 1,
+          "released_pairs": 1,
+          "registered_matches": 0,
+          "actual_pairs": [
+            {
+              "source_id": 340,
+              "release_id": 350,
+              "target_id": 608,
+              "source_s": 7.4176000000068045,
+              "release_s": 7.421200000006812,
+              "target_s": 8.588000000006662,
+              "gap_s": 1.1667999999998502,
+              "overlap_m2": 7.341693099616563e-05,
+              "matched": false,
+              "interval_relation": "below",
+              "positive_area": true
+            }
+          ],
+          "raw_result": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/alternating/6283/train-03/minus/result.json",
+          "raw_sha256": "a1a69a9cfbd1e10eee53282206d1488738968fbc3fde8819fc8ec4c00ceaafb3"
         }
       }
     },
@@ -10239,7 +10346,7 @@
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
         "plus": 70000,
-        "minus": 35000
+        "minus": 70000
       },
       "registered_history_by_branch": {
         "plus": {
@@ -10291,7 +10398,7 @@
       "query_steps_by_branch": {},
       "support_observed_lower_bound": 30000,
       "observed_query_steps_by_branch": {
-        "plus": 25000
+        "plus": 60000
       }
     }
   },
@@ -10364,7 +10471,7 @@
       "release_condition": "The original B0 or a current fixed_B0 development trajectory must show a real, complete and returned FR->release->immediate RR match for each registered entry and gap. Require qualified original X and at least one operating fixed_AC query exposing the measured release to C. Fixed_AC may miss the foot pair or route. Misses count and are never resampled.",
       "checkpoint_sha256": "40638329834d37dd12df21a4711424c209d37f8e138c83082841b44f99b749d9",
       "actual_update_attribution": {
-        "closed_signed_pairs": 40,
+        "closed_signed_pairs": 41,
         "nonzero_updates": 33,
         "nonzero_update_equal_physical_cost": 9,
         "nonzero_update_no_active_C": 9,
@@ -14598,19 +14705,19 @@
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
     "measured_admission_after_claims": {
-      "at": "2026-12-01T09:14:15+08:00",
-      "ticket": "w62-e-streams-e-nominal-s6201-v005-93c793039076",
+      "at": "2026-12-01T09:19:01+08:00",
+      "ticket": "w62-e-streams-e-exec-s6203-v003-93c793039076",
       "target": 16,
-      "occupied": 15,
-      "free_slots": 1,
-      "actually_free_scratch_GiB": 200.14310455322266,
-      "existing_scratch_claims_GiB": 194.84999999999997,
+      "occupied": 14,
+      "free_slots": 2,
+      "actually_free_scratch_GiB": 198.2047576904297,
+      "existing_scratch_claims_GiB": 193.89999999999998,
       "other_project_disk_floor_GiB": 6,
-      "remaining_scratch_after_claims_and_floor_GiB": -0.7068954467773096,
-      "measured_total_cpu_cores": 17.918872437692297,
-      "available_RAM_GiB": 69.23883819580078,
-      "free_GPU_MiB": 52139,
-      "io_pressure_pct": 2.12,
+      "remaining_scratch_after_claims_and_floor_GiB": -1.6952423095702898,
+      "measured_total_cpu_cores": 15.604980358945927,
+      "available_RAM_GiB": 68.24270629882812,
+      "free_GPU_MiB": 52193,
+      "io_pressure_pct": 2.02,
       "demand": {
         "cores": 2.0,
         "ram_gib": 5.5,
@@ -14619,8 +14726,8 @@
       },
       "note": "This resource sample is taken under the kernel admission lock. The governor gross ready count is before existing scratch claims. Flushed F branch clocks include the shared support; per-query and per-support steps are in F_actual_physical_runs."
     },
-    "at": "2026-12-01T09:13:59+08:00",
-    "wall": 1796087639.9555006,
+    "at": "2026-12-01T09:18:47+08:00",
+    "wall": 1796087927.9638948,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-independent-6281-03",
@@ -14633,7 +14740,6 @@
       "7": "w62-e-final-fixed-b0-s6201-v000-b-short-u2-93c793039076",
       "8": "w62-bd-library-base-67bc295f1b-a-e600",
       "9": "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600",
-      "10": "w62-f16-v4-train-alternating-6283-03",
       "11": "w62-bd-b1_material-base-67bc295f1b-b-e600",
       "12": "w62-e-final-fixed-b0-s6201-v000-a-short-u2-93c793039076",
       "13": "w62-bd-library-geometry_phase-67bc295f1b-b-e600",
@@ -14819,72 +14925,78 @@
         "ram_gib": 2.6,
         "gpu_mib": 0,
         "scratch_gib": 0.95
+      },
+      "w62-f16-v4-train-alternating-6283-04": {
+        "cores": 1.4,
+        "ram_gib": 2.6,
+        "gpu_mib": 0,
+        "scratch_gib": 0.95
       }
     },
     "resources": {
-      "total_cpu_cores": 16.374469150784545,
+      "total_cpu_cores": 16.553466888181482,
       "quota_cores": 25.0,
-      "available_ram_gib": 69.3768310546875,
-      "free_gpu_mib": 52139,
-      "gpu_util_percent": 2,
-      "io_pressure_pct": 2.23,
-      "scratch_free_gib": 200.27924728393555,
-      "scratch_free_inodes": 1472227953
+      "available_ram_gib": 68.3839225769043,
+      "free_gpu_mib": 46297,
+      "gpu_util_percent": 9,
+      "io_pressure_pct": 1.91,
+      "scratch_free_gib": 198.28781127929688,
+      "scratch_free_inodes": 1472227355
     },
     "clocks": {
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 275.50200000689864,
-        "updated": 1796087633.3853118,
+        "sim_s": 286.0020000072472,
+        "updated": 1796087921.441688,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 268.50200000666626,
-        "updated": 1796087628.3173065,
+        "sim_s": 276.00200000691524,
+        "updated": 1796087920.5896866,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 278.00200000698163,
-        "updated": 1796087629.6573079,
+        "sim_s": 290.00200000738,
+        "updated": 1796087919.489685,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e600": {
-        "sim_s": 302.00200000777835,
-        "updated": 1796087630.1813085,
+        "sim_s": 314.0020000081767,
+        "updated": 1796087922.8536901,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e600": {
-        "sim_s": 317.0020000082763,
-        "updated": 1796087626.9933052,
+        "sim_s": 328.00200000864146,
+        "updated": 1796087924.5096927,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e600": {
-        "sim_s": 293.0020000074796,
-        "updated": 1796087630.2253084,
+        "sim_s": 301.50200000776175,
+        "updated": 1796087921.0936875,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e600": {
-        "sim_s": 311.0020000080771,
-        "updated": 1796087638.481317,
+        "sim_s": 319.5020000083593,
+        "updated": 1796087920.0016859,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 292.502000007463,
-        "updated": 1796087631.9453104,
+        "sim_s": 301.00200000774515,
+        "updated": 1796087918.2616832,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.0382145746469361,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.03570404881585929,
-      "w62-bd-library-base-67bc295f1b-b-e600": 0.027989223983134148,
-      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.024423578647774346,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.02880181382612121,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.0236697356583465,
-      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.04793858947323202,
-      "w62-bd-library-base-67bc295f1b-a-e600": 0.04162499920000482
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.0244378905985453,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.0331213065304089,
+      "w62-bd-library-base-67bc295f1b-b-e600": 0.04136327251938979,
+      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.04292575915149679,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.038214555149120415,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.037436300870176825,
+      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.024295395678140576,
+      "w62-bd-library-base-67bc295f1b-a-e600": 0.024945082867156985
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 30,
+    "eligible_requests": 31,
     "paired_ratio": null
   },
   "active_physical_leases": [
@@ -14926,10 +15038,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 582640,
-          "physical_clock_s": 276.00200000691524,
+          "physical_clock_s": 286.5020000072638,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087650.9213302,
+          "last_flush_unix_s": 1796087932.8217056,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600/live.json"
         }
       }
@@ -14972,10 +15084,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 590342,
-          "physical_clock_s": 269.00200000668286,
+          "physical_clock_s": 276.50200000693184,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087642.7933216,
+          "last_flush_unix_s": 1796087936.7497115,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e600/live.json"
         }
       }
@@ -15018,10 +15130,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 583355,
-          "physical_clock_s": 279.00200000701483,
+          "physical_clock_s": 290.5020000073966,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087655.4453351,
+          "last_flush_unix_s": 1796087935.3177094,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e600/live.json"
         }
       }
@@ -15064,10 +15176,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 578437,
-          "physical_clock_s": 303.00200000781155,
+          "physical_clock_s": 314.5020000081933,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087653.1733327,
+          "last_flush_unix_s": 1796087941.4257188,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e600/live.json"
         }
       }
@@ -15110,10 +15222,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 572178,
-          "physical_clock_s": 317.5020000082929,
+          "physical_clock_s": 328.50200000865806,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087645.7293248,
+          "last_flush_unix_s": 1796087935.4097095,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e600/live.json"
         }
       }
@@ -15156,10 +15268,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 582272,
-          "physical_clock_s": 293.5020000074962,
+          "physical_clock_s": 302.00200000777835,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087646.4933255,
+          "last_flush_unix_s": 1796087934.6697085,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e600/live.json"
         }
       }
@@ -15202,10 +15314,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 572754,
-          "physical_clock_s": 311.5020000080937,
+          "physical_clock_s": 320.0020000083759,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087647.4573267,
+          "last_flush_unix_s": 1796087940.857718,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e600/live.json"
         }
       }
@@ -15248,10 +15360,10 @@
       "flushed_physical_clocks": {
         "native": {
           "pid": 576460,
-          "physical_clock_s": 293.0020000074796,
+          "physical_clock_s": 301.50200000776175,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087655.7293355,
+          "last_flush_unix_s": 1796087929.9937012,
           "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600/live.json"
         }
       }
@@ -15350,10 +15462,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 661416,
-          "physical_clock_s": 107.00200000130503,
+          "physical_clock_s": 114.00200000153741,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087641.0853198,
+          "last_flush_unix_s": 1796087930.4457018,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-fixed-b0-s6201-v000-a-short-u2/live.json"
         }
       }
@@ -15400,10 +15512,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 675193,
-          "physical_clock_s": 93.00200000084028,
+          "physical_clock_s": 99.50200000105606,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087654.8293345,
+          "last_flush_unix_s": 1796087931.861704,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-fixed-b0-s6201-v000-b-short-u2/live.json"
         }
       }
@@ -15502,10 +15614,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 679433,
-          "physical_clock_s": 89.0020000007075,
+          "physical_clock_s": 95.50200000092327,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087655.0893347,
+          "last_flush_unix_s": 1796087932.1577046,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-zero-actor-s6201-v000-a-short-u2/live.json"
         }
       }
@@ -15604,10 +15716,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 684335,
-          "physical_clock_s": 83.50200000052492,
+          "physical_clock_s": 89.5020000007241,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087655.433335,
+          "last_flush_unix_s": 1796087917.1296813,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-zero-actor-s6201-v000-b-short-u2/live.json"
         }
       }
@@ -15831,63 +15943,6 @@
       }
     },
     {
-      "job": "w62-f16-v4-train-alternating-6283-03",
-      "state": "running",
-      "owner_pid": 643594,
-      "pid": 725279,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-u",
-        "-m",
-        "w62.joint.campaign",
-        "work",
-        "train",
-        "alternating",
-        "6283",
-        "3"
-      ],
-      "executed_command": null,
-      "slots": [
-        10
-      ],
-      "slots_requested": 1,
-      "registered": "2026-12-01T07:51:44+08:00",
-      "started": "2026-12-01T08:57:20+08:00",
-      "demand": {
-        "cores": 1.4,
-        "ram_gib": 2.6,
-        "gpu_mib": 0,
-        "scratch_gib": 0.95
-      },
-      "flushed_physical_clocks": {
-        "support": {
-          "pid": 725279,
-          "physical_clock_s": 6.000000000003813,
-          "reported_native_steps": 30000,
-          "stage_closed": true,
-          "last_flush_unix_s": 1796086694.4846318,
-          "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/alternating/6283/train-03/support/live.json"
-        },
-        "plus": {
-          "pid": 726142,
-          "physical_clock_s": 21.999999999975405,
-          "reported_native_steps": 110000,
-          "stage_closed": true,
-          "last_flush_unix_s": 1796087299.9811246,
-          "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/alternating/6283/train-03/plus/live.json"
-        },
-        "minus": {
-          "pid": 737664,
-          "physical_clock_s": 14.999999999991719,
-          "reported_native_steps": 75000,
-          "stage_closed": false,
-          "last_flush_unix_s": 1796087617.0612953,
-          "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/alternating/6283/train-03/minus/live.json"
-        }
-      }
-    },
-    {
       "job": "w62-f16-v4-train-alternating-6282-03",
       "state": "running",
       "owner_pid": 644966,
@@ -15936,10 +15991,10 @@
         },
         "minus": {
           "pid": 739266,
-          "physical_clock_s": 12.99999999999638,
-          "reported_native_steps": 65000,
+          "physical_clock_s": 19.999999999980066,
+          "reported_native_steps": 100000,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087636.2253146,
+          "last_flush_unix_s": 1796087918.3816833,
           "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/alternating/6282/train-03/minus/live.json"
         }
       }
@@ -15985,10 +16040,10 @@
         },
         "plus": {
           "pid": 741163,
-          "physical_clock_s": 11.000000000001041,
-          "reported_native_steps": 55000,
+          "physical_clock_s": 17.999999999984727,
+          "reported_native_steps": 90000,
           "stage_closed": false,
-          "last_flush_unix_s": 1796087645.985325,
+          "last_flush_unix_s": 1796087932.6657052,
           "path": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4/independent/6281/train-03/plus/live.json"
         }
       }
@@ -16451,11 +16506,40 @@
         "gpu_mib": 0,
         "scratch_gib": 0.95
       }
+    },
+    {
+      "job": "w62-f16-v4-train-alternating-6283-04",
+      "state": "waiting",
+      "owner_pid": 748190,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62/work/w62/f16-runtime-44ec0568759f",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "-m",
+        "w62.joint.campaign",
+        "work",
+        "train",
+        "alternating",
+        "6283",
+        "4"
+      ],
+      "executed_command": null,
+      "slots": null,
+      "slots_requested": 1,
+      "registered": "2026-12-01T09:18:12+08:00",
+      "started": null,
+      "demand": {
+        "cores": 1.4,
+        "ram_gib": 2.6,
+        "gpu_mib": 0,
+        "scratch_gib": 0.95
+      }
     }
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-01T09:13:58+08:00",
+      "at": "2026-12-01T09:19:00+08:00",
       "pid": 653249,
       "state": "waiting-for-verified-closed-products",
       "current": null,
@@ -17450,10 +17534,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "27faccf3c981e3"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "2ab70e51345939"
     },
     {
@@ -17567,6 +17647,10 @@
     {
       "date": "2026-12-01",
       "marker": "03f7866968f9ab"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "460373bbdbf7b3"
     }
   ]
 }
