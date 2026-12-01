@@ -8,7 +8,7 @@ import numpy as np
 from w62.learning.gpu_response.paths import CONFIG,STORE,read
 
 SPEC=read(CONFIG)
-KEYS=("obs","past","pair","mode","raw","action","baseline","future","valid","pre_next","case","start_s","weight_quarter_N","position")
+KEYS=("obs","past","pair","mode","raw","action","baseline","future","valid","pre_next","case","episode","start_s","weight_quarter_N","position","oldlp","oldmu","oldlogp","advantage")
 
 
 def hashes(rows):
