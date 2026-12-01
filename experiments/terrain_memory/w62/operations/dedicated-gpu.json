@@ -50,5 +50,12 @@
     "events_per_case_per_batch": 128,
     "admission": "Prioritize the oldest eligible A/B collection pair until the preferred number of E collectors is active. Preserve the ordering of FIFO-only predecessors. Above the preference, use the shared resource queue.",
     "requires": "Per-job CPU, RAM, GPU, disk and inode headroom, two free physical kernel locks, current on-policy head checkpoint and preserved scenario/RNG streams."
+  },
+  "production_dispatch": {
+    "mode": "direct",
+    "maximum_physical_slots": 26,
+    "requested_E_sampling": 10,
+    "performance_comparison_runs": 0,
+    "scope": "Apply resource admission to real waiting jobs using the existing 26-slot placement. No additional width comparison windows."
   }
 }
