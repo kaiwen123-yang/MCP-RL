@@ -42,8 +42,8 @@ def incremental(delta,actual):
         out.append(f"E 本次增加 {z('E_requested')} 个请求、{z('E_closed')} 个闭合事件，实际入训 {z('E_real_used')} 条，接受 actor 更新 {z('E_actor_steps')} 次、critic 更新 {z('E_critic_updates')} 次。")
     if any(z(k) for k in ("F_train_pairs","F_train_queries","F_A_updates","F_C_updates","F_final_queries","F_factorial_queries")):
         out.append(f"F 本次新增 {z('F_train_pairs')} 个闭合训练对、{z('F_train_queries')} 条结束的真实训练查询，A/C 非零更新 {z('F_A_updates')}/{z('F_C_updates')} 次，未见与四格查询 {z('F_final_queries')}/{z('F_factorial_queries')} 条。")
-    if any(z(k) for k in ("E_original_evaluations_closed","E_legacy_windows_closed","E_reachable_queries_closed","E_curve_episodes_closed","E_control_legacy_windows_closed")):
-        out.append(f"E 本次结束原资格 {z('E_original_evaluations_closed')} 条、曲线 {z('E_curve_episodes_closed')} 条、新可达历史查询 {z('E_reachable_queries_closed')} 条，旧机制学习头/未训练对照 {z('E_legacy_windows_closed')}/{z('E_control_legacy_windows_closed')} 条。")
+    if any(z(k) for k in ("E_original_evaluations_closed","E_legacy_windows_closed","E_reachable_queries_closed","E_curve_episodes_closed","E_control_legacy_windows_closed","E_control_curve_episodes_closed")):
+        out.append(f"E 本次结束原资格 {z('E_original_evaluations_closed')} 条、学习头/未训练对照曲线 {z('E_curve_episodes_closed')}/{z('E_control_curve_episodes_closed')} 条、新可达历史查询 {z('E_reachable_queries_closed')} 条，旧机制学习头/未训练对照 {z('E_legacy_windows_closed')}/{z('E_control_legacy_windows_closed')} 条。")
     return out
 
 

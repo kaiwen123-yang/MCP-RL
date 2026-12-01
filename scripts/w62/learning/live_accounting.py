@@ -23,7 +23,9 @@ def metrics(item):
     legacy_controls=[r for r in history_windows if r["id"].startswith(("w62-e-final-zero-actor-","w62-e-final-fixed-b0-"))]
     legacy=[r for r in history_windows if r not in legacy_controls]
     new=item["reachable"]
-    curves=item.get("curves",[])
+    all_curves=item.get("curves",[])
+    control_curves=[r for r in all_curves if r["id"].startswith(("w62-e-curve-zero-actor-","w62-e-curve-fixed-b0-"))]
+    curves=[r for r in all_curves if r not in control_curves]
     return Counter(dict(E_requested=f["requested"],E_observed=f["closed"],E_closed=f["closed"],E_real_used=f["used"],
         E_excluded=f.get("settled_excluded",f["failed_batch_excluded"]),E_batches_updated=f["updates"],
         E_actor_steps=f["actor_accepted"],E_critic_updates=f["critic_updates"],E_training_substeps=f["physical_steps_lower_bound"],
@@ -38,6 +40,8 @@ def metrics(item):
         E_control_legacy_substeps=sum(r["steps"] or 0 for r in legacy_controls),
         E_control_legacy_windows_closed=sum(r["status"]!="running_lower_bound" for r in legacy_controls),
         E_curve_substeps=sum(r["steps"] or 0 for r in curves),E_curve_episodes_closed=sum(r["status"]!="running_lower_bound" for r in curves),
+        E_control_curve_substeps=sum(r["steps"] or 0 for r in control_curves),
+        E_control_curve_episodes_closed=sum(r["status"]!="running_lower_bound" for r in control_curves),
         E_reachable_support_substeps=sum(r["support_steps"] for r in new),E_reachable_query_substeps=sum(r["query_steps"] for r in new),
         E_reachable_queries_closed=sum(r["completed_queries"] for r in new),E_reachable_successes=sum(r["successes"] for r in new),
         E_development_substeps=item["six_mode_development_steps"],E_development_secant_substeps=item["additional_development_response_steps"],
@@ -96,6 +100,12 @@ def science(compact):
                 f"新身份 {d['evaluator'][:12]} 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。"
                 f"登记前已开始的冻结学习头原路线评价为 {d['trained_original_stages_previously_started']}。")
             facts[tag+"/original-staged-correction"]["measured_day"]=d.get("registered_shanghai","").split("T")[0]
+        p=directory/"curve-untrained-reference-registration.json"
+        if p.exists():
+            setup=read(p)
+            put(tag+"/curve-reference-registration",p,f"E 的 A/B 确定性曲线评价另登记零 actor 和固定 B0 的四条同条件参考。"
+                f"登记时已有 {len(setup['learned_curve_outcomes_already_available'])} 条学习头曲线终局，"
+                f"{len(setup['live_learned_curve_clocks'])} 条已开始真实物理。参考使用同一 93c793039076 采集器及曲线初态，正式训练 used 为零。")
         p=directory/"legacy-public-goal-registration.json"
         if p.exists():
             d=read(p);goals=d["goal_keys"]
@@ -211,6 +221,8 @@ def science(compact):
         for p in directory.glob("curve-metrics/*/*.json"):
             d=read(p)
             reward=(f"{d['original_event_return']:.4f}" if d["original_event_return"] is not None else "未观测")
-            put(tag+"/curve/"+p.stem,p,f"E 的 {d['method']} 种子 {d['seed']} 在 {d['version']*256} 个已用事件冻结评价，{d['case']} 案运行 {d['deterministic_trajectory_s']:.3f} s，终止 {d['terminal_kind']}，实际推进指标 {d['task_progress']:.4f}，原事件回报 {reward}，匹配时间窗内机械功 {d['absolute_mechanical_work_J']:.2f} J。")
+            role=(f"未训练曲线参考 {d['method']} 种子 {d['seed']}" if d["version"]==0 else
+                  f"{d['method']} 种子 {d['seed']} 在 {d['version']*256} 个已用事件冻结评价")
+            put(tag+"/curve/"+p.stem,p,f"E 的 {role}，{d['case']} 案运行 {d['deterministic_trajectory_s']:.3f} s，终止 {d['terminal_kind']}，实际推进指标 {d['task_progress']:.4f}，原事件回报 {reward}，匹配时间窗内机械功 {d['absolute_mechanical_work_J']:.2f} J。")
     return facts
 
