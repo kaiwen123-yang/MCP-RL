@@ -160,7 +160,7 @@ def step():
         'E_legacy_windows_closed','E_reachable_queries_closed')}
     marker_day="after_science_settlement" if settlement["science_status"].startswith("settled") else day
     stable_c={k:v for k,v in c.items() if not k.startswith("F_") or not k.endswith("observed_lower_bound")}
-    marker=mark(["W62-day-first-v1",marker_day,branches,stable_c,motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
+    marker=mark(["W62-day-first-v1","release-volume-receipt-v2",marker_day,branches,stable_c,motion,f,a.get('heldout_status'),arch.get('current'),pool['width'],
                  E_ACCOUNTING,e_events,eligibility,settlement['science_status'],settlement['can_finish_project_publisher'],transport.get('verified_GitHub_main'),{k:v['sha256'] for k,v in e_findings.items()},{k:v['sha256'] for k,v in joint_evidence.items()}])
     for k,v in live_e.items():c[k]=v
     if marker==old.get('event_signature'):
@@ -240,11 +240,20 @@ def step():
                       f"D57 共用发布目录和同名资产锁，按实际可用空间准入。F 的新原件 {accepted['size']:,} 字节已通过新入口上传，"
                       f"GitHub 资产 ID 为 {accepted['asset_id']}。已发布 B/C 视频重试时复用原资产 ID {routing['existing_motion_asset_id']}。"
                       f"发布进程、逐项摘要和旧回执核验见[发布记录](../{(REL/'control/release-routing-live.json').as_posix()})。此次行政调整新增机器人仿真子步和策略更新均为 0。",''])
-    if routing and routing.get('A1_accepted') and routing['A1_accepted']!=previous_routing.get('A1_accepted'):
+    if routing and routing.get('A1_accepted'):
         specimen=routing['A1_accepted']['asset'];raw=routing['routed_D_original']['asset'];archive=routing['H']
-        lines.extend([f"A1 自有发布入口已通过同一容量路由交付 {specimen['size']:,} 字节的真实材料数据包，资产 ID {specimen['asset_id']}。"
-                      f"D 扰动原件 {raw['size']:,} 字节，资产 ID {raw['asset_id']}。H 的 {archive['exercised_batch']} 按实际 Release 和资产 ID 复核来源，"
-                      f"完成 {archive['H_verified_paths']:,} 个路径、{archive['H_logical_bytes']:,} 逻辑字节的逐文件读回。",''])
+        phrase=f"真实材料数据包，资产 ID {specimen['asset_id']}"
+        if phrase not in t:
+            update=(f"{routing['observed_at']} 主卷有 {routing['primary_asset_count']:,} 项，其中 {routing['remote_uploaded']:,} 项已上传、"
+                    f"{routing['remote_starters']} 项在传。A1 自有发布入口已通过同一容量路由交付 {specimen['size']:,} 字节的{phrase}。"
+                    f"D 扰动原件 {raw['size']:,} 字节，资产 ID {raw['asset_id']}。H 的 {archive['exercised_batch']} 按实际 Release 和资产 ID 复核来源，"
+                    f"完成 {archive['H_verified_paths']:,} 个路径、{archive['H_logical_bytes']:,} 逻辑字节的逐文件读回。")
+            # A previous live writer could merge the new receipt before loading this
+            # event formatter. Preserve its timestamp and replace just the repeated routing paragraph.
+            prior_line=next((line for line in t.splitlines() if line.startswith("GitHub 主卷在 "+routing['observed_at']+" 经实际 API 枚举为 ")
+                             and f"资产 ID 为 {routing['accepted_new_original']['asset_id']}" in line),None)
+            if prior_line and t.count("D57 共用发布目录和同名资产锁")>1:t=t.replace(prior_line,update,1)
+            else:lines.extend([update,''])
     prior_ids={v['id'] for v in old.get('release_volumes',[])}
     for volume in volume_directory.get('volumes',[]):
         if volume['number']>1 and volume['id'] not in prior_ids:
