@@ -4,19 +4,23 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至00:27）
+### 2026-12-02 上海日结（截至00:46）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 5,260、闭合 5,259 个事件，实际入训 5,632 条，接受 actor 更新 144 次、critic 更新 352 次。采集物理时钟日界增量为 7,385,480 步，执行几何另有 839,600 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 9,433、闭合 9,431 个事件，实际入训 9,216 条，接受 actor 更新 248 次、critic 更新 576 次。采集物理时钟日界增量为 13,200,370 步，执行几何另有 1,159,440 步。
 
-当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 82,432/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 89/96、61/96。
+当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 86,016/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 90/96、66/96。
+
+- **策略**　e-exec-s6201 在 2,048 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2144/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2230/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 23 槽。88 个资源快照中，共享 cgroup 平均 20.26/25 核，可回收后 RAM 最低 59.92 GiB，GPU 最低余 71,284 MiB，IO pressure 最高 0.14%。
+共享物理池当日峰值 23 槽。148 个资源快照中，共享 cgroup 平均 20.33/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 71,284 MiB，IO pressure 最高 0.14%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 178.667 s（物理 178.680 s）、释放 PTS 179.100 s（物理 179.086 s）、异足重载 PTS 187.100 s（物理 187.092 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-zero-actor-s6201-v000-b-recovered-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-zero-actor-s6201-v000-b-recovered-u2.json)
 
-当天纳入 GitHub 核验的资产 44 项、15,189,628,139 字节，累计 1,519 项。H 补档当天按实际读回释放 D57 空间 17,403,453,440 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 45 项、15,371,372,465 字节，累计 1,520 项。H 补档当天按实际读回释放 D57 空间 17,403,453,440 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -7443,6 +7447,31 @@ GitHub Release 已核累计 1519 项、459479561960 字节，逐件 URL、size�
 E 本次增加 640 个请求、636 个闭合事件，实际入训 512 条，接受 actor 更新 2 次、critic 更新 32 次。
 
 E 本次结束原资格 0 条、学习头/未训练对照曲线 2/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 0/0 条。
+
+
+### 2026-12-02 00:46 上海 · w62/8618da786c78e7
+
+E 本次增加 4173 个请求、4172 个闭合事件，实际入训 3584 条，接受 actor 更新 104 次、critic 更新 224 次。
+
+F 本次新增 0 个闭合训练对、0 条结束的真实训练查询，A/C 非零更新 0/0 次，未见与四格查询 1/5 条。
+
+E 本次结束原资格 0 条、学习头/未训练对照曲线 2/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 0/0 条。
+
+e-fisher-s6202 在 4,096 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2087/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2225/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+e-fisher-s6201 在 4,096 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2048/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2275/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+e-fisher-s6203 在 4,096 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2069/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2263/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+e-exec-s6201 在 2,048 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2144/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2230/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+e-exec-s6202 在 2,048 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2058/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2294/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+e-exec-s6203 在 2,048 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2022/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2332/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+F 的 w62-f16-world-response-v4、final、simultaneous 种子 6283 第 5 项闭合。真实 query 1 个、80000 个子步，完成整窗 1 个，机制命中 1 个，A/C 块更新分别 0/0 次。
+
+GitHub Release 已核累计 1520 项、459661306286 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 7e8e5333f，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
