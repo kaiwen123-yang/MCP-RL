@@ -63,6 +63,19 @@ def collect():
     reused=read(services/'motion-existing.json')['confirmed']
     old=router.get(f"{router.API}/releases/assets/{reused['asset_id']}",'--jq',router.ASSET_FIELDS)
     if old['digest']!=reused['digest'] or old['size']!=reused['size'] or old['state']!='uploaded':raise ValueError('Existing motion movie changed')
+    # The routed D writer may be publishing another long bundle. Only closed physical
+    # receipts enter the scientific totals; an acknowledged partial part can demonstrate transport.
+    d_actual=[]
+    for p in roots['control'].glob('*.json'):
+        rec=read(p)
+        if not rec.get('release_volumes'):continue
+        for asset in rec['assets']:
+            if asset.get('release_id') and inv['assets'].get(asset['name'],{}).get('id')==asset.get('asset_id'):
+                d_actual.append((asset['verified_unix_s'],p,asset,rec['status']))
+    if not d_actual:raise ValueError('No physical D original has yet been acknowledged on the new route')
+    _,native_receipt,native_asset,native_status=min(d_actual,key=lambda item:item[0])
+    current=router.get(f"{router.API}/releases/assets/{native_asset['asset_id']}",'--jq',router.ASSET_FIELDS)
+    if current['digest']!=native_asset['digest'] or current['size']!=native_asset['size']:raise ValueError('Native D upload mismatch')
     live=next(p for p in inv['volumes'] if p['number']==1)
     h=read(BASE/'.mcp-rl-w62-closed-20261130/state.json')
     public=router.get(f'{router.API}/releases/{router.PRIMARY_ID}','--jq','{id,html_url,body}')
@@ -76,6 +89,7 @@ def collect():
         limit_per_release=router.LIMIT,github_limit_source='https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas',
         capacity_method='Lock and reserve per actual asset before uploading; reconcile all registered release IDs at capacity. Only an actually full set creates a successor.',
         normal_publisher_sha256=router.digest(ROOT/'scripts/publish_s1_w59.py'),router_sha256=expected,
+        routed_D_original=dict(asset=native_asset,physical_receipt=str(native_receipt),bundle_status=native_status),
         normal_entries=dict(AF='w62.publish_material_joint',BC='w62.motion.publish',D='scripts/w62/deliver_control.py --watch',
                             E='w62.learning.publish 93c793039076',A_value='w62.material.value_publish and direct publish_file'),
         shared_registry=str(router.WORK),services=starts,E_publisher=e,
