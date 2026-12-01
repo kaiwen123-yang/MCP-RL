@@ -41,6 +41,19 @@ def evidence(compact):
             note+=(f"本次设置后的同段实测为 {v['from_shanghai']} 至 {v['to_shanghai']}，"
                    f"{v['confirmed_collectors']} 个 PID 的物理时钟和事件数均增长，合计新增 {v['newly_closed_events_in_observed_streams']} 个闭合事件。")
         add('dedicated/collectors',[target,reg.get('at'),v],note)
+    cache=compact/'operations/formal-m1-cache/first-live-sampling.json'
+    if cache.is_file():
+        v=json.loads(cache.read_text())
+        ids=[v['raw_clock_to'][c]['pid'] for c in ('A','B')]
+        hits=[v['raw_clock_to'][c]['impl']['cache_hits'] for c in ('A','B')]
+        text=(f"{v['job']} 的两个原生采集器 PID {ids[0]}、{ids[1]} 已在正式物理中使用 M1 精确材料缓存，"
+              f"各自的已记录包命中 {hits[0]}、{hits[1]} 次。两路在 {v['from_shanghai']} 至 {v['to_shanghai']} 均持续推进物理时钟和闭合事件。")
+        key='dedicated/formal-M1-cache'
+        batch=cache.with_name('first-credited-batch.json')
+        if batch.is_file():
+            credited=json.loads(batch.read_text())
+            text+=f" 首个已完成的新实现更新为 {credited['job']}，实际入训 {credited['used']} 条，正式物理 {credited['physical_steps']} 子步。"
+        records[key]=dict(path=cache.relative_to(compact).as_posix(),sha256=hashlib.sha256(text.encode()).hexdigest(),text=text)
     return records
 
 
