@@ -37,6 +37,20 @@
         "mode": 0,
         "phase": "outbound",
         "wall_s": 169.9263807591051
+      },
+      "readback": {
+        "dtype": "<f8",
+        "shape": [
+          215701,
+          13
+        ],
+        "members": [
+          "foot",
+          "cells",
+          "rates"
+        ],
+        "crc32": 4076107159,
+        "archive": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-017-B/w62-e-b0-execution-v1-e-nominal-s6201-v017-B-ep000/material-0011.npz"
       }
     },
     "A": {
@@ -70,6 +84,20 @@
         "mode": 0,
         "phase": "outbound",
         "wall_s": 172.55492926761508
+      },
+      "readback": {
+        "dtype": "<f8",
+        "shape": [
+          215876,
+          13
+        ],
+        "members": [
+          "foot",
+          "cells",
+          "rates"
+        ],
+        "crc32": 4123881538,
+        "archive": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6201/train-017-A/w62-e-b0-execution-v1-e-nominal-s6201-v017-A-ep000/material-0011.npz"
       }
     }
   },
@@ -146,5 +174,47 @@
   "predecessor": "monolithic-native.json",
   "critical_queue": "../dedicated-physics/critical-E-exec-first.json",
   "physics": "../formal-m1-cache/ordered-world-native.json",
-  "worklog": "正式 E-nominal/6201 v017 两路已用 CUDA 压缩全地块材料表。A 路 22,451,232 字节的 NPY 成员分 343 块，传输、GPU 压缩和取回共 0.061 秒，重组并核对 CRC 用 0.030 秒，整份 NPZ 用 0.196 秒。早期单流实现的一个 3.72 MB 成员用 3.19 秒，新票已切到分块实现。E-exec/6202 v013 按同 seed 实际进度优先取得两个槽。另一次 35.4 秒窗口中有 16 个采集器同步推进，闭合 96 个事件。近两小时 E 实际每小时入训 6,784 条。"
+  "worklog": "正式 E-nominal/6201 v017 两路已用 CUDA 压缩全地块材料表。A 路 22,451,232 字节的 NPY 成员分 343 块，传输、GPU 压缩和取回共 0.061 秒，重组并核对 CRC 用 0.030 秒，整份 NPZ 用 0.196 秒。早期单流实现的一个 3.72 MB 成员用 3.19 秒，新票已切到分块实现。E-exec/6202 v013 按同 seed 实际进度优先取得两个槽。另一次 35.4 秒窗口中有 16 个采集器同步推进，闭合 96 个事件。近两小时 E 实际每小时入训 6,784 条。 单流旧批在观察时 A、B 两路累计等待写入约 546、570 秒。四张已登记的单流票保留原身份。",
+  "earlier_single_stream_production": {
+    "train-013-A": {
+      "example": {
+        "file": "material-0005.npz",
+        "pid": 587762,
+        "backend": "nvCOMP raw Deflate",
+        "library_version": "6.0.0.12",
+        "implementation": "w62-gpu-material-90a1cfecc6da24eda0c4",
+        "wall_s": 1.02650330029428,
+        "archive_bytes": 1292001,
+        "cells": {
+          "raw_bytes": 1088072,
+          "compressed_bytes": 146308,
+          "crc32": 2012183445,
+          "copy_encode_readback_s": 0.9259703475981951
+        }
+      },
+      "synchronizations": 25,
+      "sum_wait_s": 545.7506253942847,
+      "max_wait_s": 76.96238679252565
+    },
+    "train-013-B": {
+      "example": {
+        "file": "material-0006.npz",
+        "pid": 587763,
+        "backend": "nvCOMP raw Deflate",
+        "library_version": "6.0.0.12",
+        "implementation": "w62-gpu-material-90a1cfecc6da24eda0c4",
+        "wall_s": 3.3333154637366533,
+        "archive_bytes": 1701132,
+        "cells": {
+          "raw_bytes": 3718232,
+          "compressed_bytes": 436507,
+          "crc32": 1150699611,
+          "copy_encode_readback_s": 3.185817012563348
+        }
+      },
+      "synchronizations": 23,
+      "sum_wait_s": 570.0809742268175,
+      "max_wait_s": 63.41132068820298
+    }
+  }
 }
