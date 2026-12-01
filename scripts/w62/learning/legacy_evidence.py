@@ -91,7 +91,7 @@ def matched_windows(worker):
             record["score_by_id"][t["id"]]=cls
             if t["achieved"]:record["matched_source_target_ids"].append(t["id"])
         group["observed"][head]=record;changed=True
-    if not changed:return
+    if not changed and "completed_untrained_controls_by_interval" in results:return
     for g in results["conditions"].values():
         obs=g["observed"]
         for reference in ("zero-actor-s6201","fixed-b0-s6201"):
@@ -109,6 +109,25 @@ def matched_windows(worker):
                         achieved_in_both=sorted(left & right),gained=sorted(right-left),lost=sorted(left-right),
                         in_neither=sorted(r["score_by_id"].keys()-left-right))
                 g['contrasts'][head+' minus '+reference]=cost
+    completed={}
+    for gap in ("short","recovered"):
+        rows=[]
+        for case in ("A","B"):
+            for entry in ("U1","U2"):
+                key=f"{case}/{gap}/{entry}";g=results["conditions"].get(key,{})
+                contrast=g.get("contrasts",{}).get("fixed-b0-s6201 minus zero-actor-s6201",{})
+                if not contrast.get("exact_initial_condition_and_full_window"):continue
+                ref=g["observed"]["zero-actor-s6201"];fixed=g["observed"]["fixed-b0-s6201"]
+                rows.append(dict(case=case,entry=entry,zero_achieved=ref["targets_achieved"],fixed_achieved=fixed["targets_achieved"],
+                    completed_routes=sum(int(bool(o["home_stable"]) and o["body_traversals"]==23) for o in (ref,fixed)),
+                    completed_tasks=sum(o["stage_status"]=="passed" for o in (ref,fixed)),physical_steps=ref["physical_steps"]+fixed["physical_steps"]))
+        if len(rows)==4:
+            completed[gap]=dict(matched_case_entries=rows,full_windows=8,registered_targets_per_control=48,
+                zero_achieved=sum(r["zero_achieved"] for r in rows),fixed_achieved=sum(r["fixed_achieved"] for r in rows),
+                fixed_achieved_more_target_ids_in_case_entries=sum(r["fixed_achieved"]>r["zero_achieved"] for r in rows),
+                completed_routes=sum(r["completed_routes"] for r in rows),all_twelve_and_route=sum(r["completed_tasks"] for r in rows),
+                reused_physical_substeps=sum(r["physical_steps"] for r in rows),formal_training_used=0)
+    results["completed_untrained_controls_by_interval"]=completed
     atomic_json(out,results)
 
 
