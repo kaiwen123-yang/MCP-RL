@@ -71,8 +71,9 @@ class Publisher:
             self.compact(p)
             media=p.with_name(p.name.replace("-physical.json","-media.json"))
             if media.is_file():self.compact(media)
-        from w62.learning.legacy_evidence import matched_windows
+        from w62.learning.legacy_evidence import matched_windows,staged_controls
         matched_windows(self)
+        staged_controls(self)
         from w62.learning.legacy_video import local as locate_legacy_video
         locate_legacy_video(self)
         self.commit("closed physics and training receipts")

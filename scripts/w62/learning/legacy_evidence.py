@@ -110,3 +110,41 @@ def matched_windows(worker):
                         in_neither=sorted(r["score_by_id"].keys()-left-right))
                 g['contrasts'][head+' minus '+reference]=cost
     atomic_json(out,results)
+
+
+def staged_controls(worker):
+    """Compare outcomes on the newly earned native stage to the corresponding original single-mission record."""
+    out=worker.dest/"original-staged-controls.json"
+    report=read(out) if out.is_file() else dict(identity="w62-e-r12-original-continuous-v2",cases={},
+        scope="Each row is one previously completed or newly completed control case. The original single-mission data stay under their own identity. E30 and E60 can be compared at the same physical task; E300 intentionally changes from one requested trip to the native five-trip mission.")
+    changed=False
+    def actual(path,small,issued):
+        d=read(path);resolved=read(issued);start=resolved["startup"]
+        v={key:d.get(key) for key in ("attempt","case_key","source_commit","mission","stage_status","reason","simulation_s","physical_samples",
+             "completed_round_trips","first_completion_s","max_x_m","max_abs_torque_Nm")}
+        q=read(small);legal=d["stage_progress"].get("legal_material_roundtrips") or {}
+        v.update(actor_checkpoint=q["actor_sha256"],legal_roundtrips=legal.get("observed"),required_roundtrips=legal.get("required"),
+                 material_passage=d["stage_progress"].get("material_traversal"),far_arrival_s=d["stage_progress"].get("far_arrival_s"),
+                 final_stable_s=(d.get("hold") or {}).get("final_stable_s"),original_actor_credit=d["w62_frozen_actor"]["original_task_credit"],
+                 summary_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),resolved_sha256=hashlib.sha256(issued.read_bytes()).hexdigest(),
+                 initial_qpos=start["initial_qpos"],initial_qvel=start["initial_qvel"],final_qpos=d["final_qpos"],final_qvel=d["final_qvel"])
+        return v
+    for small in sorted(worker.ledger.glob("final-evaluation/*-continuous-v2/*-physical.json")):
+        name=small.name.removesuffix("-physical.json");r=read(small);key="/".join([r["head"],r["case"],r["stage"]])
+        if key in report["cases"]:continue
+        primary=small.with_name(name+".json");issued=small.with_name(name+"-resolved.json")
+        if not primary.is_file() or not issued.is_file() or not r.get("physical_samples"):continue
+        new=actual(primary,small,issued)
+        old_name=name.replace("-continuous-v2","");prior=small.parent.with_name(r["head"])
+        old_file=prior/(old_name+".json")
+        old=actual(old_file,prior/(old_name+"-physical.json"),prior/(old_name+"-resolved.json")) if old_file.is_file() else None
+        pair=dict(corrected=new,previous=old)
+        if old is not None:
+            pair["matched_initial"]=(old["actor_checkpoint"]==new["actor_checkpoint"] and old["initial_qpos"]==new["initial_qpos"] and old["initial_qvel"]==new["initial_qvel"])
+            if old["mission"]==new["mission"] and pair["matched_initial"]:
+                pair["same_issued_mission"]=dict(max_absolute_final_qpos_difference=float(np.max(np.abs(np.asarray(new["final_qpos"])-old["final_qpos"]))),
+                    max_absolute_final_qvel_difference=float(np.max(np.abs(np.asarray(new["final_qvel"])-old["final_qvel"]))),
+                    identical_scored_material_passage=old["material_passage"]==new["material_passage"],
+                    identical_far_arrival_s=old["far_arrival_s"]==new["far_arrival_s"],identical_actor_credit=old["original_actor_credit"]==new["original_actor_credit"])
+        report["cases"][key]=pair;changed=True
+    if changed:atomic_json(out,report)
