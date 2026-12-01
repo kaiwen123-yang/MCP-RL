@@ -55,7 +55,7 @@ def selected_facts(day,old,allfacts,changed):
         "材料重载":("A1/true-registered-reloads",),
         "材料与价值":("A2/terminal-return-increment","A2/first-effective-action","A2/paired-terminal/v4"),
         "步态与规划":("A_by_C/","B_by_D/","projection/"),
-        "策略":("/post-update-execution","/execution-geometry","/first-matrix","/reachable-controls","/initial-exposure"),
+        "策略":("/matched-curve-result/","/post-update-execution","/execution-geometry","/first-matrix","/reachable-controls","/initial-exposure"),
         "原资格与机制对照":("/completed-untrained-legacy/","/original-staged-correction","/paired-legacy-control/","/staged-original/"),
         "联合":("/completed-rounds-by-history","/first-all-heads","F/w62-f16-world-response-v4/"),
     }
