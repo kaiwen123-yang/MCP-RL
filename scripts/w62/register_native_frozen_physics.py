@@ -1,4 +1,5 @@
 """Pin independent execution acceleration on future eligible frozen legacy and original evaluations."""
+import ast
 from hashlib import sha256
 import fcntl
 from pathlib import Path
@@ -47,11 +48,22 @@ def main():
     loader=subprocess.check_output(['git','show',commit+':scripts/w62/material_recording.py'],cwd=ROOT)
     foot_source=SCIENCE/'scripts/s1_go2_joint_material.py'
     foot=subprocess.check_output(['patch','--silent','--fuzz=0','--output=-',str(foot_source)],input=foot_patch)
+    contact_source=subprocess.check_output(['git','show',commit+':scripts/w62/contact_classification.py'],cwd=ROOT)
+    def contact_digest(root):
+        source=(root/'scripts/s1_go2_r11_runtime.py').read_text()
+        function=next(node for node in ast.parse(source).body if isinstance(node,ast.FunctionDef) and node.name=='contact_state')
+        return sha256(ast.get_source_segment(source,function).encode()).hexdigest()
+    original_contact=contact_digest(SCIENCE)
+    frozen_worlds=[ROOT.parent/'MCP-RL-w61-learning',*(Path(v['runtime']) for v in routes.values())]
+    if any(contact_digest(rt)!=original_contact for rt in frozen_worlds):
+        raise ValueError('Frozen contact classification source differs between physical runtimes')
     from json import dumps
-    identity='native-frozen-e-'+sha256(code+foot+loader+dumps([routes,physics,archived],sort_keys=True).encode()).hexdigest()[:20]
+    identity='native-frozen-e-'+sha256(code+foot+loader+contact_source+dumps([routes,physics,archived],sort_keys=True).encode()).hexdigest()[:20]
     folder=ROOT/'work/w62/production'/identity
     impl=dict(id=identity,source_commit=commit,entry=str(folder/'native_frozen_physics.py'),
               entry_sha256=sha256(code).hexdigest(),routes=routes,physics=physics,material_archive=archived,shared_original_sha256=shared)
+    impl['contact_classification']=dict(source=str(folder/'contact_classification.py'),sha256=sha256(contact_source).hexdigest(),
+        original_function_sha256=original_contact,case_identity='Object identity of MjModel, four foot geometries and allowed bodies. Live contacts, contact forces and summation order are read from MuJoCo on every call.')
     impl['foot_recording']=dict(loader=str(folder/'material_recording.py'),loader_sha256=sha256(loader).hexdigest(),source=str(folder/'buffered_joint_material.py'),sha256=sha256(foot).hexdigest(),
         patch_sha256=sha256(foot_patch).hexdigest(),original_sha256=digest(foot_source),dtype='float64',width=48,rows_per_buffer=5000,
         fields='Original foot.npy order. One row at each native before_physics recording; unchanged success, domain-exit and final partial flush boundaries.',
@@ -63,6 +75,7 @@ def main():
             (stage/'native_frozen_physics.py').write_bytes(code)
             (stage/'buffered_joint_material.py').write_bytes(foot)
             (stage/'material_recording.py').write_bytes(loader)
+            (stage/'contact_classification.py').write_bytes(contact_source)
             write(stage/'implementation.json',impl);stage.rename(folder)
     with (POOL/'admission.lock').open() as guard:
         fcntl.flock(guard,fcntl.LOCK_EX)

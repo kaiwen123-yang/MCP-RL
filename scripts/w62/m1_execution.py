@@ -74,6 +74,10 @@ def main(args):
         os.execv(PYTHON,[PYTHON,*args])
     sys.path[0]=os.getcwd()
     install(binding,receipt)
+    if 'contact_classification' in binding:
+        contact=binding['contact_classification']
+        runpy.run_path(contact['source'])['install'](contact,Path(args[args.index('--out') + 1]))
+        receipt['contact_classification_sha256']=contact['sha256']
     if 'material_recording' in binding:
         recording = binding['material_recording']
         runpy.run_path(recording['loader'])['install'](recording['source'])

@@ -10,7 +10,11 @@ from w62.register_m1_sampling import ROOT, ROLLOUT, POOL, read, write, digest, s
 
 def main():
     ops=ROOT/'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations'
-    source=read(ops/'native-frozen-physics/registration.json')['foot_recording']
+    registration=read(ops/'native-frozen-physics/registration.json')
+    source=registration['foot_recording']
+    contact=registration['contact_classification']
+    if digest(Path(contact['source']).read_bytes())!=contact['sha256']:
+        raise ValueError('Registered geometry classification source changed')
     for key,hash_key in (('source','sha256'),('loader','loader_sha256')):
         if digest(Path(source[key]).read_bytes())!=source[hash_key]:
             raise ValueError('Registered material recorder source changed')
@@ -19,12 +23,12 @@ def main():
     with (POOL/'admission.lock').open() as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         r=read(ROLLOUT);old=r['implementation']
-        if old.get('material_recording')==source and old['launcher_sha256']==digest(launcher):
+        if old.get('material_recording')==source and old.get('contact_classification')==contact and old['launcher_sha256']==digest(launcher):
             print(old['id']); return
-        identity=digest(json.dumps([old['id'],source,digest(launcher)],sort_keys=True).encode())[:20]
+        identity=digest(json.dumps([old['id'],source,contact,digest(launcher)],sort_keys=True).encode())[:20]
         folder=ROOT/'work/w62/production'/('w62-material-buffer-'+identity)
         impl=dict(old,id=folder.name,source_commit=commit,launcher=str(folder/'m1_execution.py'),
-                  launcher_sha256=digest(launcher),material_recording=source)
+                  launcher_sha256=digest(launcher),material_recording=source,contact_classification=contact)
         if not folder.exists():
             with TemporaryDirectory(dir=folder.parent) as scratch:
                 stage=Path(scratch)/'bundle';stage.mkdir()
