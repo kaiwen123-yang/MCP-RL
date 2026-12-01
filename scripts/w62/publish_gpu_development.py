@@ -1,0 +1,136 @@
+"""Upload immutable batches of measured E and C/F GPU originals directly from D57."""
+from datetime import datetime
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+import zipfile
+
+from w62 import release_volumes as volumes
+
+BASE=Path('/root/autodl-tmp/MCP-RL-w62')
+REL=Path('results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62')
+E=BASE.parent/'MCP-RL-w62-learning'
+CF=BASE.parent/'MCP-RL-w62-gpu-projection'
+P=BASE/REL/'operations/dedicated-gpu'
+E_RAW=E/'work/w62/e-gpu-executed-response-v1'
+E_OUT=E/REL/'learning/w62-e-b0-execution-v1/runs/93c793039076/gpu-executed-response'
+C_RAW=CF/'work/w62/gpu-projection'
+C_OUT=CF/REL/'gpu-projection'
+DEPOT=BASE/'work/w62/dedicated-gpu'
+RUN=BASE/'work/w62/w62-f16-world-response-v4'
+
+
+def read(p):return json.loads(p.read_bytes())
+
+
+def copy_json(src,dst):
+    dst.parent.mkdir(parents=True,exist_ok=True)
+    tmp=dst.with_suffix('.pending');shutil.copyfile(src,tmp);tmp.replace(dst)
+
+
+def save(p,d):
+    p.parent.mkdir(exist_ok=True,parents=True)
+    tmp=p.with_suffix('.pending');tmp.write_text(json.dumps(d,ensure_ascii=False,indent=2,allow_nan=False)+'\n');tmp.replace(p)
+
+
+def send(label,files,metadata):
+    rec=P/'delivery'/(label+'.json')
+    if rec.is_file():return False
+    with tempfile.TemporaryDirectory(dir=DEPOT) as tmp:
+        archive=Path(tmp)/(label+'.zip');entries=[]
+        with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=1,allowZip64=True) as z:
+            for member,p in sorted(files.items()):
+                data=p.read_bytes()
+                entries.append(dict(member=member,sha256=hashlib.sha256(data).hexdigest(),size=len(data)))
+                z.writestr(member,data,compress_type=zipfile.ZIP_STORED if p.suffix=='.npz' else zipfile.ZIP_DEFLATED)
+            z.writestr('originals-manifest.json',json.dumps(dict(metadata=metadata,entries=entries),sort_keys=True))
+        asset=volumes.publish_file(archive)
+        save(rec,dict(status='verified',label=label,release=asset.get('release'),assets=[asset],original_file_count=len(entries),
+              metadata=metadata,originals_retained=True,verified_at=datetime.now().astimezone().isoformat()))
+    return True
+
+
+def deliver_e():
+    changed=False
+    if (E_OUT/'registration.json').is_file():copy_json(E_OUT/'registration.json',P/'E/registration.json')
+    for s in sorted((E_OUT/'stages').glob('*')):
+        outcome=s/'measured-outcome.json'; canonical=s/'canonical-state-control.json'
+        if not outcome.exists() or not canonical.exists():continue
+        label='w62-dedicated-E-response-'+s.name
+        if (P/'delivery'/(label+'.json')).exists():continue
+        raw=E_RAW/'stages'/s.name
+        data=read(outcome);caps=read(raw/'dataset.json')['caps']
+        files={'scores/'+q.name:q for q in (outcome,canonical)}
+        files.update({'fit/'+q.relative_to(raw).as_posix():q for q in raw.rglob('*') if q.is_file() and not q.name.endswith('.log')})
+        # Store each measured source slice once across this sequence, with exact recovery URLs in preceding receipts.
+        previous=set();references=[]
+        for f in sorted((P/'delivery').glob('w62-dedicated-E-response-*.json')):
+            a=read(f);previous.update(a['metadata'].get('ingest_slices',[]));references.append(a['assets'][0]['url'])
+        new=[]
+        for head,n in caps.items():
+            for i in range(n):
+                stem=f'{head}/v{i:03d}'
+                if stem in previous:continue
+                new.append(stem)
+                for q in sorted((E_RAW/'data'/head).glob(f'v{i:03d}.*')):files['ingest/'+q.relative_to(E_RAW/'data').as_posix()]=q
+        changed|=send(label,files,dict(source=data['source'],stage=s.name,new_physics=0,formal_updates=0,real_events=data['actual_unique_physical_acquisition_rows'],
+            measured_anchors=data['actual_signed_anchors'],ingest_slices=new,earlier_source_assets=references))
+        copy_json(outcome,P/'E'/s.name/'measured-outcome.json');copy_json(canonical,P/'E'/s.name/'canonical-state-control.json')
+    return changed
+
+
+def deliver_cf():
+    finished=list((C_RAW/'sweeps').glob('*.json'))
+    groups={}
+    for p in finished:
+        d=read(p);arm,seed,run=d['key'].split('/');phase,index=run.rsplit('-',1)
+        label='w62-dedicated-CF-'+('development' if phase=='development' else 'round-'+index)
+        groups.setdefault(label,[]).append(p)
+    changed=False;terminal=(RUN/'dispatch-complete.json').exists()
+    for label,paths in sorted(groups.items()):
+        needed=4 if label.endswith('development') else 12
+        if len(paths)<needed and not terminal or (P/'delivery'/(label+'.json')).exists():continue
+        files={};grid=0
+        for p in paths:
+            key=p.stem
+            for n,q in [('response',p),('source',C_RAW/'manifests'/p.name),('packets',C_RAW/'packets'/(key+'.npz'))]:
+                if q.is_file():files[n+'/'+q.name]=q
+            grid+=sum(x['attempted_programs'] for x in read(p).get('sweeps',[]))
+        for key in ('matched-device-comparison.json',):
+            q=C_OUT/key
+            if q.is_file():files[key]=q
+        changed|=send(label,files,dict(git_scientific_source='1c30f0ea47bf5cd56104509585f8e1541ca6df43',physical_fork_pairs=len(paths),attempted_programs=grid,new_physics=0))
+    if (C_OUT/'measured-grid.json').exists():
+        copy_json(C_OUT/'measured-grid.json',P/'CF/measured-grid.json')
+        copy_json(C_OUT/'matched-device-comparison.json',P/'CF/matched-device-comparison.json')
+    return changed
+
+
+def commit():
+    rel=P.relative_to(BASE).as_posix()
+    if subprocess.run(['git','-C',str(BASE),'status','--porcelain','--',rel],text=True,stdout=subprocess.PIPE,check=True).stdout:
+        subprocess.run(['git','-C',str(BASE),'add','--',rel],check=True)
+        subprocess.run(['git','-C',str(BASE),'commit','--only','-qm','Publish measured dedicated-GPU stages and verified native originals','--',rel],check=True)
+
+
+def main():
+    (P/'delivery').mkdir(exist_ok=True,parents=True)
+    with (DEPOT/'gpu-delivery.lock').open('a') as f:
+        fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        while True:
+            try:
+                e=deliver_e(); c=deliver_cf()
+                if e or c or not (DEPOT/'first-gpu-delivery.json').exists():
+                    commit();save(DEPOT/'first-gpu-delivery.json',dict(at=datetime.now().astimezone().isoformat()))
+            except volumes.TransportFailure as err:
+                print('GitHub transfer pending',err,flush=True)
+            time.sleep(40)
+
+
+if __name__=='__main__':main()
