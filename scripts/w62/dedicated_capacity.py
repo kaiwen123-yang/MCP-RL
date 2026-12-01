@@ -1,5 +1,4 @@
 """Admit larger W62 physics tiers only against useful work, measured capacity and D57 resource headroom."""
-from collections import Counter
 import fcntl
 import json
 import os
@@ -88,7 +87,7 @@ def adjust(row,recent):
     else:state=dict(accepted=target.get('accepted',18),since=target['since'],declined={},last_result='initial measured 16/18 comparison')
     available=resource_candidates(row,cfg);p=row['resources']
     row['eligible_requests']=len(available)
-    live=Counter(row['slots'].values()); now=row['wall']
+    now=row['wall']
     pressure=all(r['resources']['io_pressure_pct']>cfg['max_io_pressure_pct'] or
                  r['resources']['available_ram_gib']<cfg['spare_ram_gib'] or
                  r['resources']['scratch_free_gib']<cfg['spare_scratch_gib'] for r in recent[-3:])
@@ -102,8 +101,24 @@ def adjust(row,recent):
             trial=window(rows,width,state['since'])
             refpath=WORK/f"qualified-{state['accepted']}.json"
             if refpath.is_file() and trial['measured_wall_s']>=150:
-                ref=read(refpath);ratio=compare(ref,trial);gain=ratio.get('same_mix_capacity_ratio')
-                if gain is not None and ratio['common_mix_fraction']>=.6 and min(trial['clock_slot_coverage'],ref['clock_slot_coverage'])>=.7:
+                ref=read(refpath);ratio=compare(ref,trial)
+                # Scheduling targets can exceed actual occupancy while storage drains.
+                # An earlier interval with the same *observed* reference width in
+                # this rollout often retains more of the currently active job families.
+                prev=[dict(r,target=len(r['slots'])) for r in rows
+                      if state['since']<=r['wall']<=trial['first_unix']]
+                near=window(prev,state['accepted'])
+                if near['measured_wall_s']>=120 and near['clock_slot_coverage']>=.7:
+                    second=compare(near,trial)
+                    if second['common_mix_fraction']>ratio['common_mix_fraction']:
+                        second['previous_full_target_reference']={k:v for k,v in ratio.items() if k!='family_rates'}
+                        second['chosen_reference']='preceding actual occupancy in the same trial, selected by workload overlap'
+                        ref,ratio=near,second
+                gain=ratio.get('same_mix_capacity_ratio')
+                supported=ratio.get('common_mix_fraction',0)>=.6 or (
+                    ratio.get('common_mix_fraction',0)>=.5 and ratio.get('matched_streams',0)>=4 and
+                    (ratio.get('raw_rate_ratio') or 0)>1. and (ratio.get('matched_stream_speed_ratio') or 0)*width/ref['width']>1.)
+                if gain is not None and supported and min(trial['clock_slot_coverage'],ref['clock_slot_coverage'])>=.7:
                     raw=ratio['raw_rate_ratio'];same=ratio['matched_stream_speed_ratio']
                     if (gain>=1.015 and (raw>=.96 or (same or 0.)*width/ref['width']>=1.015)):
                         publication(ref,trial,ratio,'accepted')
