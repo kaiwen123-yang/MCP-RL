@@ -90,6 +90,14 @@ def claim(args):
         locks, reserved = [], [0., 0., 0.]
         occupied_by_job={}
         scratch_claim = 0.
+        scratch_gross = 0.
+        scratch_credits = {}
+        evidence = {}
+        credit_path=POOL/"w62-bd-sealed-scratch.json"
+        if args.job.startswith("w62-") and credit_path.is_file():
+            recorded=json.loads(credit_path.read_bytes())
+            if recorded.get("schema")=="w62-bd-original-e600-scratch-completed-chunks-v1":
+                evidence=recorded["jobs"]
         # Account for every running lease, including a higher numbered slot
         # draining after a narrower target. Its locks and reservations remain real.
         for n in range(len(layout)):
@@ -103,13 +111,23 @@ def claim(args):
                 if time.time() - entry["start"] < config["startup_s"]:
                     for i, name in enumerate(("cores", "ram", "gpu")):
                         reserved[i] += entry[name]
-                # The per-slot amount is a remaining upper bound until the holder exits.
-                # Previous-version holders still have their declared demand in the job receipt.
                 if "scratch_gib" in entry:
-                    scratch_claim += entry["scratch_gib"]
+                    declared=entry["scratch_gib"]
                 else:
-                    owner = json.loads((POOL/"jobs"/(entry["job"]+".json")).read_text())
-                    scratch_claim += owner.get("demand",{}).get("scratch_gib",1.)/owner["slots_requested"]
+                    owner=json.loads((POOL/"jobs"/(entry["job"]+".json")).read_text())
+                    declared=owner.get("demand",{}).get("scratch_gib",1.)/owner["slots_requested"]
+                scratch_gross+=declared
+                effective=declared
+                proof=evidence.get(entry["job"])
+                if (proof and entry["job"].startswith("w62-bd-") and entry["job"].endswith("-e600") and
+                        proof["slot"]==n and proof["slot_started_unix_s"]==entry["start"] and proof["total_declared_GiB"]==declared):
+                    # The same filesystem's free space already excludes these durable, closed chunks.
+                    # Keep at least the entire largest completed reference output as future headroom.
+                    credited=min(proof["credited_B"],proof["eligible_native_allocated_B"],
+                                 max(0,int(declared*GIB)-proof["historical_entire_run_held_as_remaining_floor_B"]))
+                    effective=declared-max(0,credited)/GIB
+                    scratch_credits[entry["job"]]=dict(slot=n,credited_B=max(0,credited),remaining_GiB=effective)
+                scratch_claim+=effective
                 lock.close()
             else:
                 if n>=limit:lock.close()
@@ -130,6 +148,9 @@ def claim(args):
         snap.update(physical_slot_target=limit,physical_slots_occupied=sum(occupied_by_job.values()),
                     assignable_physical_slots=free_count)
         snap["scratch_claims_gib"] = scratch_claim
+        if args.job.startswith("w62-"):
+            snap.update(scratch_gross_slot_commitments_gib=scratch_gross,verified_written_native_credit_gib=scratch_gross-scratch_claim,
+                        verified_written_native_credit_by_live_holder=scratch_credits)
         available_cpu = snap["quota_cores"]-snap["total_cpu_cores"]-config["spare_cpu"]-reserved[0]
         available_ram = snap["available_ram_gib"]-config["spare_ram_gib"]-reserved[1]
         available_gpu = snap["free_gpu_mib"]-config["spare_gpu_mib"]-reserved[2]
