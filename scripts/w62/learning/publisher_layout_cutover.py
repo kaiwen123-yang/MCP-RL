@@ -41,7 +41,28 @@ def owner(pid, role, revision):
     return proc
 
 
-def boundaries(proc):
+def children(proc):
+    for thread in (proc/'task').iterdir():
+        try:
+            pids = (thread/'children').read_text().split()
+        except FileNotFoundError:
+            continue
+        for pid in pids:
+            child = Path('/proc')/pid
+            if pstate(child) not in (None,'Z','X'):
+                yield child
+
+
+def committing(child):
+    try:
+        args = (child/'cmdline').read_bytes().split(b'\0')
+        return ((child/'cwd').resolve()==BASE and len(args)>1 and
+                args[0].split(b'/')[-1]==b'git' and args[1] in (b'add',b'diff',b'commit'))
+    except FileNotFoundError:
+        return False
+
+
+def boundaries(proc, allow_commit=False):
     """Measure any open release label, staging object, child or unsaved data descriptor."""
     labels = set()
     busy = False
@@ -59,13 +80,7 @@ def boundaries(proc):
         except FileNotFoundError:
             continue
     if not labels and not busy:
-        for thread in (proc/'task').iterdir():
-            try:
-                if (thread/'children').read_text().strip():
-                    busy = True
-                    break
-            except FileNotFoundError:
-                pass
+        busy = any(not (allow_commit and committing(child)) for child in children(proc))
     return labels, busy
 
 
@@ -109,12 +124,12 @@ def handover(raw, role, revision, target):
             continue
         proc = owner(pid, role, revision)
         tick = start_ticks(pid)
-        labels, busy = boundaries(proc)
+        labels, busy = boundaries(proc, allow_commit=True)
         if labels:
             last_label = sorted(labels)[0]
         slept = (proc/'wchan').read_text().strip() in ('hrtimer_nanosleep','do_nanosleep')
         if labels or busy or not (slept or last_label):
-            time.sleep(.35)
+            time.sleep(.12)
             continue
         os.kill(pid,signal.SIGSTOP)
         retired = False
@@ -126,7 +141,13 @@ def handover(raw, role, revision, target):
             owner(pid,role,revision)
             if live_role(raw, role, target):
                 continue
-            labels,busy = boundaries(proc)
+            labels,busy = boundaries(proc, allow_commit=True)
+            if not (labels or busy):
+                # The administrative parent is suspended after releasing its label.
+                # Let a Git child already committing that receipt finish naturally.
+                while any(committing(child) for child in children(proc)):
+                    time.sleep(.05)
+                labels,busy = boundaries(proc)
             if labels or busy or start_ticks(pid) != tick:
                 continue
             save(event,dict(role=role,previous_pid=pid,start_ticks=tick,at=stamp(),last_label=last_label,
