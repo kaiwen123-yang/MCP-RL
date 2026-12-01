@@ -1,0 +1,126 @@
+{
+  "asof_shanghai": "2026-12-01T18:36:40+08:00",
+  "policy": "five independent real A/B pairs; 128 events per case per version",
+  "target_registration": {
+    "preferred_active_E_collectors": 10,
+    "collectors_per_head": 2,
+    "events_per_case_per_batch": 128,
+    "admission": "Prioritize the oldest eligible A/B collection pair until the preferred number of E collectors is active. Preserve the ordering of FIFO-only predecessors. Above the preference, use the shared resource queue.",
+    "requires": "Per-job CPU, RAM, GPU, disk and inode headroom, two free physical kernel locks, current on-policy head checkpoint and preserved scenario/RNG streams.",
+    "at": "2026-12-01T18:24:01+08:00",
+    "source": "/root/autodl-tmp/MCP-RL-w62/experiments/terrain_memory/w62/operations/dedicated-gpu.json"
+  },
+  "training": {
+    "E_planned": 122880,
+    "E_used": 38144,
+    "E_remaining": 84736,
+    "E_batches_remaining": 331,
+    "E_heads": 15,
+    "batch_minutes_median": 14.65,
+    "source_completed_collection_batches": 149,
+    "sample_release_to_used_minutes": {
+      "SPO": {
+        "median": 0.049171334505081175,
+        "p75": 0.051944839954376223
+      },
+      "PPO": {
+        "median": 0.053614634275436404,
+        "p75": 0.05754566192626953
+      },
+      "E-Fisher": {
+        "median": 0.0528422753016154,
+        "p75": 0.05509168704350789
+      },
+      "E-nominal": {
+        "median": 0.05449637571970622,
+        "p75": 0.05795313914616903
+      },
+      "E-exec": {
+        "median": 44.801891986529036,
+        "p75": 62.43872335354487
+      }
+    },
+    "recent_credited_events_per_hour": {
+      "2": 2816.0,
+      "4": 2560.0,
+      "6": 2645.3333333333335,
+      "8": 2432.0
+    },
+    "scenarios": [
+      {
+        "effective_active_collectors": 10,
+        "service_and_credit_quantile": 0.5,
+        "first_head": "2026-12-02T05:38+08:00",
+        "last_head": "2026-12-02T23:42+08:00",
+        "remaining_wall_hours": 29.1
+      },
+      {
+        "effective_active_collectors": 8,
+        "service_and_credit_quantile": 0.5,
+        "first_head": "2026-12-02T08:34+08:00",
+        "last_head": "2026-12-03T01:55+08:00",
+        "remaining_wall_hours": 31.32
+      },
+      {
+        "effective_active_collectors": 8,
+        "service_and_credit_quantile": 0.75,
+        "first_head": "2026-12-02T08:43+08:00",
+        "last_head": "2026-12-03T08:57+08:00",
+        "remaining_wall_hours": 38.35
+      },
+      {
+        "effective_active_collectors": 6,
+        "service_and_credit_quantile": 0.75,
+        "first_head": "2026-12-02T13:47+08:00",
+        "last_head": "2026-12-03T12:57+08:00",
+        "remaining_wall_hours": 42.35
+      }
+    ],
+    "assumptions": "Head-specific measured A/B service time and elapsed time from physical lease release to credited update. Simulated FIFO ready heads share the stated effective pair count. Forecast includes the slower E-exec response/optimizer tail."
+  },
+  "F": {
+    "closed_training_pairs": 144,
+    "written_training_queries": 288,
+    "training_lease_end": "2026-12-01T18:30:35+08:00",
+    "frozen_unseen": 7,
+    "additional_factorial": 0,
+    "unseen_planned": 96,
+    "factorial_planned": 96,
+    "remaining_eval_slot_hours": 30.73,
+    "unseen_case_minutes": 10.533333333333333,
+    "factorial_group_minutes": 37.76315789473684,
+    "factorial_duration_source": "scaled from 6s support plus actual signed 16s pair"
+  },
+  "E_final": {
+    "learned_windows_planned": 120,
+    "short_and_recovered_minutes": {
+      "short": 95.79166666666667,
+      "recovered": 150.45
+    },
+    "legacy_slot_hours": 246.24166666666667,
+    "staged_original_minutes": {
+      "e30": 11.416666666666668,
+      "e60": 22.883333333333333,
+      "e300": 120.69166666666666,
+      "e600": 259.6333333333333
+    },
+    "E600_proxy_used": true,
+    "staged_slot_hours_if_all_advance": 207.3125,
+    "additional_learned_reachable_queries": 90,
+    "curve_nodes": [
+      2048,
+      4096,
+      8192
+    ]
+  },
+  "estimated_complete_including_media_release_H": {
+    "central_date": "2026-12-05",
+    "planning_window": [
+      "2026-12-04 evening",
+      "2026-12-06"
+    ],
+    "assumptions": "Long-window evaluation, conditional E300/E600, GPU supplemental development, rendering, multi-volume delivery and H readback overlap. Estimate assumes the current D57 and H/network availability. The 12-worker native evaluator shares the overall pool."
+  },
+  "scientific_deadline": null,
+  "estimates_only": true
+}
