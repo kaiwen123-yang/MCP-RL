@@ -28,6 +28,8 @@ def main():
     recorder=None
     def attach_world(self,model,data,feet,allowed,out,native_model):
         nonlocal recorder
+        contact=registration['contact_classification']
+        runpy.run_path(contact['source'])['install'](contact,Path(out))
         vector=dict(binding,id=registration['id'],collector_sha256=route['native_runtime_sha256'])
         runpy.run_path(binding['ordered_world_loader'])['install'](vector,Path(out))
         storage=registration['material_archive']
