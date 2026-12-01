@@ -65,6 +65,15 @@ def evidence(compact):
                 text += f" GitHub 已接收 {clip['asset']['size']:,} 字节的正式原件包。"
             records["dedicated/media/" + name] = dict(path=receipt.relative_to(compact).as_posix(),
                 sha256=hashlib.sha256(receipt.read_bytes()).hexdigest(), text=text)
+    buffer = compact / "operations/formal-m1-cache/substep-buffer-live.json"
+    if buffer.is_file():
+        v = json.loads(buffer.read_bytes())
+        blocks = [b for case in v["cases"].values() for b in case["blocks"]]
+        rows = sum(b["shape"][0] for b in blocks)
+        text = (f"{v['lease']} 的 A/B 两路在正式采样中使用连续 float32 记录缓冲区。"
+                f"核验的 {len(blocks)} 个已封口 NPZ 共保存 {rows:,} 个 5 kHz 物理子步，每步 {blocks[0]['shape'][1]} 列。")
+        records["dedicated/substep-recording"] = dict(path=buffer.relative_to(compact).as_posix(),
+            sha256=hashlib.sha256(buffer.read_bytes()).hexdigest(), text=text)
     throughput = compact / "operations/dedicated-physics/production-throughput.json"
     if throughput.is_file():
         v = json.loads(throughput.read_text())
