@@ -57,11 +57,22 @@ def main():
     frozen_worlds=[ROOT.parent/'MCP-RL-w61-learning',*(Path(v['runtime']) for v in routes.values())]
     if any(contact_digest(rt)!=original_contact for rt in frozen_worlds):
         raise ValueError('Frozen contact classification source differs between physical runtimes')
+    map_source=subprocess.check_output(['git','show',commit+':scripts/w62/reference_intermediates.py'],cwd=ROOT)
+    def reference_digest(root):
+        source=(root/'src/tm02/s1_material.py').read_text()
+        cls=next(node for node in ast.parse(source).body if isinstance(node,ast.ClassDef) and node.name=='ReferenceColumns')
+        method=next(node for node in cls.body if isinstance(node,ast.FunctionDef) and node.name=='step')
+        return sha256(ast.get_source_segment(source,method).encode()).hexdigest()
+    original_reference=reference_digest(SCIENCE)
+    if any(reference_digest(rt)!=original_reference for rt in frozen_worlds):
+        raise ValueError('Original ReferenceColumns.step differs across measured and selected physical runtimes')
     from json import dumps
-    identity='native-frozen-e-'+sha256(code+foot+loader+contact_source+dumps([routes,physics,archived],sort_keys=True).encode()).hexdigest()[:20]
+    identity='native-frozen-e-'+sha256(code+foot+loader+contact_source+map_source+dumps([routes,physics,archived],sort_keys=True).encode()).hexdigest()[:20]
     folder=ROOT/'work/w62/production'/identity
     impl=dict(id=identity,source_commit=commit,entry=str(folder/'native_frozen_physics.py'),
               entry_sha256=sha256(code).hexdigest(),routes=routes,physics=physics,material_archive=archived,shared_original_sha256=shared)
+    impl['reference_intermediates']=dict(source=str(folder/'reference_intermediates.py'),sha256=sha256(map_source).hexdigest(),
+        original_function_sha256=original_reference,scope='Only maps, origin and derivative from the five original NumPy statements. Retain one byte-exact successful input per uniform boundary mode per law; each Newton solve, line search and domain check remains native.')
     impl['contact_classification']=dict(source=str(folder/'contact_classification.py'),sha256=sha256(contact_source).hexdigest(),
         original_function_sha256=original_contact,case_identity='Object identity of MjModel, four foot geometries and allowed bodies. Live contacts, contact forces and summation order are read from MuJoCo on every call.')
     impl['foot_recording']=dict(loader=str(folder/'material_recording.py'),loader_sha256=sha256(loader).hexdigest(),source=str(folder/'buffered_joint_material.py'),sha256=sha256(foot).hexdigest(),
@@ -76,6 +87,7 @@ def main():
             (stage/'buffered_joint_material.py').write_bytes(foot)
             (stage/'material_recording.py').write_bytes(loader)
             (stage/'contact_classification.py').write_bytes(contact_source)
+            (stage/'reference_intermediates.py').write_bytes(map_source)
             write(stage/'implementation.json',impl);stage.rename(folder)
     with (POOL/'admission.lock').open() as guard:
         fcntl.flock(guard,fcntl.LOCK_EX)
