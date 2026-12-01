@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至04:54）
+### 2026-12-02 上海日结（截至04:56）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 32,087、闭合 32,091 个事件，实际入训 32,768 条，接受 actor 更新 747 次、critic 更新 2,048 次。采集物理时钟日界增量为 45,058,380 步，执行几何另有 4,718,110 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 32,360、闭合 32,364 个事件，实际入训 32,768 条，接受 actor 更新 747 次、critic 更新 2,048 次。采集物理时钟日界增量为 45,413,380 步，执行几何另有 4,777,550 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 109,568/122,880，达到 8,192 的头为 3/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
@@ -17,11 +17,11 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。923 个资源快照中，共享 cgroup 平均 22.14/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
+共享物理池当日峰值 24 槽。928 个资源快照中，共享 cgroup 平均 22.14/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 178.667 s（物理 178.680 s）、释放 PTS 179.100 s（物理 179.086 s）、异足重载 PTS 187.100 s（物理 187.092 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-zero-actor-s6201-v000-b-recovered-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-zero-actor-s6201-v000-b-recovered-u2.json)
 
-当天纳入 GitHub 核验的资产 391 项、143,766,431,274 字节，累计 1,866 项。H 补档当天按实际读回释放 D57 空间 169,894,682,624 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 401 项、148,172,534,932 字节，累计 1,876 项。H 补档当天按实际读回释放 D57 空间 169,894,682,624 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -8369,6 +8369,13 @@ E 本次增加 200 个请求、201 个闭合事件，实际入训 768 条，接�
 E 本次增加 301 个请求、297 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 GitHub Release 已核累计 1866 项、588056365095 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 ab7f1b01b，发布进程会核对远端 main。
+
+
+### 2026-12-02 04:56 上海 · w62/dd5a3037f9428a
+
+E 本次增加 273 个请求、273 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+GitHub Release 已核累计 1876 项、592462468753 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 887b360cb，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
