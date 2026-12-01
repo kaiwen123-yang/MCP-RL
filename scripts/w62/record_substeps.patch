@@ -1,0 +1,48 @@
+--- collect.py
++++ collect.py
+@@ -101,15 +101,18 @@
+     work = 0.
+     max_nonfoot = 0.
+     peak_impact = []
+-    substeps,exchange=[],[]
++    exchange = []
++    substeps = np.empty((10000, 58), dtype=np.float32)
++    buffered = 0
+     substep_index=0
+     def flush_substeps():
+-        if substeps:
++        nonlocal buffered
++        if buffered:
+             dest=out/"substeps"
+             dest.mkdir(exist_ok=True)
+-            np.savez_compressed(dest/f"series-{substep_index:08d}.npz",data=np.asarray(substeps,dtype=np.float32),
++            np.savez_compressed(dest/f"series-{substep_index:08d}.npz",data=substeps[:buffered],
+                 fields="start_s,end_s,contact4,GRF12,foot_velocity12,foot_boundary_bottom12,actuator_torque12,soft4")
+-            substeps.clear()
++            buffered = 0
+ 
+     reason = "horizon"
+     error = None
+@@ -169,10 +172,18 @@
+                 real,actual,invalid,total,nonfoot,_=joint.contacts(contact_state(model,data,feet,allowed,True),True)
+                 joint.after_physics(physics,actual)
+                 joint.observer.completed(old,float(data.time),joint.force_boundary_bottom,joint.velocity,actual[:,2])
+-                substeps.append(np.r_[old,float(data.time),real,actual.ravel(),joint.velocity.ravel(),
+-                    joint.force_boundary_bottom.ravel(),data.actuator_force.copy(),joint.soft].astype(np.float32))
+-                substep_index+=1
+-                if substep_index%10000==0:
++                row = substeps[buffered]
++                row[0] = old
++                row[1] = data.time
++                row[2:6] = real
++                row[6:18] = actual.ravel()
++                row[18:30] = joint.velocity.ravel()
++                row[30:42] = joint.force_boundary_bottom.ravel()
++                row[42:54] = data.actuator_force
++                row[54:58] = joint.soft
++                buffered += 1
++                substep_index += 1
++                if buffered == len(substeps):
+                     flush_substeps()
+                 work+=float(np.abs(data.actuator_force*data.qvel[rate]).sum())*physics
+                 force_peak=max(force_peak,float(actual[:,2].max()))
