@@ -1,18 +1,21 @@
 {
-  "asof": "2026-12-01T17:14:20.853177+08:00",
+  "asof": "2026-12-01T17:18:56.197951+08:00",
   "event": [
     20,
     20,
     [
       16,
-      18
+      18,
+      20
     ],
     [
       "earned-02048-initial",
       "matched-01024"
     ],
     14,
-    [],
+    [
+      "width-18-20-1796116668.json"
+    ],
     [
       128,
       129
@@ -21,10 +24,10 @@
     7
   ],
   "authority": "2026-12-01 user dedicated GPU and increased research and physical concurrency",
-  "latest_sample_when_recorded": "2026-12-01T17:14:02+08:00",
+  "latest_sample_when_recorded": "2026-12-01T17:18:50+08:00",
   "actual_peak_occupied": 20,
   "current_target_at_event": 20,
-  "accepted": 18,
+  "accepted": 20,
   "placements": {
     "at": "2026-12-01T16:34:05+08:00",
     "prior": [
@@ -302,6 +305,38 @@
         "scratch_free_gib": 131.9510994349484,
         "scratch_free_inodes": 1472516553.0296059
       }
+    },
+    "20": {
+      "width": 20,
+      "measured_wall_s": 220.718665599823,
+      "first_unix": 1796116447.3196316,
+      "last_unix": 1796116668.0382972,
+      "physical_s_by_family": {
+        "native controller": 65.9999999998706,
+        "E training": 43.99999999991074,
+        "F train": 32.999999999940854,
+        "E original": 9.000000000298769,
+        "E mechanism": 8.000000000265572
+      },
+      "slot_seconds_by_family": {
+        "E training": 1324.311993598938,
+        "E mechanism": 220.718665599823,
+        "native controller": 1545.030659198761,
+        "E original": 220.718665599823,
+        "F train": 1103.593327999115
+      },
+      "physical_s_per_wall_s": 0.7249047087407494,
+      "clock_slot_coverage": 0.9954550642413953,
+      "resource_means": {
+        "total_cpu_cores": 21.094314940892144,
+        "quota_cores": 25.0,
+        "available_ram_gib": 74.69330145848048,
+        "free_gpu_mib": 75012.0,
+        "gpu_util_percent": 0.0,
+        "io_pressure_pct": 0.0,
+        "scratch_free_gib": 121.67964556030782,
+        "scratch_free_inodes": 1472488851.167309
+      }
     }
   },
   "initial_18_comparison": {
@@ -345,16 +380,64 @@
     "ref_wall_s": 115.22097587585449,
     "trial_wall_s": 248.56879782676697
   },
-  "last_decision": "initial measured 16/18 comparison",
+  "last_decision": {
+    "accepted": 20,
+    "comparison": {
+      "raw_rate_ratio": 1.092554138956833,
+      "same_mix_capacity_ratio": 1.08535481770204,
+      "common_mix_fraction": 0.5528800111846536,
+      "matched_streams": 6,
+      "matched_stream_speed_ratio": 1.2479615128319523,
+      "family_rates": {
+        "E mechanism": {
+          "ref": 0.03607429199593044,
+          "trial": 0.036245235438175774,
+          "weight": 1.0
+        },
+        "E original": {
+          "ref": 0.04139237719216519,
+          "trial": 0.040775889867947744,
+          "weight": 1.0
+        },
+        "native controller": {
+          "ref": 0.045920715529448874,
+          "trial": 0.04271759890777676,
+          "weight": 1.5376617063452407
+        },
+        "F train": {
+          "ref": 0.028070618099672047,
+          "trial": 0.029902319235448765,
+          "weight": 5.0
+        },
+        "E training": {
+          "ref": 0.04820868109827783,
+          "trial": 0.03322479915049078,
+          "weight": 1.4141784949785225
+        }
+      },
+      "ref_wall_s": 410.703640460968,
+      "trial_wall_s": 220.718665599823,
+      "previous_full_target_reference": {
+        "raw_rate_ratio": 1.1226150222424478,
+        "same_mix_capacity_ratio": 1.1070064341975157,
+        "common_mix_fraction": 0.42469849303432705,
+        "matched_streams": 2,
+        "matched_stream_speed_ratio": 1.3631015930399522,
+        "ref_wall_s": 248.56879782676697,
+        "trial_wall_s": 220.718665599823
+      },
+      "chosen_reference": "preceding actual occupancy in the same trial, selected by workload overlap"
+    }
+  },
   "resource_sample": {
-    "total_cpu_cores": 22.03483624669172,
+    "total_cpu_cores": 21.69013593384539,
     "quota_cores": 25.0,
-    "available_ram_gib": 75.33418655395508,
-    "free_gpu_mib": 75012,
-    "gpu_util_percent": 0,
+    "available_ram_gib": 75.24907684326172,
+    "free_gpu_mib": 74953,
+    "gpu_util_percent": 4,
     "io_pressure_pct": 0.0,
-    "scratch_free_gib": 121.88952255249023,
-    "scratch_free_inodes": 1472489180
+    "scratch_free_gib": 120.20052337646484,
+    "scratch_free_inodes": 1472488033
   },
   "E": [
     {
