@@ -1,5 +1,5 @@
 {
-  "observed": "2026-12-01T23:33:03+08:00",
+  "observed": "2026-12-01T23:38:47+08:00",
   "scope": "D57 only",
   "target_shanghai": "2026-12-02T19:00+08:00",
   "deadline": null,
@@ -7,7 +7,7 @@
   "previous_slot_ceiling": 26,
   "shared_slot_ceiling": 30,
   "cpu_quota_cores": 25,
-  "admitted_physical_slots_at_read": 25,
+  "admitted_physical_slots_at_read": 24,
   "extra_slot_lease_receipts": [],
   "capacity_observations_before_change": {
     "distinct_samples": 283,
@@ -29,8 +29,8 @@
     ]
   ],
   "frozen_dispatcher": {
-    "observed": "2026-12-01T23:32:50+08:00",
-    "pid": 620141,
+    "observed": "2026-12-01T23:38:46+08:00",
+    "pid": 642072,
     "frozen_heads": [],
     "eligible_without_physical_receipt": 0,
     "shared_capacity": 30,
@@ -45,7 +45,7 @@
   "training_implementation": "w62-material-buffer-82e75e50c235bf062dd3",
   "estimates": "remaining-work.json",
   "transfer_sources": "../closed-output-delivery.json",
-  "worklog": "截至 23:33，12 月 2 日 19:00 为 D57 单机整轮交付目标，取代 17:00。25 核 cgroup 下物理槽上限由 26 调为 30，现场实占 25 槽。新冻结物理派发器和原生 NVENC 队列在 tmux 运行，目前有 0 个 8,192 条冻结头，新派发器已提交 0 个实验。同一头原资格四级逐级通过；八个旧机制窗口从该头冻结起独立放行。按 23:31 的真实任务状态，低、中、全晋级估计分别剩余约 360、435、556 槽小时；若持续达到 24 个同速槽，物理排程分别到 12 月 2 日 16:02、19:31 和 12 月 3 日 00:29。仅机制和原资格原件要赶上 19:00，需持续收讫并核验约 23.35、33.29、50.13 GB/h；其他原件及积压另计。已恢复的 E 训练、原生原件按不同案例并发发布。全部物理任务保留自然结束条件。",
+  "worklog": "截至 23:38，12 月 2 日 19:00 为 D57 单机整轮交付目标，取代 17:00。25 核 cgroup 下物理槽上限由 26 调为 30，现场实占 24 槽。新冻结物理派发器和原生 NVENC 队列在 tmux 运行，目前有 0 个 8,192 条冻结头，新派发器已提交 0 个实验。同一头原资格四级逐级通过；八个旧机制窗口从该头冻结起独立放行。按 23:31 的真实任务状态，低、中、全晋级估计分别剩余约 360、435、556 槽小时；若持续达到 24 个同速槽，物理排程分别到 12 月 2 日 16:02、19:31 和 12 月 3 日 00:29。仅机制和原资格原件要赶上 19:00，需持续收讫并核验约 23.35、33.29、50.13 GB/h；其他原件及积压另计。已恢复的 E 训练、原生原件按不同案例并发发布。全部物理任务保留自然结束条件。 H 第 135、136 批共收讫并退役 21.25 GB，含批间间隔为 26 分 33 秒，约 48.0 GB/h；第 137 批已出现 4 个不同的正式读源进程。GitHub 两路并发在 16 分 19 秒内核验 27 个正式资产、共 12.07 GB，约 44.38 GB/h。",
   "revised_at": "2026-12-01T23:30:02+08:00",
   "supersedes_target": "2026-12-02T17:00:00+08:00",
   "earned_media_tmux": "w62-earned-final-media",
@@ -57,8 +57,43 @@
   "active_training_implementation": "w62-material-buffer-82e75e50c235bf062dd3",
   "session_panes": {
     "w62-e-93c793039076": "180668 0",
-    "w62-earned-final-physics": "620141 0",
+    "w62-earned-final-physics": "642072 0",
     "w62-earned-final-media": "635143 0",
     "w62-main-delivery": "788921 0"
+  },
+  "administrative_handoff": {
+    "previous_waiting_only_pid": 620141,
+    "current_pid": 642072,
+    "physics_jobs_at_handoff": 0,
+    "spare_administrative_slot": "One extra pending ticket may represent an earned E60/E300/E600 continuation; it obtains the same shared physical lease as all other jobs."
+  },
+  "closed_output_measurements": {
+    "H_completed_batches": [
+      135,
+      136
+    ],
+    "decimal_logical_GB": [
+      8.904,
+      12.343
+    ],
+    "elapsed_s": [
+      727,
+      792
+    ],
+    "including_between_batch_gap_s": 1593,
+    "two_batch_logical_GB_h": 48.02,
+    "H_four_actual_sources_batch": 137,
+    "H_active_stream_pids": [
+      647222,
+      647223,
+      647224,
+      647225
+    ],
+    "E_release_short_window_GB_h": 47.3,
+    "source": "../closed-output-delivery.json",
+    "scope": "Stand-alone completed receipt rates differ from the complete two-batch calendar window.",
+    "E_extended_window_GB_h": 44.38,
+    "E_extended_window_s": 979,
+    "E_extended_window_assets": 27
   }
 }
