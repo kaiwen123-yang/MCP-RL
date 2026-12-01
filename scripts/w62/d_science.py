@@ -3,6 +3,7 @@ import argparse
 import base64
 from collections import Counter
 from datetime import datetime
+from functools import lru_cache
 import hashlib
 import io
 import fcntl
@@ -66,6 +67,7 @@ def archive_members(raw):
     return found
 
 
+@lru_cache(maxsize=128)
 def native_meta(name,stage,method,dist,case,level):
     path=stage/'episodes'/(name+'.json')
     d=read(path);resolved=path.with_name(name+'-resolved.json');params=read(resolved)
@@ -206,15 +208,23 @@ def scan():
                 resolved_case_key=d['case_key'],archive_status=rep.get('status','waiting_for_delivery'),receipt=str(receipt.relative_to(ROOT)),
                 assets=[{k:a.get(k) for k in ('name','asset_id','size','digest','url','release_id')} for a in rep.get('assets',[])])
             if missing:
-                request['ends']=missing
-                if all((raw/f['name']).is_file() for f in request['files']):
+                request=dict(request,ends=missing,files=[dict(f,online_at_request=(raw/f['name']).is_file()) for f in request['files']])
+                if any(not f['online_at_request'] and 'H_batch' not in f for f in request['files']):
+                    latest=archive_members(raw)
+                    for f in request['files']:
+                        if f['name'] in latest:
+                            a=latest[f['name']]
+                            if f.get('sha256') and f['sha256']!=a['sha256']:raise ValueError('H origin changed: '+f['name'])
+                            f.update(bytes=a['bytes'],sha256=a['sha256'],H_batch=a['batch'])
+                if all(f['online_at_request'] for f in request['files']):
                     packet=measure(request,lambda f:(raw/f['name']).read_bytes())
                     preserve_measurement(packet,'D57 native direct')
                     cache=cache_for(request)
                 else:
                     pending[name]=request
                     row['source_pending']=dict(missing_windows=missing,native_missing=sum(not (raw/i['name']).is_file() for i in request['files']),
-                        H_catalogued_inputs=sum('H_batch' in i for i in request['files']),requested_inputs=len(request['files']))
+                        H_catalogued_inputs=sum('H_batch' in i for i in request['files']),requested_inputs=len(request['files']),
+                        needed_from_retained_sources=[i['name'] for i in request['files'] if not i['online_at_request'] and 'H_batch' not in i])
             full=f"{d['simulation_s']:.6f}"
             if full in cache.get('windows',{}):
                 row.update(measured_full=cache['windows'][full],provenance=cache['read_scope'][full])
@@ -222,7 +232,22 @@ def scan():
             if d['stage_status']=='technical_interruption':
                 if not qp.exists() and (raw/'w55-f/solver-failure.json').is_file():
                     write(qp,replay_wbc(raw,receipt))
-                if qp.exists():replays[name]=read(qp)
+                if qp.exists():
+                    q=read(qp)
+                    if q.get('available'):
+                        import platform
+                        fdir=raw/'w55-f'
+                        q['actual_source_host']=platform.node();q['replay_interpreter']=sys.executable
+                        q['native_cpu_backend']=d['w54_f_recording']['backend']
+                        q['source_current']=dict(matrix_directory=str(fdir),online_all_three=all((fdir/k).is_file() for k in q['native_matrix_files']))
+                        if fdir.is_dir():q['source_current']['filesystem_dev']=fdir.stat().st_dev
+                        q['published_parts']=row['evidence']['assets']
+                        prior=q.get('last_prior_primal')
+                        if prior and 'actual_qacc' in prior:prior['previous_solved_qacc']=prior.pop('actual_qacc')
+                    replays[name]=q
+                else:
+                    replays[name]=dict(available=False,native_error=d.get('error'),raw=str(raw),release_receipt=str(receipt),
+                         scope='Native WBC matrix not yet located for this interruption; stored native error, release and source are retained.')
             if common is not None:
                 t=f'{common:.6f}'
                 if t in cache.get('windows',{}):
@@ -280,10 +305,12 @@ def scan():
              observability='Per-run active correction, chart ranks, contact opportunities, clocks; input class prediction has no registered label estimator.'),
         scientific_measurement=dict(clocks='MuJoCo 0.2 ms force-evaluation/end clocks; 2 ms feedback and mapped commands; D57 synchronous timing.',
             exposure='All recorded successful and failed windows retained. Compare the five registered cells with terminal dispositions at min observed positive physical duration; conditionally blocked and pre-physics outcomes remain in the denominator.',
-            distance='Integral of moving planar base displacement over outbound, turn, return; compare exact equal path distance by interpolation of the final 2 ms interval. Joint mechanical work is sum(abs(actual joint torque * actual joint speed)) on the 500 Hz movement samples.',
+            distance='Integral of moving planar base displacement over outbound, turn, return. Compare exact equal path distance and equal active time separately by interpolation of the last 2 ms interval. Joint mechanical work is sum(abs(actual joint torque * actual joint speed)) on the 500 Hz movement samples.',
             contact='Native Fz>1N contact onset. A complete next 100 force samples (20ms) defines the impact peak. Rise time/slope are measured from the preceding sub-threshold sample to the first maximum. Confirmed controller touchdown is separately matched to each committed 0.20 s swing.',
             slip='500 Hz measured spherical rolling-contact point tangential speed integrated at >1N on movement. Separate 5 kHz geom-centre travel is provided.',
             force='Per-leg force and net vertical reference shortfall integrals are time-weighted. Gravity includes imposed sustained load on non-initial phases. Dynamic gravity shortfall includes inertial response; requested-wrench shortfall uses the issued controller request.',
+            bearing='Recorded load-bearing loss during consecutive scheduled stance ticks, with outgoing transfer (positive transfer ramp) and other losses separate. Recovery is timed to the next observed bearing tick before a lift or common window edge.',
+            correction='The bias and phase observer updates from actual same-chart successor ticks. Report nonzero linear/angular task correction, observed FR/RL phase origins and rank visits; the registered controller has no disturbance classifier.',
             raw_actuator='Actual 5 kHz actuator force range, tolerance 1e-6 Nm; independent unclipped-PD exceedance. Predicted 10-substep held torque vs measured, with separate mapped/applied q at 2ms.',
             return_recovery='Original far/turn/return/terminal stand/complete events and original stage judge. Measured same-stance bearing regain is separate; there is no disturbance-removal recovery interval for continuous step perturbations.',
             timing_scope='Feedback as measured on D57, including actual native control path; transform+setup+solve+mapping and allocation distinguished. Offline postprocessing integrates zero new robot steps.',

@@ -89,6 +89,6 @@ def facts(compact):
         put('matched/'+name,rec,
             f"D 的 {name} 已在共同 {rec['common_s']:.3f} s 完成匹配比较，取得该原阶段资格的方法为 {items or '无'}。"
             f"几何加相位相对基准的平面速度 RMSE 变化 {m['planar_velocity_RMSE_m_s']:+.4f} m/s，承载接触点滚动滑移积分变化 "
-            f"{m['bearing_rolling_slip_m']:+.4f} m；共同运动路径 {rec['equal_path_m']:.3f} m 的机械功变化 {m['equal_path_work_J']:+.2f} J，"
+            f"{m['bearing_rolling_slip_m']:+.4f} m。共同运动路径 {rec['equal_path_m']:.3f} m 的机械功变化 {m['equal_path_work_J']:+.2f} J，"
             f"触地冲击 20 ms 峰值 P95 变化 {m['impact_p95_N']:+.2f} N。")
     return out

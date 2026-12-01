@@ -69,7 +69,7 @@ def analyze(raw,receipt):
                 j=ids[-1];previous=np.r_[z['qacc'][j],z['force'][j].ravel()]
                 held=dict(time=float(z['time'][j]),control_source=str(last[-1]),sha256=sha(last[-1]),
                     active_wbc_contact=z['active_wbc_contact'][j].astype(bool).tolist(),
-                    actual_qacc=z['qacc'][j].tolist(),solved_force_N=z['force'][j].tolist())
+                    previous_solved_qacc=z['qacc'][j].tolist(),solved_force_N=z['force'][j].tolist())
     suites=[('cold',None)]
     if previous is not None:suites.append(('previous_recorded_ambient_primal_zero_duals',(previous,{})))
     replay={}
