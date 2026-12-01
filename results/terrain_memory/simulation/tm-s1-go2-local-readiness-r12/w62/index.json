@@ -270,8 +270,8 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-01T08:15:25.280807+08:00",
-  "event_signature": "e3b4f28bae7435",
+  "shanghai": "2026-12-01T08:15:32.604585+08:00",
+  "event_signature": "094b6df9518ce2",
   "source_branches": {
     "codex/w62": "c81c9890493b6083eda5149b91e1126982fba6c4",
     "codex/w62-control": "9e5db77c6460f89a3f0242b28926b43f12a23cc6",
@@ -321,6 +321,14 @@
     "A_GPU_updates": 600,
     "A_fit_horizon_rows": 1896,
     "A_paired_validation_substeps": 96000,
+    "A1_registered_windows": 6,
+    "A1_registered_distinct_materials": 4,
+    "A1_registered_model_replays": 36,
+    "A1_registered_intervention_replays": 12,
+    "A1_registered_original_query_substeps_reused": 480000,
+    "A1_registered_original_support_substeps_reused": 180000,
+    "A1_registered_new_physics": 0,
+    "A1_registered_new_training": 0,
     "github_assets": 592,
     "github_bytes": 159293160301,
     "H_new_batch_retired_files": 99036,
@@ -335,7 +343,7 @@
     "E_original_corrected_stages_passed": 0,
     "E_legacy_mechanism_substeps": 0,
     "E_legacy_windows_closed": 0,
-    "E_control_legacy_substeps": 3515020,
+    "E_control_legacy_substeps": 3517520,
     "E_control_legacy_windows_closed": 4,
     "E_curve_substeps": 0,
     "E_curve_episodes_closed": 0,
@@ -451,7 +459,7 @@
       "F_support_substeps": 1200000,
       "F_development_queries": 8,
       "F_development_query_substeps": 640000,
-      "E_control_legacy_substeps": 3515020,
+      "E_control_legacy_substeps": 3517520,
       "E_control_legacy_windows_closed": 4,
       "F_train_queries": 66,
       "F_train_query_substeps": 5280000,
@@ -473,7 +481,13 @@
       "F_factorial_query_substeps_observed_lower_bound": 0,
       "E_original_corrected_staged_substeps": 0,
       "E_original_corrected_stages_closed": 0,
-      "E_original_corrected_stages_passed": 0
+      "E_original_corrected_stages_passed": 0,
+      "A1_registered_windows": 6,
+      "A1_registered_distinct_materials": 4,
+      "A1_registered_model_replays": 36,
+      "A1_registered_intervention_replays": 12,
+      "A1_registered_original_query_substeps_reused": 480000,
+      "A1_registered_original_support_substeps_reused": 180000
     }
   },
   "daily_curated_findings": {
@@ -519,11 +533,18 @@
         "text": "E 原资格的四条未训练 E300 均跑满 300 s，共 6,000,000 个物理步。此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。新身份 36eb46b98647 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。登记前已开始的冻结学习头原路线评价为 0。",
         "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json",
         "sha256": "cd0a355a5d1843032965951a1339cb14448f3bac39782989417819d2296b6f15"
+      },
+      "材料重载": {
+        "rank": 0,
+        "id": "A1/true-registered-reloads",
+        "text": "A1 的六种冻结模型在 4 种材料、6 条真实固定 B0 查询上完成 36 次匹配回放。5 次正重叠跨足重载分属 3 种材料，其中 3 次满足指定间隔。给定已观测的足底边界，5/5 次 RR 加载瞬间的全足载荷估计均以共享历史误差较低。按材料等权汇总整窗承载力，世界共享、逐足私有和 embedding 的 RMSE 分别为 10.142、9.930、9.955 N。只使用上一次足端状态与速度预测后续 8 ms 时，世界共享的 RMSE 为 56.452 N，直接沿用上次测力为 11.705 N。复用了 660,000 个旧仿真子步，新增物理 0 步。",
+        "path": "material/registered-revisit.json",
+        "sha256": "993e15a45078e17e4745ea600b5ddcfcf81d964250b91a0ddb48a133d9e15913"
       }
     }
   },
   "pool_day_accounting": {
-    "offset": 10748847,
+    "offset": 10757384,
     "days": {
       "2026-11-30": {
         "samples": 93,
@@ -535,8 +556,8 @@
         "max_gpu_util_pct": 57
       },
       "2026-12-01": {
-        "samples": 1184,
-        "sum_total_cores": 23093.201840822727,
+        "samples": 1185,
+        "sum_total_cores": 23115.614636012026,
         "peak_slots": 16,
         "min_available_ram_GiB": 4.456768035888672,
         "min_free_gpu_MiB": 35932,
@@ -4466,8 +4487,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-01T08:15:25+08:00",
-        "observation_end": "2026-12-01T08:15:25+08:00",
+        "observation_start": "2026-12-01T08:15:32+08:00",
+        "observation_end": "2026-12-01T08:15:32+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -4923,7 +4944,7 @@
           },
           {
             "id": "w62-e-final-fixed-b0-s6201-v000-a-short-u2",
-            "steps": 115010,
+            "steps": 117510,
             "status": "running_lower_bound"
           },
           {
@@ -5281,6 +5302,10 @@
     "F/w62-f16-world-response-v4/calibration-only-unexposed": {
       "sha256": "c12a407ebf89ab644fcfe30845fe86c1544f92e3262100926c489820f80091f1",
       "path": "joint/f16-mixed-results.json"
+    },
+    "A1/true-registered-reloads": {
+      "sha256": "993e15a45078e17e4745ea600b5ddcfcf81d964250b91a0ddb48a133d9e15913",
+      "path": "material/registered-revisit.json"
     },
     "A2/terminal-return-increment": {
       "sha256": "4daf15310f5d1831addb06dac1811614152025ce5f4d17d455df9f86f086dd6f",
@@ -12879,8 +12904,8 @@
   "pool": {
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 16,
-    "at": "2026-12-01T08:15:12+08:00",
-    "wall": 1796084112.6872785,
+    "at": "2026-12-01T08:15:31+08:00",
+    "wall": 1796084131.9634943,
     "width": 16,
     "slots": {
       "0": "w62-f16-v4-train-simultaneous-6283-02",
@@ -13083,80 +13108,81 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 20.95879436955414,
+      "total_cpu_cores": 22.41279518929847,
       "quota_cores": 25.0,
-      "available_ram_gib": 17.027973175048828,
+      "available_ram_gib": 16.31961441040039,
       "free_gpu_mib": 62904,
-      "gpu_util_percent": 4,
+      "gpu_util_percent": 6,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 206.43732070922852,
-      "scratch_free_inodes": 1472208828
+      "scratch_free_gib": 206.30007934570312,
+      "scratch_free_inodes": 1472207376
     },
     "clocks": {
       "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 158.50200000301464,
-        "updated": 1796084101.0102022,
+        "sim_s": 159.50200000304784,
+        "updated": 1796084128.0772839,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-b-e600": {
-        "sim_s": 147.50200000264948,
-        "updated": 1796084107.9659603,
+        "sim_s": 148.50200000268268,
+        "updated": 1796084126.3253415,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-library-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 159.00200000303124,
-        "updated": 1796084105.9020317,
+        "sim_s": 159.50200000304784,
+        "updated": 1796084118.9295874,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-geometry_phase-67bc295f1b/raw/w62-bd-library-geometry_phase-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-a-e600": {
-        "sim_s": 176.50200000361218,
-        "updated": 1796084096.3743656,
+        "sim_s": 177.00200000362878,
+        "updated": 1796084115.9256887,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-a-e600": {
-        "sim_s": 196.5020000042761,
-        "updated": 1796084104.0020976,
+        "sim_s": 197.0020000042927,
+        "updated": 1796084124.9293876,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-a-e600/live.json"
       },
       "w62-bd-library-base-67bc295f1b-b-e600": {
-        "sim_s": 169.5020000033798,
-        "updated": 1796084111.7258313,
+        "sim_s": 170.502000003413,
+        "updated": 1796084130.2812119,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-library-base-67bc295f1b/raw/w62-bd-library-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-base-67bc295f1b-b-e600": {
-        "sim_s": 189.50200000404374,
-        "updated": 1796084110.6858668,
+        "sim_s": 190.00200000406033,
+        "updated": 1796084123.465436,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-base-67bc295f1b/raw/w62-bd-b1_material-base-67bc295f1b-b-e600/live.json"
       },
       "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": {
-        "sim_s": 174.0020000035292,
-        "updated": 1796084093.2344773,
+        "sim_s": 174.5020000035458,
+        "updated": 1796084114.8377254,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-67bc295f1b05/work/w62-results/w62-bd-b1_material-geometry_phase-67bc295f1b/raw/w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600/live.json"
       },
       "w62-d-geometry-friction-c15c774e77-a-e30": {
-        "sim_s": 28.001999999961416,
-        "updated": 1796084102.1741614,
+        "sim_s": 28.50199999996025,
+        "updated": 1796084118.137614,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709/work/w62-results/w62-d-geometry-friction-c15c774e77/raw/w62-d-geometry-friction-c15c774e77-a-e30/live.json"
       },
       "w62-d-geometry-friction-c15c774e77-b-e30": {
-        "sim_s": 16.001999999989383,
-        "updated": 1796084106.0980248,
+        "sim_s": 17.001999999987053,
+        "updated": 1796084129.0292528,
         "path": "/root/autodl-tmp/MCP-RL-w62-control/work/w62/runtime-c15c774e7709/work/w62-results/w62-d-geometry-friction-c15c774e77/raw/w62-d-geometry-friction-c15c774e77-b-e30/live.json"
       }
     },
     "sim_s_per_wall_s_by_job": {
-      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.049506699257425436,
-      "w62-d-geometry-friction-c15c774e77-a-e30": 0.03512347401275083,
-      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.0348395776172622,
-      "w62-bd-library-base-67bc295f1b-b-e600": 0.0501522064162459,
-      "w62-d-geometry-friction-c15c774e77-b-e30": 0.04175165500603663,
-      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.027275681422446834,
-      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.03828620230353442,
-      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.040065516606093726,
-      "w62-bd-library-base-67bc295f1b-a-e600": 0.02539194321631989
+      "w62-bd-library-geometry_phase-67bc295f1b-b-e600": 0.05446806671752283,
+      "w62-d-geometry-friction-c15c774e77-a-e30": 0.03132154510865156,
+      "w62-bd-library-geometry_phase-67bc295f1b-a-e600": 0.03838018515312078,
+      "w62-bd-library-base-67bc295f1b-b-e600": 0.0538927237611953,
+      "w62-d-geometry-friction-c15c774e77-b-e30": 0.043608654686088995,
+      "w62-bd-b1_material-base-67bc295f1b-a-e600": 0.023892247916769978,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-b-e600": 0.03694524631404057,
+      "w62-bd-b1_material-geometry_phase-67bc295f1b-a-e600": 0.02314466774876555,
+      "w62-bd-b1_material-base-67bc295f1b-b-e600": 0.03912494969011104,
+      "w62-bd-library-base-67bc295f1b-a-e600": 0.025573716700920627
     },
     "last_change_unix": 1796052843.2695196,
-    "eligible_requests": 6,
+    "eligible_requests": 0,
     "paired_ratio": null
   },
   "active_physical_leases": [
@@ -15093,10 +15119,6 @@
   "recent_events": [
     {
       "date": "2026-12-01",
-      "marker": "30105619030e5a"
-    },
-    {
-      "date": "2026-12-01",
       "marker": "297672a171ea87"
     },
     {
@@ -15210,6 +15232,10 @@
     {
       "date": "2026-12-01",
       "marker": "e3b4f28bae7435"
+    },
+    {
+      "date": "2026-12-01",
+      "marker": "094b6df9518ce2"
     }
   ]
 }
