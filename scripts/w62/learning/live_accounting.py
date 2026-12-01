@@ -111,7 +111,7 @@ def science(compact):
                 obs=g["observed"]
                 home=sum(bool(obs[k]["home_stable"]) for k in ("fixed-b0-s6201","zero-actor-s6201"))
                 put(tag+"/paired-legacy-control/"+condition,p,f"旧十二目标 {condition} 的零 actor 与固定 B0 共完成两个整窗，"
-                    f"同一初始机器人、材料、入射与地块，{home}/2 稳定返回。零 actor 达成 {v['reference_achieved']}/12，固定 B0 达成 {v['comparison_achieved']}/12；"
+                    f"同一初始机器人、材料、入射与地块，{home}/2 稳定返回。零 actor 达成 {v['reference_achieved']}/12，固定 B0 达成 {v['comparison_achieved']}/12。"
                     f"逐目标固定 B0 新增 {len(v['gained'])} 个、丢失 {len(v['lost'])} 个，两者均达成 {len(v['achieved_in_both'])} 个。",record=v)
         p=directory/"legacy-public-goal-exposure.json"
         if p.exists():
