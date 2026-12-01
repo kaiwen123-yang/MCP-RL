@@ -4,15 +4,15 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至23:56）
+### 2026-12-01 上海日结（截至23:59）
 
-当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 75,534、闭合 75,526 个事件，实际入训 75,264 条，接受 actor 更新 1,851 次、critic 更新 4,704 次。采集物理时钟日界增量为 105,913,450 步，执行几何另有 6,019,450 步。
+当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 75,952、闭合 75,946 个事件，实际入训 76,032 条，接受 actor 更新 1,859 次、critic 更新 4,752 次。采集物理时钟日界增量为 106,507,030 步，执行几何另有 6,095,110 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
 当天A1 新完成 36 个六法回放与 12 个同参数历史干预回放，A2 独立机器人验证新增 96,000 个物理步，E 释放边界复放新增 171,400 个物理步。
 
-当天 F 开发查询结束 8 条，正式训练闭合 144 对、结束 288 条真实查询，A/C 非零块更新 90/63 次。截至当日，E 累计实际入训 76,032/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 87/96、56/96。
+当天 F 开发查询结束 8 条，正式训练闭合 144 对、结束 288 条真实查询，A/C 非零块更新 90/63 次。截至当日，E 累计实际入训 76,800/122,880，达到 8,192 的头为 0/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 87/96、57/96。
 
 - **共同控制**　已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wrench.json)
 - **材料与价值**　A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/value-role.json)
@@ -34,17 +34,15 @@
 - **材料原件压缩与采样**　正式 E-nominal/6201 v017 两路已用 CUDA 压缩全地块材料表。A 路 22,451,232 字节的 NPY 成员分 343 块，传输、GPU 压缩和取回共 0.061 秒，重组并核对 CRC 用 0.030 秒，整份 NPZ 用 0.196 秒。早期单流实现的一个 3.72 MB 成员用 3.19 秒，新票已切到分块实现。E-exec/6202 v013 按同 seed 实际进度优先取得两个槽。另一次 35.4 秒窗口中有 16 个采集器同步推进，闭合 96 个事件。近两小时 E 实际每小时入训 6,784 条。 单流旧批在观察时 A、B 两路累计等待写入约 546、570 秒。四张已登记的单流票保留原身份。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/formal-gpu-material/production-summary.json)
 - **D57 整轮工期**　截至 23:38，12 月 2 日 19:00 为 D57 单机整轮交付目标，取代 17:00。25 核 cgroup 下物理槽上限由 26 调为 30，现场实占 24 槽。新冻结物理派发器和原生 NVENC 队列在 tmux 运行，目前有 0 个 8,192 条冻结头，新派发器已提交 0 个实验。同一头原资格四级逐级通过；八个旧机制窗口从该头冻结起独立放行。按 23:31 的真实任务状态，低、中、全晋级估计分别剩余约 360、435、556 槽小时；若持续达到 24 个同速槽，物理排程分别到 12 月 2 日 16:02、19:31 和 12 月 3 日 00:29。仅机制和原资格原件要赶上 19:00，需持续收讫并核验约 23.35、33.29、50.13 GB/h；其他原件及积压另计。已恢复的 E 训练、原生原件按不同案例并发发布。全部物理任务保留自然结束条件。 H 第 135、136 批共收讫并退役 21.25 GB，含批间间隔为 26 分 33 秒，约 48.0 GB/h；第 137 批已出现 4 个不同的正式读源进程。GitHub 两路并发在 16 分 19 秒内核验 27 个正式资产、共 12.07 GB，约 44.38 GB/h。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
-采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
-
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 27 槽。4,137 个资源快照中，共享 cgroup 平均 19.18/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 27 槽。4,144 个资源快照中，共享 cgroup 平均 19.18/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
 旧十二目标的 fixed-b0-s6201 在 A/recovered/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.7678、6.7700、15.0950 s，对应 MP4 的呈现时刻为 6.767、6.767、15.100 s。离足间隔 8.3250 s，足印重叠 232.204 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-E-93c793039076-w62-e-final-fixed-b0-s6201-v000-a-recovered-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-fixed-b0-s6201-v000-a-recovered-u1.json)
 
-当天纳入 GitHub 核验的资产 1,414 项、437,277,922,336 字节，累计 1,475 项。H 补档当天按实际读回释放 D57 空间 292,939,632,640 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 1,414 项、437,277,922,336 字节，累计 1,475 项。H 补档当天按实际读回释放 D57 空间 310,384,193,536 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -7293,6 +7291,17 @@ E 的 E-Fisher 种子 6201 在 4096 个已用事件冻结评价，B 案运行 40
 已完成的 B×D 原路线按同阶段四组合保留摘要，H 回读和源身份复核后，编号时序文件 11,252 项实际释放 77,165,346,816 B。原路径上的模型、轨迹总表和下一阶段资格文件继续可读。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 
 GitHub Release 已核累计 1475 项、444289933821 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 5a5d8f205，发布进程会核对远端 main。
+
+
+### 2026-12-01 23:59 上海 · w62/dd4bff51ff02d6
+
+E 本次增加 418 个请求、420 个闭合事件，实际入训 768 条，接受 actor 更新 8 次、critic 更新 48 次。
+
+F 本次新增 0 个闭合训练对、0 条结束的真实训练查询，A/C 非零更新 0/0 次，未见与四格查询 0/1 条。
+
+F 的 w62-f16-world-response-v4、factorial、simultaneous 种子 6282 第 4 项闭合。真实 query 4 个、320000 个子步，完成整窗 4 个，机制命中 0 个，A/C 块更新分别 0/0 次。
+
+H 盘补档已回读并实际释放 206036 项、314814935040 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 H-transfer-or-readback。
 
 <!-- W62 Shanghai events end -->
 
