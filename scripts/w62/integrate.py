@@ -233,12 +233,18 @@ def step():
         d['actual_counts_source']=str(IDX.relative_to(ROOT));atomic(cur,d)
     t=LOG.read_text(); first_day=not any(ev.get('date')==day for ev in old.get('recent_events',[]))
     lines=['',f'### {day} {now:%H:%M} 上海 · w62/{marker}','']
-    if routing and routing!=old.get('release_routing_observation'):
+    previous_routing=old.get('release_routing_observation') or {}
+    if routing and routing['accepted_new_original']['asset_id']!=(previous_routing.get('accepted_new_original') or {}).get('asset_id'):
         accepted=routing['accepted_new_original']
         lines.extend([f"GitHub 主卷在 {routing['observed_at']} 经实际 API 枚举为 {routing['primary_asset_count']:,} 项。每卷最多接收 1,000 项。"
                       f"D57 共用发布目录和同名资产锁，按实际可用空间准入。F 的新原件 {accepted['size']:,} 字节已通过新入口上传，"
                       f"GitHub 资产 ID 为 {accepted['asset_id']}。已发布 B/C 视频重试时复用原资产 ID {routing['existing_motion_asset_id']}。"
                       f"发布进程、逐项摘要和旧回执核验见[发布记录](../{(REL/'control/release-routing-live.json').as_posix()})。此次行政调整新增机器人仿真子步和策略更新均为 0。",''])
+    if routing and routing.get('A1_accepted') and routing['A1_accepted']!=previous_routing.get('A1_accepted'):
+        specimen=routing['A1_accepted']['asset'];raw=routing['routed_D_original']['asset'];archive=routing['H']
+        lines.extend([f"A1 自有发布入口已通过同一容量路由交付 {specimen['size']:,} 字节的真实材料数据包，资产 ID {specimen['asset_id']}。"
+                      f"D 扰动原件 {raw['size']:,} 字节，资产 ID {raw['asset_id']}。H 的 {archive['exercised_batch']} 按实际 Release 和资产 ID 复核来源，"
+                      f"完成 {archive['H_verified_paths']:,} 个路径、{archive['H_logical_bytes']:,} 逻辑字节的逐文件读回。",''])
     prior_ids={v['id'] for v in old.get('release_volumes',[])}
     for volume in volume_directory.get('volumes',[]):
         if volume['number']>1 and volume['id'] not in prior_ids:

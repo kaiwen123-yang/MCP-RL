@@ -24,7 +24,7 @@ def evidence_roots():
     return dict(material=(D57/REL/'material/delivery'),joint=(D57/REL/'joint/delivery'),
                 motion=MOTION/REL/'motion/delivery',control=CONTROL/REL/'control/delivery',
                 learning=E/REL/'learning/w62-e-b0-execution-v1/runs/93c793039076/delivery',
-                value=PUB/REL/'material/delivery')
+                value=PUB/REL/'material/delivery',A1_value_native=BASE/'MCP-RL-w62-value'/REL/'material/delivery')
 
 
 def collect():
@@ -47,7 +47,10 @@ def collect():
         for p in sorted(base.glob('*.json')):
             d=read(p)
             if d.get('status')!='verified' or (lane=='value' and 'A2-E-value' not in d.get('label','') and 'A1-' not in d.get('label','')):continue
-            if not router.verified_receipt(d,inv):raise ValueError('Remote asset identity differs from '+str(p))
+            if not router.verified_receipt(d,inv):
+                # A physical result can close just after the initial paginated snapshot.
+                inv=router.snapshot(True)
+                if not router.verified_receipt(d,inv):raise ValueError('Remote asset identity differs from '+str(p))
             checked+=1
             for a in d['assets']:
                 actual=inv['assets'][a['name']]
@@ -76,6 +79,15 @@ def collect():
     _,native_receipt,native_asset,native_status=min(d_actual,key=lambda item:item[0])
     current=router.get(f"{router.API}/releases/assets/{native_asset['asset_id']}",'--jq',router.ASSET_FIELDS)
     if current['digest']!=native_asset['digest'] or current['size']!=native_asset['size']:raise ValueError('Native D upload mismatch')
+    a1_receipt=roots['A1_value_native']/'w62-A1-heldout-world-response-v1.json'
+    a1=read(a1_receipt);a1_asset=a1['assets'][0]
+    remote_a1=router.get(f"{router.API}/releases/assets/{a1_asset['asset_id']}",'--jq',router.ASSET_FIELDS)
+    if not router.verified_receipt(a1,inv) or remote_a1['digest']!=a1_asset['digest'] or remote_a1['size']!=a1_asset['size']:
+        raise ValueError('A1 legal-sensor original not confirmed')
+    hbase=BASE/'.mcp-rl-w62-closed-20261130/batch-0061'
+    hproof=read(hbase/'complete-H-proof.json');hfinal=read(hbase/'D57-final.json');hack=read(hbase/'H-client-final.json')
+    if not hproof['all_readback'] or hfinal['manifest_sha256']!=hproof['manifest_sha256'] or hack['source_manifest_sha256']!=hproof['manifest_sha256']:
+        raise ValueError('H source/receiver integrity receipts disagree')
     live=next(p for p in inv['volumes'] if p['number']==1)
     h=read(BASE/'.mcp-rl-w62-closed-20261130/state.json')
     public=router.get(f'{router.API}/releases/{router.PRIMARY_ID}','--jq','{id,html_url,body}')
@@ -90,13 +102,16 @@ def collect():
         capacity_method='Lock and reserve per actual asset before uploading; reconcile all registered release IDs at capacity. Only an actually full set creates a successor.',
         normal_publisher_sha256=router.digest(ROOT/'scripts/publish_s1_w59.py'),router_sha256=expected,
         routed_D_original=dict(asset=native_asset,physical_receipt=str(native_receipt),bundle_status=native_status),
+        A1_accepted=dict(receipt=str(a1_receipt),asset=a1_asset,member_count=a1['original_file_count']),
         normal_entries=dict(AF='w62.publish_material_joint',BC='w62.motion.publish',D='scripts/w62/deliver_control.py --watch',
-                            E='w62.learning.publish 93c793039076',A_value='w62.material.value_publish and direct publish_file'),
+                            E='w62.learning.publish 93c793039076',A_value='w62.material.value_publish and w62.material.revisit_publish use publish_file'),
         shared_registry=str(router.WORK),services=starts,E_publisher=e,
         published_receipts_verified_by_lane=counts,unique_assets_in_complete_receipts=len(unique),
         representative_exact_api_identities=representatives,accepted_new_original=accepted,accepted_receipt=str(incoming),
         existing_motion_asset_id=reused['asset_id'],matched_existing_movie=reused,
         H=dict(source_pid=h['pid'],source_status=h['state'],verified_batches_before_observation=len(h['completed']),
+               exercised_batch=hbase.name,H_verified_paths=hproof['files'],H_verified_objects=hproof['objects'],
+               H_logical_bytes=hproof['bytes'],D57_dispositions=hfinal['counts'],H_final_sha256=hack['H_final_sha256'],
                validates='Authenticated release ID and tag, asset ID, state, bytes, digest and exact download URL before H readback and retirement.'),
         index=router.PUBLIC_REL.as_posix(),new_physics=0,new_policy_updates=0)
 
