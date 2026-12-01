@@ -76,6 +76,8 @@ class Publisher:
         from w62.learning.legacy_evidence import matched_windows,staged_controls
         matched_windows(self)
         staged_controls(self)
+        from w62.learning.curve_references import compare
+        compare(self)
         from w62.learning.legacy_video import local as locate_legacy_video
         locate_legacy_video(self)
         self.commit("closed physics and training receipts")
@@ -180,7 +182,7 @@ if __name__=="__main__":
     from w62 import release_volumes
     implementations=[Path(__file__),Path(delivery.__file__),Path(delivery.release.__file__),Path(release_volumes.__file__)]+[
         Path(__file__).with_name(n) for n in ("retirable.py","outcome.py","curve_evidence.py","curve_figure.py","legacy_evidence.py",
-                                              "legacy_video.py","postupdate_execution.py","reachable_media.py","sealed_rollouts.py")]
+                                              "legacy_video.py","postupdate_execution.py","reachable_media.py","sealed_rollouts.py","curve_references.py")]
     loaded=[file_digest(p) for p in implementations]
     job=Publisher(args.revision)
     with (job.raw/"publisher.lock").open("a") as lock:
