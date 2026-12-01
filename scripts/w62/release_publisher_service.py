@@ -43,6 +43,41 @@ def partial(root,lane):
     return False
 
 
+def closed_video_read(pid,root):
+    """A finished D native movie can be handed over while its closed NPZs are read for the summary."""
+    if descendants_or_payload_for_upload(pid):return False
+    for fd in (pid/'fd').iterdir():
+        try:
+            path=Path(os.readlink(fd))
+            flags=next(l for l in (pid/'fdinfo'/fd.name).read_text().splitlines() if l.startswith('flags:')).split()[1]
+        except (FileNotFoundError,StopIteration):continue
+        if (int(flags,8)&os.O_ACCMODE)!=os.O_RDONLY or path.suffix!='.npz':continue
+        for d in (path.parent,*path.parents):
+            if not d.is_relative_to(root/'work/w62'):break
+            if d.parent.name!='raw':continue
+            marker=d/'video-asset.json'; result=d.parents[1]/'episodes'/(d.name+'.json')
+            lease=BASE/'MCP-RL-w61-joint/work/w61/pool/jobs'/(d.name+'.json')
+            if marker.is_file() and result.is_file() and lease.is_file():
+                media=json.loads(marker.read_text());mp4=Path(media['path'])
+                if json.loads(lease.read_text())['state']=='ended' and mp4.is_file() and mp4.stat().st_size==media['size']:return True
+    return False
+
+
+def descendants_or_payload_for_upload(p):
+    for task in (p/'task').iterdir():
+        try:
+            if any(process_state(Path('/proc')/s) not in (None,'Z','X') for s in (task/'children').read_text().split()):return True
+        except FileNotFoundError:continue
+    for fd in (p/'fd').iterdir():
+        try:
+            name=os.readlink(fd)
+            mode=next(l for l in (p/'fdinfo'/fd.name).read_text().splitlines() if l.startswith('flags:')).split()[1]
+        except (FileNotFoundError,StopIteration):continue
+        if '/dev/shm/w59-parts-' in name:return True
+        if (int(mode,8)&os.O_ACCMODE)!=os.O_RDONLY and name.endswith(('.pending','.mp4','.zip','.npz','.json')):return True
+    return False
+
+
 def retire_old(pid,lane):
     p=Path('/proc')/str(pid)
     root=ROOTS[lane]
@@ -58,13 +93,17 @@ def retire_old(pid,lane):
             raise ValueError('Publisher PID or command changed; inspect its current ownership')
         # These two native loops sleep only outside a completed scan or during interrupted
         # transfer handling. A partial receipt, live child, open payload or native pack excludes handoff.
-        if (p/'wchan').read_text().strip()!='hrtimer_nanosleep' or descendants_or_payload(p) or partial(root,lane):
+        asleep=(p/'wchan').read_text().strip()=='hrtimer_nanosleep' and not descendants_or_payload(p)
+        reading_closed=(lane=='control' and closed_video_read(p,root))
+        if not (asleep or reading_closed) or partial(root,lane):
             time.sleep(2);continue
         os.kill(pid,signal.SIGSTOP)
         try:
             while process_state(p) not in ('T','t',None,'Z','X'):time.sleep(.02)
             if process_state(p) in (None,'Z','X'):break
-            if descendants_or_payload(p) or partial(root,lane):continue
+            if partial(root,lane):continue
+            if reading_closed and not closed_video_read(p,root):continue
+            if not reading_closed and descendants_or_payload(p):continue
             os.kill(pid,signal.SIGTERM)
             break
         finally:
