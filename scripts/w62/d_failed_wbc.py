@@ -41,6 +41,28 @@ def rows(A,x,l,u):
         equality_inf=float(diff[l==u].max(initial=0)),norm_ax_or_projection=float(max(abs(ax).max(),abs(z).max())))
 
 
+def infeasibility_certificate(raw):
+    """One normalized original-row Farkas witness. Positive entries are not claimed to be a unique conflict set."""
+    w=Path(raw)/'w55-f';paths=list(w.glob('failed-w62-wbc-*-A.npz'))
+    if len(paths)!=1:return dict(available=False,reason='No unique original WBC A')
+    a=paths[0];vec=a.with_name(a.name.replace('-A.npz','.npz'));A=sparse.load_npz(a).toarray()
+    with np.load(vec) as v:l,u=v['lower'],v['upper']
+    upper=np.flatnonzero(np.isfinite(u));lower=np.flatnonzero(np.isfinite(l))
+    constraints=np.concatenate((A[upper],-A[lower]));bounds=np.r_[u[upper],-l[lower]]
+    originals=np.r_[upper,lower]
+    cert=optimize.linprog(bounds,A_eq=np.vstack((constraints.T,np.ones(len(bounds)))),
+             b_eq=np.r_[np.zeros(A.shape[1]),1.],bounds=(0.,None),method='highs')
+    if not cert.success:return dict(available=False,status=cert.message)
+    multipliers=cert.x
+    weighted=float(bounds@multipliers);residual=float(np.linalg.norm(constraints.T@multipliers,np.inf))
+    return dict(available=True,definition="For B x <= h, lambda >= 0, sum(lambda)=1 and B.T lambda=0 imply h.T lambda >= 0 if feasible.",
+                weighted_rhs=weighted,stationarity_inf=residual,sum_multipliers=float(multipliers.sum()),
+                min_multiplier=float(multipliers.min()),negative_rhs=weighted<0.,
+                positive_rows=[dict(row_zero_based=int(originals[j]),side='upper' if j<len(upper) else 'lower',
+                    group=name_row(originals[j]),bound=float(bounds[j] if j<len(upper) else -bounds[j]),
+                    multiplier=float(multipliers[j])) for j in np.flatnonzero(multipliers>0)])
+
+
 def analyze(raw,receipt):
     w=raw/'w55-f'
     files=list(w.glob('failed-w62-wbc-*-P.npz'))

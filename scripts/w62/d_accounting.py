@@ -18,6 +18,14 @@ def summarize(outcome):
             reduced_cold_status=red['cold']['status'],reduced_cold_original_row=red['cold']['original_rows']['maximum'],
             previous_primal_zero_duals_status=red.get('previous_recorded_ambient_primal_zero_duals',{}).get('status'),
             interpretation='The saved linear rows admit a physical-coordinate feasibility witness. All reported same-budget solver replays reached their limit. The original physical task has a technical interruption and no higher-stage qualification for this cell.')
+    result['failure_classes']={}
+    for name,q in outcome['solver_replays'].items():
+        if not q.get('available'):continue
+        lp=q['LP_hard_rows'];orig=q['original_warm_failure']
+        result['failure_classes'][name]=dict(physical_s=orig['time_s'],native_osqp=orig['status'],native_iterations=orig['iterations'],
+            original_hard_LP_feasible=lp['success'],Farkas=q.get('infeasibility_certificate'),
+            reduced_cold=q['reduced_same_4000']['cold']['status'],
+            previous_primal_zero_duals=q['reduced_same_4000'].get('previous_recorded_ambient_primal_zero_duals',{}).get('status'))
     if load['common_complete'] and all(m in load['by_method'] for m in outcome['planned']['methods']):
         methods=outcome['planned']['methods'];cols={}
         for metric in ('planar_velocity_RMSE_m_s','bearing_rolling_slip_m','impact_p95_N','force_rise_p95_N_per_s',
@@ -69,6 +77,14 @@ def facts(compact):
             f"{failure['online_residual']:.6f}，对应容差 {failure['online_tolerance']:.6f}。存下的 190×30 原矩阵包含材料承载、摩擦、浮动基动力学、"
             f"总力矩、命令映射及关节可达界。可行性见证最大残差 {failure['LP_max_original_row']:.2e}。原未消元冷解、消元冷解和前一实测求解原变量加零对偶均在相同预算到限。"
             f"原在线使用的 {failure['warm_duals_at_original_tick']} 个前次对偶值未随矩阵保存。")
+    for name,entry in summary.get('failure_classes',{}).items():
+        cert=entry.get('Farkas') or {}
+        if entry['original_hard_LP_feasible'] or not cert.get('available'):continue
+        put('hard-infeasible/'+name,entry,
+            f"D 的 {name} 在 {entry['physical_s']:.3f} s 保存了原 WBC 硬约束。在线 OSQP 状态 {entry['native_osqp']}，HiGHS 检验同一组原行不可行。"
+            f"在同为 4,000 次上限的重放中，消元冷解为 {entry['reduced_cold']}，前一实际原变量加零对偶为 {entry['previous_primal_zero_duals']}。"
+            f"归一化非负 Farkas 乘子对原约束右端的加权和为 {cert['weighted_rhs']:.6g}，转置映射残差 {cert['stationarity_inf']:.2e}。"
+            f"退出时的求解器输出没有对应可执行命令，原资格失败保留。")
     pair=summary.get('load_B_paired')
     if pair:
         x=pair['measurements']

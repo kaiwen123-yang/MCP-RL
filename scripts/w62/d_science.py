@@ -28,7 +28,7 @@ DATA=ROOT/REL
 OUT=DATA/'d-scientific-outcome.json'
 sys.path.insert(0,str(ROOT/'scripts'))
 from w62.d_measure import measure
-from w62.d_failed_wbc import analyze as replay_wbc
+from w62.d_failed_wbc import analyze as replay_wbc, infeasibility_certificate
 from w62.d_accounting import summarize as scientific_findings
 SPEC=json.loads((ROOT/'experiments/terrain_memory/w62/d-dynamics.json').read_text())
 METHODS=SPEC['methods']
@@ -235,6 +235,10 @@ def scan():
                 if qp.exists():
                     q=read(qp)
                     if q.get('available'):
+                        if not q['LP_hard_rows']['success'] and 'infeasibility_certificate' not in q and (raw/'w55-f').is_dir():
+                            q['infeasibility_certificate']=infeasibility_certificate(raw)
+                            q['no_primal_solution_scope']='OSQP primal-infeasible returns a certificate/sentinel instead of a physical solution. Large mapped residuals in stored solver statistics do not represent an executed force, command, or pose.'
+                            write(qp,q)
                         import platform
                         fdir=raw/'w55-f'
                         q['actual_source_host']=platform.node();q['replay_interpreter']=sys.executable
@@ -317,7 +321,7 @@ def scan():
             H_reader='Previously verified H archive members are read and SHA-checked per native file. Host and NumPy version accompany each numerical reduction.'),
         solver_replays=replays,cells=rows,matched_groups=packed,reducer_source_sha256=REDUCER,physical_substeps_added_by_reduction=0,
         status=('all_eligible_science_settled' if len(native)+counts['blocked_own_E30']+counts['interrupted_before_native_result']==100 and not pending and not active and
-                all(r['evidence']['archive_status']=='verified' for r in native) else 'executing_or_awaiting_constituent_evidence'))
+                all(r['evidence']['archive_status']=='verified' if r['clock_s']>0 else bool(r['evidence'].get('receipt')) for r in native) else 'executing_or_awaiting_constituent_evidence'))
     out['scientific_findings']=scientific_findings(out)
     return out,pending
 
