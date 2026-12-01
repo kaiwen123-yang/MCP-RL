@@ -45,7 +45,31 @@ def indexed(request):
 def process(request):
     found=indexed(request)
     if len(found)!=len(request['files']):
-        return False,sorted({f['name'] for f in request['files']}-set(found))
+        absent=[i for i in request['files'] if i['name'] not in found]
+        if any(not i.get('online_at_request') for i in absent):
+            return False,[i['name'] for i in absent]
+        # Keep the still-live native files on D57. Send only H members that the original
+        # owner no longer holds, in manifest order, directly to the reducer's stdin.
+        with ExitStack() as handles:
+            opened={};members=[]
+            for item in request['files']:
+                if item.get('online_at_request'):continue
+                n,h,rel,member,batch=found[item['name']]
+                if item.get('sha256') and item['sha256']!=h:raise ValueError('H candidate digest changed')
+                item.update(bytes=n,sha256=h,H_batch=batch,stream_H=True)
+                outer=(ARCH/rel).resolve()
+                if not outer.is_relative_to(ARCH.resolve()):raise ValueError('Invalid H pack path')
+                if member is not None and outer not in opened:opened[outer]=handles.enter_context(zipfile.ZipFile(outer))
+                members.append((outer,member))
+            cmd=SSH+['cd '+BASE+' && exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python scripts/w62/d_science.py --mixed-H']
+            with subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE) as ps:
+                ps.stdin.write((json.dumps(request,separators=(',',':'))+'\n').encode())
+                for outer,member in members:
+                    with (opened[outer].open(member) if member is not None else outer.open('rb')) as src:
+                        for block in iter(lambda:src.read(1024*1024),b''):ps.stdin.write(block)
+                ps.stdin.close();error=ps.stderr.read();rc=ps.wait()
+                if rc:raise RuntimeError(error.decode(errors='replace')[-1000:])
+        return True,[]
     with ExitStack() as files:
         opened={}
         def load(item):

@@ -5,6 +5,8 @@ from collections import Counter
 from datetime import datetime
 import hashlib
 import io
+import fcntl
+import os
 import json
 from pathlib import Path
 import sqlite3
@@ -78,7 +80,7 @@ def native_meta(name,stage,method,dist,case,level):
     wrong=[a['name'] for a in files if not (raw/a['name']).is_file()]
     archived=archive_members(raw) if wrong else {}
     for a in files:
-        p=raw/a['name'];owner=archived.get(a['name'])
+        p=raw/a['name'];a['online_at_request']=p.is_file();owner=archived.get(a['name'])
         if owner:
             if a['bytes'] is not None and a['bytes']!=owner['bytes']:raise ValueError('H length differs '+str(p))
             if a['sha256'] is not None and a['sha256']!=owner['sha256']:raise ValueError('H digest differs '+str(p))
@@ -99,6 +101,14 @@ def native_meta(name,stage,method,dist,case,level):
 
 def preserve_measurement(packet,origin):
     key=packet['attempt'];tag=packet['input_spec']
+    if not key.startswith(('w62-d-','w62-c0-d80f11c159-')) or Path(key).name!=key:raise ValueError('Unknown D native identity')
+    folder=CACHE/'measured'/key;folder.mkdir(exist_ok=True,parents=True)
+    with (folder/'reduce.lock').open('a') as guard:
+        fcntl.flock(guard,fcntl.LOCK_EX)
+        _save_measurement(packet,origin,key,tag)
+
+
+def _save_measurement(packet,origin,key,tag):
     if not key.startswith(('w62-d-','w62-c0-d80f11c159-')) or Path(key).name!=key or len(tag)!=64:raise ValueError('Unknown D computation')
     if packet['reducer_sha256']!=REDUCER:raise ValueError('Different reducer revision')
     target=CACHE/'measured'/key
@@ -124,15 +134,15 @@ def cache_for(meta):
     return d if d['input_spec']==meta['input_spec'] else {}
 
 
-def at_distance(name,end,distance):
+def at_exposure(name,end,requested,column):
     a=np.load(CACHE/'measured'/name/('mechanical-'+end+'.npy'))
-    k=min(int(np.searchsorted(a[:,0],distance,side='left')),len(a)-1)
-    if k and a[k,0]>a[k-1,0]:
-        f=float(np.clip((distance-a[k-1,0])/(a[k,0]-a[k-1,0]),0.,1.))
+    k=min(int(np.searchsorted(a[:,column],requested,side='left')),len(a)-1)
+    if k and a[k,column]>a[k-1,column]:
+        f=float(np.clip((requested-a[k-1,column])/(a[k,column]-a[k-1,column]),0.,1.))
         v=a[k-1]+f*(a[k]-a[k-1])
     else:v=a[k]
-    return dict(common_moving_path_m=float(distance),actual_moving_s=float(v[2]),absolute_joint_work_J=float(v[1]),
-                work_J_per_m=float(v[1]/distance) if distance>0 else None)
+    return dict(moving_path_m=float(v[0]),actual_moving_s=float(v[2]),absolute_joint_work_J=float(v[1]),
+                work_J_per_m=float(v[1]/v[0]) if v[0]>0 else None)
 
 
 def compact_stage(d):
@@ -144,7 +154,7 @@ def compact_stage(d):
 
 
 def scan():
-    rows={};records={};jobs={};groups={};all_inputs={}
+    rows={};records={};groups={}
     for level in ('E30','E60'):
         for dist in SPEC['disturbances']:
             for case in SPEC['cases']:
@@ -171,7 +181,14 @@ def scan():
                     else:row.update(status='eligible_unstarted')
     packed={};pending={};replays={}
     for label,members in groups.items():
-        actual=[r for r in members.values() if r['status']=='closed' and r['clock_s']>0]
+        closed=[r for r in members.values() if r['status']=='closed']
+        actual=[r for r in closed if r['clock_s']>0]
+        for row in closed:
+            if row['clock_s']>0:continue
+            name=row['attempt'];stage,d=records[name];p=DATA/'delivery'/(name+'.json')
+            row['native']=compact_stage(d)
+            row['evidence']=dict(archive_status=read(p).get('status') if p.is_file() else 'no_released_native_stream',receipt=str(p.relative_to(ROOT)))
+            row['zero_exposure_reason']=d.get('error') or d['reason']
         terminal=all(r['status'] in ('closed','blocked_own_E30','interrupted_before_native_result') for r in members.values())
         common=min((x['clock_s'] for x in actual),default=None) if terminal else None
         comparisons={};group_covered=True
@@ -215,8 +232,35 @@ def scan():
                     common_complete=terminal and group_covered and bool(actual),by_method=comparisons)
         if cohort['common_complete']:
             distance=min(v['measured']['motion']['path_m'] for v in comparisons.values())
+            motion_time=min(v['measured']['motion']['actual_s'] for v in comparisons.values())
+            cohort.update(common_moving_distance_m=distance,common_active_motion_time_s=motion_time)
             for method,v in comparisons.items():
-                v['equal_distance_work']=at_distance(members[method]['attempt'],f'{common:.6f}',distance)
+                name=members[method]['attempt'];end=f'{common:.6f}'
+                v['equal_distance_work']=at_exposure(name,end,distance,0)
+                v['equal_motion_time_work']=at_exposure(name,end,motion_time,2)
+                z=v['measured']
+                v['matched_metrics']=dict(planar_velocity_RMSE_m_s=z['tracking']['moving_velocity_vector_RMSE_m_s'],
+                    min_body_z_m=z['tracking']['minimum_base_z_m'],tilt_RMS_rad=z['tracking']['moving_tilt_RMS_rad'],
+                    peak_measured_normal_N=max(z['force']['measured_leg_peak_N']),early_touchdown=z['contact']['touchdown']['early_5kHz'],
+                    late_touchdown=z['contact']['touchdown']['late_5kHz'],impact_p95_N=z['contact']['impact']['peak_20ms_N']['p95'],
+                    force_rise_p95_N_per_s=z['contact']['impact']['mean_rise_to_peak_N_per_s']['p95'],
+                    bearing_rolling_slip_m=z['contact']['bearing_rolling_slip_integral_m'],
+                    off_support_while_planned_foot_s=z['contact']['planned_without_observed_foot_s'],
+                    stance_bearing_loss=z['contact']['bearing_recovery']['losses_during_planned_stance'],
+                    hard_joint_saturation_fraction=z['actuator']['near_hard_limit_fraction'],
+                    mapped_command_error_RMS_rad=z['actuator']['controller_mapped_vs_applied_q_RMS_rad'],
+                    actual_joint_torque_RMS_Nm=z['actuator']['measured_RMS_Nm'],
+                    end_to_end_feedback_p95_ms=z['timing']['end_to_end_feedback_ms']['p95'],
+                    moving_distance_m=z['motion']['path_m'],moving_s=z['motion']['actual_s'],
+                    equal_path_work_J=v['equal_distance_work']['absolute_joint_work_J'],
+                    equal_active_time_work_J=v['equal_motion_time_work']['absolute_joint_work_J'])
+                if abs(members[method]['clock_s']-common)<1e-7:
+                    v.pop('measured');v['full_window_reference']=method+'/'+label
+            if 'base' in comparisons:
+                baseline=comparisons['base']['matched_metrics']
+                for method,v in comparisons.items():
+                    if method=='base':continue
+                    v['difference_from_same_case_base']={k:val-baseline[k] if val is not None and baseline[k] is not None else None for k,val in v['matched_metrics'].items()}
         packed[label]=cohort
     spec_path=next((ROOT/'experiments/terrain_memory/w62').glob('d-dynamics.json'))
     counts=Counter(r['status'] for r in rows.values());native=[r for r in rows.values() if r['status']=='closed']
@@ -267,8 +311,17 @@ def main(watch):
 
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--watch',action='store_true');parser.add_argument('--accept-H',action='store_true')
+    parser=argparse.ArgumentParser();parser.add_argument('--watch',action='store_true');parser.add_argument('--accept-H',action='store_true');parser.add_argument('--mixed-H',action='store_true')
     a=parser.parse_args()
-    if a.accept_H:
+    if a.mixed_H:
+        request=json.loads(sys.stdin.buffer.readline());names={x['name'] for x in request['files'] if x.get('stream_H')}
+        raw=Path(request['raw'])
+        if not raw.resolve().is_relative_to(ROOT/'work/w62') or request['reducer_sha256']!=REDUCER:raise ValueError('Mixed native reader identity mismatch')
+        def read_mixed(item):
+            if item['name'] in names:return sys.stdin.buffer.read(item['bytes'])
+            return (raw/item['name']).read_bytes()
+        pack=measure(request,read_mixed);pack['source_batches']=sorted({x['H_batch'] for x in request['files'] if x.get('stream_H')})
+        preserve_measurement(pack,'D57 native + H verified members streamed directly to D57 memory')
+    elif a.accept_H:
         packet=json.load(sys.stdin);preserve_measurement(packet,'H verified native members, read-only Windows CPU reduction')
     else:main(a.watch)
