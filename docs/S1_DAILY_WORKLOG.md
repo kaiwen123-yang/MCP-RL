@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至03:46）
+### 2026-12-02 上海日结（截至03:48）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 27,835、闭合 27,847 个事件，实际入训 28,928 条，接受 actor 更新 669 次、critic 更新 1,808 次。采集物理时钟日界增量为 39,071,760 步，执行几何另有 3,859,530 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 27,870、闭合 27,882 个事件，实际入训 28,928 条，接受 actor 更新 669 次、critic 更新 1,808 次。采集物理时钟日界增量为 39,116,760 步，执行几何另有 3,906,280 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 105,728/122,880，达到 8,192 的头为 3/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
@@ -17,11 +17,11 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。711 个资源快照中，共享 cgroup 平均 21.98/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
+共享物理池当日峰值 24 槽。716 个资源快照中，共享 cgroup 平均 21.99/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 178.667 s（物理 178.680 s）、释放 PTS 179.100 s（物理 179.086 s）、异足重载 PTS 187.100 s（物理 187.092 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-zero-actor-s6201-v000-b-recovered-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-zero-actor-s6201-v000-b-recovered-u2.json)
 
-当天纳入 GitHub 核验的资产 293 项、105,141,597,822 字节，累计 1,768 项。H 补档当天按实际读回释放 D57 空间 141,668,499,456 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 293 项、105,141,597,822 字节，累计 1,768 项。H 补档当天按实际读回释放 D57 空间 143,468,978,176 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -8099,6 +8099,15 @@ GitHub Release 已核累计 1768 项、549431531643 字节，逐件 URL、size�
 E 本次增加 54 个请求、52 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 E 本次结束原资格 1 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 0/0 条。
+
+
+### 2026-12-02 03:48 上海 · w62/cc9f791fb017c6
+
+E 本次增加 35 个请求、35 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+E 本次结束原资格 0 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 1/0 条。
+
+H 盘补档已回读并实际释放 257852 项、458283913216 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
 
 <!-- W62 Shanghai events end -->
 
