@@ -282,6 +282,17 @@ def component_evidence(compact,physical_observations=None):
             f"按材料等权汇总整窗承载力，世界共享、逐足私有和 embedding 的 RMSE 分别为 {shared['conditioned_bearing_force_RMSE_N']:.3f}、{private['conditioned_bearing_force_RMSE_N']:.3f}、{embedding['conditioned_bearing_force_RMSE_N']:.3f} N。"
             f"只使用上一次足端状态与速度预测后续 8 ms 时，世界共享的 RMSE 为 {shared['prospective_eight_ms_bearing_RMSE_N']:.3f} N，直接沿用上次测力为 {delayed:.3f} N。"
             f"复用了 {c['original_0_2ms_support_steps']+c['original_0_2ms_query_steps']:,} 个旧仿真子步，新增物理 {c['new_physical_steps']} 步。")
+    source=compact/"material/registered-reload-basis.json"
+    if source.is_file():
+        basis=read(source);cov=basis["equally_weighted_four_material_coverage_with_the_same_error_radius"]
+        physical=read(compact/"material/registered-revisit.json")
+        common=physical["material_balanced_estimates"]["all"]["world_response"]["equal_material_then_equal_window"]
+        foot=basis["physical_model_geometry"]["A"]["feet"]["FR"]["sphere_radius_m"]
+        pad=physical["per_registered_reload"][0]["half_width_m"]
+        keep("A1/registered-common-error-radius",dict(foot=foot,pad=pad,means=cov,headroom=common["normal_force_cap_mean_headroom_N"]),
+             f"A1 逐重载比较采用已加载的机器人球足半径 {1000*foot:.0f} mm，材料面积积分的等效方足半宽为 {1000*pad:.3f} mm。"
+             f"在每窗共用的支持校准误差半宽下，四材料平均覆盖率为世界共享 {cov['world_response']:.3f}、逐足私有 {cov['world_response-private']:.3f}、"
+             f"重置历史 {cov['world_response-reset']:.3f}。同一 1 mm 压入域上界覆盖全部承载记录，世界共享平均余量为 {common['normal_force_cap_mean_headroom_N']:.1f} N。")
     source=compact/"material/value-role.json"
     if source.is_file():
         v=read(source);study=v["shuttle"];scores=study["scores"]
