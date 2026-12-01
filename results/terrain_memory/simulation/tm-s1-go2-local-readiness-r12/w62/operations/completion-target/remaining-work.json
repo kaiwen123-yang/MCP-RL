@@ -1,35 +1,55 @@
 {
-  "title": "D57 remaining W62 work against the Shanghai 17:00 delivery target",
-  "assembled_at": "2026-12-01T23:20:48+08:00",
-  "target_shanghai": "2026-12-02T17:00:00+08:00",
-  "observed_counts_at": "2026-12-01T23:09:21+08:00",
-  "freeze_forecast_at": "2026-12-01T23:12:06+08:00",
-  "baseline_source_commit": "90db2f5a89e779af736fcf57f13a49bb8b73d160",
-  "execution_scope": "D57 only. Extra same-speed slot figures below are sensitivity calculations, not new machines or a procurement plan. This record schedules no job.",
+  "title": "D57-only W62 remaining work against the Shanghai 19:00 target",
+  "target_shanghai": "2026-12-02T19:00+08:00",
+  "snapshot_shanghai": "2026-12-01T23:31:43+08:00",
+  "target_is_wall_deadline": false,
+  "prior_17h_scope": {
+    "target_shanghai": "2026-12-02T17:00:00+08:00",
+    "observed_counts_at": "2026-12-01T23:09:21+08:00",
+    "freeze_forecast_at": "2026-12-01T23:12:06+08:00",
+    "snapshot_main_commit": "5e35616e5b463d843cedc381b68e01a1a519cb59",
+    "summary": {
+      "low": {
+        "physical_slot_h": 368.46,
+        "H_min_GB_h": 26.87
+      },
+      "middle": {
+        "physical_slot_h": 443.13,
+        "H_min_GB_h": 38.31
+      },
+      "all": {
+        "physical_slot_h": 564.21,
+        "H_min_GB_h": 57.69
+      }
+    },
+    "difference": "Superseded 17:00 planning horizon used its 23:09–23:16 inputs; 19:00 record recomputes training, evaluation, H volume rate and dispatch as of the new snapshot."
+  },
+  "time_h_remaining": 19.4714,
   "actual": {
-    "E_used": 66816,
-    "E_target": 122880,
-    "E_remaining": 56064,
-    "remaining_256_event_batches": 219,
-    "E_frozen": 0,
-    "E_heads": 15,
-    "E_completed_cached_batches": 59,
-    "median_cached_pair_minutes": 10.8166666667,
-    "E_recent_2h_used_per_h": 7296.0,
-    "measured_E_exec_post_collection_to_credit_min_median_last8h": 12.675,
-    "F_training_pairs_closed": 144,
-    "F_training_pairs_total": 144,
-    "F_unseen": 84,
-    "F_unseen_total": 96,
-    "F_factorial": 45,
-    "F_factorial_total": 96,
-    "E_learned_curves_closed": 54,
-    "E_learned_curves_planned": 90,
-    "E_legacy_learned_windows_closed": 0,
-    "E_legacy_learned_windows_planned": 120,
-    "E_learned_reachable_closed": 0,
-    "E_learned_reachable_arms_planned": 90,
-    "completed_untrained_controls": {
+    "E_used": 71168,
+    "E_goal": 122880,
+    "E_remaining": 51712,
+    "E_remaining_256_event_batches": 202,
+    "E_frozen_8192": 0,
+    "finished_cached_training_pairs": 75,
+    "cached_collection_pair_median_min": 10.666666666666666,
+    "E_last_2h_credited_events_per_h": 8320.0,
+    "E_exec_recent8h_collection_to_credit_median_min": 12.67500069141388,
+    "F_train_pairs": 144,
+    "F_unseen_done": 87,
+    "F_unseen_target": 96,
+    "F_factorial_done": 49,
+    "F_factorial_target": 96,
+    "completed_trained_curves": 54,
+    "learned_curve_total": 90,
+    "learned_legacy_closed": 0,
+    "learned_legacy_windows_if_all_15_freeze": 120,
+    "learned_reachable_closed": 0,
+    "reachable_if_all_15_freeze": {
+      "lease_jobs": 30,
+      "three_sequential_arms_each": 90
+    },
+    "completed_untrained_references": {
       "original_continuous": {
         "E30_passed": 4,
         "E60_passed": 4,
@@ -52,65 +72,13 @@
       "F"
     ]
   },
-  "execution": {
-    "legacy": "Each earned 8192 actor submits eight short/recovered x A/B x U1/U2 windows independent of original-route qualification. All scenarios retain all 120 if all 15 heads earn their budget.",
-    "original": "Each trained head and case must pass its own E30, E60 and E300 to reach the next stage. Historic and reference controls do not pay this budget.",
-    "reachable": "30 trained actor/case lease jobs each run three sequential arms; duration 29.2 min per lease, not per arm.",
-    "native": "One physical lease and one native workers=1 F-controller evaluation per task. BLAS, OMP, MKL and NUMEXPR each configured for one thread. The 12 registry workers schedule separate jobs and wait for media; reachable manager separately has six workers.",
-    "forecast_model": "Existing estimator with naturally completed collection timings and measured per-method credit delay; trace of the 16-collector median schedule yields the per-head freeze times and 78.95 remaining two-collector slot-hours.",
-    "original_route_min_medians": {
-      "e30": 11.4166666667,
-      "e60": 22.8833333333,
-      "e300": 120.6916666667,
-      "e600": 247.9333333333
-    },
-    "original_media_receipt_gap_min_medians": {
-      "e30": 0.3,
-      "e60": 0.47,
-      "e300": 2.01,
-      "e600": 4.2
-    },
-    "original_full_chain_min_including_media": 409.91,
-    "latest_full_chain_start_approx": "2026-12-02T10:10+08:00",
-    "legacy_min_medians": {
-      "short": 95.7916666667,
-      "recovered": 150.45
-    },
-    "legacy_media_receipt_gap_min_medians": [
-      1.31,
-      1.94
-    ],
-    "learned_curve_min_median": 16.36,
-    "F_unseen_min_median": 10.5166666667,
-    "F_factorial_per_four_min_median": 38.9833333333,
-    "E_exec_physical_response_total_if_all": 96,
-    "E_exec_physical_response_closed": 38,
-    "E_exec_last12_min_median": 2.85,
-    "projected_freeze_on_dec02_by_head_at_16_collectors": {
-      "E-Fisher/6202": "02:00",
-      "PPO/6203": "02:58",
-      "PPO/6202": "02:59",
-      "SPO/6201": "03:08",
-      "E-nominal/6201": "03:09",
-      "E-nominal/6203": "03:09",
-      "E-nominal/6202": "03:12",
-      "PPO/6201": "03:13",
-      "SPO/6203": "03:19",
-      "SPO/6202": "03:20",
-      "E-Fisher/6203": "03:40",
-      "E-Fisher/6201": "03:41",
-      "E-exec/6202": "07:24",
-      "E-exec/6203": "07:40",
-      "E-exec/6201": "08:16"
-    }
-  },
-  "remaining_physical_components_common_slot_h": {
-    "E_training_remaining_slot_h": 78.95,
-    "E_exec_response_remaining_est_h": 2.755,
-    "E_legacy_120_slot_h": 246.242,
-    "E_reachable_30_slot_h": 14.6,
-    "E_remaining_curve_36_slot_h": 9.816,
-    "F_remaining_eval_slot_h": 10.387
+  "remaining_common_physical_slot_h": {
+    "training_A_B_collectors": 71.5605,
+    "outstanding_E_exec_responses": 2.7844,
+    "mechanism": 246.2417,
+    "trained_curves": 9.815,
+    "reachable": 14.6,
+    "F_frozen": 9.2591
   },
   "scenarios": {
     "low": {
@@ -120,32 +88,27 @@
         "e300": 0,
         "e600": 0
       },
-      "estimated_original_slot_h": 5.708,
-      "total_physical_slot_h": 368.46,
-      "main_dispatcher_worker_h_including_measured_media": 265.17,
-      "representative_legacy_plus_original_logical_B": 403101723375,
-      "required_H_effective_GB_per_h_if_available_02_to_17": 26.87,
-      "H_h_at_last20_receipt_rate": 38.24,
-      "added_same_speed_slot_floor_sensitivity": [
+      "original_slot_h": 5.708,
+      "physical_slot_h": 359.97,
+      "D57_only_physics_packing_finish_by_effective_same_speed_slots": {
+        "20": "2026-12-02T18:31+08:00",
+        "22": "2026-12-02T17:05+08:00",
+        "24": "2026-12-02T16:02+08:00"
+      },
+      "D57_only_22_slot_physics_packing_before_target": true,
+      "theoretical_extra_slot_floor_above22_by_enable_time": [
         0,
         0,
         0
       ],
-      "added_main_dispatcher_workers_floor_above_12": [
-        6,
-        8,
-        10
+      "constructive_extra_slots_above22_by_enable_time": [
+        0,
+        0,
+        0
       ],
-      "packed_same_speed_added_slot_sensitivity": [
-        1,
-        1,
-        1
-      ],
-      "packed_total_main_dispatcher_peak": [
-        23,
-        23,
-        23
-      ]
+      "representative_legacy_and_original_logical_B": 403101723375,
+      "H_min_GB_per_h_from_first_freeze_to_19": 23.35,
+      "H_hours_at_recent20_rate": 36.08
     },
     "middle": {
       "original_starts_by_stage": {
@@ -154,32 +117,27 @@
         "e300": 15,
         "e600": 8
       },
-      "estimated_original_slot_h": 80.381,
-      "total_physical_slot_h": 443.13,
-      "main_dispatcher_worker_h_including_measured_media": 341.14,
-      "representative_legacy_plus_original_logical_B": 574698733736,
-      "required_H_effective_GB_per_h_if_available_02_to_17": 38.31,
-      "H_h_at_last20_receipt_rate": 54.52,
-      "added_same_speed_slot_floor_sensitivity": [
-        4,
+      "original_slot_h": 80.381,
+      "physical_slot_h": 434.64,
+      "D57_only_physics_packing_finish_by_effective_same_speed_slots": {
+        "20": "2026-12-02T22:51+08:00",
+        "22": "2026-12-02T20:58+08:00",
+        "24": "2026-12-02T19:31+08:00"
+      },
+      "D57_only_22_slot_physics_packing_before_target": false,
+      "theoretical_extra_slot_floor_above22_by_enable_time": [
+        1,
+        1,
+        1
+      ],
+      "constructive_extra_slots_above22_by_enable_time": [
+        3,
         5,
         6
       ],
-      "added_main_dispatcher_workers_floor_above_12": [
-        11,
-        15,
-        18
-      ],
-      "packed_same_speed_added_slot_sensitivity": [
-        8,
-        11,
-        15
-      ],
-      "packed_total_main_dispatcher_peak": [
-        30,
-        33,
-        37
-      ]
+      "representative_legacy_and_original_logical_B": 574698733736,
+      "H_min_GB_per_h_from_first_freeze_to_19": 33.29,
+      "H_hours_at_recent20_rate": 51.45
     },
     "all": {
       "original_starts_by_stage": {
@@ -188,114 +146,185 @@
         "e300": 30,
         "e600": 30
       },
-      "estimated_original_slot_h": 201.463,
-      "total_physical_slot_h": 564.21,
-      "main_dispatcher_worker_h_including_measured_media": 464.26,
-      "representative_legacy_plus_original_logical_B": 865295151120,
-      "required_H_effective_GB_per_h_if_available_02_to_17": 57.69,
-      "H_h_at_last20_receipt_rate": 82.09,
-      "added_same_speed_slot_floor_sensitivity": [
-        12,
-        16,
-        20
+      "original_slot_h": 201.463,
+      "physical_slot_h": 555.72,
+      "D57_only_physics_packing_finish_by_effective_same_speed_slots": {
+        "20": "2026-12-03T04:46+08:00",
+        "22": "2026-12-03T02:10+08:00",
+        "24": "2026-12-03T00:29+08:00"
+      },
+      "D57_only_22_slot_physics_packing_before_target": false,
+      "theoretical_extra_slot_floor_above22_by_enable_time": [
+        8,
+        10,
+        12
       ],
-      "added_main_dispatcher_workers_floor_above_12": [
-        19,
-        26,
-        32
+      "constructive_extra_slots_above22_by_enable_time": [
+        11,
+        15,
+        17
       ],
-      "packed_same_speed_added_slot_sensitivity": [
-        17,
-        23,
-        32
-      ],
-      "packed_total_main_dispatcher_peak": [
-        39,
-        45,
-        54
+      "representative_legacy_and_original_logical_B": 865295151120,
+      "H_min_GB_per_h_from_first_freeze_to_19": 50.13,
+      "H_hours_at_recent20_rate": 77.46
+    }
+  },
+  "execution": {
+    "study": "Each earned 8192 actor submits eight short/recovered x A/B x U1/U2 windows independent of original-route qualification. All scenarios retain all 120 if all 15 heads earn their budget.",
+    "original": "Each trained head and case must pass its own E30, E60 and E300 to reach the next stage. Historic and reference controls do not pay this budget.",
+    "reachable": "30 trained actor/case lease jobs each run three sequential arms; duration 29.2 min per lease, not per arm.",
+    "native": "One lease for one native F-controller physics path, explicit workers=1, one BLAS/OMP/MKL/NUMEXPR thread; 2 collectors reserve a pair atomically.",
+    "dispatcher": "The original 12 evaluator threads remain live. A separate earned-final-physics dispatcher now registers eligible frozen native windows into the shared pool; 12 is no longer a project-wide native evaluation cap. The work-conserving schedule assumes physics registration can feed available slots as soon as each actor and original prerequisite qualifies.",
+    "media": "A separate final-media service monitors native physical receipts. Media and publication use separate processes; the schedule models physical completion independently. Actual video and receipt work remains after some physics completions.",
+    "scenario_definition": "Assume all 15 heads earn 8192; low/middle/all differ only in pass-through counts for original E30/E60/E300/E600. For middle, one E300 per head and one E600 for eight heads alternating across forecast release order. All scenarios retain 120 independent mechanism windows.",
+    "observed_minutes": {
+      "original_route_by_stage": {
+        "e30": 11.416666666666668,
+        "e60": 22.883333333333333,
+        "e300": 120.69166666666666,
+        "e600": 247.93333333333334
+      },
+      "old_legacy": {
+        "short": 95.79166666666667,
+        "recovered": 150.45
+      },
+      "reachable_per_case_lease": 29.200000000000003,
+      "trained_curve": 16.358333333333334,
+      "E_exec_recent12_response_median": 2.9833333333333334,
+      "additional_responses_remaining": 56,
+      "F_unseen_per_case": 10.516666666666667,
+      "F_factorial_per_four": 39.225,
+      "separate_control_media_gap_by_original_stage_min": {
+        "e30": 0.3,
+        "e60": 0.47,
+        "e300": 2.01,
+        "e600": 4.2
+      },
+      "separate_control_media_gap_by_old_window": [
+        1.31,
+        1.94
       ]
+    },
+    "theoretical_last_freeze": {
+      "low_longest_achieved_recovered_window_physics_only": "2026-12-02T16:29+08:00",
+      "full_four_stage_original_chain_physics_only": "2026-12-02T12:17+08:00",
+      "full_chain_plus_last_E600_historical_media_gap": "2026-12-02T12:12+08:00",
+      "comment": "Latest release times assume immediate access and no missing prerequisites, queue, H validation or release upload."
+    },
+    "forecast_first_last_freeze_by_effective_collectors": {
+      "22": {
+        "first": "2026-12-02T01:14+08:00",
+        "last": "2026-12-02T07:41+08:00"
+      },
+      "20": {
+        "first": "2026-12-02T01:23+08:00",
+        "last": "2026-12-02T07:54+08:00"
+      },
+      "16": {
+        "first": "2026-12-02T01:44+08:00",
+        "last": "2026-12-02T08:25+08:00"
+      },
+      "12": {
+        "first": "2026-12-02T02:30+08:00",
+        "last": "2026-12-02T09:20+08:00"
+      },
+      "10": {
+        "first": "2026-12-02T03:06+08:00",
+        "last": "2026-12-02T10:04+08:00"
+      },
+      "8": {
+        "first": "2026-12-02T04:02+08:00",
+        "last": "2026-12-02T11:13+08:00"
+      }
+    },
+    "predicted_dec02_freezes_under_16_collectors": {
+      "E-Fisher/6202": "2026-12-02T01:44+08:00",
+      "PPO/6203": "2026-12-02T02:50+08:00",
+      "E-nominal/6201": "2026-12-02T02:53+08:00",
+      "PPO/6202": "2026-12-02T02:55+08:00",
+      "E-nominal/6203": "2026-12-02T02:55+08:00",
+      "SPO/6201": "2026-12-02T03:01+08:00",
+      "E-nominal/6202": "2026-12-02T03:03+08:00",
+      "PPO/6201": "2026-12-02T03:03+08:00",
+      "SPO/6203": "2026-12-02T03:06+08:00",
+      "SPO/6202": "2026-12-02T03:11+08:00",
+      "E-Fisher/6203": "2026-12-02T03:29+08:00",
+      "E-Fisher/6201": "2026-12-02T03:39+08:00",
+      "E-exec/6202": "2026-12-02T07:18+08:00",
+      "E-exec/6203": "2026-12-02T07:27+08:00",
+      "E-exec/6201": "2026-12-02T08:25+08:00"
     }
   },
   "capacity": {
-    "deadline_window_h": 17.798,
+    "actual_logical_pool_target": 30,
+    "logical_change_time": "2026-12-01T23:18:05+08:00",
     "cgroup_cpu_max": "2500000 100000",
-    "quota_equivalent_cores": 25,
-    "logical_pool_target_at_model_time": 26,
-    "logical_pool_target_read_at_assembly": {
-      "at": "2026-12-01T23:18:05+08:00",
-      "since": 1796138285.1008012,
-      "decision_unix": 1796138285.1008012,
-      "target": 30,
-      "previous_target": 26,
-      "accepted": 22,
-      "phase": "w62_dedicated",
-      "reason": "Direct production admission authorized by user",
-      "sample": {
-        "total_cpu_cores": 20.257040267553116,
-        "quota_cores": 25.0,
-        "available_ram_gib": 72.28958129882812,
-        "free_gpu_mib": 70408,
-        "gpu_util_percent": 100,
-        "io_pressure_pct": 0.0,
-        "scratch_free_gib": 611.822380065918,
-        "scratch_free_inodes": 1473241319
-      },
-      "waiting": 4
-    },
-    "measured_planning_basis_simultaneously_effective_D57_slots": 22,
-    "meaning": "22 is a planning assumption from prior sustained production, not a guaranteed count of free or exclusive CPUs. The enlarged logical pool only controls admission; 30 logical slots do not imply 30 measured CPU workers. Resource sharing, pressure, startup reservations and IO continue.",
-    "historic_main_dispatcher_workers": 12,
-    "main_allowed_worker_h_at_12_from_02_to_17": 180,
-    "earliest_freeze_from_16_collector_forecast": "2026-12-02T02:00+08:00",
-    "sensitivity_added_capacity_start_hours_shanghai": [
-      "2026-12-02T02:00+08:00",
-      "2026-12-02T06:00+08:00",
-      "2026-12-02T08:00+08:00"
+    "actual_running_physical_slots": 24,
+    "actual_E_collection_slots": 22,
+    "effective_slots_assumed": 22,
+    "D57_only_sensitivity": [
+      20,
+      22,
+      24
     ],
-    "lower_bound_method": "Across t=now and every forecast head freeze, count physical work that must run after t plus residual fixed training intervals. Divide the excess over 22*(17:00-t) by time after max(t, capacity start). Take the largest positive value and round up. Physical floor sensitivity omits 2.755 separate response slot-hours rather than assigning speculative release times; total remaining work and packed schedule include them.",
-    "main_dispatcher_lower_bound_method": "Same release-time inequality above the 12-thread main registry, including its physical work and observed media receipt delays. F and reachable run under their separate managers.",
-    "packed_method": "Offline half-minute packing of indivisible tasks against measured median durations: reserve 16-collector training trajectory, 58 measured-duration additional E-exec responses across training, cap F at three concurrent and reachable at six. Greedy longest-duration or earliest-release order; take first feasible width. Full route chains contiguous incl. media; not proof of optimal width or of sufficient real-world capacity. Arrays use the 02/06/08 starts in order.",
-    "alternate_training_sensitivity": "At 12 effective collectors from the same snapshot first/last head approximately 02:53/09:27, making later release and residual peak load more restrictive."
+    "physical_quota_equivalent": 25,
+    "two_more_hours_vs_17": {
+      "added_physical_slot_h_if_20_effective": 40,
+      "added_physical_slot_h_if_22_effective": 44,
+      "added_physical_slot_h_if_24_effective": 48,
+      "logical_slot_h_upper_at_30": 60,
+      "quota_cpu_core_h_upper_at_25": 50,
+      "added_H_GB_at_recent20_avg": 22.342
+    },
+    "scope": "30 logical lease positions is not 30 physical cores or 30 independently measured effective slots. The cgroup remains 25 cores including coordination/IO and other work. No new machine is arranged. Positive sensitivity deficits describe compute missing at the assumed D57 rate, not a purchase or allocation.",
+    "sensitivity_start_hours_shanghai": [
+      "02:00",
+      "06:00",
+      "08:00"
+    ],
+    "baseline_estimator_collectors": 16,
+    "lower_bound": "For each predicted actor release, integrate future mandatory physics and remaining scheduled training work. Compare this work with 22 effective slots continuously available by 19:00; divide positive deficits by remaining time after each capacity-start assumption. No pre-release work can consume a future actor.",
+    "packing": "Half-minute calendar based on actual historical service medians. Place 16-collector on-policy intervals from the project forecast and pending E-exec responses, then fit contiguous per-case original chains, short/recovered windows, curves, reachable jobs (max six) and F evaluation (max three). Try earliest-release and longest-job orders. Entries report one attainable timing under these assumptions, not a guaranteed or optimal D57 outcome. Existing processes are not modified.",
+    "limitations": "Possible resource contention, future failures or earlier terminations, warmup, IO, storage, GitHub and H acknowledgements are not predicted as finished from the physics schedule. Medians for new native implementations use completed reference jobs until a matching native final ends."
   },
   "archive": {
-    "final_receipts_included_through": "batch-0134",
-    "subsequent_batch_at_observation": "batch-0135 H-transfer-or-readback",
-    "verified_retired_logical_B_through_134": 262782447369,
-    "measured_ACK_windows": [
+    "final_receipts_included_through": "batch-0135",
+    "total_verified_removed_logical_B": 271686540347,
+    "measured_H_receipt_windows": [
       {
         "completed_batches": 4,
-        "start_previous_ack": "2026-12-01T17:38:35+08:00",
-        "end_ack": "2026-12-01T23:08:44+08:00",
-        "elapsed_h": 5.5025,
-        "receipt_verified_removed_logical_B": 34545869591,
-        "effective_decimal_GB_per_h": 6.278
+        "start_previous_ack": "2026-12-01T18:04:22+08:00",
+        "end_ack": "2026-12-01T23:21:34+08:00",
+        "receipt_verified_removed_logical_B": 33370422589,
+        "elapsed_h": 5.2866667,
+        "effective_decimal_GB_per_h": 6.312
       },
       {
         "completed_batches": 8,
-        "start_previous_ack": "2026-12-01T16:06:18+08:00",
-        "end_ack": "2026-12-01T23:08:44+08:00",
-        "elapsed_h": 7.040555555555556,
-        "receipt_verified_removed_logical_B": 60316988671,
-        "effective_decimal_GB_per_h": 8.567
+        "start_previous_ack": "2026-12-01T16:16:44+08:00",
+        "end_ack": "2026-12-01T23:21:34+08:00",
+        "receipt_verified_removed_logical_B": 69204236604,
+        "elapsed_h": 7.0805556,
+        "effective_decimal_GB_per_h": 9.774
       },
       {
         "completed_batches": 20,
-        "start_previous_ack": "2026-12-01T14:19:28+08:00",
-        "end_ack": "2026-12-01T23:08:44+08:00",
-        "elapsed_h": 8.821111111111112,
-        "receipt_verified_removed_logical_B": 92983016654,
-        "effective_decimal_GB_per_h": 10.541
+        "start_previous_ack": "2026-12-01T14:21:52+08:00",
+        "end_ack": "2026-12-01T23:21:34+08:00",
+        "receipt_verified_removed_logical_B": 100479292822,
+        "elapsed_h": 8.995,
+        "effective_decimal_GB_per_h": 11.171
       },
       {
         "completed_batches": 50,
-        "start_previous_ack": "2026-12-01T10:54:09+08:00",
-        "end_ack": "2026-12-01T23:08:44+08:00",
-        "elapsed_h": 12.243055555555555,
-        "receipt_verified_removed_logical_B": 126135154740,
-        "effective_decimal_GB_per_h": 10.303
+        "start_previous_ack": "2026-12-01T10:55:15+08:00",
+        "end_ack": "2026-12-01T23:21:34+08:00",
+        "receipt_verified_removed_logical_B": 134824791746,
+        "elapsed_h": 12.4386111,
+        "effective_decimal_GB_per_h": 10.839
       }
     ],
-    "reference_source_sizes": {
+    "source_sizes_snapshot": {
       "short": {
         "control_count": 8,
         "median_logical_B": 2453536154.0,
@@ -365,9 +394,13 @@
         }
       }
     },
-    "units": "GB means 1,000,000,000 bytes. Rate numerator is the logical bytes with removed status after H readback on D57-final receipts. Denominator is elapsed time between final acknowledgements, including idle periods.",
-    "source_sizes_method": "Unique final-originals paths in the first 134 verified source manifests plus still-present files under those same controls on D57. Sizes are logical source originals, not guaranteed future transfer bytes after deduplication.",
-    "scope": "H delivery estimates use 60 short and 60 recovered at their median observed source sizes plus the scenario-specific original routes. Training arrays, curves, reachable jobs, F, videos, previous backlog, cross-host copies and GitHub delivery are additional."
+    "source_sizes_scope": "Unique final-originals paths in the first 134 verified source manifests plus still-present files under those same controls on D57. Sizes are logical source originals, not guaranteed future transfer bytes after deduplication.",
+    "source_sizes_basis": "Logical paths in 134 completed manifests and still-present native references at original size audit, unchanged by the updated time target.",
+    "current_rate_scope": "GB means 1,000,000,000 bytes. Rate numerator is the logical bytes with removed status after H readback on D57-final receipts. Denominator is elapsed time between final acknowledgements, including idle periods.",
+    "H_volume_scope": "H delivery estimates use 60 short and 60 recovered at their median observed source sizes plus the scenario-specific original routes. Training arrays, curves, reachable jobs, F, videos, previous backlog, cross-host copies and GitHub delivery are additional.",
+    "first_assumed_formal_output": "2026-12-02T01:44+08:00",
+    "available_after_first_freeze_h": 17.2622,
+    "comment": "A current H batch finishes only after local readback. Effective throughput is an observed end-to-end acknowledgement rate, not physical peak link bandwidth."
   },
   "sources": {
     "plan": "docs/S1_W62_RESEARCH_PLAN.md (E section, original and historical windows)",
@@ -385,6 +418,10 @@
     "H_sources": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130/batch-*/source-manifest.jsonl.gz",
     "retirement_size_and_time": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130/batch-*/D57-final.json",
     "references_still_on_D57": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals",
-    "round_index": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json"
+    "round_index": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json",
+    "new_final_dispatch": "scripts/w62/earned_final_physics.py, scripts/w62/earned_final_media.py, operations/completion-target/d57-execution.json",
+    "new_snapshot_command": "w62.m1_completion_time.estimate() and read-only release-time trace of its schedule() at the snapshot time.",
+    "persisted_observations": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/samples.jsonl",
+    "model_commit_at_snapshot": "4867694b3923d8cc9ace597878cae8d0f6759dcb"
   }
 }
