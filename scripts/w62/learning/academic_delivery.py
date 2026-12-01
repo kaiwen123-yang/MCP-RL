@@ -42,6 +42,8 @@ def main(revision):
     job = AcademicSender(revision)
     with (job.raw/'academic-original-sender.lock').open('a') as guard:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        from w62.learning.publisher_readiness import attest
+        attest('academic', job)
         print('D57 academic E sender', os.getpid(), revision, flush=True)
         while True:
             try:
