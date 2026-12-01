@@ -70,30 +70,12 @@ def main(args):
         sys.argv = args
         runpy.run_path(str(script), run_name='__main__')
         return
-    native_entry = script and script.name in ('original_entry.py','legacy_entry.py')
-    if native_entry:
-        root = script.resolve().parents[3]
-        sys.path[:0] = [str(root/p) for p in ('scripts','scripts/w61/learning','src','work/upstreams/mujoco_mpc/python')]
-    elif module in ('w62.learning.collect','w62.learning.final','w62.learning.reachable'):
-        sys.path[0] = os.getcwd()
-    else:
+    if module!='w62.learning.collect':
         os.execv(PYTHON,[PYTHON,*args])
-    install(binding, receipt)
-    if native_entry or module=='w62.learning.final':
-        import s1_go2_r11_protocol as protocol
-        original_identity=protocol.case_identity
-        def case_identity(*args,**kwargs):
-            data,_=original_identity(*args,**kwargs)
-            data['w62_m1_packet_execution']=binding['binary_sha256']
-            return data,protocol.stable_digest(data)
-        protocol.case_identity=case_identity
-    if module:
-        sys.argv = [module,*args[2:]]
-        runpy.run_module(module,run_name='__main__',alter_sys=True)
-    else:
-        sys.path[0] = str(script.resolve().parent)
-        sys.argv = args
-        runpy.run_path(str(script),run_name='__main__')
+    sys.path[0]=os.getcwd()
+    install(binding,receipt)
+    sys.argv=[module,*args[2:]]
+    runpy.run_module(module,run_name='__main__',alter_sys=True)
 
 
 if __name__=='__main__':
