@@ -57,7 +57,7 @@ def infeasibility_certificate(raw):
     weighted=float(bounds@multipliers);residual=float(np.linalg.norm(constraints.T@multipliers,np.inf))
     return dict(available=True,definition="For B x <= h, lambda >= 0, sum(lambda)=1 and B.T lambda=0 imply h.T lambda >= 0 if feasible.",
                 weighted_rhs=weighted,stationarity_inf=residual,sum_multipliers=float(multipliers.sum()),
-                min_multiplier=float(multipliers.min()),negative_rhs=weighted<0.,
+                min_multiplier=float(multipliers.min()),negative_rhs=weighted<0.,scope='One numerical Farkas witness in original coordinates. Nonzero multiplier rows describe this certificate, not a unique minimal conflict.',
                 positive_rows=[dict(row_zero_based=int(originals[j]),side='upper' if j<len(upper) else 'lower',
                     group=name_row(originals[j]),bound=float(bounds[j] if j<len(upper) else -bounds[j]),
                     multiplier=float(multipliers[j])) for j in np.flatnonzero(multipliers>0)])

@@ -301,7 +301,8 @@ def scan():
         actual=dict(native_closed=len(native),new_D_closed=sum(not r['reused_same_W62_nominal'] for r in native),
          reused_W62_C0=sum(r['reused_same_W62_nominal'] for r in native),by_stage_outcome={l:dict(Counter(r['stage_status'] for r in native if r['stage']==l)) for l in ('E30','E60')},
          distinct_new_D_physical_steps=sum(r['physical_steps'] for r in native if not r['reused_same_W62_nominal']),
-         measured_full_case_count=sum('measured_full' in r for r in native),matched_groups_complete=sum(g['common_complete'] for g in packed.values()),
+         measured_full_case_count=sum('measured_full' in r for r in native),
+         measured_full_by_source=dict(Counter(r['provenance']['origin'] for r in native if r.get('provenance'))),matched_groups_complete=sum(g['common_complete'] for g in packed.values()),
          awaiting_H_reduction=len(pending),cell_dispositions=dict(counts)),
         disturbance_protocol=SPEC['disturbances'],design=dict(source_artifact=SPEC['phase_basis_source'],sha256=SPEC['phase_basis_sha256'],
              original_design_intervals=SPEC['frozen_w61_periodic']['design_intervals'],used_samples=SPEC['frozen_w61_periodic']['used_samples'],basis_rank=2,
@@ -329,6 +330,8 @@ def scan():
 def main(watch):
     import fcntl
     CACHE.mkdir(exist_ok=True,parents=True)
+    dependencies=[Path(__file__),*(Path(__file__).with_name(n) for n in ('d_accounting.py','d_measure.py','d_failed_wbc.py'))]
+    loaded=tuple(sha(p) for p in dependencies)
     with (CACHE/'science.lock').open('a') as guard:
         fcntl.flock(guard,fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
@@ -340,6 +343,8 @@ def main(watch):
                 print(out['asof'],out['actual'],flush=True)
             write(CACHE/'pending.json',dict(reducer_sha256=REDUCER,queries=pending,settled=out['status']=='all_eligible_science_settled'))
             if not watch or out['status']=='all_eligible_science_settled':break
+            if tuple(sha(p) for p in dependencies)!=loaded:
+                os.execv(sys.executable,[sys.executable,'-u',str(Path(__file__).resolve()),'--watch'])
             time.sleep(30)
 
 
