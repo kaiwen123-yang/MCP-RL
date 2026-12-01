@@ -20,13 +20,13 @@
 - **策略**　E-exec 与 E-nominal 各自首批真实更新后，共 6 组下一批真实采集具有相同 500 Hz 物理前序、首个因果观测与探索 RNG。6/6 的首个离散模式相同，6/6 的实际发布连续量不同。其中 4 组的首动作是转移，在双方第二次动作前的 100 ms，WBC 力差范数为 0.0158 至 0.0669 N，实测接触力差 0.0169 至 0.0666 N。全部 350 ms 值已包含之后发布的动作。此次复用 2,185,500 个正式训练物理步，新增物理为零。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/post-first-update-execution.json)
 - **联合**　F 已有 3 轮全部 12 个头完成同一训练条件的正负查询。6272011/A/short 达成 24/24，异足对 24 个，间隔匹配 24 个，0 条无成熟 C 决策。有 0 条未形成配对，0 对过短、0 对过长，0 对面积为零，实测离足间隔 1.3194 至 1.3866 s。6272012/B/recovered 达成 0/24，异足对 24 个，间隔匹配 0 个，24 条无成熟 C 决策。有 0 条未形成配对，24 对过短、0 对过长，0 对面积为零，实测离足间隔均为 1.2104 s。6272013/A/short 达成 0/24，异足对 20 个，间隔匹配 0 个，0 条无成熟 C 决策。有 4 条未形成配对，0 对过短、20 对过长，0 对面积为零，实测离足间隔 6.4306 至 6.6464 s。30 个非零外层更新中，有 6 个配对的物理成本相等，联合成本差仅来自校准项。每对内部复用同一真实支撑前序。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)
 - **原资格与机制对照**　E 原资格的四条未训练 E300 均跑满 300 s，共 6,000,000 个物理步。此前任务执行器每案只发出一次往返，四案各完成一次合法往返后停留，原评分每案要求五次。新身份 36eb46b98647 以原 R12 连续任务执行 E300 的五圈与 E600 的十圈。零 actor、固定 B0 的 A/B 各案均从 E30 出发，实测通过后进入本身份的下一阶段。登记前已开始的冻结学习头原路线评价为 0。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/original-staged-route-registration.json)
-- **材料重载**　A1 的六种冻结模型在 4 种材料、6 条真实固定 B0 查询上完成 36 次匹配回放。5 次正重叠跨足重载分属 3 种材料，其中 3 次满足指定间隔。给定已观测的足底边界，5/5 次 RR 加载瞬间的全足载荷估计均以共享历史误差较低。按材料等权汇总整窗承载力，世界共享、逐足私有和 embedding 的 RMSE 分别为 10.142、9.930、9.955 N。只使用上一次足端状态与速度预测后续 8 ms 时，世界共享的 RMSE 为 56.452 N，直接沿用上次测力为 11.705 N。复用了 660,000 个旧仿真子步，新增物理 0 步。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/registered-revisit.json)
+- **材料重载**　A1 的六种冻结模型在 4 种材料、6 条真实固定 B0 查询上完成 36 次匹配回放。5 次正重叠跨足重载分属 3 种材料，其中 3 次满足指定间隔。给定已观测的足底边界，5/5 次 RR 加载瞬间的全足载荷估计均以共享历史优于逐足私有。在有重载的材料内等权比较，冻结 PANN、谱 NNLS 和世界共享的瞬时载荷 MAE 为 1.46、1.68、2.85 N。按材料等权汇总整窗承载力，世界共享、逐足私有和 embedding 的 RMSE 分别为 10.142、9.930、9.955 N。只使用上一次足端状态与速度预测后续 8 ms 时，世界共享的 RMSE 为 56.452 N，直接沿用上次测力为 11.705 N。复用了 660,000 个旧仿真子步，新增物理 0 步。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/registered-revisit.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 16 槽。1,330 个资源快照中，共享 cgroup 平均 19.56/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 35,282 MiB，IO pressure 最高 4.01%。
+共享物理池当日峰值 16 槽。1,331 个资源快照中，共享 cgroup 平均 19.56/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 35,282 MiB，IO pressure 最高 4.01%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -3121,6 +3121,11 @@ E 修正原路线 zero-actor-s6201 的 B 案 E30，实际发出 single 任务，
 GitHub Release 已核累计 634 项、173764921577 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 d46f0ca80，发布进程会核对远端 main。
 
 H 盘补档已回读并实际释放 134012 项、111764860928 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
+
+
+### 2026-12-01 09:02 上海 · w62/794a0e286014a4
+
+A1 的六种冻结模型在 4 种材料、6 条真实固定 B0 查询上完成 36 次匹配回放。5 次正重叠跨足重载分属 3 种材料，其中 3 次满足指定间隔。给定已观测的足底边界，5/5 次 RR 加载瞬间的全足载荷估计均以共享历史优于逐足私有。在有重载的材料内等权比较，冻结 PANN、谱 NNLS 和世界共享的瞬时载荷 MAE 为 1.46、1.68、2.85 N。按材料等权汇总整窗承载力，世界共享、逐足私有和 embedding 的 RMSE 分别为 10.142、9.930、9.955 N。只使用上一次足端状态与速度预测后续 8 ms 时，世界共享的 RMSE 为 56.452 N，直接沿用上次测力为 11.705 N。复用了 660,000 个旧仿真子步，新增物理 0 步。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/registered-revisit.json)
 
 <!-- W62 Shanghai events end -->
 
