@@ -293,7 +293,8 @@ def publish_file(path,name=None):
     with lock('names',name) as guard:
         # A stale, interrupted claim or a legacy uploader may have succeeded without its receipt.
         if (WORK/'claims'/(name_key(name)+'.json')).is_file() or other_native_upload(name):snapshot(True)
-        routes=iter(('direct','academic','clash'))
+        route_order = ('academic','direct','clash') if os.environ.get('W62_E_RELEASE_UPLOAD_ROUTE') == 'academic' else ('direct','academic','clash')
+        routes=iter(route_order)
         while True:
             r,volume=reserve(name,n,checksum)
             if r is not None:
@@ -314,7 +315,7 @@ def publish_file(path,name=None):
             if not send.returncode:
                 reported=json.loads(send.stdout)
                 final=get(f"{API}/releases/assets/{reported['id']}",'--jq',ASSET_FIELDS)
-                result=uploaded(final,volume,name,n,checksum);remember(final,volume)
+                result=uploaded(final,volume,name,n,checksum);result["transfer_route"]=route;remember(final,volume)
                 claim=WORK/'claims'/(name_key(name)+'.json')
                 claim.unlink(missing_ok=True)
                 return result
