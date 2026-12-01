@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至22:32）
+### 2026-12-01 上海日结（截至22:34）
 
-当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 59,826、闭合 59,826 个事件，实际入训 60,672 条，接受 actor 更新 1,459 次、critic 更新 3,792 次。采集物理时钟日界增量为 83,771,940 步，执行几何另有 4,789,540 步。
+当天结束控制任务 113 个、B/C 物理查询 58 个。E 当天请求 60,086、闭合 60,082 个事件，实际入训 60,672 条，接受 actor 更新 1,459 次、critic 更新 3,792 次。采集物理时钟日界增量为 84,136,960 步，执行几何另有 4,789,540 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
@@ -34,7 +34,7 @@
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 23 槽。3,872 个资源快照中，共享 cgroup 平均 19.10/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 23 槽。3,877 个资源快照中，共享 cgroup 平均 19.10/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
@@ -6944,6 +6944,11 @@ GitHub Release 已核累计 1389 项、413852680231 字节，逐件 URL、size�
 ### 2026-12-01 22:32 上海 · w62/74dbe085ce2e37
 
 E 本次增加 61 个请求、62 个闭合事件，实际入训 256 条，接受 actor 更新 1 次、critic 更新 16 次。
+
+
+### 2026-12-01 22:34 上海 · w62/44b1b9ba6556f4
+
+E 本次增加 260 个请求、256 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
 
 <!-- W62 Shanghai events end -->
 
