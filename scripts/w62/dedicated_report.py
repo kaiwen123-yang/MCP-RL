@@ -62,7 +62,10 @@ def main():
             files=list((R/'dedicated-gpu/delivery').glob('*.json'));assets={v['asset_id']:v for f in files for v in read(f)['assets']}
             memo=read(CONTROL/'M1-recorded-cpu.json') if (CONTROL/'M1-recorded-cpu.json').exists() else {}
             hpc=read(CONTROL/'native-certificate-devices.json') if (CONTROL/'native-certificate-devices.json').exists() else {}
-            event=[state['width'],peak,qualified,[v['stage'] for v in e],len(assets),sorted(p.name for p in (R/'dedicated-physics').glob('width-*.json')),
+            sampling={}
+            for path in sorted((R/'dedicated-physics').glob('E-collectors-*.json')):
+                row=read(path);sampling[str(row['confirmed_collectors'])]={k:row[k] for k in ('from_shanghai','to_shanghai','wall_s','newly_closed_events_in_observed_streams','distinct_policy_heads')}
+            event=[state['width'],peak,qualified,sorted(sampling),[v['stage'] for v in e],len(assets),sorted(p.name for p in (R/'dedicated-physics').glob('width-*.json')),
                    a['batches'],len(memo.get('cases',[])),hpc.get('matrix_count')]
             if event!=marker:
                 q={str(i):summary(read(WORK/f'qualified-{i}.json')) for i in qualified}
@@ -76,6 +79,13 @@ def main():
                     archive=a,unique_verified_GPU_assets=len(assets),verified_GPU_asset_B=sum(x['size'] for x in assets.values()),
                     background=dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False),
                     formal_recount='All GPU replays and resource controls add zero new physical steps and zero formal training events. Physical receipt remains the sole source for real E/F counters.')
+                target=BASE.parent/'MCP-RL-w61-joint/work/w61/pool/w62-sampling-target.json'
+                if target.is_file():obj['E_sampling']=dict(registration=read(target),measured=sampling)
+                wide=CONTROL/'wide-material-GPU.json'
+                if wide.is_file():
+                    packets=read(wide);obj['GPU_observer_26']=dict(distinct_streams=packets['len_distinct_collected'],
+                         measured=[{k:r[k] for k in ('distinct_streams','physical_packets','CPU_two_thread_same_packets_s',
+                              'GPU_pack_copy_compute_CPU_correction_s','CPU2_over_GPU','GPU_acceptance_and_masks_equal','max_force_error_N')} for r in packets['rows']])
                 tmp=OUT.with_suffix('.pending');tmp.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n');tmp.replace(OUT)
                 paths=[str(OUT.relative_to(BASE)),str((R/'dedicated-physics').relative_to(BASE))]
                 subprocess.run(['git','-C',str(BASE),'add','--',*paths],check=True)
