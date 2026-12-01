@@ -4,15 +4,15 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-01 上海日结（截至18:23）
+### 2026-12-01 上海日结（截至18:25）
 
-当天结束控制任务 110 个、B/C 物理查询 58 个。E 当天请求 35,683、闭合 35,681 个事件，实际入训 35,840 条，接受 actor 更新 898 次、critic 更新 2,240 次。采集物理时钟日界增量为 49,952,000 步，执行几何另有 2,850,370 步。
+当天结束控制任务 111 个、B/C 物理查询 58 个。E 当天请求 35,840、闭合 35,838 个事件，实际入训 36,096 条，接受 actor 更新 914 次、critic 更新 2,256 次。采集物理时钟日界增量为 50,201,800 步，执行几何另有 2,902,360 步。
 
 当天按各自冻结身份通过原任务。消元对照取得 E300（A/B）, E600（A/B）。完整 C0取得 E300（A/B）, E600（A/B）。
 
 当天A1 新完成 36 个六法回放与 12 个同参数历史干预回放，A2 独立机器人验证新增 96,000 个物理步，E 释放边界复放新增 171,400 个物理步。
 
-当天 F 开发查询结束 8 条，正式训练闭合 142 对、结束 286 条真实查询，A/C 非零块更新 88/61 次。截至当日，E 累计实际入训 36,608/122,880，达到 8,192 的头为 0/15；F 累计训练 142/144 对、286/288 条，未见和单独四格分别 6/96、0/96。
+当天 F 开发查询结束 8 条，正式训练闭合 142 对、结束 286 条真实查询，A/C 非零块更新 88/61 次。截至当日，E 累计实际入训 36,864/122,880，达到 8,192 的头为 0/15；F 累计训练 142/144 对、286/288 条，未见和单独四格分别 6/96、0/96。
 
 - **共同控制**　已在原 5 kHz 足力和保存姿态上复放四次材料目标越界。实测法向力为 64.46 至 76.79 N，四次重建的承载上界为 1191.44 至 1206.18 N，原请求为 1321.58 至 25749078.50 N。重建加权矩阵的归一化逆映射法向行增益为 390.3 至 5446556.8。其中 4 个故障时刻缺少当周期请求 wrench，前一保存请求的反事实复算保留其时间来源。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wrench.json)
 - **材料与价值**　A2 终端读出的 144/144 个预登记时刻均有实测输入。按完整物理轨迹去重，训练 18 条，独立材料与入射验证 12 条。同一因果状态和已知动作基线的 F 终端回报 RMSE 为 4.3221，加入冻结 A2 短响应后为 4.4261，加入匹配随机响应为 4.4391。任务达成 Brier 分数由 0.18618 至 0.19528，本次独立评价未显示 A2 终端增量。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/material/value-role.json)
@@ -24,18 +24,18 @@
 - **全身控制扰动**　D 的 B 偏载任务在相同 +0.9 kg 与原条件下，基准运行 9.614 s 技术中断，ESO、几何、相位及几何加相位均原 E30 通过。五法按上述顺序，在共同实际运动 7.612 s 内，平面速度 RMSE 为 0.195 / 0.130 / 0.156 / 0.124 / 0.135 m/s。按共同路径 1.872 m 对齐，机械功为 218.5 / 205.7 / 215.5 / 203.7 / 203.8 J。5 kHz 观测的触地后 20 ms 峰值 P95 为 119.8 / 207.4 / 170.1 / 208.0 / 199.3 N，四种补偿在该 B 案的跟踪与机械功改善均伴随更大的触地峰值分位数。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/d-scientific-outcome.json)
 - **专用计算资源**　专用 GPU 扩容后，共享物理池实占峰值 22 槽，已有吞吐证据的档位至 20 槽，当前准入目标 22。同一原生时钟按真实文件去重，16、18 槽满载窗口分别实测 0.625、0.646 仿真秒/墙秒，原始总吞吐变化 +3.3%。两路采集继续一次锁定两槽，所有已在运行的控制器与训练头按原身份完成。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 - **GPU 执行响应**　E 执行响应在 28,928 条真实训练事件上拟合，用 17 个已有原生正负分支起点检验。同一留出折的双线程 CPU 为 23.285 s，CUDA 为 0.686 s，显存实际峰值 13.06 GiB。独立比较器将响应算子交给原策略优化步骤，正式训练样本和更新继续按原台账入账。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
-- **GPU 候选求解**　C/F 在已有真实支撑与关节/接触状态上累计计算 73,293,962 个约束程序，检验原生接触与释放两种模式。相同输入的两组有限迭代 CUDA 与双线程 CPU 相比，端到端求解用时比分别为 43.4 和 48.6 倍。两者均单列共同矩阵装配时间。物理收益仍按相同前序的真实任务成败与成本评价。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
+- **GPU 候选求解**　C/F 在已有真实支撑与关节/接触状态上累计计算 74,248,062 个约束程序，检验原生接触与释放两种模式。相同输入的两组有限迭代 CUDA 与双线程 CPU 相比，端到端求解用时比分别为 43.4 和 48.6 倍。两者均单列共同矩阵装配时间。物理收益仍按相同前序的真实任务成败与成本评价。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 - **真实轨迹采集**　E 按 8 路真实采集设置优先准入，每个头原子取得 A/B 两槽，超过目标时由全池按资源继续安排。实测 2026-12-01T18:14:43+08:00 至 2026-12-01T18:15:08+08:00，5 个独立策略头合计 10 个原生仿真进程，每个 PID 的物理时钟和闭合事件均增长，合计新增闭合 44 个事件。该窗口只记一次，与正式 used 分开。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
 
 不同材料上的控制收益与联合训练优势仍待等真实查询预算的冻结比较。未完成的科学预算留在原分母。
 
-共享物理池当日峰值 22 槽。3,091 个资源快照中，共享 cgroup 平均 18.60/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
+共享物理池当日峰值 22 槽。3,097 个资源快照中，共享 cgroup 平均 18.60/25 核，可回收后 RAM 最低 4.35 GiB，GPU 最低余 34,957 MiB，IO pressure 最高 4.22%。
 
 当日验收的视频样例为 550 帧，25 fps，物理时间终点 22.000 s，源足加载 PTS 7.440 s（物理 7.427 s）、释放 PTS 7.440 s（物理 7.430 s）、异足重载 PTS 8.520 s（物理 8.530 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/observations/w62-motion-67bc295f1b-b-cpg_style-a-shared-heldout.json)
 
 旧十二目标的 fixed-b0-s6201 在 A/recovered/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.7678、6.7700、15.0950 s，对应 MP4 的呈现时刻为 6.767、6.767、15.100 s。离足间隔 8.3250 s，足印重叠 232.204 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research/w62-E-93c793039076-w62-e-final-fixed-b0-s6201-v000-a-recovered-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-fixed-b0-s6201-v000-a-recovered-u1.json)
 
-当天纳入 GitHub 核验的资产 1,217 项、384,612,087,414 字节，累计 1,278 项。H 补档当天按实际读回释放 D57 空间 234,178,236,416 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 1,220 项、385,263,805,695 字节，累计 1,281 项。H 补档当天按实际读回释放 D57 空间 234,178,236,416 字节，原 W61 独立批次另有 161,476,788,224 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-11-30 上海日结
 
@@ -5705,6 +5705,19 @@ D 原扰动矩阵登记 50 个 E30 和最多 50 个按各自前级放行的 E60�
 控制任务本次结束 w62-d-phase-friction-c15c774e77-a-e60（passed，60.000s）。
 
 GitHub Release 已核累计 1278 项、391624098899 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 6235a4dd6，发布进程会核对远端 main。
+
+
+### 2026-12-01 18:25 上海 · w62/6c9b6dca8edf58
+
+E 本次增加 157 个请求、157 个闭合事件，实际入训 256 条，接受 actor 更新 16 次、critic 更新 16 次。
+
+C/F 在已有真实支撑与关节/接触状态上累计计算 74,248,062 个约束程序，检验原生接触与释放两种模式。相同输入的两组有限迭代 CUDA 与双线程 CPU 相比，端到端求解用时比分别为 43.4 和 48.6 倍。两者均单列共同矩阵装配时间。物理收益仍按相同前序的真实任务成败与成本评价。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-capacity.json)
+
+D 原扰动矩阵登记 50 个 E30 和最多 50 个按各自前级放行的 E60。累计新增 73 条 D 原生物理任务、11,930,014 子步，另引用 4 条同一 W62 C0 名义资格。当前 E30 通过 29，技术中断 7，E60 通过 27。已复算 77 条完整测量、14 个共同物理时钟组，21 项 E60 受自身前级阻塞。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/d-scientific-outcome.json)
+
+控制任务本次结束 w62-d-phase-friction-c15c774e77-b-e60（passed，60.000s）。
+
+GitHub Release 已核累计 1281 项、392275817180 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 ad63bb8a1，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
