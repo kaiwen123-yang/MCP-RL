@@ -74,6 +74,10 @@ def main(args):
         os.execv(PYTHON,[PYTHON,*args])
     sys.path[0]=os.getcwd()
     install(binding,receipt)
+    if 'material_recording' in binding:
+        recording = binding['material_recording']
+        runpy.run_path(recording['loader'])['install'](recording['source'])
+        receipt['material_buffer_sha256'] = recording['sha256']
     if 'ordered_world_loader' in binding:
         world = runpy.run_path(binding['ordered_world_loader'])
         world['install'](binding, Path(args[args.index('--out') + 1]))
