@@ -117,6 +117,7 @@ def claim(args):
         locks, reserved = [], [0., 0., 0.]
         occupied_by_job={}
         continuation_slot_busy = False
+        early_freeze_slot_busy = False
         scratch_claim = 0.
         scratch_gross = 0.
         scratch_credits = {}
@@ -137,6 +138,7 @@ def claim(args):
                 entry = json.loads(lock.read())
                 occupied_by_job[entry["job"]]=occupied_by_job.get(entry["job"],0)+1
                 continuation_slot_busy |= entry.get('promoted_original_continuation', False)
+                early_freeze_slot_busy |= entry.get('promoted_freeze_pair', False)
                 if time.time() - entry["start"] < config["startup_s"]:
                     for i, name in enumerate(("cores", "ram", "gpu")):
                         reserved[i] += entry[name]
@@ -196,6 +198,8 @@ def claim(args):
         waiting=[];pair_policy_owners=set();responses=[]
         peer_versions = {}
         eligible_exec = []
+        ordinary_pairs = {}
+        freeze_candidates = []
         eligible_continuations = []
         compatible_mechanisms = {}
         comparison_methods = ("PPO", "SPO", "E-Fisher", "E-nominal")
@@ -246,6 +250,12 @@ def claim(args):
                 predecessor = job.get("earned_original_predecessor")
                 if predecessor and job["slots_requested"] == 1:
                     eligible_continuations.append((waiting[-1], job["runtime"], predecessor))
+                if target and job["slots_requested"] == 2 and job["job"].startswith("w62-e-streams-"):
+                    method, seed, version = job["command"][-3:]
+                    if method in comparison_methods and job["command"][-4] == "collect":
+                        ordinary_pairs[job["job"]] = (job["runtime"], int(version))
+                        if job.get("early_freeze_pair"):
+                            freeze_candidates.append((-int(version), waiting[-1], job["runtime"]))
                 if job.get("critical_E_exec_pair") and job["slots_requested"] == 2:
                     _, seed, version = job["command"][-3:]
                     eligible_exec.append((waiting[-1], job["runtime"], seed, int(version)))
@@ -296,6 +306,21 @@ def claim(args):
                             same_seed_registered_peer_versions=peers, free_slots=free_count)
                         _, first, width = ticket
                         break
+            if width == 2 and free_count >= 2 and first in ordinary_pairs and not early_freeze_slot_busy:
+                runtime, prior_version = ordinary_pairs[first]
+                candidates = [row for row in freeze_candidates if row[2] == runtime and -row[0] > prior_version]
+                if candidates:
+                    # A frozen head releases eight history windows and two original stage chains.
+                    ledger = Path(runtime)/'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1'
+                    frozen = {p.parent.name for p in ledger.glob('*/freeze-08192.json')}
+                    leading = max((v for (root, seed), methods in peer_versions.items() if root == runtime
+                                   for method, v in methods.items() if f'{method.lower()}-s{seed}' not in frozen), default=-1)
+                    rank, ticket, _ = min(candidates)
+                    if len(frozen)*10 < limit and -rank == leading:
+                        snap["early_frozen_evaluation_release"] = dict(selected=ticket[1], prior_ticket=first,
+                            version=leading, prior_version=prior_version, heads_already_frozen=sorted(frozen),
+                            free_slots=free_count, count_criterion="earned event version only")
+                        _, first, width = ticket
             if width == 1 and first in compatible_mechanisms and not continuation_slot_busy:
                 for ticket, runtime, predecessor in sorted(eligible_continuations):
                     if runtime == compatible_mechanisms[first]:
@@ -332,6 +357,7 @@ def claim(args):
             lock.truncate()
             promoted = snap.get('earned_original_continuation_admission', {}).get('selected') == args.job
             json.dump(dict(job=args.job, start=time.time(), promoted_original_continuation=promoted,
+                           promoted_freeze_pair=(snap.get("early_frozen_evaluation_release", {}).get("selected") == args.job),
                            cores=granted_cores/args.slots,
                            ram=args.ram_gib/args.slots, gpu=args.gpu_mib/args.slots,
                            scratch_gib=args.scratch_gib/args.slots), lock)
@@ -551,6 +577,10 @@ def main(args):
             data['response_credit_priority'] = True
         if args.job.startswith('w62-e-curve-') and args.slots == 1 and (prev is None or prev.get('curve_yields_second_core')):
             data['curve_yields_second_core'] = True
+        if (args.job.startswith('w62-e-streams-') and args.slots == 2
+                and command[-4:-3] == ['collect'] and command[-3] in ('PPO','SPO','E-Fisher','E-nominal')
+                and (prev is None or prev.get('early_freeze_pair'))):
+            data['early_freeze_pair'] = True
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
