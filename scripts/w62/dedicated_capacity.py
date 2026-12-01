@@ -96,7 +96,7 @@ def adjust(row,recent):
         next_width=max(n for n in tiers if n<width);state['accepted']=min(state['accepted'],next_width)
         why='Measured sustained RAM, disk or I/O pressure; above-target holders drain naturally'
     elif width>state['accepted']:
-        if len(row['slots'])==width and now-state['since']>=120:
+        if now-state['since']>=120:
             rows=latest_rows(SAMPLES,max(1200,int(now-state['since'])+60))
             trial=window(rows,width,state['since'])
             refpath=WORK/f"qualified-{state['accepted']}.json"
