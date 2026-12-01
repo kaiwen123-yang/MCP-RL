@@ -26,7 +26,19 @@ PACKAGE_FILES = (
 def main():
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
     sources = {name: subprocess.check_output(['git', 'show', f'{commit}:scripts/w62/{name}'], cwd=ROOT)
-               for name in ('m1_execution.py', 'gpu_material_writer.py')}
+               for name in ('m1_execution.py', 'gpu_material_writer.py', 'material_gpu_batch.cc', 'material_deflate_join.c')}
+    nvlib = PACKAGE/'nvidia/libnvcomp'
+    cuda = Path('/usr/local/cuda-12.8')
+    with TemporaryDirectory(dir=ROOT/'work/w62/production') as build:
+        folder = Path(build)
+        for name in ('material_gpu_batch.cc', 'material_deflate_join.c'):
+            (folder/name).write_bytes(sources[name])
+        subprocess.run(['gcc','-O3','-fPIC','-c','material_deflate_join.c','-o','join.o'],cwd=folder,check=True)
+        subprocess.run(['g++','-O3','-std=c++17','-fPIC','-shared','material_gpu_batch.cc','join.o',
+                        '-I'+str(nvlib/'include'),'-I'+str(cuda/'include'),'-L'+str(nvlib/'lib64'),'-L'+str(cuda/'lib64'),
+                        f'-Wl,-rpath,{nvlib}/lib64:{cuda}/lib64','-l:libnvcomp.so.6','-lcudart','-lz',
+                        '-o','material_deflate.so'],cwd=folder,check=True)
+        sources['material_deflate.so'] = (folder/'material_deflate.so').read_bytes()
     package_hashes = {}
     for relative in PACKAGE_FILES:
         with (PACKAGE/relative).open('rb') as handle:
@@ -34,7 +46,8 @@ def main():
     components = dict(launcher_sha256=digest(sources['m1_execution.py']),
                       writer_sha256=digest(sources['gpu_material_writer.py']),
                       nvcomp_path=str(PACKAGE), nvcomp_version=PACKAGE_VERSION,
-                      nvcomp_file_sha256=package_hashes)
+                      nvcomp_file_sha256=package_hashes,
+                      deflate_components={n:digest(sources[n]) for n in ('material_gpu_batch.cc','material_deflate_join.c','material_deflate.so')})
     with (POOL/'admission.lock').open() as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         rollout = read(ROLLOUT)
