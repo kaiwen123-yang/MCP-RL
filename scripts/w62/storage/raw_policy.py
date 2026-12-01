@@ -45,8 +45,9 @@ def published_members(receipt):
     # The same renderer publishes native missions, B0 developments and history shuttles
     # under different filenames; the returned remote video digest binds the actual file.
     videos=[Path(p) for p in owner_members.direct_videos(d)]
+    material_first = d.get('archive_order') == 'material_chunks_first'
     for excluded in [*videos,None]:
-        try:groups,n=groups_for(sources,excluded,512*1024**2)
+        try:groups,n=groups_for(sources,excluded,512*1024**2,material_first=material_first)
         except FileNotFoundError:return {}
         if n!=d['original_file_count'] or len(groups)!=len(parts):continue
         members={}
