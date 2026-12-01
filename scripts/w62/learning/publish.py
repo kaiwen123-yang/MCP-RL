@@ -47,11 +47,25 @@ class Publisher:
 
     def commit(self,reason):
         path=self.dest.relative_to(ROOT).as_posix()
-        # Stage explicitly within this runtime result directory; other worktrees own their code or worklogs.
-        subprocess.run(["git","add","--",path],cwd=ROOT,check=True)
-        dirty=subprocess.run(["git","diff","--cached","--quiet","--",path],cwd=ROOT).returncode
-        if dirty:
-            subprocess.run(["git","commit","--only","-m",f"Record W62 E {self.revision} {reason}","--",path],cwd=ROOT,check=True)
+        def run_git(*args):
+            command = ["git", *args]
+            result = subprocess.run(command, cwd=ROOT, stderr=subprocess.PIPE, text=True)
+            if result.returncode == 0:
+                return True
+            if "index.lock': File exists" in result.stderr:
+                # Another W62 learning writer currently owns the index. All delivery
+                # receipts are durable; the next normal commit covers this directory.
+                print("Deferred compact commit while the learning index is in use", flush=True)
+                return False
+            raise subprocess.CalledProcessError(result.returncode, command, stderr=result.stderr)
+
+        if not run_git("add", "--", path):
+            return
+        diff = subprocess.run(["git", "diff", "--cached", "--quiet", "--", path], cwd=ROOT)
+        if diff.returncode == 1:
+            run_git("commit", "--only", "-m", f"Record W62 E {self.revision} {reason}", "--", path)
+        elif diff.returncode:
+            diff.check_returncode()
 
     def publish(self,label,items,video=None):
         identity=f"w62-E-{self.revision}-{label}"
