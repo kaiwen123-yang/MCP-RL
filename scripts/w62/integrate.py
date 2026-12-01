@@ -218,7 +218,7 @@ def step():
         F_source="Each physical F support/query is attributed to its runtime and phase. Closed query counts require candidate/outcome records. Observed lower bounds include open 5 kHz clocks with the common prefix removed from every clone.",
         F_day_boundaries=[str(p.relative_to(ROOT/REL)) for p in f_boundaries],
         A2_independent_evidence=(dict(status=a['heldout_status'],model_sha256=a.get('sha256'),evaluation_substeps=a.get('evaluation_real_steps')) if a else {}),
-        formal_budget=dict(E_heads=15,E_events=122880,old_long_windows=120,separate_untrained_legacy_controls=16,
+        formal_budget=dict(E_heads=15,E_events=122880,learned_curve_cases=90,separate_untrained_curve_references=4,old_long_windows=120,separate_untrained_legacy_controls=16,
             separate_learned_reachable_protocol=90,separate_untrained_reachable_controls=12,
             F_training_pairs=144,F_train_queries=288,F_unseen=96,F_factorial=96),
         published_GitHub_assets=proof,release=release,pool=cap,active_physical_leases=live,

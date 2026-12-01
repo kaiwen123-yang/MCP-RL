@@ -31,6 +31,7 @@ def draw(worker):
             if p.is_file():
                 r=read(p);references[(method,case)]=dict(return_sum=r["original_event_return"],physical_s=r["deterministic_trajectory_s"],
                     terminal=r["terminal_kind"],task_success=r["task_success"],evidence=str(p.relative_to(worker.dest)))
+    reference_map={m+"/"+c:r for (m,c),r in references.items()}
     for node in nodes:
         disposition=[]
         for method in methods:
@@ -52,11 +53,13 @@ def draw(worker):
                             state="awaiting_curve"
                     disposition.append(dict(head=head,case=case,node=node,status=state))
         out=worker.dest/"learning-curves"/f"through-{node:05d}"
-        if (out/"node.json").exists() or any(r["status"]=="awaiting_curve" for r in disposition):continue
+        persisted=out/"node.json"
+        if persisted.exists() and read(persisted).get("untrained_reference",{})==reference_map:continue
+        if any(r["status"]=="awaiting_curve" for r in disposition):continue
         out.mkdir(parents=True,exist_ok=True)
         previous=[n for n in nodes if n<=node]
         if not any(v.get("original_event_return") is not None for v in available.values()):
-            atomic_json(out/"node.json",dict(node=node,disposition=disposition,figure=None));continue
+            atomic_json(out/"node.json",dict(node=node,disposition=disposition,figure=None,untrained_reference=reference_map));continue
         with plt.rc_context({"font.family":"sans-serif","font.sans-serif":["DejaVu Sans","Arial"],"font.size":7.5,
                "axes.spines.right":False,"axes.spines.top":False,"axes.linewidth":.7,"pdf.fonttype":42,"svg.fonttype":"none"}):
             fig,axes=plt.subplots(2,5,sharex=True,sharey=True,figsize=(7.2,3.5))
@@ -95,7 +98,7 @@ def draw(worker):
             fig.savefig(out/"curves.svg")
             plt.close(fig)
         atomic_json(out/"node.json",dict(node=node,disposition=disposition,figure="curves.png",
-            untrained_reference={m+"/"+c:r for (m,c),r in references.items()},
+            untrained_reference=reference_map,
             unit="Sum of original event rewards over each real deterministic evaluation. Each point is one head and case.",
             source_metrics=str(worker.dest/"curve-metrics")))
 
