@@ -177,6 +177,11 @@ def claim(args):
         if not free_count or snap["io_pressure_pct"]>config["max_io_pressure_pct"] or snap["scratch_free_inodes"]<config["spare_inodes"]:
             return None, snap
         waiting=[];pair_policy_owners=set();responses=[]
+        reservable_curves=set()
+        waiting_on_second_core=[]
+        sampling_target=POOL/'w62-sampling-target.json'
+        target = (json.loads(sampling_target.read_bytes())['preferred_active_E_collectors']
+                  if args.job.startswith('w62-') and sampling_target.is_file() else 0)
         for row in (POOL/"jobs").glob("*.json"):
             job=json.loads(row.read_text())
             if job["state"]!="waiting" or not Path(f"/proc/{job['owner_pid']}").exists():
@@ -193,22 +198,30 @@ def claim(args):
                 room_for_ticket+=config['spare_cpu']-fresh_margin
                 if job.get('E_pair_cpu_policy') == E_PAIR_MARGIN and job['slots_requested'] == 2 and demands['cores'] == 2:
                     room_for_ticket += fresh_margin - pair_margin
-            if (room_for_ticket>=demands["cores"] and available_ram>=demands["ram_gib"] and
-                (not demands["gpu_mib"] or available_gpu>=demands["gpu_mib"]) and disk_for_ticket>=demands["scratch_gib"]):
+            resources_ready = (available_ram >= demands["ram_gib"] and
+                               (not demands["gpu_mib"] or available_gpu >= demands["gpu_mib"]) and disk_for_ticket >= demands["scratch_gib"])
+            if (resources_ready and occupied_e < target and free_count >= 2
+                    and job["job"].startswith("w62-e-streams-") and job["slots_requested"] == demands["cores"] == 2
+                    and job.get("real_sampling_admission") == "w62-atomic-pair-target-v1" and 1 <= room_for_ticket < 2):
+                waiting_on_second_core.append(job["job"])
+            if resources_ready and room_for_ticket>=demands["cores"]:
+                if job.get('curve_yields_second_core'):
+                    reservable_curves.add(job["job"])
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
                 if job.get('response_credit_priority') and job['slots_requested'] == 1:
                     responses.append(waiting[-1])
                 if job.get('real_sampling_admission')=='w62-atomic-pair-target-v1':
                     pair_policy_owners.add(job['job'])
+        if waiting_on_second_core and reservable_curves and not any(t[1].startswith('w62-e-streams-') for t in waiting):
+            waiting = [t for t in waiting if t[1] not in reservable_curves]
+            snap['curve_cpu_yield'] = dict(waiting_pairs=waiting_on_second_core, eligible_curves=sorted(reservable_curves))
         if not waiting:
             return None,snap
         fifo=min(waiting)
         _,first,width=fifo
         favor_pair=False
-        sampling_target=POOL/'w62-sampling-target.json'
-        if args.job.startswith('w62-') and sampling_target.is_file():
-            target=json.loads(sampling_target.read_bytes())['preferred_active_E_collectors']
-            occupied_E=sum(n for name,n in occupied_by_job.items() if name.startswith('w62-e-streams-'))
+        if target:
+            occupied_E=occupied_e
             pairs=sorted(t for t in waiting if t[2]==2 and t[1].startswith('w62-e-streams-'))
             if occupied_E<target and pairs:
                 oldest=pairs[0]
@@ -443,6 +456,8 @@ def main(args):
             data['E_pair_cpu_policy'] = E_PAIR_MARGIN
         if args.job.startswith('w62-e-response-e-exec-') and args.slots == 1 and (prev is None or prev.get('response_credit_priority')):
             data['response_credit_priority'] = True
+        if args.job.startswith('w62-e-curve-') and args.slots == 1 and (prev is None or prev.get('curve_yields_second_core')):
+            data['curve_yields_second_core'] = True
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1
