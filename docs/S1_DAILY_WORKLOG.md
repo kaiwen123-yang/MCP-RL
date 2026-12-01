@@ -4,9 +4,9 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至05:57）
+### 2026-12-02 上海日结（截至06:00）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 39,450、闭合 39,460 个事件，实际入训 40,192 条，接受 actor 更新 910 次、critic 更新 2,512 次。采集物理时钟日界增量为 55,413,610 步，执行几何另有 5,477,500 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 39,535、闭合 39,547 个事件，实际入训 40,192 条，接受 actor 更新 910 次、critic 更新 2,512 次。采集物理时钟日界增量为 55,534,240 步，执行几何另有 5,510,210 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 116,992/122,880，达到 8,192 的头为 10/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
@@ -17,11 +17,11 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。1,120 个资源快照中，共享 cgroup 平均 22.16/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
+共享物理池当日峰值 24 槽。1,129 个资源快照中，共享 cgroup 平均 22.16/25 核，可回收后 RAM 最低 57.01 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 0.18%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 178.667 s（物理 178.680 s）、释放 PTS 179.100 s（物理 179.086 s）、异足重载 PTS 187.100 s（物理 187.092 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-zero-actor-s6201-v000-b-recovered-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-zero-actor-s6201-v000-b-recovered-u2.json)
 
-当天纳入 GitHub 核验的资产 567 项、213,184,267,972 字节，累计 2,042 项。H 补档当天按实际读回释放 D57 空间 199,840,444,416 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 569 项、213,491,647,221 字节，累计 2,044 项。H 补档当天按实际读回释放 D57 空间 202,262,491,136 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -8653,6 +8653,25 @@ E 的 SPO 种子 6202 在 2048 个已用事件冻结评价，B 案运行 40.454 
 GitHub Release 已核累计 2042 项、657474201793 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 a6477d3f9，发布进程会核对远端 main。
 
 H 盘补档已回读并实际释放 285163 项、514655379456 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 H-transfer-or-readback。
+
+
+### 2026-12-02 06:00 上海 · w62/b2ad9e54672229
+
+E 本次增加 85 个请求、87 个闭合事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。
+
+E 修正原路线 e-nominal-s6201 的 B 案 E300，实际发出 long 任务，仿真 300.0000000077119 s，结果 passed。合法往返 5/5 圈。末端连续稳定 67.720 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-nominal-s6201/w62-e-final-e-nominal-s6201-v032-b-e300-nominal-physical.json)
+
+旧十二目标冻结学习头 e-nominal-s6201 在 B 案 recovered/U1 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 0/12 达标。其余目标中 4 个没有源足加载、8 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-nominal-s6201/w62-e-final-e-nominal-s6201-v032-b-recovered-u1-physical.json)
+
+旧十二目标冻结学习头 e-nominal-s6201 在 B 案 recovered/U2 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 0/12 达标。其余目标中 6 个没有源足加载、6 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-nominal-s6201/w62-e-final-e-nominal-s6201-v032-b-recovered-u2-physical.json)
+
+E 修正原路线 ppo-s6203 的 A 案 E30，实际发出 single 任务，仿真 29.99999999995676 s，结果 passed。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/ppo-s6203/w62-e-final-ppo-s6203-v032-a-e30-nominal-physical.json)
+
+E 已按真实进度交付 54 个中间原件块、160 个 GitHub 资产，共 69,995,986,121 字节。H 已核 488 个目录、50,495 个原路径和 74,598,721,394 逻辑字节，D57 源侧实际释放 74,703,613,952 字节。这些传输增加的正式训练样本和曲线评价均为零。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/storage/e-closed-raw.json)
+
+GitHub Release 已核累计 2044 项、657781581042 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 87071d92b，发布进程会核对远端 main。
+
+H 盘补档已回读并实际释放 286520 项、517077426176 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 waiting-for-verified-closed-products。
 
 <!-- W62 Shanghai events end -->
 
