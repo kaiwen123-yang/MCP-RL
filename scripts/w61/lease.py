@@ -70,6 +70,14 @@ def resources(cpu_rate=None):
                 scratch_free_gib=shutil.disk_usage(POOL).free/GIB, scratch_free_inodes=os.statvfs(POOL).f_favail)
 
 
+def w62_cpu_margin(config):
+    measurement=POOL/'w62-measured-cpu-margin.json'
+    if not measurement.is_file():return config['spare_cpu']
+    row=json.loads(measurement.read_bytes())
+    if time.time()-row['wall']>28:return config['spare_cpu']
+    return min(config['spare_cpu'],max(2.,row['margin']))
+
+
 def current_capacity(config=None):
     if config is None:config=json.loads((POOL/"capacity.json").read_text())
     selection=POOL/"capacity-target.json"
@@ -152,6 +160,8 @@ def claim(args):
             snap.update(scratch_gross_slot_commitments_gib=scratch_gross,verified_written_native_credit_gib=scratch_gross-scratch_claim,
                         verified_written_native_credit_by_live_holder=scratch_credits)
         available_cpu = snap["quota_cores"]-snap["total_cpu_cores"]-config["spare_cpu"]-reserved[0]
+        fresh_margin=w62_cpu_margin(config) if args.job.startswith('w62-') else config['spare_cpu']
+        snap['measured_new_W62_margin_cores']=fresh_margin
         available_ram = snap["available_ram_gib"]-config["spare_ram_gib"]-reserved[1]
         available_gpu = snap["free_gpu_mib"]-config["spare_gpu_mib"]-reserved[2]
         available_disk = snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_claim
@@ -169,7 +179,10 @@ def claim(args):
                              "verified_written_native_credit_gib" in job.get("resource_sample",{}))
             disk_for_ticket=(available_disk if supports_sealed else
                              snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_gross)
-            if (available_cpu>=demands["cores"] and available_ram>=demands["ram_gib"] and
+            room_for_ticket=available_cpu
+            if job.get('cpu_margin_policy')=='measured_dedicated_W62':
+                room_for_ticket+=config['spare_cpu']-fresh_margin
+            if (room_for_ticket>=demands["cores"] and available_ram>=demands["ram_gib"] and
                 (not demands["gpu_mib"] or available_gpu>=demands["gpu_mib"]) and disk_for_ticket>=demands["scratch_gib"]):
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
         if not waiting:
@@ -351,6 +364,8 @@ def main(args):
                     registered=stamp(), owner_pid=os.getpid(), state="waiting", deadline=None,
                     wall_deadline_enabled=False, kill_on_conversation_end=False)
         if args.job.startswith("w62-"):data["scratch_accounting"]="verified_closed_bd_e600_chunks"
+        if args.job.startswith('w62-') and (prev is None or prev.get('cpu_margin_policy')=='measured_dedicated_W62'):
+            data['cpu_margin_policy']='measured_dedicated_W62'
         if frozen_offer:data["frozen_offer_handoff"]=frozen_offer
         backend=material_execution(args,command,prev)
         args.max_column_workers=backend.get("max_column_workers",1) if backend else 1

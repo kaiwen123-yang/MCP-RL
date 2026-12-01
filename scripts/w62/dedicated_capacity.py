@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import time
 
-from w61.lease import POOL, current_capacity, stamp, write
+from w61.lease import POOL, current_capacity, stamp, write, w62_cpu_margin
 from w62.width_measurement import WORK, SAMPLES, latest_rows, window, compare, summary
 
 BASE=Path('/root/autodl-tmp/MCP-RL-w62')
@@ -61,7 +61,7 @@ def publication(ref,cur,comp,verdict):
 def resource_candidates(row,cfg):
     s=row['resources']; demands=row['waiting'].values()
     # Physical locks always make the final admission. Sums below only decide if another measured trial makes sense.
-    return [d for d in demands if s['quota_cores']-s['total_cpu_cores']>=cfg['spare_cpu']+d['cores']
+    return [d for d in demands if s['quota_cores']-s['total_cpu_cores']>=w62_cpu_margin(cfg)+d['cores']
             and s['available_ram_gib']>=cfg['spare_ram_gib']+d['ram_gib']
             and (d['gpu_mib']==0 or s['free_gpu_mib']>=cfg['spare_gpu_mib']+d['gpu_mib'])
             and s['scratch_free_gib']>=cfg['spare_scratch_gib']+d['scratch_gib']]
