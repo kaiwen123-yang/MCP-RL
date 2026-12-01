@@ -23,11 +23,13 @@ def measure():
     if not REF.is_file():return {}
     source=json.loads(REF.read_bytes())
     holders=[]
-    with (POOL/"admission.lock").open("a") as gate:
+    with (POOL/"admission.lock").open("r") as gate:
         fcntl.flock(gate,fcntl.LOCK_EX)
         cfg=json.loads((POOL/"capacity.json").read_bytes())
         for n in range(len(cfg["cpu_groups"])):
-            with (POOL/f"slot-{n}.lock").open("a+") as f:
+            slot_path=POOL/f"slot-{n}.lock"
+            if not slot_path.is_file():continue
+            with slot_path.open("r") as f:
                 try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
                 except BlockingIOError:
                     f.seek(0);item=json.load(f);name=item["job"]
