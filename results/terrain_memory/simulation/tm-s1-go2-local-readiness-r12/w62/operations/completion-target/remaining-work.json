@@ -1,0 +1,390 @@
+{
+  "title": "D57 remaining W62 work against the Shanghai 17:00 delivery target",
+  "assembled_at": "2026-12-01T23:20:48+08:00",
+  "target_shanghai": "2026-12-02T17:00:00+08:00",
+  "observed_counts_at": "2026-12-01T23:09:21+08:00",
+  "freeze_forecast_at": "2026-12-01T23:12:06+08:00",
+  "baseline_source_commit": "90db2f5a89e779af736fcf57f13a49bb8b73d160",
+  "execution_scope": "D57 only. Extra same-speed slot figures below are sensitivity calculations, not new machines or a procurement plan. This record schedules no job.",
+  "actual": {
+    "E_used": 66816,
+    "E_target": 122880,
+    "E_remaining": 56064,
+    "remaining_256_event_batches": 219,
+    "E_frozen": 0,
+    "E_heads": 15,
+    "E_completed_cached_batches": 59,
+    "median_cached_pair_minutes": 10.8166666667,
+    "E_recent_2h_used_per_h": 7296.0,
+    "measured_E_exec_post_collection_to_credit_min_median_last8h": 12.675,
+    "F_training_pairs_closed": 144,
+    "F_training_pairs_total": 144,
+    "F_unseen": 84,
+    "F_unseen_total": 96,
+    "F_factorial": 45,
+    "F_factorial_total": 96,
+    "E_learned_curves_closed": 54,
+    "E_learned_curves_planned": 90,
+    "E_legacy_learned_windows_closed": 0,
+    "E_legacy_learned_windows_planned": 120,
+    "E_learned_reachable_closed": 0,
+    "E_learned_reachable_arms_planned": 90,
+    "completed_untrained_controls": {
+      "original_continuous": {
+        "E30_passed": 4,
+        "E60_passed": 4,
+        "E300_passed": 4,
+        "E600_passed": 4
+      },
+      "short_closed_criteria_unmet": 8,
+      "recovered_closed_criteria_unmet": 8,
+      "untrained_reachable_cases_closed": 4,
+      "untrained_curves_closed": 4
+    },
+    "terminal_lanes": [
+      "X",
+      "A",
+      "B_C",
+      "D"
+    ],
+    "open_lanes": [
+      "E",
+      "F"
+    ]
+  },
+  "execution": {
+    "legacy": "Each earned 8192 actor submits eight short/recovered x A/B x U1/U2 windows independent of original-route qualification. All scenarios retain all 120 if all 15 heads earn their budget.",
+    "original": "Each trained head and case must pass its own E30, E60 and E300 to reach the next stage. Historic and reference controls do not pay this budget.",
+    "reachable": "30 trained actor/case lease jobs each run three sequential arms; duration 29.2 min per lease, not per arm.",
+    "native": "One physical lease and one native workers=1 F-controller evaluation per task. BLAS, OMP, MKL and NUMEXPR each configured for one thread. The 12 registry workers schedule separate jobs and wait for media; reachable manager separately has six workers.",
+    "forecast_model": "Existing estimator with naturally completed collection timings and measured per-method credit delay; trace of the 16-collector median schedule yields the per-head freeze times and 78.95 remaining two-collector slot-hours.",
+    "original_route_min_medians": {
+      "e30": 11.4166666667,
+      "e60": 22.8833333333,
+      "e300": 120.6916666667,
+      "e600": 247.9333333333
+    },
+    "original_media_receipt_gap_min_medians": {
+      "e30": 0.3,
+      "e60": 0.47,
+      "e300": 2.01,
+      "e600": 4.2
+    },
+    "original_full_chain_min_including_media": 409.91,
+    "latest_full_chain_start_approx": "2026-12-02T10:10+08:00",
+    "legacy_min_medians": {
+      "short": 95.7916666667,
+      "recovered": 150.45
+    },
+    "legacy_media_receipt_gap_min_medians": [
+      1.31,
+      1.94
+    ],
+    "learned_curve_min_median": 16.36,
+    "F_unseen_min_median": 10.5166666667,
+    "F_factorial_per_four_min_median": 38.9833333333,
+    "E_exec_physical_response_total_if_all": 96,
+    "E_exec_physical_response_closed": 38,
+    "E_exec_last12_min_median": 2.85,
+    "projected_freeze_on_dec02_by_head_at_16_collectors": {
+      "E-Fisher/6202": "02:00",
+      "PPO/6203": "02:58",
+      "PPO/6202": "02:59",
+      "SPO/6201": "03:08",
+      "E-nominal/6201": "03:09",
+      "E-nominal/6203": "03:09",
+      "E-nominal/6202": "03:12",
+      "PPO/6201": "03:13",
+      "SPO/6203": "03:19",
+      "SPO/6202": "03:20",
+      "E-Fisher/6203": "03:40",
+      "E-Fisher/6201": "03:41",
+      "E-exec/6202": "07:24",
+      "E-exec/6203": "07:40",
+      "E-exec/6201": "08:16"
+    }
+  },
+  "remaining_physical_components_common_slot_h": {
+    "E_training_remaining_slot_h": 78.95,
+    "E_exec_response_remaining_est_h": 2.755,
+    "E_legacy_120_slot_h": 246.242,
+    "E_reachable_30_slot_h": 14.6,
+    "E_remaining_curve_36_slot_h": 9.816,
+    "F_remaining_eval_slot_h": 10.387
+  },
+  "scenarios": {
+    "low": {
+      "original_starts_by_stage": {
+        "e30": 30,
+        "e60": 0,
+        "e300": 0,
+        "e600": 0
+      },
+      "estimated_original_slot_h": 5.708,
+      "total_physical_slot_h": 368.46,
+      "main_dispatcher_worker_h_including_measured_media": 265.17,
+      "representative_legacy_plus_original_logical_B": 403101723375,
+      "required_H_effective_GB_per_h_if_available_02_to_17": 26.87,
+      "H_h_at_last20_receipt_rate": 38.24,
+      "added_same_speed_slot_floor_sensitivity": [
+        0,
+        0,
+        0
+      ],
+      "added_main_dispatcher_workers_floor_above_12": [
+        6,
+        8,
+        10
+      ],
+      "packed_same_speed_added_slot_sensitivity": [
+        1,
+        1,
+        1
+      ],
+      "packed_total_main_dispatcher_peak": [
+        23,
+        23,
+        23
+      ]
+    },
+    "middle": {
+      "original_starts_by_stage": {
+        "e30": 30,
+        "e60": 30,
+        "e300": 15,
+        "e600": 8
+      },
+      "estimated_original_slot_h": 80.381,
+      "total_physical_slot_h": 443.13,
+      "main_dispatcher_worker_h_including_measured_media": 341.14,
+      "representative_legacy_plus_original_logical_B": 574698733736,
+      "required_H_effective_GB_per_h_if_available_02_to_17": 38.31,
+      "H_h_at_last20_receipt_rate": 54.52,
+      "added_same_speed_slot_floor_sensitivity": [
+        4,
+        5,
+        6
+      ],
+      "added_main_dispatcher_workers_floor_above_12": [
+        11,
+        15,
+        18
+      ],
+      "packed_same_speed_added_slot_sensitivity": [
+        8,
+        11,
+        15
+      ],
+      "packed_total_main_dispatcher_peak": [
+        30,
+        33,
+        37
+      ]
+    },
+    "all": {
+      "original_starts_by_stage": {
+        "e30": 30,
+        "e60": 30,
+        "e300": 30,
+        "e600": 30
+      },
+      "estimated_original_slot_h": 201.463,
+      "total_physical_slot_h": 564.21,
+      "main_dispatcher_worker_h_including_measured_media": 464.26,
+      "representative_legacy_plus_original_logical_B": 865295151120,
+      "required_H_effective_GB_per_h_if_available_02_to_17": 57.69,
+      "H_h_at_last20_receipt_rate": 82.09,
+      "added_same_speed_slot_floor_sensitivity": [
+        12,
+        16,
+        20
+      ],
+      "added_main_dispatcher_workers_floor_above_12": [
+        19,
+        26,
+        32
+      ],
+      "packed_same_speed_added_slot_sensitivity": [
+        17,
+        23,
+        32
+      ],
+      "packed_total_main_dispatcher_peak": [
+        39,
+        45,
+        54
+      ]
+    }
+  },
+  "capacity": {
+    "deadline_window_h": 17.798,
+    "cgroup_cpu_max": "2500000 100000",
+    "quota_equivalent_cores": 25,
+    "logical_pool_target_at_model_time": 26,
+    "logical_pool_target_read_at_assembly": {
+      "at": "2026-12-01T23:18:05+08:00",
+      "since": 1796138285.1008012,
+      "decision_unix": 1796138285.1008012,
+      "target": 30,
+      "previous_target": 26,
+      "accepted": 22,
+      "phase": "w62_dedicated",
+      "reason": "Direct production admission authorized by user",
+      "sample": {
+        "total_cpu_cores": 20.257040267553116,
+        "quota_cores": 25.0,
+        "available_ram_gib": 72.28958129882812,
+        "free_gpu_mib": 70408,
+        "gpu_util_percent": 100,
+        "io_pressure_pct": 0.0,
+        "scratch_free_gib": 611.822380065918,
+        "scratch_free_inodes": 1473241319
+      },
+      "waiting": 4
+    },
+    "measured_planning_basis_simultaneously_effective_D57_slots": 22,
+    "meaning": "22 is a planning assumption from prior sustained production, not a guaranteed count of free or exclusive CPUs. The enlarged logical pool only controls admission; 30 logical slots do not imply 30 measured CPU workers. Resource sharing, pressure, startup reservations and IO continue.",
+    "historic_main_dispatcher_workers": 12,
+    "main_allowed_worker_h_at_12_from_02_to_17": 180,
+    "earliest_freeze_from_16_collector_forecast": "2026-12-02T02:00+08:00",
+    "sensitivity_added_capacity_start_hours_shanghai": [
+      "2026-12-02T02:00+08:00",
+      "2026-12-02T06:00+08:00",
+      "2026-12-02T08:00+08:00"
+    ],
+    "lower_bound_method": "Across t=now and every forecast head freeze, count physical work that must run after t plus residual fixed training intervals. Divide the excess over 22*(17:00-t) by time after max(t, capacity start). Take the largest positive value and round up. Physical floor sensitivity omits 2.755 separate response slot-hours rather than assigning speculative release times; total remaining work and packed schedule include them.",
+    "main_dispatcher_lower_bound_method": "Same release-time inequality above the 12-thread main registry, including its physical work and observed media receipt delays. F and reachable run under their separate managers.",
+    "packed_method": "Offline half-minute packing of indivisible tasks against measured median durations: reserve 16-collector training trajectory, 58 measured-duration additional E-exec responses across training, cap F at three concurrent and reachable at six. Greedy longest-duration or earliest-release order; take first feasible width. Full route chains contiguous incl. media; not proof of optimal width or of sufficient real-world capacity. Arrays use the 02/06/08 starts in order.",
+    "alternate_training_sensitivity": "At 12 effective collectors from the same snapshot first/last head approximately 02:53/09:27, making later release and residual peak load more restrictive."
+  },
+  "archive": {
+    "final_receipts_included_through": "batch-0134",
+    "subsequent_batch_at_observation": "batch-0135 H-transfer-or-readback",
+    "verified_retired_logical_B_through_134": 262782447369,
+    "measured_ACK_windows": [
+      {
+        "completed_batches": 4,
+        "start_previous_ack": "2026-12-01T17:38:35+08:00",
+        "end_ack": "2026-12-01T23:08:44+08:00",
+        "elapsed_h": 5.5025,
+        "receipt_verified_removed_logical_B": 34545869591,
+        "effective_decimal_GB_per_h": 6.278
+      },
+      {
+        "completed_batches": 8,
+        "start_previous_ack": "2026-12-01T16:06:18+08:00",
+        "end_ack": "2026-12-01T23:08:44+08:00",
+        "elapsed_h": 7.040555555555556,
+        "receipt_verified_removed_logical_B": 60316988671,
+        "effective_decimal_GB_per_h": 8.567
+      },
+      {
+        "completed_batches": 20,
+        "start_previous_ack": "2026-12-01T14:19:28+08:00",
+        "end_ack": "2026-12-01T23:08:44+08:00",
+        "elapsed_h": 8.821111111111112,
+        "receipt_verified_removed_logical_B": 92983016654,
+        "effective_decimal_GB_per_h": 10.541
+      },
+      {
+        "completed_batches": 50,
+        "start_previous_ack": "2026-12-01T10:54:09+08:00",
+        "end_ack": "2026-12-01T23:08:44+08:00",
+        "elapsed_h": 12.243055555555555,
+        "receipt_verified_removed_logical_B": 126135154740,
+        "effective_decimal_GB_per_h": 10.303
+      }
+    ],
+    "reference_source_sizes": {
+      "short": {
+        "control_count": 8,
+        "median_logical_B": 2453536154.0,
+        "attempt_logical_B": {
+          "w62-e-final-fixed-b0-s6201-v000-a-short-u1": 2293047251,
+          "w62-e-final-fixed-b0-s6201-v000-b-short-u1": 2275446350,
+          "w62-e-final-zero-actor-s6201-v000-a-short-u1": 2294571413,
+          "w62-e-final-zero-actor-s6201-v000-b-short-u1": 2306893594,
+          "w62-e-final-fixed-b0-s6201-v000-a-short-u2": 2615534651,
+          "w62-e-final-fixed-b0-s6201-v000-b-short-u2": 2600178714,
+          "w62-e-final-zero-actor-s6201-v000-a-short-u2": 2666805148,
+          "w62-e-final-zero-actor-s6201-v000-b-short-u2": 2657409518
+        }
+      },
+      "recovered": {
+        "control_count": 8,
+        "median_logical_B": 4097429301.0,
+        "attempt_logical_B": {
+          "w62-e-final-fixed-b0-s6201-v000-a-recovered-u1": 3812639068,
+          "w62-e-final-fixed-b0-s6201-v000-b-recovered-u1": 3771749266,
+          "w62-e-final-zero-actor-s6201-v000-a-recovered-u1": 3888101395,
+          "w62-e-final-zero-actor-s6201-v000-b-recovered-u1": 3797092634,
+          "w62-e-final-fixed-b0-s6201-v000-a-recovered-u2": 4331147002,
+          "w62-e-final-fixed-b0-s6201-v000-b-recovered-u2": 4306757207,
+          "w62-e-final-zero-actor-s6201-v000-a-recovered-u2": 4378651887,
+          "w62-e-final-zero-actor-s6201-v000-b-recovered-u2": 4340561650
+        }
+      },
+      "e30": {
+        "control_count": 4,
+        "median_logical_B": 334793202.5,
+        "attempt_logical_B": {
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-a-e30-nominal": 332497491,
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e30-nominal": 330111499,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-a-e30-nominal": 337529181,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-b-e30-nominal": 337088914
+        }
+      },
+      "e60": {
+        "control_count": 4,
+        "median_logical_B": 714752476.0,
+        "attempt_logical_B": {
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e60-nominal": 712147702,
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-a-e60-nominal": 709788630,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-a-e60-nominal": 717357250,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-b-e60-nominal": 719362446
+        }
+      },
+      "e300": {
+        "control_count": 4,
+        "median_logical_B": 4660125022.5,
+        "attempt_logical_B": {
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-a-e300-nominal": 4707022062,
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e300-nominal": 4613227983,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-a-e300-nominal": 4707267614,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-b-e300-nominal": 4579821279
+        }
+      },
+      "e600": {
+        "control_count": 4,
+        "median_logical_B": 10031570093.0,
+        "attempt_logical_B": {
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-b-e600-nominal": 10044475469,
+          "w62-e-final-fixed-b0-s6201-continuous-v2-v000-a-e600-nominal": 10097405417,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-a-e600-nominal": 10018664717,
+          "w62-e-final-zero-actor-s6201-continuous-v2-v000-b-e600-nominal": 9849448660
+        }
+      }
+    },
+    "units": "GB means 1,000,000,000 bytes. Rate numerator is the logical bytes with removed status after H readback on D57-final receipts. Denominator is elapsed time between final acknowledgements, including idle periods.",
+    "source_sizes_method": "Unique final-originals paths in the first 134 verified source manifests plus still-present files under those same controls on D57. Sizes are logical source originals, not guaranteed future transfer bytes after deduplication.",
+    "scope": "H delivery estimates use 60 short and 60 recovered at their median observed source sizes plus the scenario-specific original routes. Training arrays, curves, reachable jobs, F, videos, previous backlog, cross-host copies and GitHub delivery are additional."
+  },
+  "sources": {
+    "plan": "docs/S1_W62_RESEARCH_PLAN.md (E section, original and historical windows)",
+    "freeze_entry": "scripts/w62/learning/watch.py::registry / native_case / native",
+    "staged": "experiments/terrain_memory/w62/learning/original-staged-route.json",
+    "historic": "experiments/terrain_memory/w62/learning/legacy-public-target.json",
+    "reachable": "experiments/terrain_memory/w62/learning/reachable-evaluation.json; scripts/w62/learning/reachable_watch.py",
+    "native": "scripts/w62/learning/final.py::native, scripts/s1_go2_r11_runtime.py, scripts/w61/lease.py",
+    "capacity": "/root/autodl-tmp/MCP-RL-w61-joint/work/w61/pool/capacity-target.json",
+    "lease_records": "/root/autodl-tmp/MCP-RL-w61-joint/work/w61/pool/jobs/w62-*.json",
+    "native_train_receipts": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/*-s*/train-*.json",
+    "native_stage_and_media": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/final-evaluation/*/*-physical.json and matching -media.json",
+    "F_ledger": "/root/autodl-tmp/MCP-RL-w62/work/w62/w62-f16-world-response-v4",
+    "estimate": "scripts/w62/m1_completion_time.py::estimate",
+    "H_sources": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130/batch-*/source-manifest.jsonl.gz",
+    "retirement_size_and_time": "/root/autodl-tmp/.mcp-rl-w62-closed-20261130/batch-*/D57-final.json",
+    "references_still_on_D57": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals",
+    "round_index": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json"
+  }
+}
