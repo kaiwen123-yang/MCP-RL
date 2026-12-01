@@ -215,6 +215,8 @@ def claim(args):
         freeze_candidates = []
         eligible_continuations = []
         compatible_mechanisms = {}
+        paired_openings = {}
+        registered_order = {}
         comparison_methods = ("PPO", "SPO", "E-Fisher", "E-nominal")
         reservable_curves=set()
         waiting_on_second_core=[]
@@ -260,8 +262,12 @@ def claim(args):
                 if job.get('curve_yields_second_core'):
                     reservable_curves.add(job["job"])
                 waiting.append((job["registered"],job["job"],job["slots_requested"]))
+                if job.get('same_wave_E30') and job['slots_requested'] == 1:
+                    wave = (job['runtime'], job['job'].split('-v032-', 1)[0], job['registered'])
+                    paired_openings.setdefault(wave, []).append(waiting[-1])
                 if job.get("yields_to_earned_original") and job["slots_requested"] == 1:
                     compatible_mechanisms[job["job"]] = job["runtime"]
+                    registered_order[job["job"]] = job["registered"]
                 predecessor = job.get("earned_original_predecessor")
                 if predecessor and job["slots_requested"] == 1:
                     eligible_continuations.append((waiting[-1], job["runtime"], predecessor))
@@ -343,6 +349,17 @@ def claim(args):
                             selected=ticket[1], deferred_mechanism=first, predecessor=predecessor)
                         _, first, width = ticket
                         break
+            # Tickets are dated to whole seconds. When the same freeze registers
+            # both E30s and its eight windows together, don't put B's four-stage
+            # chain behind all A windows just because the case name sorts later.
+            if width == 1 and first in compatible_mechanisms:
+                wave = (compatible_mechanisms[first], first.split('-v032-', 1)[0], registered_order[first])
+                openings = paired_openings.get(wave)
+                if openings:
+                    ticket = min(openings)
+                    snap['same_freeze_original_opening'] = dict(selected=ticket[1], deferred_window=first,
+                                                               registered=wave[2])
+                    _, first, width = ticket
             snap.update(preferred_active_E_collectors=target,occupied_E_collectors=occupied_E,
                         E_pair_priority_applied=favor_pair,selected_eligible_ticket=first)
         if first!=args.job or free_count<width:
@@ -621,6 +638,9 @@ def main(args):
                 for key in ("earned_original_predecessor", "yields_to_earned_original"):
                     if key in prev:
                         data[key] = prev[key]
+        if (original and command[5] == '32' and command[-2:] == ['E30','nominal']
+                and (prev is None or prev.get('same_wave_E30'))):
+            data['same_wave_E30'] = True
         if (legacy or original) and command[5] == '32' and command[3] in ('PPO','SPO','E-Fisher','E-nominal','E-exec'):
             marker=POOL/'w62-frozen-e-physics.json'
             native=prev.get('w62_frozen_e_physics') if prev is not None else (
