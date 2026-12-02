@@ -4288,6 +4288,43 @@
           "prefix_fingerprint": "334a7c8a01110aa95845fa65a92b546afedc088c1fa92fdab2aec4e52ffff85c",
           "receipt_sha256": "5ed2e3589acc4f8ee75edc9d307e95bc0c906b13881d49d183b30ff43a406de2",
           "raw_native_summary_sha256": "6a0974d021d310237bb152cd252343cde7351d5e8579e9384edd0f1cc0e16822"
+        },
+        "ppo-s6201": {
+          "attempt": "w62-e-final-ppo-s6201-v032-a-recovered-u2",
+          "head": "ppo-s6201",
+          "stage_status": "mechanism_criteria_unmet",
+          "clock_s": 288.00000000731353,
+          "physical_steps": 1440000,
+          "full": true,
+          "body_traversals": 23,
+          "home_stable": true,
+          "targets_requested": 12,
+          "targets_achieved": 2,
+          "public_world_key": [
+            88,
+            -8
+          ],
+          "matched_source_target_ids": [
+            "F01",
+            "F08"
+          ],
+          "score_by_id": {
+            "F01": "achieved",
+            "F02": "source_only",
+            "F03": "no_source",
+            "F04": "source_only",
+            "F05": "no_source",
+            "F06": "source_only",
+            "F07": "no_source",
+            "F08": "achieved",
+            "F09": "source_only",
+            "F10": "pair_without_match",
+            "F11": "source_only",
+            "F12": "source_only"
+          },
+          "prefix_fingerprint": "334a7c8a01110aa95845fa65a92b546afedc088c1fa92fdab2aec4e52ffff85c",
+          "receipt_sha256": "3c6d5bc432be1166abf69d6a488b7234f2fa60177e90933a0cb687c1c5e38226",
+          "raw_native_summary_sha256": "ca2617ff0871a79df0902995cb26fd1752418dc2de0d7b2cf0a0d2a1efb2e002"
         }
       },
       "contrasts": {
@@ -4724,6 +4761,60 @@
           ],
           "in_neither": [
             "F01",
+            "F03",
+            "F04",
+            "F06",
+            "F07",
+            "F12"
+          ]
+        },
+        "ppo-s6201 minus zero-actor-s6201": {
+          "reference": "zero-actor-s6201",
+          "comparison": "ppo-s6201",
+          "exact_initial_condition_and_full_window": true,
+          "reference_achieved": 0,
+          "comparison_achieved": 2,
+          "absolute_change": 2,
+          "achieved_in_both": [],
+          "gained": [
+            "F01",
+            "F08"
+          ],
+          "lost": [],
+          "in_neither": [
+            "F02",
+            "F03",
+            "F04",
+            "F05",
+            "F06",
+            "F07",
+            "F09",
+            "F10",
+            "F11",
+            "F12"
+          ]
+        },
+        "ppo-s6201 minus fixed-b0-s6201": {
+          "reference": "fixed-b0-s6201",
+          "comparison": "ppo-s6201",
+          "exact_initial_condition_and_full_window": true,
+          "reference_achieved": 6,
+          "comparison_achieved": 2,
+          "absolute_change": -4,
+          "achieved_in_both": [
+            "F08"
+          ],
+          "gained": [
+            "F01"
+          ],
+          "lost": [
+            "F02",
+            "F05",
+            "F09",
+            "F10",
+            "F11"
+          ],
+          "in_neither": [
             "F03",
             "F04",
             "F06",
