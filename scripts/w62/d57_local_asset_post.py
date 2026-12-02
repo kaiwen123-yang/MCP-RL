@@ -43,7 +43,7 @@ def main(args):
                '--header', 'Content-Type: application/octet-stream', '--header', 'Expect:',
                '--upload-file', body, '--request', 'POST',
                '--write-out', '%{stderr}\nW62_CURL|' + '|'.join('%{' + k + '}' for k in metrics) + '\n', args[3]]
-    child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    child = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, close_fds=False)
     response, diagnostics = child.communicate(b'header = "Authorization: Bearer ' + token + b'"\n')
     message, _, values = diagnostics.decode('utf8', 'replace').rpartition('W62_CURL|')
     obs = dict(zip(metrics, values.strip().split('|')))
