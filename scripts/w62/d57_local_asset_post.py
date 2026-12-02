@@ -9,12 +9,13 @@ import sys
 from urllib.parse import parse_qs, urlsplit
 
 WORK = Path('/root/autodl-tmp/MCP-RL-w62/work/w62')
-PROXY = 'http://127.0.0.1:7890'
+PORT = 17962
+PROXY = f'http://127.0.0.1:{PORT}'
 OFFICIAL = Path(__file__).with_name('official_asset_post.py')
 
 
 def socket_observed(pid):
-    ports = {'0100007F:1ED2', '0000000000000000FFFF00000100007F:1ED2'}
+    ports = {f'{host}:{PORT:04X}' for host in ('0100007F', '0000000000000000FFFF00000100007F')}
     try:
         fds = {os.readlink(f) for f in (Path('/proc') / str(pid) / 'fd').iterdir()}
     except (FileNotFoundError, ProcessLookupError):
@@ -63,7 +64,7 @@ def main(args):
         except subprocess.TimeoutExpired:
             observed = socket_observed(child.pid)
     record = dict(at=datetime.now().astimezone().isoformat(timespec='seconds'), uploader_pid=os.getppid(),
-                  child_pid=child.pid, name=name, release_id=release_id, loopback_peer_observed=observed,
+                  child_pid=child.pid, name=name, release_id=release_id, local_port=PORT, loopback_peer_observed=observed,
                   actual_route='d57_local_mihomo')
     if child.returncode == 0:
         r = json.loads(out)
