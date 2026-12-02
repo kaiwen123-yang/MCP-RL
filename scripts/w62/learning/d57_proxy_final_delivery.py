@@ -68,6 +68,8 @@ class Sender(Publisher):
 
 def main(revision):
     worker=Sender(revision)
+    if (worker.raw/'proxy-first-withdrawn.json').exists():
+        return
     with (worker.raw/'d57-proxy-final-sender.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         print('D57-local sender',os.getpid(),datetime.now().astimezone().isoformat(),flush=True)
