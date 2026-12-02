@@ -161,7 +161,7 @@ def main():
     for label,case,stage,status in cases:
         if label not in verified:
             by_stage[stage]+=max(0,median(sizes[case,stage])-seen[label])
-    inventory_end=inventory['checked_unix']
+    inventory_end=now
     def signed_window(lo,hi):
         rows=[a for a in signed if lo<=ts(a['updated_at'])<=hi]
         amount=sum(a['size'] for a in rows)
@@ -188,7 +188,7 @@ def main():
                 required_continuous_slots=(sum(x[1] for x in tasks)*60)/(deadline-now),
                 projected_physics_finish={str(cap):clock(now+60*pack(tasks,cap)) for cap in (20,22,23,24,25,26,28,30)},
                 complete_learned_native_deliveries=len(verified),remaining_learned_final_release_B=native_needed,other_visible_pending=other,future_curve_B=future_curves,estimated_release_B=needed,
-                remaining_release_B_by_stage=by_stage,release_inventory_asof=clock(inventory_end),release_windows=windows,
+                remaining_release_B_by_stage=by_stage,release_inventory_asof=clock(inventory['checked_unix']),release_windows=windows,
                 required_release_GB_h=needed/1e9*3600/(deadline-now),projected_release_finish=projected,
                 scope='All remaining original stages pass. Physics costs use completed learned cases of the same stage and case, existing clocks, curves and reachable cases. Upload sizes use verified same-stage originals, deduct live asset IDs once and combine native estimates with other visible closed E originals and a learned-curve median for unproduced curve files. Final H readback is additional. Upload projections assume continuing availability and the specified signed rate.')
     write(DEST.parent/'completion-target/afternoon-delivery.json',report)
