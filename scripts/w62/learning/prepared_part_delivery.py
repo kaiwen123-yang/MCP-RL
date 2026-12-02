@@ -14,7 +14,7 @@ def send(path):
     return volumes.publish_file(path, path.name)
 
 
-def run(worker, width):
+def run(width):
     owner = volumes.WORK.parents[2]
     report = owner / 'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/native-parts-closeout.json'
     forecast = json.loads(report.read_bytes())

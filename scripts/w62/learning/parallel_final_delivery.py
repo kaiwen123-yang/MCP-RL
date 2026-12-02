@@ -60,7 +60,7 @@ def sealed_cases(worker, lane):
     return None
 
 
-def main(revision, lane, route, prefer, part_workers=1):
+def main(revision, lane, route, prefer, part_workers=1, prepared_workers=0):
     route = 'academic'  # All invocations, including already registered lane names, use AutoDL.
     os.environ['W62_E_RELEASE_UPLOAD_ROUTE'] = route
     worker = AcademicSender(revision)
@@ -70,6 +70,9 @@ def main(revision, lane, route, prefer, part_workers=1):
     with (location/f'lane-{lane}.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         print('started',os.getpid(),lane,route,prefer,flush=True)
+        if prepared_workers:
+            from w62.learning.prepared_part_delivery import run
+            return run(prepared_workers)
         order = (sealed_cases,closed_cases) if prefer=='sealed' else (closed_cases,sealed_cases)
         while True:
             try:
@@ -94,6 +97,7 @@ if __name__=='__main__':
     parser.add_argument('route',choices=['academic','direct'])
     parser.add_argument('prefer',choices=['sealed','closed'])
     parser.add_argument('--part-workers',type=int,default=1,choices=range(1,5))
+    parser.add_argument('--prepared-workers',type=int,choices=range(1,13),default=0)
     a=parser.parse_args()
-    main(a.revision,a.lane,a.route,a.prefer,a.part_workers)
+    main(a.revision,a.lane,a.route,a.prefer,a.part_workers,a.prepared_workers)
 
