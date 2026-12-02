@@ -4,21 +4,21 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至21:04）
+### 2026-12-02 上海日结（截至21:06）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 122,880/122,880，达到 8,192 的头为 15/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
 - **策略**　e-exec-s6201 在 2,048 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2144/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2230/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
-- **D57 整轮工期**　截至 20:59，15 个 E 策略已冻结，F 的两套评估均为 96/96。机制窗口 119 个完整走完，均未达标，另 1 个全身控制器中断。当前 2 条最终物理评估在跑。GitHub 完整签收 159/240 组，估计余 300.0 GB。按 22:00 目标仍需 299.2 GB/h。新增 4 路直接按分包发送，正常成功使用 GitHub 返回的字节数及摘要。20:47 起恢复 D57 自建出口，已记录 0 个自建出口成功回执、13 次传输中断，官方出口并行签收。H 已验收 235 批，第 236 批通过 8 路直连传输，20:51 已回读新增 6.227/10.047 GB，下一批已配置 12 路。 20:58:21 新增的第 8 路直接从 GitHub POST 得到资产 822253287、149,031,752 B 及 SHA-256，用同一响应完成签收。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
+- **D57 整轮工期**　截至 21:04，15 个 E 策略已冻结，F 的两套评估均为 96/96。机制窗口 119 个完整走完，均未达标，另 1 个全身控制器中断。当前 1 条最终物理评估在跑。GitHub 完整签收 160/240 组，估计余 294.4 GB。按 22:00 目标仍需 319.9 GB/h。新增 4 路直接按分包发送，正常成功使用 GitHub 返回的字节数及摘要。20:47 起恢复 D57 自建出口，已记录 0 个自建出口成功回执、14 次传输中断，官方出口并行签收。H 已验收 235 批，第 236 批通过 8 路直连传输，20:51 已回读新增 6.227/10.047 GB，下一批已配置 12 路。 20:58:21 新增的第 8 路直接从 GitHub POST 得到资产 822253287、149,031,752 B 及 SHA-256，用同一响应完成签收。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 - **原资格与机制对照**　E 修正原路线 e-fisher-s6202 的 A 案 E30，实际发出 single 任务，仿真 29.99999999995676 s，结果 passed。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6202/w62-e-final-e-fisher-s6202-v032-a-e30-nominal-physical.json)
 - **冻结学习原件预发**　冻结评估 w62-e-final-e-fisher-s6202-v032-a-e300-nominal-93c793039076 的首个已封口材料分包取得 GitHub 签收，大小 518,642,405 字节。整案仍按其物理、视频与完整清单分别入账。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-sealed-native-material.json)
 - **官方学术线路交付**　截至 15:41，D57 外部传输只允许 AutoDL 官方学术加速。额外的自建代理发送者已停用，留存 4 个已签收的分包及原始目录。H 收件通过物理网卡直连官方 SSH，现场确认 8 条直连。第 227 批 8 路完成 20.09 GB 全量回读和退役。中等时长任务已封口的真实文件释放了 10.15 GiB 重复预约。截至此次取数，记录到 13 个官方线路 POST 回执。物理和交付预算分开计算，切换前后的混合线路速率不作为今后速度。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/official-afternoon-acceleration.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。3,959 个资源快照中，共享 cgroup 平均 21.76/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
+共享物理池当日峰值 24 槽。3,965 个资源快照中，共享 cgroup 平均 21.73/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 75.667 s（物理 75.660 s）、释放 PTS 75.667 s（物理 75.664 s）、异足重载 PTS 84.367 s（物理 84.352 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-004/w62-E-93c793039076-w62-e-final-e-exec-s6201-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6201-v032-a-recovered-u1.json)
 
@@ -11323,6 +11323,11 @@ e-exec-s6201 在 8,192 实际入训事件的冻结检查点评价与两种未训
 E 的 E-exec 种子 6201 在 8192 个已用事件冻结评价，B 案运行 40.328 s，终止 task_complete，实际推进指标 0.9755，原事件回报 14.2231，匹配时间窗内机械功 649.37 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/e-exec-s6201/w62-e-curve-e-exec-s6201-v032-B.json)
 
 GitHub Release 已核累计 3372 项、1123739909757 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 e5931b9dc，发布进程会核对远端 main。
+
+
+### 2026-12-02 21:06 上海 · w62/dfe44df38a767e
+
+截至 21:04，15 个 E 策略已冻结，F 的两套评估均为 96/96。机制窗口 119 个完整走完，均未达标，另 1 个全身控制器中断。当前 1 条最终物理评估在跑。GitHub 完整签收 160/240 组，估计余 294.4 GB。按 22:00 目标仍需 319.9 GB/h。新增 4 路直接按分包发送，正常成功使用 GitHub 返回的字节数及摘要。20:47 起恢复 D57 自建出口，已记录 0 个自建出口成功回执、14 次传输中断，官方出口并行签收。H 已验收 235 批，第 236 批通过 8 路直连传输，20:51 已回读新增 6.227/10.047 GB，下一批已配置 12 路。 20:58:21 新增的第 8 路直接从 GitHub POST 得到资产 822253287、149,031,752 B 及 SHA-256，用同一响应完成签收。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
 <!-- W62 Shanghai events end -->
 
