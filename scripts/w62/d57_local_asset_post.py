@@ -76,6 +76,13 @@ def main(args):
         raise ValueError('GitHub response differs from the W62 Release reservation')
     record.update(asset_id=asset['id'], size=asset['size'], digest=asset['digest'])
     append_log('d57-local-asset-acks.jsonl', record)
+    revision = parent[parent.index(module) + 1].decode()
+    result = Path('/root/autodl-tmp/MCP-RL-w62-learning/results/terrain_memory/simulation/'
+                  'tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs') / revision
+    actual = dict(record, requested_route=parent[parent.index(module) + 3].decode(),
+                  release_tag=claim['release_tag'], url=asset['browser_download_url'])
+    with (result / 'private-release-posts.jsonl').open('a') as published:
+        published.write(json.dumps(actual) + '\n')
     reported = {**{k: asset[k] for k in FIELDS}, 'uploader': asset['uploader']['login']}
     encoded = json.dumps(reported)
     from post_response_handoff import stage_post_receipt
