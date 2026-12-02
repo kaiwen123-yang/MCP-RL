@@ -76,9 +76,9 @@ def additional_originals(result,raw,publication):
 
 
 
-def main():
+def main(evening=False):
     now=time.time()
-    deadline=ts('2026-12-02T19:00:00+08:00')
+    deadline=ts('2026-12-02T22:00:00+08:00') if evening else ts('2026-12-02T19:00:00+08:00')
     stages=('e30','e60','e300','e600')
     horizons=dict(e30=30,e60=60,e300=300,e600=600,short=168,recovered=288)
     science=Path('/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076')
@@ -169,7 +169,10 @@ def main():
     windows={str(m):signed_window(inventory_end-m*60,inventory_end) for m in (10,30,60,240)}
     cutover=ts('2026-12-02T14:51:58+08:00')
     if inventory_end>cutover:
-        windows['official_only']=signed_window(cutover,inventory_end)
+        switch=ts('2026-12-02T20:47:19+08:00')
+        windows['official_only']=signed_window(cutover,min(switch,inventory_end))
+        if inventory_end>switch:
+            windows['since_local_sender_switch']=signed_window(switch,inventory_end)
     windows['extra_lanes']=signed_window(ts('2026-12-02T13:13:23+08:00'),inventory_end)
     windows['page_fanout']=signed_window(ts('2026-12-02T13:26:22+08:00'),inventory_end)
     windows['before_lanes_60min']=signed_window(ts('2026-12-02T12:13:23+08:00'),ts('2026-12-02T13:13:23+08:00'))
@@ -192,10 +195,15 @@ def main():
                 remaining_release_B_by_stage=by_stage,release_inventory_asof=clock(inventory['checked_unix']),release_windows=windows,
                 required_release_GB_h=(needed/1e9*3600/(deadline-now) if now<deadline else None),projected_release_finish=projected,
                 scope='All remaining original stages pass. Physics costs use completed learned cases of the same stage and case, existing clocks, curves and reachable cases. Upload sizes use verified same-stage originals, deduct live asset IDs once and combine native estimates with other visible closed E originals and a learned-curve median for unproduced curve files. Final H readback is additional. Upload projections assume continuing availability and the specified signed rate.')
-    write(DEST.parent/'completion-target/afternoon-delivery.json',report)
+    filename='evening-delivery.json' if evening else 'afternoon-delivery.json'
+    write(DEST.parent/'completion-target'/filename,report)
     print({k:report[k] for k in ('observed','physics_work_slot_h','projected_physics_finish','remaining_learned_final_release_B','complete_learned_native_deliveries','required_release_GB_h')})
     print([(k,round(w['GB_h'],2),projected.get(k)) for k,w in windows.items()])
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--evening',action='store_true',help='Use the 22:00 target and a separate result file')
+    main(parser.parse_args().evening)
 

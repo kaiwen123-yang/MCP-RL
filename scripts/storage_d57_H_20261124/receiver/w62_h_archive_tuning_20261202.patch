@@ -1,0 +1,41 @@
+--- a/migration-20261130-project-process/tools/receive_process.py
++++ b/migration-20261130-project-process/tools/receive_process.py
+@@ -181,4 +181,9 @@
+     else:meta=make_index()
+-    for metadata in ('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json'):
+-        get(metadata)
++    metadata = ('selection.json','protected-replay-paths.json','videos-plan.json','transfer-start.json')
++    if TAG.startswith('migration-20261130-w62-closed-'):
++        with ThreadPoolExecutor(max_workers=3) as readers:
++            list(readers.map(get, metadata))
++    else:
++        for name in metadata:
++            get(name)
+     movies={}
+--- a/migration-20261130-w62-closed/tools/h_direct_ssh.py
++++ b/migration-20261130-w62-closed/tools/h_direct_ssh.py
+@@ -30,3 +30,4 @@
+                 key_filename=[str(Path(p).expanduser()) for p in cfg['identityfile']],
+-                look_for_keys=False,allow_agent=False,timeout=15,banner_timeout=15,auth_timeout=15)
++                look_for_keys=False,allow_agent=False,timeout=15,banner_timeout=15,auth_timeout=15,
++                compress=command.startswith('cat ') and command.endswith('/candidate-provenance.json'))
+             transport=client.get_transport()
+--- a/migration-20261130-w62-closed/transfer-width.json
++++ b/migration-20261130-w62-closed/transfer-width.json
+@@ -1,3 +1,3 @@
+ {
+-  "workers": 8,
++  "workers": 12,
+   "scope": "new W62 batch children",
+@@ -5,3 +5,10 @@
+   "source_sha256": "ec47f65e21aa0af1208301635dc01545c538d7c26bc3885f67d34df86c082d02",
+-  "deployed_sha256": "38084da6310bf27c9c17d9256b113edca8ef9e7a936cd19876da91324935d9e0"
++  "deployed_sha256": "b667fea124928ae910bfb00bf20a89ca12a0a033ca6b7cc61afc0932f843c04d",
++  "metadata_workers": 3,
++  "effective_after_batch": "batch-0236",
++  "updated_at": "2026-12-02T20:48:07+08:00",
++  "previous_workers": 8,
++  "previous_deployed_sha256": "38084da6310bf27c9c17d9256b113edca8ef9e7a936cd19876da91324935d9e0",
++  "ssh_metadata_compression": "candidate-provenance.json",
++  "direct_helper_sha256": "afde21f1c4c9fb1111c3a9ab0c6532123511375b2efe9da5e646fa70da85c747"
+ }
