@@ -56,7 +56,7 @@ def case_rows():
         rows.append((label,r,s,mov,paths))
     return rows
 
-def account():
+def account(target="2026-12-02T23:30:00+08:00"):
     now=time.time()
     prepared=scanned()
     inv,signed=remote_acks()
@@ -180,9 +180,8 @@ def account():
     other_B=sum(v['remaining_B'] for v in other.values())
     closed=sum(a['forecast_wire_B'] for a in pending)
     total=closed+sum(q['forecast_pending_B'] for q in open_cases)+other_B+missing_wire
-    horizon=datetime.fromtimestamp(now).astimezone().replace(hour=6,minute=0,second=0,microsecond=0)
-    if horizon.timestamp()<=now:horizon+=timedelta(days=1)
-    window=(horizon.timestamp()-now)/3600
+    horizon=datetime.fromisoformat(target)
+    window=max(0.0,(horizon.timestamp()-now)/3600)
     rates={}
     for m in (10,30,60,120,240):
         a=[d for d in signed.values() if now-m*60<=datetime.fromisoformat(d['updated_at'].replace('Z','+00:00')).timestamp()<=now]
@@ -198,7 +197,7 @@ def account():
           closed_pending_forecast_B=closed,closed_pending_deflate_upper_B=sum(a['upper_B'] for a in pending),
           active_cases=open_cases,other_closed_pending=other,missing_sources=missing,invalid=invalid,
           same_stage_ratio={s+'/'+t:dict(samples=len(v),weighted_ratio=ratio(v)) for (s,t),v in ratios.items() if v},
-          total_forecast_B=total,required_GB_h=total/1e9/window,signed_windows=rates,closed_cases=cases,
+          total_forecast_B=total,required_GB_h=(total/1e9/window if window else None),signed_windows=rates,closed_cases=cases,
           pending_parts=pending,scope='Canonical groups use the recorded material-first order. Published parts and standalone movies are counted once; existing signed asset without local label completion still counts as uploaded. Unsigned unprepared ZIP sizes are estimated from signed parts with matching stage/member mix. Native raw member sizes and 06:00 required wire rate are distinct quantities.')
 
 def h_retired_sources(cases):
