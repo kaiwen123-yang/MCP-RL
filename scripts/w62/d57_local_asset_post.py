@@ -27,7 +27,7 @@ def main(args):
     interrupted = WORK / 'production' / 'd57-local-interruptions' / key
     parent = Path('/proc', str(os.getppid()), 'cmdline').read_bytes().split(b'\0')
     module = b'w62.learning.parallel_final_delivery'
-    local_lane = module in parent and parent[parent.index(module) + 2:parent.index(module) + 3] == [b'3']
+    local_lane = module in parent and parent[parent.index(module) + 2:parent.index(module) + 3] == [b'11']
     if not local_lane or interrupted.exists():
         os.execv(sys.executable, [sys.executable, str(OFFICIAL), *args])
     interrupted.parent.mkdir(exist_ok=True)
