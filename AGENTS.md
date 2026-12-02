@@ -1,3 +1,7 @@
+## W63 已在 D57 按冻结源码运行（2026-12-03）
+
+先看[实时执行索引](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)和[每日工作日志](docs/S1_DAILY_WORKLOG.md)。共享物理、原件直传与每日发布分别由 D57 tmux 的 `w63-science`、`w63-release`、`w63-journal` 续接。W62 结果冻结，正式 E/F 按 W63 开发观测注册放行。下文“计划已发布”记述本轮启动前的历史。
+
 # 当前入口 · W62已结算，W63六线计划已发布（2026-12-03）
 
 先读[W62完整复核](docs/S1_W62_REVIEW_20261203.md)、[W63研究计划](docs/S1_W63_RESEARCH_PLAN.md)、[启动提示词](docs/S1_W63_START_PROMPT.md)、[机器合同](experiments/terrain_memory/s1-w63-research-contract.json)、[本轮交接](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W62-review/handoff.json)和[唯一每日记录](docs/S1_DAILY_WORKLOG.md)。本入口覆盖下方历史“当前/运行中”，旧实验仍遵守各自冻结合同。
