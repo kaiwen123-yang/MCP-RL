@@ -1,7 +1,6 @@
 """Direct H receiver connection to the registered AutoDL D57 SSH host on the physical WLAN."""
 import os
 from pathlib import Path
-import shutil
 import socket
 import struct
 import sys
@@ -33,7 +32,10 @@ def run(command):
             transport=client.get_transport()
             transport.set_keepalive(15)
             with transport.open_session(window_size=8*1024**2) as ch:
-                ch.exec_command(command)
+                # Remote retirement helpers may query GitHub for exact asset receipts.
+                # Give those checks the same official-only environment as the publishers.
+                ch.exec_command('source /root/autodl-tmp/MCP-RL-w62/scripts/w62/official_egress.sh && '
+                                'export PATH=/root/autodl-tmp/MCP-RL/work/envs/d57/bin:$PATH && '+command)
                 request=sys.stdin.buffer.read()
                 if request:ch.sendall(request)
                 ch.shutdown_write()

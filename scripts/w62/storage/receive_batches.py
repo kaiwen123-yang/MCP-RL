@@ -65,6 +65,17 @@ def receive(batch):
         raise RuntimeError(detail)
 
 if __name__=='__main__':
+    # Select a physical network card only. A changed address must never silently
+    # redirect a new archival subprocess to the machine's default tunnel.
+    import os
+    if not os.environ.get('W62_H_DIRECT_IFINDEX') or not os.environ.get('W62_H_DIRECT_IP'):
+        command = ("$n=Get-NetAdapter -Physical | Where-Object Status -eq 'Up' | "
+                   "ForEach-Object {Get-NetIPConfiguration -InterfaceIndex $_.ifIndex} | "
+                   "Where-Object {$_.IPv4DefaultGateway -and $_.IPv4Address} | Select-Object -First 1; "
+                   "if (-not $n) {exit 1}; [pscustomobject]@{index=$n.InterfaceIndex;"
+                   "address=@($n.IPv4Address)[0].IPAddress} | ConvertTo-Json -Compress")
+        interface=json.loads(subprocess.check_output(['powershell','-NoProfile','-Command',command],text=True))
+        os.environ.update(W62_H_DIRECT_IFINDEX=str(interface['index']), W62_H_DIRECT_IP=interface['address'])
     owner=(MASTER/'receiver.lock').open('a+b');owner.seek(0);msvcrt.locking(owner.fileno(),msvcrt.LK_NBLCK,1)
     while True:
         if not media():
