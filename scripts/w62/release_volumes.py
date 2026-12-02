@@ -158,8 +158,32 @@ def snapshot(force=False):
         return snapshot_locked(force)
 
 
+def local_inventory():
+    # The D57 writers atomically replace this catalog after every accepted asset.
+    path=WORK/'inventory.json'
+    return read(path) if path.exists() else None
+
+
+def refresh_release(release_id):
+    # An ambiguous POST can only affect its named target release.
+    with lock('capacity'):
+        inv=local_inventory() or snapshot_locked()
+        volume=next(v for v in inv['volumes'] if v['id']==release_id)
+        rows=asset_rows(volume)
+        assets={name:r for name,r in inv['assets'].items() if r['release_id']!=release_id}
+        for row in rows:
+            if row['name'] in assets:
+                raise ValueError('Asset name occurs on multiple W62 releases: '+row['name'])
+            row.update(release_id=release_id,release_tag=volume['tag'],release=volume['url'])
+            assets[row['name']]=row
+        volume['observed_count']=len(rows)
+        inv['assets']=assets
+        write(WORK/'inventory.json',inv)
+        return inv
+
+
 def existing_assets():
-    inv=snapshot()
+    inv=local_inventory() or snapshot()
     primary=inv['volumes'][0]
     return dict(databaseId=primary['id'],tagName=primary['tag'],url=primary['url'],targetCommitish=primary['target']),inv['assets']
 
@@ -189,7 +213,10 @@ def create_successor(inv):
 def live_claims(volume, known, skip):
     names=set()
     for p in (WORK/'claims').glob('*.json'):
-        c=read(p)
+        try:
+            c=read(p)
+        except FileNotFoundError:
+            continue  # The publishing worker completed this reservation.
         if c['name']==skip or c['release_id']!=volume['id'] or c['name'] in known:continue
         marker=WORK/'names'/(name_key(c['name'])+'.lock')
         with marker.open('a+b') as held:
@@ -210,7 +237,7 @@ def available(inv,name):
 def reserve(name,size,checksum):
     while True:
         with lock('capacity'):
-            inv=snapshot_locked();row=inv['assets'].get(name)
+            inv=local_inventory() or snapshot_locked();row=inv['assets'].get(name)
             if row:return row,None
             volume=available(inv,name)
             if volume is None:
@@ -292,7 +319,11 @@ def publish_file(path,name=None):
     checksum=digest(path)
     with lock('names',name) as guard:
         # A stale, interrupted claim or a legacy uploader may have succeeded without its receipt.
-        if (WORK/'claims'/(name_key(name)+'.json')).is_file() or other_native_upload(name):snapshot(True)
+        old_claim=WORK/'claims'/(name_key(name)+'.json')
+        if old_claim.is_file():
+            refresh_release(read(old_claim)['release_id'])
+        elif other_native_upload(name):
+            snapshot(True)
         route_order = ('academic','direct','clash') if os.environ.get('W62_E_RELEASE_UPLOAD_ROUTE') == 'academic' else ('direct','academic','clash')
         routes=iter(route_order)
         while True:
@@ -301,9 +332,9 @@ def publish_file(path,name=None):
                 v=dict(id=r['release_id'],tag=r['release_tag'],url=r['release'])
                 fresh=get(f"{API}/releases/assets/{r['id']}",'--jq',ASSET_FIELDS,optional=True)
                 if fresh is None or fresh['name']!=name:
-                    snapshot(True);continue
+                    refresh_release(r['release_id']);continue
                 if fresh['state']=='starter':
-                    retire_failed_starter(r,name,n,checksum);snapshot(True);continue
+                    retire_failed_starter(r,name,n,checksum);refresh_release(r['release_id']);continue
                 result=uploaded(fresh,v,name,n,checksum)
                 (WORK/'claims'/(name_key(name)+'.json')).unlink(missing_ok=True)
                 return result
@@ -323,9 +354,8 @@ def publish_file(path,name=None):
                 claim=WORK/'claims'/(name_key(name)+'.json')
                 claim.unlink(missing_ok=True)
                 return result
-            # Before another transfer, query all volumes for an accepted upload, an uncommitted
-            # starter or a saturated release. A conflict in name or bytes is never overwritten.
-            inv=snapshot(True)
+            # Reconcile only the volume targeted by the interrupted request.
+            inv=refresh_release(volume['id'])
             if name in inv['assets']:continue
             saturated=next(x for x in inv['volumes'] if x['id']==volume['id'])['observed_count']>=LIMIT
             if not saturated and not transient(send.stderr):raise RuntimeError(send.stderr.strip())
