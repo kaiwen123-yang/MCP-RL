@@ -29,7 +29,7 @@ def main(args):
     module = b'w62.learning.parallel_final_delivery'
     lane = int(parent[parent.index(module) + 2]) if module in parent else None
     local_lane = lane == 11
-    native_lanes = {2, 6, 8, 10, 12, 14, 16, 18}
+    native_lanes = {2, 6, 7, 8, 10, 12, 13, 14, 16, 17, 18}
     listener = Path('/root/.config/mihomo/config.yaml')
     state = WORK / 'production' / 'd57-local-upstream-tls.json'
     profile_revision = (listener.stat().st_mtime_ns, Path('/proc/sys/kernel/random/boot_id').read_text().strip())
