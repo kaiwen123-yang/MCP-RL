@@ -28,7 +28,8 @@ def closed_cases(worker, lane):
         media = path.with_name(label+'-media.json')
         if not media.is_file():
             continue
-        candidates.append((rotation(label, lane), label, media, path))
+        priority = int(worker.part_workers > 1 and '-e600-' not in label)
+        candidates.append(((priority,rotation(label, lane)), label, media, path))
     for _, label, media, path in sorted(candidates):
         raw = Path(read(path)['raw'])
         if not raw.is_dir():
@@ -59,10 +60,11 @@ def sealed_cases(worker, lane):
     return None
 
 
-def main(revision, lane, route, prefer):
+def main(revision, lane, route, prefer, part_workers=1):
     route = 'academic'  # All invocations, including already registered lane names, use AutoDL.
     os.environ['W62_E_RELEASE_UPLOAD_ROUTE'] = route
     worker = AcademicSender(revision)
+    worker.part_workers = part_workers
     location = worker.raw/'parallel-final-delivery'
     location.mkdir(parents=True,exist_ok=True)
     with (location/f'lane-{lane}.lock').open('a') as lock:
@@ -91,6 +93,7 @@ if __name__=='__main__':
     parser.add_argument('lane',type=int)
     parser.add_argument('route',choices=['academic','direct'])
     parser.add_argument('prefer',choices=['sealed','closed'])
+    parser.add_argument('--part-workers',type=int,default=1,choices=range(1,5))
     a=parser.parse_args()
-    main(a.revision,a.lane,a.route,a.prefer)
+    main(a.revision,a.lane,a.route,a.prefer,a.part_workers)
 

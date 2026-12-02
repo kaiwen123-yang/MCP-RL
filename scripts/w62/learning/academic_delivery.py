@@ -10,6 +10,8 @@ from w62.learning.publish import Publisher, delivery, read
 
 
 class AcademicSender(Publisher):
+    part_workers = 1
+
     def publish(self, label, items, video=None):
         identity = f'w62-E-{self.revision}-{label}'
         receipt = self.dest/'delivery'/(identity+'.json')
@@ -25,7 +27,7 @@ class AcademicSender(Publisher):
             if receipt.is_file() and read(receipt)['status'] == 'verified':
                 return False
             print('Claimed closed output', identity, flush=True)
-            delivery.publish_parts(identity, items, video, release_volumes)
+            delivery.publish_parts(identity, items, video, release_volumes, part_workers=self.part_workers)
         self.commit(label+' verified D57 delivery')
         return True
 

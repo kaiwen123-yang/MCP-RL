@@ -80,7 +80,7 @@ def publish(label, paths, video=None):
     return publish_parts(label, paths, video, None)
 
 
-def publish_parts(label, paths, video, router, *, sealed_material=False):
+def publish_parts(label, paths, video, router, *, sealed_material=False, part_workers=1):
     info, assets = router.existing_assets() if router else bundle_assets()
     target = STATE/'delivery'/(label+'.json')
     old = json.loads(target.read_text()) if target.exists() else {}
@@ -170,6 +170,19 @@ def publish_parts(label, paths, video, router, *, sealed_material=False):
         receipt('partial')
     with tempfile.TemporaryDirectory(prefix='w59-parts-',dir='/dev/shm') as tmp:
         directory = Path(tmp)
+        if part_workers > 1:
+            from w62.learning.concurrent_parts import publish as send_parts
+
+            def save_progress(items):
+                merged = dict(done)
+                merged.update((item['name'],item) for item in items)
+                receipts[:] = list(merged.values())
+                receipt('partial')
+
+            receipts[:] = send_parts(parts, directory, part_workers, prepare, room_for_next,
+                                     router, save_progress)
+            receipt('verified')
+            return True
         with ThreadPoolExecutor(max_workers=1) as packer:
             pending = None
             previous_transfer = None
