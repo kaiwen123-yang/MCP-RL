@@ -1,5 +1,6 @@
 """Run the second saved D57 Release node on a separate loopback listener."""
 import os
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -17,7 +18,8 @@ def main():
                     'tun': {'enable': False}, 'profile': {'store-selected': False}})
     state = Path('/root/.cache/w62-local-release-alternate')
     state.mkdir(mode=0o700, exist_ok=True)
-    fd = os.memfd_create('w62-release-egress', flags=0)
+    config = tempfile.TemporaryFile(dir=state)
+    fd = config.fileno()
     os.write(fd, yaml.safe_dump(profile, allow_unicode=True).encode())
     os.lseek(fd, 0, os.SEEK_SET)
     os.set_inheritable(fd, True)
