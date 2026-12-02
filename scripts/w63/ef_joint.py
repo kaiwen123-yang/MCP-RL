@@ -9,6 +9,7 @@ from w63.ab_material import ProviderControl
 from w63.ab_physics import acquire, attach_provider, fork_query, run_one
 from w63.ef_cost import JOBS, write
 from w63.ef_metrics import path_metrics
+from w63.ef_recovery import observation
 from w63.ef_learning import DEV, TRAIN, compact, seedof
 
 ARMS=('independent','A_then_C','alternating','simultaneous')
@@ -31,10 +32,11 @@ def physical_cost(r):
     return components,sum(components.values())
 
 class Planner:
-    def __init__(self,theta,scope,visibility,query_rng):
+    def __init__(self,theta,scope,visibility,query_rng,reference_control=None):
         self.theta=np.asarray(theta);self.v=visibility;self.scope=scope;self.query_rng=query_rng
         self.log=[];self.calibration=None
         self.bound=False
+        self.reference_control=reference_control
 
     def bind(self,w):
         from w63.ab_material import CausalMaterialBelief
@@ -71,42 +73,60 @@ class Planner:
                        material['force_N']/40.-1,material['residual_m']/.001,
                        (material['residual_m']-recovery['residual_m'])/.001,float(target is not None)])
         # Discrete option cost and continuous signed foot offset are evaluated per mode. No controller internals enter observations.
-        coeff=self.theta[NA:].reshape(4,8); pref=coeff@cond
-        wait=float(.05+5.975*(1+np.tanh(pref[2]-1.2)))
-        settings=[(0.,np.array([0.,0.])),(0.,np.array([-.008,0.])),(wait,np.zeros(2)),(0.,np.array([0.,.009]))]
-        candidates=[]
-        for m,(duration,base) in enumerate(settings):
-            if not c['mask'][m]:continue
-            bias=np.array([.01*np.tanh(pref[m]),.005*np.tanh(coeff[m,1])])+base if m!=2 else base
-            dest=where+bias if m!=2 else xy
-            pred=self.bank.response(dest,.0006,.06,foot,at=float(self.bank.time)+.15+duration)
-            load_error=(pred['force_N']-40.)/40.
-            cost=load_error**2+.12*(pred['residual_m']/.001)**2+.12*duration/12.+.04*(m==3)-pref[m]
-            candidates.append((float(cost),m,duration,bias.tolist(),float(pred['force_N'])))
-        cost,mode,duration,bias,pred=min(candidates,key=lambda r:(r[0],r[1]))
-        self.log.append(dict(t=now,option=mode,target_registered=target is not None,candidates=candidates,predicted_force_N=pred))
-        return int(mode),float(duration),bias
+        def choose(coeff):
+            pref=coeff@cond
+            wait=float(.05+5.975*(1+np.tanh(pref[2]-1.2)))
+            settings=[(0.,np.array([0.,0.])),(0.,np.array([-.008,0.])),(wait,np.zeros(2)),(0.,np.array([0.,.009]))]
+            candidates=[]
+            for m,(duration,base) in enumerate(settings):
+                if not c['mask'][m]:continue
+                bias=np.array([.01*np.tanh(pref[m]),.005*np.tanh(coeff[m,1])])+base if m!=2 else base
+                dest=where+bias if m!=2 else xy
+                pred=self.bank.response(dest,.0006,.06,foot,at=float(self.bank.time)+.15+duration)
+                load_error=(pred['force_N']-40.)/40.
+                cost=load_error**2+.12*(pred['residual_m']/.001)**2+.12*duration/12.+.04*(m==3)-pref[m]
+                candidates.append((float(cost),m,duration,bias.tolist(),float(pred['force_N'])))
+            cost,mode,duration,bias,pred=min(candidates,key=lambda r:(r[0],r[1]))
+            return (mode,duration,bias),candidates,pred
+        choice,candidates,pred=choose(self.theta[NA:].reshape(4,8))
+        alternate=None if self.reference_control is None else choose(self.reference_control.reshape(4,8))[0]
+        self.log.append(dict(t=now,option=choice[0],target_registered=target is not None,candidates=candidates,
+                             chosen=choice,same_state_unperturbed_control=alternate,predicted_force_N=pred))
+        return choice
 
     def finish(self,r):
         cal=self.calibration
         terms,cost=physical_cost(r)
         # Signed candidates are compared at the realized exposure, including options preceding target maturity.
-        exposed=bool(r['events'] and any(e['event']=='option_issued' and e.get('target_registered') for e in r['events']))
-        accepted=bool(any(e['event']=='support_commit' for e in r['events']))
+        issued=[e for e in r['events'] if e['event']=='option_issued']
+        commits=[e for e in r['events'] if e['event']=='support_commit']
+        exposed=False
+        for number,row in enumerate(self.log):
+            if row['same_state_unperturbed_control'] is None:continue
+            m,d,b=row['chosen'];m0,d0,b0=row['same_state_unperturbed_control']
+            next_t=self.log[number+1]['t'] if number+1<len(self.log) else r['query_end_s']
+            real_issue=any(abs(e['t']-row['t'])<1e-7 for e in issued)
+            accepted=any(row['t']-1e-7<=e['t']<next_t-1e-7 for e in commits)
+            # Mode changes alter the immediately applied route reference. Within-mode chart changes require support commit.
+            mode_exec=real_issue and m!=m0 and next_t>row['t']+1e-8
+            chart_exec=accepted and (abs(d-d0)>1e-8 or np.any(np.abs(np.asarray(b)-b0)>1e-8))
+            row['realized_control_exposure']=bool(mode_exec or chart_exec)
+            exposed|=row['realized_control_exposure']
+        accepted=bool(commits)
         write(self.w.out/'policy-decisions.json',self.log)
         r.update(physical_cost_terms=terms,physical_cost=cost,calibration_rmse_N=cal,
                  calibration_cost=None if cal is None else (float(cal)/40.)**2,
                  executable_control_opportunity=exposed,actual_support_commit=accepted,
                  material_visibility=self.v,scope=self.scope,query_rng=self.query_rng)
 
-def trial(w,path,theta,scope,v,qr,metrics=False):
-    policy=Planner(theta,scope,v,qr)
+def trial(w,path,theta,scope,v,qr,metrics=False,reference_control=None):
+    policy=Planner(theta,scope,v,qr,reference_control)
     r=fork_query(w,path,policy)
     # Support failures are ITT observations with zero query, not updates from fabricated physical branches.
     return dict(**compact(r),defn=scope+'/'+v,calibration_cost=r.get('calibration_cost'),
                 physical_cost=r.get('physical_cost'),opportunity=r.get('executable_control_opportunity',False),
                 native_path=str(path),decisions=str(path/'policy-decisions.json'),scope=scope,visibility=v,
-                metrics=path_metrics(path,r) if metrics else None,query_rng=qr,planner_law='deterministic minimum option cost')
+                metrics=dict(path_metrics(path,r) or {},matched_load_recovery=observation(w.support_path,path,r)) if metrics else None,query_rng=qr,planner_law='deterministic minimum option cost')
 
 def train(job,arm,seed,index):
     path=JOBS/job;init=initial(seed);theta=init.copy()
@@ -126,7 +146,7 @@ def train(job,arm,seed,index):
     if block=='C':
         d[:NA]=0.
         if arm=='independent':base[:NA]=init[:NA]
-    trials=[trial(w,path/name,base+sign*SIGMA*d,'whole_belief_and_provider','shared',qr)
+    trials=[trial(w,path/name,base+sign*SIGMA*d,'whole_belief_and_provider','shared',qr,reference_control=base[NA:])
             for name,sign in (('plus',1),('minus',-1))]
     result=dict(status='complete',method=arm,seed=seed,pair_index=index,case=case,material=mat,scene=scene,query_rng=qr,
                 support_steps=w.joint.physics_steps,prefix_sha256=w.prefix_sha,observations=trials,block=block,

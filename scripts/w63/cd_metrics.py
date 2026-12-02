@@ -49,6 +49,37 @@ def windows(meta,raw,clocks):
     return dict(source_phys=proof,windows={key:impact(a[:,0],a[:,1],a[:,2:],n) for key,n in clocks.items()})
 
 
+def application_alignment(raw, through):
+    chunks=[]
+    for file in sorted((raw/'w55-f').glob('control-*.npz')):
+        with np.load(file) as z:
+            if 'w63_observation_time' not in z: return None
+            fields=('w63_observation_time','w63_application_time','w63_row_state_time',
+                    'w63_observed_q','w63_predicted_q','w63_observed_v','w63_predicted_v',
+                    'w63_measured_contact','observed_contact')
+            chunks.append({key:z[key] for key in fields})
+    if not chunks:return None
+    vals={key:np.concatenate([r[key] for r in chunks]) for key in fields}
+    obs=vals['w63_observation_time'];app=vals['w63_application_time']
+    order=np.searchsorted(obs,app-1e-7)
+    valid=np.flatnonzero((order<len(obs))&(app<=through+1e-8))
+    valid=valid[abs(obs[order[valid]]-app[valid])<1e-7]
+    at=order[valid]
+    if not len(valid):return dict(exact_pairs=0)
+    q=vals['w63_predicted_q'][valid]-vals['w63_observed_q'][at]
+    v=vals['w63_predicted_v'][valid]-vals['w63_observed_v'][at]
+    onset=app[valid]-obs[valid]>1e-5
+    def subset(mask):
+        if not np.any(mask):return dict(n=0)
+        return dict(n=int(sum(mask)),joint_q_RMS_rad=float(np.sqrt(np.mean(q[mask,7:]**2))),
+            base_xyz_RMS_m=float(np.sqrt(np.mean(q[mask,:3]**2))),joint_v_RMS_rad_s=float(np.sqrt(np.mean(v[mask,6:]**2))),
+            base_v_RMS_m_s=float(np.sqrt(np.mean(v[mask,:3]**2))),
+            predicted_row_state_time_aligned_frac=float(np.mean(abs(vals['w63_row_state_time'][valid[mask]]-app[valid[mask]])<1e-8)),
+            contact_mode_disagreement_fraction=float(np.mean(vals['observed_contact'][valid[mask]]!=vals['w63_measured_contact'][at[mask]])))
+    return dict(exact_pairs=len(valid),delayed=subset(onset),zero_delay=subset(~onset),
+                future_record_used_for='offline measurement only')
+
+
 def run(dist,case):
     sal=[]
     for arm in ARMS:
@@ -86,4 +117,37 @@ def run(dist,case):
     save(JOBS/name/'receipt.json',result)
 
 
-if __name__=='__main__':run(*sys.argv[1:])
+def clock_matrix():
+    from w63.cd_jobs import CASES,DISTURBANCES,METHODS
+    records=[]
+    for disturbance in DISTURBANCES:
+        for case in CASES:
+            cells=[]
+            for method in METHODS:
+                legacy=method=='base' and disturbance not in ('delay-only','bias-only')
+                job=f"{'d' if legacy else 'd2'}-{method}-{disturbance}-{case.lower()}-e30"
+                p=JOBS/job/'receipt.json'
+                rec=dict(cell=job,status='unrun_or_interrupted')
+                if p.exists():
+                    data=json.loads(p.read_text())
+                    rec.update(status=data['status'],clock=data.get('physical_s'))
+                    if legacy:
+                        rec['status']='frozen_comparator_has_no_W63_prediction_channels'
+                        old=json.loads(Path(data['original']).read_text());rec['clock']=old['simulation_s']
+                    elif data.get('raw'):rec['raw_path']=data['raw']
+                cells.append(rec)
+            available=[r['clock'] for r in cells if r.get('clock') is not None]
+            common=min(available) if len(available)==4 else None
+            for c in cells:
+                if 'raw_path' in c:
+                    c['full']=application_alignment(Path(c['raw_path']),c['clock'])
+                    if common is not None:
+                        c['common']=c['full'] if abs(common-c['clock'])<1e-8 else application_alignment(Path(c['raw_path']),common)
+            records.append(dict(disturbance=disturbance,case=case,common_s=common,cells=cells))
+    id='d-application-clock-matrix'
+    save(JOBS/id/'receipt.json',dict(id=id,status='completed',physics_steps=0,records=records))
+
+
+if __name__=='__main__':
+    if sys.argv[1:] == ['clock-matrix']:clock_matrix()
+    else:run(*sys.argv[1:])

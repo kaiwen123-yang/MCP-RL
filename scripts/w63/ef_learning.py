@@ -12,6 +12,7 @@ from w62.learning.update import update
 from w63.ab_physics import acquire, fork_query, run_one
 from w63.ef_cost import JOBS, write
 from w63.ef_metrics import path_metrics
+from w63.ef_recovery import observation,settle_observation
 from w63.ef_policy import ACTIVE, SamplingPolicy, action, checkpoint
 
 E_METHODS=('PPO','SPO','E_Fisher','E_nominal','E_exec')
@@ -150,6 +151,9 @@ def collect(args):
                 rr=run_one(w,path/'query',actor_session)
                 if rr.get('reason')=='technical_interruption':
                     raise RuntimeError(f'{path}: {rr.get("error")}')
+                recovered=observation(path/'support',path/'query',rr)
+                settle_observation(actor_session.rows,recovered)
+                write(path/'measured-recovery.json',recovered)
                 execution_receipts(path/'query',rr,actor_session.rows)
                 write(path/'events.json',actor_session.rows)
                 torch.save(generator.get_state(),path/'explore-state.pt')
@@ -207,8 +211,10 @@ def evaluate(job,method,seed,version,case,material,stochastic):
     scene=seedof(63,material,ci,7)
     w=acquire(path/'support',case,material,scene)
     p=SamplingPolicy(actor,critic,rng(63,material,seed,ci,8),job,greedy=not stochastic,entropy=False)
-    r=run_one(w,path/'query',p);execution_receipts(path/'query',r,p.rows);write(path/'decisions.json',p.rows)
+    r=run_one(w,path/'query',p)
+    recovered=observation(path/'support',path/'query',r);settle_observation(p.rows,recovered)
+    execution_receipts(path/'query',r,p.rows);write(path/'decisions.json',p.rows)
     return dict(status='complete' if r['reason']!='technical_interruption' else 'technical_interruption',
                 **compact(r),used=0,policy_updates=0,requested_actor_mode='stochastic' if stochastic else 'greedy',
                 seed=seed,method=method,material=material,scene=scene,checkpoint=str(ck),
-                metrics=path_metrics(path/'query',r),raw=str(path/'query'),query_rng_seed=seedof(63,material,seed,ci,8))
+                metrics=dict(path_metrics(path/'query',r) or {},matched_load_recovery=recovered),raw=str(path/'query'),query_rng_seed=seedof(63,material,seed,ci,8))

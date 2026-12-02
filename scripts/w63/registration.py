@@ -30,7 +30,7 @@ def c_evidence():
 
 def jobs(root):
     dep={'registration-frozen':['b-registration-basis'],
-         'E-interface-ready':['registration-frozen','E-reward-development-A','E-reward-development-B'],
+         'E-interface-ready':['registration-frozen','E-reward-settlement-A','E-reward-settlement-B'],
          'F-interface-ready':['registration-frozen','F-scope-development-A','F-scope-development-B']}
     return [dict(id=name,argv=[sys.executable,'-m','w63.registration',name],slots=1,lane='registration',deps=pre,
                  wait_for_C_path=name=='registration-frozen',scratch_gib=.02) for name,pre in dep.items()]
@@ -83,7 +83,7 @@ def lane(name):
     cases={}
     for case in 'AB':
         if name.startswith('E'):
-            r=read(JOBS/f'E-reward-development-{case}'/'receipt.json')
+            r=read(JOBS/f'E-reward-settlement-{case}'/'receipt.json')
             variants=[v['variant'] for v in r.get('updates',[])]
             cases[case]=dict(variants=variants,real_events=r['real_development_events'],query_steps=r['query_steps'],
                     measurable=r['query_steps']>0 and r['real_development_events']>=2 and set(variants)=={'original','new','new_plus_entropy'})

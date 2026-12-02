@@ -31,11 +31,26 @@ def reward(job,case):
     policy=DevelopmentPolicy(actor,critic,rng(63,seed,case_index,11),job)
     result=run_one(w,path/'query',policy)
     write(path/'closed-development-events.json',policy.rows)
+    return reanalyze(path,case,result,w.joint.physics_steps,policy.rows)
+
+def settlement(job,case):
+    from w63.ef_recovery import observation,settle_observation
+    src=JOBS/('E-reward-development-'+case)
+    result=json.loads((src/'query/result.json').read_text())
+    rows=json.loads((src/'closed-development-events.json').read_text())
+    recovered=observation(src/'support',src/'query',result)
+    settle_observation(rows,recovered)
+    write(JOBS/job/'measured-recovery.json',recovered)
+    return dict(reanalyze(JOBS/job,case,result,0,rows),source=str(src),new_robot_physics_steps=0,
+                measured_recovery=recovered,physical_queries_reused=1)
+
+def reanalyze(path,case,result,support_steps,rows):
+    seed=6301
     evidence=[]
-    if len(policy.rows)>=2 and result['reason']!='technical_interruption':
-        obs=torch.tensor([r['obs'] for r in policy.rows])
+    if len(rows)>=2 and result['reason']!='technical_interruption':
+        obs=torch.tensor([r['obs'] for r in rows])
         for variant in ('original','new','new_plus_entropy'):
-            stream=copy.deepcopy(policy.rows)
+            stream=copy.deepcopy(rows)
             for row in stream:
                 row['reward']=row['old_reward'] if variant=='original' else sum(row['physical_reward_terms'].values())+(row['entropy_return'] if variant=='new_plus_entropy' else 0.)
             a,c,oa,oc=checkpoint(seed,'PPO')
@@ -48,7 +63,7 @@ def reward(job,case):
             torch.save(dict(actor=a.state_dict(),critic=c.state_dict()),path/(variant+'.pt'))
     return dict(status='complete' if evidence else 'no_development_update',case=case,observed=compact(result),
                 acquisition_steps=round(result['query_start_s']/.0002),query_steps=result['query_steps'],updates=evidence,
-                real_development_events=len(policy.rows),formal_used=0,
+                real_development_events=len(rows),formal_used=0,
                 interpretation='Same first frozen actor and physical events. Compare optimizer responses only; no return improvement inferred.')
 
 def scope(job,case):

@@ -244,6 +244,15 @@ def claim(args):
             disk_for_ticket=(available_disk if supports_sealed else
                              snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_gross)
             room_for_ticket=available_cpu
+            # W63 probes the next physical width only after observed query throughput.
+            # The claim reads the same kernel locks and all native resource commitments.
+            if args.job.startswith('w63-') and job.get('w63_dedicated_headroom'):
+                evidence=POOL/'w62-measured-cpu-margin.json'
+                if evidence.is_file():
+                    window=json.loads(evidence.read_bytes())
+                    if (0<=time.time()-window['wall']<30 and window['cgroup_cpu_PSI_avg10']<2
+                            and window['throttled_period_fraction']<.03 and window['margin']<=2):
+                        room_for_ticket+=max(0.,config['spare_cpu']-2.)
             if job.get('net_startup_cpu'):
                 room_for_ticket += sum(startup_used.values())
             if job.get('cpu_margin_policy')=='measured_dedicated_W62':
@@ -591,6 +600,7 @@ def main(args):
         data = dict(job=args.job, runtime=str(args.runtime.resolve()), command=command, slots_requested=args.slots,
                     registered=stamp(), owner_pid=os.getpid(), state="waiting", deadline=None,
                     wall_deadline_enabled=False, kill_on_conversation_end=False)
+        if args.job.startswith('w63-'):data['w63_dedicated_headroom']=True
         if args.job.startswith("w62-"):data["scratch_accounting"]="verified_closed_bd_e600_chunks"
         if args.job.startswith('w62-') and (prev is None or prev.get('cpu_margin_policy')=='measured_dedicated_W62'):
             data['cpu_margin_policy']='measured_dedicated_W62'

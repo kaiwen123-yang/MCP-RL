@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parents[2]
 JOBS=ROOT/'work/w63/jobs'
 CONFIG=dict(discount_per_half_second=.99,duration_s=24.,work_J=400.,slip_m=.5,
             sinkage_m_s=.024,recovery_m=.001,progress_m=.7,home_radius_m=.12,
+            recovery_definition="negative target-minus-source sole height at the two measured 1N loading crossings, >=20% same footprint after release, zero credited if unavailable with explicit missingness",
             task_failure=-1.,terminal_potential=0.,entropy_coefficient=.01)
 def write(path,data):
     path=Path(path)

@@ -24,7 +24,7 @@ def metrics(r):
     return dict(completion=float(bool(r['success'])),elapsed_s=r['query_end_s']-r['query_start_s'],
                 route_progress_m=r.get('progress_m'),home_error_m=r.get('home_error_m'),work_J=r.get('absolute_work_J'),
                 force_tracking_MAE_N=r.get('force_tracking_MAE_N'),slip_m=r.get('slip_m'),
-                sinkage_m=p.get('peak_soft_sinkage_m'),reload_gap_s=p.get('achieved_reload_gap_s'),
+                sinkage_m=p.get('peak_soft_sinkage_m'),matched_load_height_change_m=(p.get('matched_load_recovery') or {}).get('height_difference_m'),reload_gap_s=p.get('achieved_reload_gap_s'),
                 impact_peak_p95_N=p.get('impact_peak_p95_N'),impact_impulse_p95_Ns=p.get('impact_impulse_p95_Ns'))
 
 def grouped(rows):

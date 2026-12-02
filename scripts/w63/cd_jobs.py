@@ -38,4 +38,7 @@ def jobs(root):
             specs.append(dict(id=f'd-impact-{dist}-{case.lower()}',
                               argv=[sys.executable,'-m','w63.cd_metrics',dist,case],
                               slots=1,deps=[],after_terminal=deps,scratch_gib=.05,lane='D'))
+    specs.append(dict(id='d-application-clock-matrix',argv=[sys.executable,'-m','w63.cd_metrics','clock-matrix'],
+                      slots=1,deps=[],after_terminal=[r['id'] for r in specs if r['id'].startswith('d-impact-')],
+                      scratch_gib=.1,lane='D'))
     return specs

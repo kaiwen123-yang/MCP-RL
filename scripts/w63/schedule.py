@@ -61,7 +61,10 @@ def register(args):
         if args.prefix and not any(name.startswith(k) for k in args.prefix): continue
         if args.skip and any(name.startswith(k) for k in args.skip):continue
         entry=dict(row,source_commit=rev,runtime=str(runtime),registered=now(),**FLAGS)
-        if name in known:continue
+        if name in known:
+            if not args.repin_unissued:continue
+            if (WORK/'state'/(name+'.json')).exists():raise ValueError('Already issued, cannot amend '+name)
+            entry['amends_previously_unissued_definition']=True
         for i,a in enumerate(entry['argv']):
             if a==sys.executable:entry['argv'][i]=str(ENV_PY)
         included.append(entry)
@@ -138,7 +141,7 @@ def run():
             def family(r):return (r.get('lane') or r['id'].split('-')[0]).upper()
             row=min(fits,key=lambda r:(demand[family(r)],0 if r['id'] in ('c-three-actions-00','E-reward-development-A','d2-original-matrix-numerics') else 1))
             waiting.remove(row);n=row['id'];runtime=Path(row['runtime'])
-            cmd=[str(ENV_PY),str(runtime/'scripts/w61/lease.py'),'--runtime',str(runtime),'--job','w63-'+n,'--slots',str(row['slots']),
+            cmd=[str(ENV_PY),str(ROOT/'scripts/w61/lease.py'),'--runtime',str(runtime),'--job','w63-'+n,'--slots',str(row['slots']),
                  '--cores',str(row.get('cores',row['slots'])),'--ram-gib',str(row.get('ram_gib',2.5*row['slots'])),
                  '--gpu-mib',str(row.get('gpu_mib',1400 if n.startswith(('EF','c-')) else 0)),
                  '--scratch-gib',str(row.get('scratch_gib',3)), '--',*row['argv']]
@@ -184,7 +187,7 @@ def run():
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest='action',required=True)
-    s=sub.add_parser('register');s.add_argument('module');s.add_argument('--prefix',nargs='*');s.add_argument('--skip',nargs='*')
+    s=sub.add_parser('register');s.add_argument('module');s.add_argument('--prefix',nargs='*');s.add_argument('--repin-unissued',action='store_true');s.add_argument('--skip',nargs='*')
     sub.add_parser('run')
     args=p.parse_args()
     register(args) if args.action=='register' else run()

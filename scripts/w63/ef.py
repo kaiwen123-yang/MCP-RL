@@ -21,6 +21,8 @@ def jobs(root):
         rows.append(entry('E-reward-development-'+case,('rewarddev',case),1,
                           ['EF-option-clock-originals'],3))
     for case in 'AB':
+        rows.append(entry('E-reward-settlement-'+case,('settlement',case),1,['E-reward-development-'+case],.05))
+    for case in 'AB':
         rows.append(entry('F-scope-development-'+case,('scopedev',case),1,[f'w63-b-task-m630801-s63091-{case}'],.05))
     for seed in range(6301,6306):
         for m in METHODS:
@@ -68,6 +70,9 @@ def run(job,cmd,a):
     if cmd=='replay':
         from w63.ef_replay import run
         return run(job)
+    if cmd=='settlement':
+        from w63.ef_develop import settlement
+        return settlement(job,a[0])
     if cmd in ('rewarddev','scopedev'):
         from w63.ef_develop import reward,scope
         return (reward if cmd=='rewarddev' else scope)(job,a[0])
