@@ -6,7 +6,10 @@ import time
 
 
 def send_part(module, path, name):
-    return import_module(module).publish_file(path, name)
+    start = time.monotonic()
+    result = import_module(module).publish_file(path, name)
+    result['transfer_verify_wall_s'] = time.monotonic() - start
+    return result
 
 
 def publish(parts, directory, width, prepare, room, router, progress):
@@ -14,10 +17,9 @@ def publish(parts, directory, width, prepare, room, router, progress):
     pending = {}
 
     def collect(future):
-        index, path, signature, packed, started = pending.pop(future)
+        index, path, signature, packed = pending.pop(future)
         item = future.result()
         item['source_signature'] = signature
-        item['transfer_verify_wall_s'] = time.monotonic() - started
         if packed:
             item['prepare_wall_s'] = packed[1] - packed[0]
         path.unlink()
@@ -34,9 +36,8 @@ def publish(parts, directory, width, prepare, room, router, progress):
                 if prior is not None:
                     completed[index] = prior
                     continue
-                started = time.monotonic()
                 future = pool.submit(send_part, router.__name__, path, part[0])
-                pending[future] = (index, path, signature, packed, started)
+                pending[future] = (index, path, signature, packed)
         finally:
             # Preserve accepted siblings even if another transfer lost its response.
             first_error = None
