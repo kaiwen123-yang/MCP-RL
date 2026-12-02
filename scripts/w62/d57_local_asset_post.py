@@ -23,7 +23,7 @@ def append_log(filename, row):
 def reserve_native_slot():
     slots = WORK / 'production' / 'native-release-slots'
     slots.mkdir(exist_ok=True)
-    for index in range(12):
+    for index in range(14):
         lock = (slots / str(index)).open('a')
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -45,7 +45,7 @@ def main(args):
     module = b'w62.learning.parallel_final_delivery'
     lane = int(parent[parent.index(module) + 2]) if module in parent else None
     local_lane = lane == 11
-    native_lanes = {2, 6, 7, 8, 10, 12, 13, 14, 16, 17, 18}
+    native_lanes = {2, 3, 5, 6, 7, 8, 10, 12, 13, 14, 16, 17, 18}
     listener = Path('/root/.config/mihomo/config.yaml')
     state = WORK / 'production' / 'd57-local-upstream-tls.json'
     profile_revision = (listener.stat().st_mtime_ns, Path('/proc/sys/kernel/random/boot_id').read_text().strip())
