@@ -1,5 +1,4 @@
 """Fetch a W62 Release asset inventory in ordered pages using the caller's authenticated D57 route."""
-from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -27,28 +26,14 @@ def link_pages(header):
 def fetch(endpoint, folder, page, conditional):
     file = folder/f'page-{page:04d}.json'
     prior = json.loads(file.read_bytes()) if conditional and file.is_file() else {}
-    args = [GH,'api','--include','-H','Cache-Control: no-cache']
-    if prior.get('etag'):
-        args.extend(['-H','If-None-Match: '+prior['etag']])
-    result = subprocess.run([*args,endpoint+'&page='+str(page)],capture_output=True)
-    raw = result.stdout
-    boundary = b'\r\n\r\n' if b'\r\n\r\n' in raw else b'\n\n'
-    head, split, body = raw.partition(boundary)
-    lines = head.decode('latin1').splitlines()
-    status = lines[0].split() if lines else []
-    code = int(status[1]) if len(status)>1 and status[1].isdigit() else 0
-    headers = {k.lower(): v.strip() for row in lines[1:] if ':' in row for k,v in [row.split(':',1)]}
-    links = link_pages(headers.get('link',''))
-    if code==304 and prior.get('etag'):
-        return prior['rows'], links, True
-    if result.returncode:
-        raise RuntimeError(result.stderr.decode(errors='replace').strip() or 'GitHub page request failed')
-    if not split or code!=200:
-        raise RuntimeError('unexpected EOF in GitHub page headers')
-    try:
-        data = json.loads(body)
-    except ValueError as exc:
-        raise RuntimeError('unexpected EOF in GitHub page body') from exc
+    from official_release_metadata import get
+    headers={'If-None-Match':prior['etag']} if prior.get('etag') else {}
+    reply=get(endpoint+'&page='+str(page),headers)
+    links=link_pages(reply.headers.get('Link',''))
+    if reply.status_code==304:
+        return prior['rows'],links,True
+    data=reply.json()
+    headers={key.lower():value for key,value in reply.headers.items()}
     rows = [dict({k:row.get(k) for k in FIELDS}, uploader=(row.get('uploader') or {}).get('login')) for row in data]
     if conditional and headers.get('etag'):
         temporary = file.with_suffix('.writing-'+str(os.getpid()))
@@ -70,9 +55,9 @@ def main(args):
     # Interior rows are reused only on GitHub's own HTTP 304 for that exact page.
     if 'next' in links and count<=1:
         os.execv(GH,[GH,*args])
-    with ThreadPoolExecutor(max_workers=int(os.environ.get('W62_GH_PAGE_CONCURRENCY','5'))) as pool:
-        reads=[pool.submit(fetch,args[3],folder,page,page<count) for page in range(2,count+1)]
-        rest=[job.result() for job in reads]
+    # Keep one authenticated academic TLS connection for all pages of a volume.
+    # Independent volumes still overlap within the shared inventory traversal.
+    rest=[fetch(args[3],folder,page,page<count) for page in range(2,count+1)]
     pages=[first]+[values for values,_,_ in rest]
     rows=[row for values in pages for row in values]
     ids={row['id'] for row in rows}
