@@ -16,36 +16,24 @@ def git(*args):
 
 
 def api(endpoint,field,payload=None,method='POST'):
-    env=os.environ.copy()
-    # api.github.com is reachable directly from D57 when its git HTTPS route returns 503.
-    for name in ('http_proxy','https_proxy','all_proxy','HTTP_PROXY','HTTPS_PROXY','ALL_PROXY'):
-        env.pop(name,None)
-    cmd=['gh','api',REPO+endpoint,'--jq',field,'-H','Cache-Control: no-cache']
-    data=None
+    # Keep credentials in the existing gh key store and let the official D57
+    # environment provide the only HTTPS route for both reads and writes.
+    official = ['bash','-c','source /root/autodl-tmp/MCP-RL-w62/scripts/w62/official_egress.sh && exec gh "$@"','w62-official-api']
+    cmd = ['api',REPO+endpoint,'--jq',field,'-H','Cache-Control: no-cache']
+    data = None
     if payload is not None:
-        cmd+=['--method',method,'--input','-']
-        data=json.dumps(payload,ensure_ascii=False).encode()
-    answer = subprocess.run(cmd, input=data, cwd=ROOT, env=env, capture_output=True)
-    if answer.returncode == 0:
-        return answer.stdout.decode().strip()
-    error = answer.stderr.decode(errors='replace')
-    network_errors = ('unexpected end of json', 'eof', 'timed out', 'timeout', 'error connecting',
-                      'connection reset', 'connection refused', 'http 502', 'http 503', 'http 504')
-    if not endpoint.startswith('/git/') or not any(x in error.lower() for x in network_errors):
-        raise subprocess.CalledProcessError(answer.returncode, cmd, stderr=error)
-    official = ['bash', '-c', 'source scripts/autodl_network.sh academic >/dev/null && exec "$@"', 'w62-git-academic']
-    if method == 'PATCH':
-        # A ref update whose response was interrupted may already be acknowledged.
-        # Re-read the real ref before sending the same non-forced fast-forward.
-        if endpoint != '/git/refs/heads/main' or not payload or payload.get('force') is not False:
-            raise subprocess.CalledProcessError(answer.returncode, cmd, stderr=error)
-        current = subprocess.check_output(official + ['gh', 'api', REPO+'/git/ref/heads/main',
-            '--jq','.object.sha','-H','Cache-Control: no-cache'],cwd=ROOT,env=env).decode().strip()
-        if current == payload['sha']:
+        cmd += ['--method',method,'--input','-']
+        data = json.dumps(payload,ensure_ascii=False).encode()
+    result = subprocess.run(official+cmd,input=data,cwd=ROOT,capture_output=True)
+    if result.returncode == 0:
+        return result.stdout.decode().strip()
+    if method=='PATCH' and endpoint=='/git/refs/heads/main' and payload and payload.get('force') is False:
+        # A lost acknowledgement can follow a successful fast-forward.
+        current = subprocess.check_output(official+['api',REPO+'/git/ref/heads/main','--jq','.object.sha',
+                    '-H','Cache-Control: no-cache'],cwd=ROOT).decode().strip()
+        if current==payload['sha']:
             return current
-        subprocess.run(['git','merge-base','--is-ancestor',current,payload['sha']],cwd=ROOT,check=True)
-    print('Git database', endpoint, 'using D57 academic route after direct transport error', flush=True)
-    return subprocess.check_output(official+cmd,input=data,cwd=ROOT,env=env).decode().strip()
+    raise subprocess.CalledProcessError(result.returncode,cmd,stderr=result.stderr.decode(errors='replace'))
 
 
 def person(value):
