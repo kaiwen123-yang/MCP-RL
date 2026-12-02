@@ -1,4 +1,24 @@
-# 当前入口 · W62 在 D57 执行中
+# 当前入口 · W62已结算，W63六线计划已发布（2026-12-03）
+
+先读[W62完整复核](docs/S1_W62_REVIEW_20261203.md)、[W63研究计划](docs/S1_W63_RESEARCH_PLAN.md)、[启动提示词](docs/S1_W63_START_PROMPT.md)、[机器合同](experiments/terrain_memory/s1-w63-research-contract.json)、[本轮交接](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W62-review/handoff.json)和[唯一每日记录](docs/S1_DAILY_WORKLOG.md)。本入口覆盖下方历史“当前/运行中”，旧实验仍遵守各自冻结合同。
+
+冻结审查`0d796efd`：W62科学队列settled；C0和reduced各自A/B原E30→60→300→600通过；E15头各8192、共122880真实used，修正原资格136/136通过。90条learned曲线全Mode0、0guided；reachable0/102。F144pairs/288train、96final、96factorial完成；四臂8/24、8/24、8/24、9/24，额外成功为0.289mm²几何边缘，总cost收益主要由10分门槛消失造成，联合物理优势未成立。已有进步保留，不能把稳定路线与材料机制混同。
+
+关键纠正：B0已有恢复重访例子；F训练B的C暴露0/144、final40/48。NNLS旧短窗领先不代表最新16s全面胜出，真正前瞻仍输hold-last。1e-4不能单独判执行无权。D五硬不可行、两可行未收敛分开；10combined全在材料区前跌倒/非法接触，当前是2ms命令执行延迟，不是观测延迟。GPU43–48倍是离线批量，NX实时未测。详情和原件见[证据](docs/research/20261203-w62-review/README.md)。
+
+W63：A同信息材料预测/统一执行接口，B因果注册固定世界足印与成熟前时序选项，C执行一致规划，D命令队列/前瞻可行性/触地瞬态，E半马尔可夫任务奖励与可行探索，F严格记忆和联合消融。六线研发并行，只有共享接口由一位整合者维护；通路可测后续接，不要求每模块先正收益。正式任务允许合法绕行，强制重访另列。目标只使用t_reg前观测，源获取≤12s、query24s，未得源不补抽。
+
+E计划5法×5seed×8192=204800真实used；F4法×5seed×24pairs=480pairs/960query，final480、四格额外360、两scope记忆额外720、端到端开发160。所有数为计划，本次W63实际训练/物理/新QP/实机=0，未观察D57现场。启动先查工作树修改、PID/tmux、物理时钟、租约及依赖，保留有效旧作业和独立H任务，不机械重跑已有资格/统计，不热换运行身份。
+
+共享动态物理池延续W62实测能力：22槽混合吞吐有证据、峰占27、目标30不是最优证明。依现场25核/96GB与CPU/RAM/VRAM/IO/磁盘承诺扩缩，同头A/B原子两槽、单评一槽、native workers全计量；不退回固定6槽、不为满显存造工作。物理释放后视频与交付并行。
+
+所有新后台deadline=null、wall_deadline_enabled=false、kill_on_conversation_end=false，不设置整轮完成时刻；自然科学预算、物理/数值终止与控制周期预算保留。真实actuator/总力矩/连续关节/材料硬界不改软。GitHub非强推、原件D57直传并核size/digest，核验后不在用户电脑二次归档/镜像；不新增迁移/删除、不改已授权H。每日只写docs/S1_DAILY_WORKLOG.md，上海日期/事件ID、当天增量/累计、具体改动、解决/未解、负结果、视频PTS、资源与回执详细记录，人工条目保留在自动区外。
+
+---
+
+## 以下是W62执行期间形成的历史入口
+
+# 历史入口 · W62 在 D57 执行中
 
 继续本项目时，先看 [W62 实际运行索引](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json) 和 [上海每日工作记录](docs/S1_DAILY_WORKLOG.md)，再核 D57 的工作树、tmux、PID、物理时钟及共享池租约。保留在跑的 W61、W62 和独立归档任务。W62 各头、资格与评价使用各自的冻结身份，复用现有调度器续接已经就绪的后继。
 

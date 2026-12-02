@@ -1,0 +1,830 @@
+{
+  "schema": "w63_code_source_map_v1",
+  "frozen_source_head": "0d796efd9564fd4a23cf747a69b543e09e376116",
+  "checkout_head_at_write": "0d796efd9564fd4a23cf747a69b543e09e376116",
+  "created_utc": "2026-12-02T17:13:12.540962+00:00",
+  "purpose": "核心W62源码、历史执行继承、已完成修复与实际证据的职责/阶段地图；支持复核和后续实现定位",
+  "scope_limits": [
+    "条目记录本次子任务实际语义审查范围；全文哈希仅证明文件身份，不表示逐字节理解。",
+    "无全仓库逐字阅读承诺；未完整观看全部视频，A/E/F整体统计由其他审查分支负责。",
+    "未启动物理、训练、新QP求解或更改仓库源码。",
+    "source head是审查快照；历史结果的实际runtime/source身份以原结果为准，如C0 d80f11c159、D c15c774e77。",
+    "code_audit_reference_lines是引用索引，不是源码已读行覆盖证明。"
+  ],
+  "stage_meanings": {
+    "workflow": "已有工作流与用户授权边界",
+    "registration": "实验或历史配置已声明内容，不能代替actual结果",
+    "current_runtime": "当前实际factory/后端组装",
+    "historical_execution": "W59→W57→r60→r58→r55→r53→r52继承的关键执行逻辑",
+    "historical_method": "需要与当前W62区分的旧方法",
+    "runtime_causality": "Route/plant/observer/真实积分信息边界",
+    "observer_causality": "已完成子步、packet、固定PANN与当前发布状态",
+    "common_force_domain": "W62已实现的force cap、bounded allocation、WBC与inverse贯通",
+    "reduced_wbc": "W62已实现等式消元与原行检查，以及已完成/失败复放",
+    "qualification": "原任务阶段、冻结身份与后端配置",
+    "actual_index": "各lane实际终态/闭合阶段",
+    "d_control": "D已执行的任务目标与扰动实现",
+    "d_certificates": "原矩阵数学可行性/不可行性证据",
+    "d_results": "D实际故障分类、共同前缀和多目标实证",
+    "bc_execution": "B/C模式、足点/时长权限与原物理执行接口",
+    "c_execution": "C候选到实际MPC/WBC的消费链",
+    "c_prediction": "C真实采用的预测模型近似",
+    "bc_results": "B/C及组合的实际闭环结果",
+    "gpu_projection": "离线固定状态GPU投影/证书/吞吐，不等于在线价值或实时性",
+    "material_reference": "当前代码下材料自由恢复和本构边界的解析依据"
+  },
+  "inheritance": {
+    "library_branch": [
+      "AppliedCommand (only if command delay configured)",
+      "FootprintB0",
+      "TaskDynamics (only non-base D)",
+      "CommonForceControl",
+      "ReducedControl",
+      "W59",
+      "W57",
+      "r60",
+      "r58",
+      "r55",
+      "r53",
+      "r52",
+      "object"
+    ],
+    "material_gait_prefix": [
+      "MaterialOrbit",
+      "FootprintOrbit",
+      "FootprintB0"
+    ],
+    "e_controller": [
+      "FootprintB0",
+      "CommonForceControl",
+      "ReducedControl",
+      "W59",
+      "W57",
+      "r60",
+      "r58",
+      "r55",
+      "r53",
+      "r52",
+      "object"
+    ],
+    "caveat": "Factory omission rules apply. E does not automatically include TaskDynamics. No HybridOrbits class found in scripts/w62 or scripts/w62*.py."
+  },
+  "completed_work_to_preserve": [
+    "C0/reduced各自既有A/B E30→E60→E300→E600资格与身份",
+    "共同材料cap→MPC→受约束allocation→WBC→target/measured inverse",
+    "等式消元与原硬行复核、W61八矩阵已有reduced/whitening结果",
+    "D七矩阵证书与已做数值复放，不把五硬不可行混为solver问题",
+    "C已有multistart/history/预算/20-100-350ms映射与组合实验",
+    "GPU已有CPU/GPU同算子、native/release与serial/fused对照"
+  ],
+  "counts": {
+    "files": 58,
+    "by_evidence_stage": {
+      "actual_index": 1,
+      "bc_execution": 4,
+      "bc_results": 3,
+      "c_execution": 1,
+      "c_prediction": 1,
+      "common_force_domain": 2,
+      "current_runtime": 3,
+      "d_certificates": 3,
+      "d_control": 2,
+      "d_results": 4,
+      "gpu_projection": 8,
+      "historical_execution": 7,
+      "historical_method": 1,
+      "material_reference": 3,
+      "observer_causality": 3,
+      "qualification": 2,
+      "reduced_wbc": 3,
+      "registration": 4,
+      "runtime_causality": 2,
+      "workflow": 1
+    }
+  },
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "responsibility": "仓库工作流、无墙钟截止、资源与冻结身份约束",
+      "evidence_stage": "workflow",
+      "read_scope": "读取新顶部与W62相关规则；未声明通读全部历史段落",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 43502,
+      "sha256": "cb7fea371dbde7172eac818c9797b57737d33d2ce4029ceeb7a1653359d82f2b"
+    },
+    {
+      "path": "experiments/terrain_memory/s1-w62-research-contract.json",
+      "responsibility": "W62预登记任务、E/F预算、共同底座与阶段门",
+      "evidence_stage": "registration",
+      "read_scope": "读取合同；与实际index对照，未将planned当actual",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 11008,
+      "sha256": "cea23ec1ff36046e9652d0400a94c28ac7b59a3a7349ecedee7596d6244d97f3"
+    },
+    {
+      "path": "scripts/w62_control_backend.py",
+      "responsibility": "W62动态factory与各mixins的实际组装顺序",
+      "evidence_stage": "current_runtime",
+      "read_scope": "完整短模块审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        22,
+        280
+      ],
+      "bytes": 1132,
+      "sha256": "c1063303f374f8c68347c5548708c6bc667649b8ad1799e80153e19a03601ab5"
+    },
+    {
+      "path": "scripts/w62/qualify.py",
+      "responsibility": "X/D原任务资格配置、Route F身份与stage连接",
+      "evidence_stage": "qualification",
+      "read_scope": "相关配置与身份段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        20
+      ],
+      "bytes": 6321,
+      "sha256": "e5ac575b5f2406a64598ab3fa7f1fcfdfd6aac048d43fb62c53e83e3662718e5"
+    },
+    {
+      "path": "scripts/w62_common.py",
+      "responsibility": "共同因果力域、MPC cap、受约束载荷分配、WBC cap和材料反解",
+      "evidence_stage": "common_force_domain",
+      "read_scope": "完整模块审查；核对关键数据流与约束接口",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        26,
+        42,
+        54,
+        257,
+        258,
+        280
+      ],
+      "bytes": 12167,
+      "sha256": "3f2e5c4aed3ea58f9c628183b0dac0956ba16319b6f8b23e0c71d5b83f81a69f"
+    },
+    {
+      "path": "scripts/w62_reduced.py",
+      "responsibility": "SVD等式消元、warm primal/dual转移、原行残差与失败保存",
+      "evidence_stage": "reduced_wbc",
+      "read_scope": "完整模块审查；配合7份原矩阵和已存witness",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        256,
+        280
+      ],
+      "bytes": 6339,
+      "sha256": "642e283b2dfab1d14ebc6caaf986f3d5a20b7c36294536d814df10e06c2aa828"
+    },
+    {
+      "path": "scripts/w62_material_force.py",
+      "responsibility": "当前发布状态的forward力域、零载下端、材料域上端及inverse",
+      "evidence_stage": "common_force_domain",
+      "read_scope": "完整模块审查；没有重跑物理",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        40,
+        258,
+        280
+      ],
+      "bytes": 4351,
+      "sha256": "3456e26f6fe8bb81f7f9420a64748fe5adf7712f120b93c1f0146919b3c69afb"
+    },
+    {
+      "path": "scripts/w62_task_dynamics.py",
+      "responsibility": "接触chart仅修正任务目标、geometry/ESO/phase估计及作用通路",
+      "evidence_stage": "d_control",
+      "read_scope": "完整模块审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        132,
+        257,
+        280
+      ],
+      "bytes": 6662,
+      "sha256": "d86cd7542e161d8fc45501ccdbb5fcca379f05e6a42d8f59eefe717572e5eb5a"
+    },
+    {
+      "path": "scripts/w62_perturbation.py",
+      "responsibility": "外加重力wrench、摩擦修改、执行命令延迟与偏置",
+      "evidence_stage": "d_control",
+      "read_scope": "完整短模块审查；确认只实现1 tick执行延迟",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        152,
+        255,
+        280
+      ],
+      "bytes": 1908,
+      "sha256": "a95b615dae24a2e5c014a73fe3270e5af5cc4e6eb5e2235954d48d9d6221efc6"
+    },
+    {
+      "path": "scripts/s1_w59_f_backend.py",
+      "responsibility": "事件请求、支撑载荷偏好及W57继承",
+      "evidence_stage": "historical_execution",
+      "read_scope": "继承、初始化、事件请求与相关执行段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        28
+      ],
+      "bytes": 7667,
+      "sha256": "a286ccc1723bdcec84b86787d071d56166dcd388af63be43a4c55ef903827fdc"
+    },
+    {
+      "path": "scripts/s1_w57_f_backend.py",
+      "responsibility": "W57接触请求、计划发布与r60继承",
+      "evidence_stage": "historical_execution",
+      "read_scope": "继承、材料/计划接口与相关执行段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        28
+      ],
+      "bytes": 10130,
+      "sha256": "e09c55693edea05e7099d04b5bcc5654527450f5e0077d5baa846fd8227b7719"
+    },
+    {
+      "path": "scripts/s1_w56_f_r60_backend.py",
+      "responsibility": "r58材料法向反解调用诊断标记",
+      "evidence_stage": "historical_execution",
+      "read_scope": "完整短模块审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        28
+      ],
+      "bytes": 467,
+      "sha256": "ef11f31a641560e46b294d6759d000f76af6c388507a025d8dd38b9b5d753c75"
+    },
+    {
+      "path": "scripts/s1_w56_f_r58_backend.py",
+      "responsibility": "历史依赖软法向reference及失败记录",
+      "evidence_stage": "historical_execution",
+      "read_scope": "继承与soft_reference/失败记录段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        28
+      ],
+      "bytes": 2163,
+      "sha256": "276777c5fcae8c49fd115c3042ae324ea7742e722fa3a9f1e04bf71599a62313"
+    },
+    {
+      "path": "scripts/s1_w55_f_r55_backend.py",
+      "responsibility": "终端stand centroidal力矩线性化及r53继承",
+      "evidence_stage": "historical_execution",
+      "read_scope": "继承、standing_stages与replan相关段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        28
+      ],
+      "bytes": 5340,
+      "sha256": "86b1a299fa5698fb6214ea2f49cb3f34d0f87b44109c1b4b2bf45709246a743e"
+    },
+    {
+      "path": "scripts/s1_w55_f_r53_backend.py",
+      "responsibility": "MuJoCo 3.2.3 moving-point kinematics修正及r52继承",
+      "evidence_stage": "historical_execution",
+      "read_scope": "继承与moving-point漂移修正段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        28
+      ],
+      "bytes": 4290,
+      "sha256": "3959f95390cc3487e795599b4e37d64b48b665c2cd597eda2f3820afbd9f7287"
+    },
+    {
+      "path": "scripts/s1_w54_f_r52_backend.py",
+      "responsibility": "原MPC/WBC任务与硬行、十子步PD hold、动作映射、控制时钟",
+      "evidence_stage": "historical_execution",
+      "read_scope": "重点审查模型/任务/190行约束/hold映射/update；未声明整文件逐字阅读",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        32,
+        58,
+        255
+      ],
+      "bytes": 48454,
+      "sha256": "2327cb3ebe5fbfaa3298ff016af0659a644ec002f28f979b24721ea0084f17f5"
+    },
+    {
+      "path": "scripts/w61_natural_wbc.py",
+      "responsibility": "接触chart数学及旧W61额外硬接触行",
+      "evidence_stage": "historical_method",
+      "read_scope": "contact_chart与NaturalWBC核心求解段审查；与W62区别核对",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        132,
+        280
+      ],
+      "bytes": 6986,
+      "sha256": "4dacbef58ccfae9248917f6e1720ab52997e799ca512126b4c59cc5372b16041"
+    },
+    {
+      "path": "scripts/s1_go2_r11_runtime.py",
+      "responsibility": "Route F/N分派、物理循环、真实接触/终止与原件记录",
+      "evidence_stage": "runtime_causality",
+      "read_scope": "相关路由、积分、实测contact、终止与结果段审查；非全文件",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        20,
+        108
+      ],
+      "bytes": 77854,
+      "sha256": "da69b3cc53cd9ae0c489d6bff8a8954ad18a531cc585de2647f8450ab610fe46"
+    },
+    {
+      "path": "scripts/s1_go2_r11_policy.py",
+      "responsibility": "名义observer初始化及plant/observer信息边界",
+      "evidence_stage": "runtime_causality",
+      "read_scope": "材料observer初始化和执行信息接口段审查；非全文件",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        72
+      ],
+      "bytes": 40100,
+      "sha256": "2389ca42072d7eafb83fea6ef187159ab715facb4d06f28c6d2e5259aba4b43b"
+    },
+    {
+      "path": "scripts/s1_w57_material.py",
+      "responsibility": "十个已完成子步和实测法向力的因果材料状态发布",
+      "evidence_stage": "observer_causality",
+      "read_scope": "completed/update等关键因果发布段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        72,
+        280
+      ],
+      "bytes": 7307,
+      "sha256": "d9e96debd680e21745eb1e480e525484a035849d0f9d800b581025b514ff602c"
+    },
+    {
+      "path": "scripts/s1_w60_cpu_observer.py",
+      "responsibility": "CallMarker、CPU packet窗口与发布接口",
+      "evidence_stage": "observer_causality",
+      "read_scope": "CallMarker及因果packet相关段审查；不把marker当独立因果证明",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        76,
+        280
+      ],
+      "bytes": 9182,
+      "sha256": "dc88e69750a6396a2eea28eca5e1ae3b4f426da0843afb9095d740bf1569b15f"
+    },
+    {
+      "path": "scripts/w62/m1_execution.py",
+      "responsibility": "原FP64材料packet精确缓存及E collector包装",
+      "evidence_stage": "observer_causality",
+      "read_scope": "核心安装/缓存及collector包裹段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        76,
+        280
+      ],
+      "bytes": 4823,
+      "sha256": "12c1ad8a0ecc21c32b4fc66fbdd8fa61b8cb5a037feb19297f01eddc68ee2981"
+    },
+    {
+      "path": "scripts/w62/learning/actions.py",
+      "responsibility": "E实际FController类与B0/CommonForceControl/W59组合",
+      "evidence_stage": "current_runtime",
+      "read_scope": "FController与action接口相关段审查；E学习整体由另一审查分支负责",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        26
+      ],
+      "bytes": 3791,
+      "sha256": "fecefa0851dab366444062bf70852c8de3eba9d0c4b3022847006fc30dcb6a5c"
+    },
+    {
+      "path": "scripts/s1_w62_e_backend.py",
+      "responsibility": "E backend入口的实际继承关系",
+      "evidence_stage": "current_runtime",
+      "read_scope": "入口类与导入关系审查",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 3609,
+      "sha256": "7350b7edd259b2aa25a4a4f41f54bc04e6a10b2ca04154c18c2cb2a788b943c7"
+    },
+    {
+      "path": "scripts/w62/learning/final.py",
+      "responsibility": "E冻结评价明确选择的F backend",
+      "evidence_stage": "qualification",
+      "read_scope": "正式runner的backend/身份段审查；未复核全部E统计",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        20
+      ],
+      "bytes": 10796,
+      "sha256": "69f9e848fb191c30734a19b43ef03efb987c0a10824bf41eb13a305830f8a50a"
+    },
+    {
+      "path": "scripts/run_s1_w59_research.py",
+      "responsibility": "W59原合同的Route F基础身份",
+      "evidence_stage": "registration",
+      "read_scope": "相关base contract配置段审查",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 8786,
+      "sha256": "b322ec499641a76313b6ff855fec2c627c41505add5a5634dfdc47194a4c30ff"
+    },
+    {
+      "path": "experiments/terrain_memory/s1-w55-f-r55.json",
+      "responsibility": "原MPC/WBC频率、目标权重、4000迭代与硬界说明",
+      "evidence_stage": "registration",
+      "read_scope": "与实际W62 manifest/源码相关字段核对",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 8654,
+      "sha256": "763f634386bff11393cb938c08020bf3d8af0a0599ae3cde7fc8505ac87512b6"
+    },
+    {
+      "path": "experiments/terrain_memory/w62/d-dynamics.json",
+      "responsibility": "D方法、扰动、sliding阈值和冻结periodic基",
+      "evidence_stage": "registration",
+      "read_scope": "D合同及与源码消费字段核对",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 3731,
+      "sha256": "45f333a89a72ebfe297f53c704c13bc33cc0674a4cf572e1d17aa0ac0588445e"
+    },
+    {
+      "path": "scripts/w62/replay_wbc.py",
+      "responsibility": "旧失败矩阵的reduced/whitening离线复放定义",
+      "evidence_stage": "reduced_wbc",
+      "read_scope": "相关复放模式和白化开关审查；没有重新运行求解器",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 2764,
+      "sha256": "d533091a38705cac8f1b2b4942bbb54611978e403172470c03b8017129dc7642"
+    },
+    {
+      "path": "scripts/w62/d_failed_wbc.py",
+      "responsibility": "D失败原矩阵可行性、Farkas与数值复放方法",
+      "evidence_stage": "d_certificates",
+      "read_scope": "相关证书和复放语义审查；本次独立计算只乘已存witness",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        256
+      ],
+      "bytes": 7761,
+      "sha256": "d4826c05dbb0603b24ea719072aaf99ad4e97e769e7019bdcd80ff9a7d55f677"
+    },
+    {
+      "path": "scripts/w62/d_science.py",
+      "responsibility": "D最终79闭合身份、原件索引与正式汇总生成",
+      "evidence_stage": "d_results",
+      "read_scope": "原件身份/测量接收/最终汇总相关段审查",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 26383,
+      "sha256": "005a4b462b52a87c932fd0e3a5461279da2b1b89ec3b1a23b0caacdd3f8dd9da"
+    },
+    {
+      "path": "scripts/w62/d_measure.py",
+      "responsibility": "共同时间窗、5kHz力矩/冲击、mapped-applied命令和真实终止指标",
+      "evidence_stage": "d_results",
+      "read_scope": "关键reducer段审查，特别reduce_window及对齐方式",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        196
+      ],
+      "bytes": 16645,
+      "sha256": "352239bbcba55ebe56bd884586d521ce9b25ab5aaa2fcbb85336cd85a8c7209a"
+    },
+    {
+      "path": "scripts/w62/d_accounting.py",
+      "responsibility": "D共同前缀/等距对照与科学结论",
+      "evidence_stage": "d_results",
+      "read_scope": "相应共同时间/路径和偏载比较相关段审查",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 9483,
+      "sha256": "7e0ffb55338fa654866aece298e85d64fa7862038c059ce0a73d3b185763c037"
+    },
+    {
+      "path": "scripts/w62/performance/certificates.py",
+      "responsibility": "CPU/CUDA同一已存可行/不可行证书乘法",
+      "evidence_stage": "d_certificates",
+      "read_scope": "离线证书计算相关段审查；不是GPU在线QP",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 4239,
+      "sha256": "d377a64c0b74969eaa2b0ba58f55694f864d0fdd80d52b6eb8296b6293229876"
+    },
+    {
+      "path": "scripts/w62/motion/world.py",
+      "responsibility": "短query的原物理时钟、plant材料替换与控制器组装",
+      "evidence_stage": "bc_execution",
+      "read_scope": "相关world初始化、step/replan和model split段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        32,
+        72
+      ],
+      "bytes": 16519,
+      "sha256": "e879f1a9e2a3a9f4cf6625463d01b6200ee321f4c4643515367ad768b415d751"
+    },
+    {
+      "path": "scripts/w62/motion/b0.py",
+      "responsibility": "共同落点/时长action权限、模式、实际handover与swing消费",
+      "evidence_stage": "bc_execution",
+      "read_scope": "完整核心类与动作映射审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        164
+      ],
+      "bytes": 5988,
+      "sha256": "1c259db5809f36af1d0b8df612fa57d165b3c3f00cdd89923da5dcd533bdcd20"
+    },
+    {
+      "path": "scripts/w62/motion/orbits.py",
+      "responsibility": "FootprintOrbit继承B0及局部可达/力矩限投影",
+      "evidence_stage": "bc_execution",
+      "read_scope": "核心类、触地误差与足点投影相关段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        24
+      ],
+      "bytes": 4722,
+      "sha256": "32ab9af74c7c274d1fd8c8dcebc2ebb9aa53c546348312074566c179c17a18e2"
+    },
+    {
+      "path": "scripts/w62/motion/material_orbit.py",
+      "responsibility": "MaterialOrbit因果bank更新及受限材料候选落点",
+      "evidence_stage": "bc_execution",
+      "read_scope": "完整模块审查；确认MaterialOrbit→FootprintOrbit→FootprintB0",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        24
+      ],
+      "bytes": 4460,
+      "sha256": "70ee7a4c00bb109499d909dcde7ffd09add2aec982c9102078cd88dab45ea28d"
+    },
+    {
+      "path": "scripts/w62/motion/planner.py",
+      "responsibility": "ExecutionMPC候选、history范围、直接mode和1e-4力偏好",
+      "evidence_stage": "c_execution",
+      "read_scope": "完整模块审查；与实际响应比较结合",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        164,
+        174,
+        259
+      ],
+      "bytes": 9955,
+      "sha256": "cc32415be651f4a40fab8cfedd3b208cb1213536efe3c853f5f7b384ed9203c5"
+    },
+    {
+      "path": "scripts/w61/mpc/problem.py",
+      "responsibility": "C继承的SRB/KV、静态Jacobian力矩代理和16维force latent",
+      "evidence_stage": "c_prediction",
+      "read_scope": "build_problem与成本/动力学代理相关段审查；非全文件逐字声明",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        174,
+        259,
+        280
+      ],
+      "bytes": 9760,
+      "sha256": "f1ab8e5994b01706a15cebdc446aed1d4c57f40a10c6a41213e7b28ddac7f299"
+    },
+    {
+      "path": "scripts/w62/motion/compare.py",
+      "responsibility": "各层force差、20/100/350响应和任务指标的定义",
+      "evidence_stage": "bc_results",
+      "read_scope": "mapping/derive与相关对比段审查；核清net force只取wrench前三维",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 5721,
+      "sha256": "0ca8926fdabf1091c71036adbf3125ef9022ef894cf5b8a8a058bfd5b267f1c6"
+    },
+    {
+      "path": "scripts/w62/projection/extract.py",
+      "responsibility": "冻结F train/dev原件状态与候选的离线抽取",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "核心输入来源与抽取逻辑审查",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 10406,
+      "sha256": "2a8f1cabea4f12e2b5860fd130397bebcbfa6dab6fbec8bf8aa69775f286f018"
+    },
+    {
+      "path": "scripts/w62/projection/system.py",
+      "responsibility": "冻结测得配置的190行QP组装及候选映射",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "核心数学模型与矩阵组装审查",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 5688,
+      "sha256": "e46dada68caf703a187104b4231715b2bf09d64dd8ff37c9dc1304ec88a4b368"
+    },
+    {
+      "path": "scripts/w62/projection/kernel.py",
+      "responsibility": "GPU等式消元/白化、64步ADMM、原行primal检查和score",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "完整核心算子审查；区别可行性、最优性与未来价值",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        225
+      ],
+      "bytes": 9556,
+      "sha256": "0a7038f423073379ca01107da144e65f9dec4e7ace46f55a1290be4589b812fe"
+    },
+    {
+      "path": "scripts/w62/projection/measure.py",
+      "responsibility": "CPU/GPU同算子计时范围和候选比较",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "核心测量与计时边界审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        196
+      ],
+      "bytes": 11243,
+      "sha256": "388ee1e0a7c93def41d13ef803c539063a081fce6a708f685f0ef3de38f407c5"
+    },
+    {
+      "path": "scripts/w62/projection/common.py",
+      "responsibility": "projection输入身份、通用字段与抽取工具",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "关联输入/身份工具段审查",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        26,
+        42,
+        54,
+        257,
+        258,
+        280
+      ],
+      "bytes": 1166,
+      "sha256": "cca7f130760d38e76f99d75addbc9b8f8220a7389a4cc418f6a9e03b487e914e"
+    },
+    {
+      "path": "src/tm02/reference.py",
+      "responsibility": "张量Ce/Co/V与应力/黏性关系",
+      "evidence_stage": "material_reference",
+      "read_scope": "完整短模块审查；自由恢复的解析/NumPy复算",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        235
+      ],
+      "bytes": 4606,
+      "sha256": "3102068a86e4e75c3831a297fb8ba5c7c3df355c5b62e64beec400a0a07179ce"
+    },
+    {
+      "path": "src/tm02/s1_material.py",
+      "responsibility": "轴对称ReferenceColumns、零应力自由恢复和位移边界",
+      "evidence_stage": "material_reference",
+      "read_scope": "完整模块审查；区分自由恢复与固定应变边界",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        235
+      ],
+      "bytes": 7438,
+      "sha256": "6a6f0dfb28a1249210ee076e0703ac7f834a42c54f50793d88302d408c60fc52"
+    },
+    {
+      "path": "experiments/tm02/r2-multihistory.json",
+      "responsibility": "当前名义材料参数及模型单位解释范围",
+      "evidence_stage": "material_reference",
+      "read_scope": "参考参数与schema相关字段审查；未将代码解释当作者确认",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        72,
+        235
+      ],
+      "bytes": 16434,
+      "sha256": "8b999b2aac37aaf202441b4d0a8ac4cb8ab2645d147e91bb9fc0949413143ced"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json",
+      "responsibility": "W62实际终态、各lane与阶段资格，不用早期planned快照替代",
+      "evidence_stage": "actual_index",
+      "read_scope": "结构化查询和相关lane结果字段；未声明逐字符阅读巨型index",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        3
+      ],
+      "bytes": 3840432,
+      "sha256": "8addfd7b29b1f26ff81e1719e7a8c05264630ac70df92d2b555ec436db7d43bb"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/replay-wbc.json",
+      "responsibility": "旧8个W61矩阵的reduced/whitening已有结果",
+      "evidence_stage": "reduced_wbc",
+      "read_scope": "读取结果与状态统计；不重新求解",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 20864,
+      "sha256": "579459a2561c7702e14d39d413ac82b1301af036755cdcf41dbed671e1e03db5"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/d-scientific-outcome.json",
+      "responsibility": "79闭合身份、D50 E30格、共同前缀指标与7格证书",
+      "evidence_stage": "d_results",
+      "read_scope": "解析相关结果、reasons、native summaries、solver_replays；非逐字符阅读全部JSON",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        80
+      ],
+      "bytes": 2009132,
+      "sha256": "3763690c58b721f74a8d5bab6948f908d0dada435035dd602312edff54695f78"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/control/performance/native-certificate-devices.json",
+      "responsibility": "7格CPU/CUDA证书计算范围与拆边后的359行",
+      "evidence_stage": "d_certificates",
+      "read_scope": "相关设备与行数/证书字段核对",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        124
+      ],
+      "bytes": 11062,
+      "sha256": "c79d1e7c1e54cfcc3044714d4858aa1d037f18c5214dea51e5d520b32b6f504b"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/measured-comparisons.json",
+      "responsibility": "58次运动尝试、C权限映射及实际响应",
+      "evidence_stage": "bc_results",
+      "read_scope": "结构化提取相关C和对照指标；非逐字符阅读全部JSON",
+      "citation_coverage": "reviewed_dependency_or_structured_evidence_not_individually_cited",
+      "code_audit_reference_lines": [],
+      "bytes": 220731,
+      "sha256": "7eb99a0f79becef90924a1f4fde964ab5b7a6542952d3ae717991caa3dc584a5"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/motion/component-interactions.json",
+      "responsibility": "A×C/B×D真实短窗对照结果",
+      "evidence_stage": "bc_results",
+      "read_scope": "相关组合格与任务结果提取",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        194
+      ],
+      "bytes": 18456,
+      "sha256": "e70b523b329e3eef5c90fc51aa0ee427e463858dadbef59dab8012f2b3b014f2"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/gpu-projection/matched-device-comparison.json",
+      "responsibility": "两状态19082 programs的CPU/GPU配对计时",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "读取配对吞吐与一致性结果",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        210
+      ],
+      "bytes": 904,
+      "sha256": "0fdbdac5d0ba1905b55e3e18f1e29523777f6d9f1200fd05aff2ef42857fec16"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/gpu-projection/chart-throughput.json",
+      "responsibility": "serial/fused正反序、多状态吞吐和内存对照",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "读取已完成对照结果",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        221
+      ],
+      "bytes": 1267,
+      "sha256": "d1320a9af8e4f3686aebb3adf30a44dff1f3744fbadface544282f842f44f1f3"
+    },
+    {
+      "path": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/dedicated-gpu/CF/measured-grid.json",
+      "responsibility": "3995行、76232590 programs、原force一致与74 paired收益方向",
+      "evidence_stage": "gpu_projection",
+      "read_scope": "结构化解析规模、证书和sign-comparison；非逐字符阅读全部JSON",
+      "citation_coverage": "explicit_path_or_basename_in_code_audit",
+      "code_audit_reference_lines": [
+        219
+      ],
+      "bytes": 43130,
+      "sha256": "ba2b5dc94922ee4971131628d012cd5458320f79aaba9ab1d02b74ca7534dbd5"
+    }
+  ],
+  "audit_attachments": [
+    {
+      "path": "code_audit.md",
+      "role": "本子任务综合源码与实证审查"
+    },
+    {
+      "path": "d_failure_classes.json",
+      "role": "21个D失败的原reason及身体/执行统计"
+    },
+    {
+      "path": "w62_qp_witness_verification.json",
+      "role": "7原矩阵SHA和已存witness的独立乘法复核"
+    },
+    {
+      "path": "verify_w62_qp_witnesses.py",
+      "role": "可移植只读witness复算，无新QP求解"
+    },
+    {
+      "path": "force_cap_activity_samples.json",
+      "role": "C0 A/B各3个一秒原500Hz控制窗口，非全600s比例"
+    },
+    {
+      "path": "reference_recovery_algebra.json",
+      "role": "名义reference零应力自由恢复代数"
+    }
+  ]
+}

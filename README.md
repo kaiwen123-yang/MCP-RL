@@ -2,9 +2,13 @@
 
 研究同一世界地块在跨足、跨步和返程重访中的材料恢复，以及它对未来支撑决策的作用。
 
-## W62 运行中
+## W62已结算，W63计划已发布（2026-12-03）
 
-W62 已在 D57 的独立运行身份上启动。共同底座已取得 A/B 原任务资格，五种事件策略均产生了真实优化更新。指定地块的跨足机会、规划和执行时的动作差异、任务收益分别按实际轨迹记录。在续跑前核对已登记的进程和共享租约。最新完成量、仍在运行的后继、失败与原件回执见 [W62 运行索引](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json) 和 [每日工作记录](docs/S1_DAILY_WORKLOG.md)。
+W62的C0与reduced各自通过A/B原E30、E60、E300、E600。E完成122880真实used、15头各8192；F完成144对训练和完整冻结比较。稳定底座成立，但材料历史与联合收益仍未建立：E冻结策略仍Mode0，F多出的1次成功只有0.289mm²交叠且总cost差主要来自二值罚项。
+
+[完整复核](docs/S1_W62_REVIEW_20261203.md) · [W63六线并行计划](docs/S1_W63_RESEARCH_PLAN.md) · [Codex启动提示词](docs/S1_W63_START_PROMPT.md) · [机器合同](experiments/terrain_memory/s1-w63-research-contract.json) · [视频/日志/源码/11篇文献](docs/research/20261203-w62-review/README.md) · [唯一每日记录](docs/S1_DAILY_WORKLOG.md)
+
+W63围绕因果注册的世界足印、成熟前等待/保护权限、同信息材料前瞻、真实执行预测、命令延迟与触地控制、可检验的联合消融推进。六研发线共享动态物理池，不设任意后台墙钟截止；GitHub核验后不在用户电脑二次归档。本次发布未开始W63训练/物理；启动核现场并保留有效旧任务。最新W62实际回执见[执行索引](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)。
 
 ## 2026-11-30 发布的 W61 复核与 W62 计划
 

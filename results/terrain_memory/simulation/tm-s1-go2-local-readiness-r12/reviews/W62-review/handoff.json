@@ -1,0 +1,110 @@
+{
+  "schema": "s1_review_handoff_v3",
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "review_source_commit": "0d796efd9564fd4a23cf747a69b543e09e376116",
+  "source_index_timestamp": "2026-12-03T00:35:20.356314+08:00",
+  "scope": "Static GitHub audit, selected published originals, sampled video inspection and saved-witness arithmetic; no live D57 access.",
+  "latest_science_window": "W62",
+  "W62_science_status": "settled",
+  "W63_status": "planned_not_started",
+  "review": "docs/S1_W62_REVIEW_20261203.md",
+  "plan": "docs/S1_W63_RESEARCH_PLAN.md",
+  "start_prompt": "docs/S1_W63_START_PROMPT.md",
+  "contract": "experiments/terrain_memory/s1-w63-research-contract.json",
+  "evidence": "docs/research/20261203-w62-review/README.md",
+  "daily_log": "docs/S1_DAILY_WORKLOG.md",
+  "actual_counts_source": "results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json",
+  "source_not_a_live_process_inventory": true,
+  "actual_W62": {
+    "E_real_used": 122880,
+    "E_heads_at_8192": 15,
+    "E_updated_batches": 480,
+    "E_actor_steps": 2795,
+    "E_critic_updates": 7680,
+    "E_original_qualification_corrected_passed": 136,
+    "E_learned_curve_queries": 90,
+    "E_learned_curves_with_guided_swing": 0,
+    "E_reachable_queries": 102,
+    "E_reachable_successes": 0,
+    "F_train_pairs": 144,
+    "F_train_queries": 288,
+    "F_final_queries": 96,
+    "F_factorial_queries": 96,
+    "F_final_successes_by_arm": {
+      "independent": 8,
+      "A_then_C": 8,
+      "alternating": 8,
+      "simultaneous": 9
+    },
+    "F_final_queries_per_arm": 24
+  },
+  "baseline": "C0 and reduced each independently passed A/B E30/E60/E300/E600; 600s contains route and home hold, not continuous stepping.",
+  "critical_findings": [
+    "F B train C exposure=0/144, final=40/48. B0 has recovered examples; mature-before-control gate and acquisition timing are the problem.",
+    "Joint extra final success at seed6281/index5/B is 0.289229964 mm2 overlap; 0.416666667 of 0.417313634 mean cost difference is a binary 10-point penalty. Factorial extra C1 success is a different A/index6 case.",
+    "A old 0.76s NNLS win does not generalize to new16s conditioned reconstruction; genuine8ms forecast still loses hold-last.",
+    "D 21 E30 failures:2 feasible numerical,5 hard infeasible,5body_fall,9invalid_contact. All10 combined fail before soft terrain,4fall+6contact.",
+    "C1e-4 is10x1e-5 regularization and has execution response; mismatch across predictor/MPC/allocation/WBC/hold is the main issue.",
+    "GPU43-48x is batched offline operator evidence, not 2ms online control or NX timing."
+  ],
+  "read_coverage": {
+    "tracked_files": 17306,
+    "tracked_bytes_read": 1468123927,
+    "UTF8_decoded_files": 16823,
+    "JSON_parsed": 12525,
+    "experiment_receipts_recounted_unique": 1223,
+    "original_videos_sampled": 15,
+    "frames_visually_inspected": 331,
+    "storyboard_sheets": 26,
+    "failed_QP_witnesses_verified": 7,
+    "C0_control_windows_s": 6,
+    "semantic_exhaustiveness_claimed": false,
+    "full_prior_chat_transcript_available": false
+  },
+  "W63_actual": {
+    "robot_physics_steps": 0,
+    "training_events_used": 0,
+    "policy_updates": 0,
+    "new_QP_solves": 0,
+    "hardware_episodes": 0,
+    "observed_D57_live": false
+  },
+  "W63_planned": {
+    "E_used": 204800,
+    "E_greedy_curve": 150,
+    "E_greedy_final": 600,
+    "E_stochastic_dev": 200,
+    "F_training_pairs": 480,
+    "F_training_queries": 960,
+    "F_final": 480,
+    "F_factorial_additional": 360,
+    "F_memory_additional": 720,
+    "F_end_to_end_dev": 160
+  },
+  "background": {
+    "deadline": null,
+    "wall_deadline_enabled": false,
+    "kill_on_conversation_end": false,
+    "preserve_natural_physical_sample_update_budgets": true,
+    "preserve_control_compute_budget": true,
+    "scientific_window_is_not_wall_deadline": true
+  },
+  "delivery": {
+    "destination": "GitHub",
+    "non_force_integration": true,
+    "large_assets_direct_execution_host_to_release": true,
+    "verify": [
+      "size",
+      "digest",
+      "source_identity",
+      "receipt"
+    ],
+    "PC_archive": false,
+    "PC_mirror": false,
+    "new_automatic_migration": false,
+    "new_automatic_delete": false,
+    "preexisting_separately_authorized_H_jobs_not_modified": true
+  },
+  "resume": "Inspect live jobs/leases and preserve valid old identities/H jobs; six isolated development lanes with one interface integrator; follow contract and register development definitions before heldout."
+}
