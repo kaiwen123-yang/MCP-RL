@@ -1,4 +1,14 @@
-#!/bin/sh
+#!/bin/bash
+case "$PWD $*" in
+    *MCP-RL*|*.mcp-rl-*) source /root/autodl-tmp/MCP-RL-w62/scripts/w62/official_egress.sh || exit 69 ;;
+esac
+if [ "$1" = api ] && [ "$2" = --method ] && [ "$3" = POST ] && [ "$W62_EFFECTIVE_EGRESS" = autodl-academic ]; then
+    case "$4" in
+        https://uploads.github.com/repos/kaiwen123-yang/MCP-RL/releases/*/assets\?name=*)
+            exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python /root/autodl-tmp/MCP-RL-w62/scripts/w62/official_asset_post.py "$@"
+            ;;
+    esac
+fi
 # Only W62's exact paginated asset-directory query uses the parallel reader.
 if [ "$#" -eq 7 ] && [ "$1" = api ] && [ "$2" = -H ] && [ "$3" = 'Cache-Control: no-cache' ] && [ "$5" = --paginate ] && [ "$6" = --jq ]; then
     case "$4" in
