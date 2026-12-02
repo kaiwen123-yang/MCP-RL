@@ -60,6 +60,7 @@ def sealed_cases(worker, lane):
 
 
 def main(revision, lane, route, prefer):
+    route = 'academic'  # All invocations, including already registered lane names, use AutoDL.
     os.environ['W62_E_RELEASE_UPLOAD_ROUTE'] = route
     worker = AcademicSender(revision)
     location = worker.raw/'parallel-final-delivery'
