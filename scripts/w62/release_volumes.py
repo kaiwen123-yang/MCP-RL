@@ -353,7 +353,11 @@ def publish_file(path,name=None):
                     raise TransportFailure('Upload response has no asset ID; retain the existing claim: '+name)
                 source='github_upload_post_response'
                 if any(reported.get(k) is None for k in ('name','state','size','digest','browser_download_url')):
-                    reported=get(f"{API}/releases/assets/{reported['id']}",'--jq',ASSET_FIELDS)
+                    partial=reported
+                    reported=get(f"{API}/releases/assets/{partial['id']}",'--jq',ASSET_FIELDS)
+                    identity=('id','name','state','size','digest','browser_download_url')
+                    if any(partial.get(k) is not None and partial[k] != reported.get(k) for k in identity):
+                        raise ValueError('Exact-ID metadata conflicts with the upload response: '+name)
                     source='github_exact_id_after_incomplete_post_response'
                 result=uploaded(reported,volume,name,n,checksum)
                 result.update(transfer_route=route, verification_source=source)
