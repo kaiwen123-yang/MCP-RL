@@ -47,7 +47,7 @@
   "training_implementation": "w62-material-buffer-82e75e50c235bf062dd3",
   "estimates": "remaining-work.json",
   "transfer_sources": "../closed-output-delivery.json",
-  "worklog": "截至 21:04，15 个 E 策略已冻结，F 的两套评估均为 96/96。机制窗口 119 个完整走完，均未达标，另 1 个全身控制器中断。当前 1 条最终物理评估在跑。GitHub 完整签收 160/240 组，估计余 294.4 GB。按 22:00 目标仍需 319.9 GB/h。新增 4 路直接按分包发送，正常成功使用 GitHub 返回的字节数及摘要。20:47 起恢复 D57 自建出口，已记录 0 个自建出口成功回执、14 次传输中断，官方出口并行签收。H 已验收 235 批，第 236 批通过 8 路直连传输，20:51 已回读新增 6.227/10.047 GB，下一批已配置 12 路。 20:58:21 新增的第 8 路直接从 GitHub POST 得到资产 822253287、149,031,752 B 及 SHA-256，用同一响应完成签收。",
+  "worklog": "截至 21:04，15 个 E 策略已冻结，F 的两套评估均为 96/96。机制窗口 119 个完整走完，均未达标，另 1 个全身控制器中断。当前 1 条最终物理评估在跑。GitHub 完整签收 160/240 组，估计余 294.4 GB。按 22:00 目标仍需 319.9 GB/h。新增 4 路直接按分包发送，正常成功使用 GitHub 返回的字节数及摘要。20:47 起恢复 D57 自建出口，已记录 0 个自建出口成功回执、14 次传输中断，官方出口并行签收。H 已验收 235 批，第 236 批通过 8 路直连传输，20:51 已回读新增 6.227/10.047 GB，下一批已配置 12 路。 20:58:21 新增的第 8 路直接从 GitHub POST 得到资产 822253287、149,031,752 B 及 SHA-256，用同一响应完成签收。 两个 D57 自建出口均在 TLS 握手阶段断开，累计 14 次未获 GitHub 签收，最后两次正文各发出 0 B。21:04 后续分包已使用可签收的官方线路。",
   "revised_at": "2026-12-01T23:30:02+08:00",
   "supersedes_target": "2026-12-02T17:00:00+08:00",
   "earned_media_tmux": "w62-earned-final-media",
@@ -312,6 +312,21 @@
       "digest": "sha256:2f12950d91e6028f5a701ee79e7a7815925406720ec176151df6b8fdcd0bf5e9",
       "verification_source": "github_upload_post_response",
       "url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-004/w62-E-93c793039076-w62-e-final-e-exec-s6201-v032-b-recovered-u1-originals-008.zip"
+    },
+    "d57_private_upstream_result": {
+      "observed": "2026-12-02T21:04:28+08:00",
+      "attempts": 14,
+      "signed": 0,
+      "body_bytes_in_two_final_attempts": [
+        0,
+        0
+      ],
+      "connect_status": [
+        200,
+        200
+      ],
+      "failure": "TLS EOF before GitHub HTTP response",
+      "active_route": "autodl-academic"
     }
   },
   "evening_archive": {
