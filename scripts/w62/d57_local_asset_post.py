@@ -44,13 +44,15 @@ def main(args):
     parent = Path('/proc', str(os.getppid()), 'cmdline').read_bytes().split(b'\0')
     module = b'w62.learning.parallel_final_delivery'
     lane = int(parent[parent.index(module) + 2]) if module in parent else None
+    ready_revision = os.environ.get('W62_NATIVE_READY_PARTS')
+    ready_part = ready_revision == '93c793039076' and name.startswith('w62-E-93c793039076-')
     local_lane = lane == 11
     native_lanes = {2, 3, 5, 6, 7, 8, 10, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22}
     listener = Path('/root/.config/mihomo/config.yaml')
     state = WORK / 'production' / 'd57-local-upstream-tls.json'
     profile_revision = (listener.stat().st_mtime_ns, Path('/proc/sys/kernel/random/boot_id').read_text().strip())
     unavailable = json.loads(state.read_bytes()) if local_lane and state.exists() else {}
-    native = lane in native_lanes or (local_lane and unavailable.get('profile_revision') == list(profile_revision))
+    native = ready_part or lane in native_lanes or (local_lane and unavailable.get('profile_revision') == list(profile_revision))
     native_block = WORK / 'production' / 'd57-native-release-unavailable.json'
     if native:
         interrupted = WORK / 'production' / 'd57-native-interruptions' / key
@@ -114,10 +116,11 @@ def main(args):
         raise ValueError('GitHub response differs from the W62 Release reservation')
     record.update(asset_id=asset['id'], size=asset['size'], digest=asset['digest'])
     append_log(prefix + '-asset-acks.jsonl', record)
-    revision = parent[parent.index(module) + 1].decode()
+    revision = ready_revision if ready_part else parent[parent.index(module) + 1].decode()
     result = Path('/root/autodl-tmp/MCP-RL-w62-learning/results/terrain_memory/simulation/'
                   'tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs') / revision
-    actual = dict(record, requested_route=parent[parent.index(module) + 3].decode(),
+    request_route = 'ready_parts' if ready_part else parent[parent.index(module) + 3].decode()
+    actual = dict(record, requested_route=request_route,
                   release_tag=claim['release_tag'], url=asset['browser_download_url'])
     route_file = 'direct-release-posts.jsonl' if native else 'private-release-posts.jsonl'
     with (result / route_file).open('a') as published:
