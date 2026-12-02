@@ -29,6 +29,8 @@ def stage_post_receipt(args, response):
     if endpoint.hostname != 'uploads.github.com' or not name.startswith('w62-'):
         return
     asset = json.loads(response)
+    if not isinstance(asset, dict):
+        return
     parent = os.getppid()
     path = claim_path(name)
     if not path.is_file():

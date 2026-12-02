@@ -9,7 +9,7 @@ import sys
 from urllib.parse import parse_qs, urlsplit
 
 WORK = Path('/root/autodl-tmp/MCP-RL-w62/work/w62')
-PORT = 17962
+PORT = 7890
 OFFICIAL = Path(__file__).with_name('official_asset_post.py')
 FIELDS = ('id', 'name', 'state', 'size', 'digest', 'browser_download_url', 'updated_at')
 
@@ -28,7 +28,11 @@ def main(args):
     parent = Path('/proc', str(os.getppid()), 'cmdline').read_bytes().split(b'\0')
     module = b'w62.learning.parallel_final_delivery'
     local_lane = module in parent and parent[parent.index(module) + 2:parent.index(module) + 3] == [b'11']
-    if not local_lane or interrupted.exists():
+    listener = Path('/root/.config/mihomo/config.yaml')
+    state = WORK / 'production' / 'd57-local-upstream-tls.json'
+    profile_revision = (listener.stat().st_mtime_ns, Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+    unavailable = json.loads(state.read_bytes()) if local_lane and state.exists() else {}
+    if not local_lane or interrupted.exists() or unavailable.get('profile_revision') == list(profile_revision):
         os.execv(sys.executable, [sys.executable, str(OFFICIAL), *args])
     interrupted.parent.mkdir(exist_ok=True)
     claim = json.loads((WORK / 'release-volumes' / 'claims' / (key + '.json')).read_bytes())
@@ -37,7 +41,7 @@ def main(args):
     token = subprocess.check_output(['/usr/local/bin/gh', 'auth', 'token', '--hostname', 'github.com']).strip()
     body = args[args.index('--input') + 1]
     metrics = ('remote_ip', 'remote_port', 'http_connect', 'http_code', 'size_upload', 'time_appconnect', 'time_total')
-    command = ['curl', '--disable', '--silent', '--show-error', '--fail-with-body', '--http1.1',
+    command = ['curl', '--disable', '--silent', '--show-error', '--fail-with-body', '--http1.1', '--tlsv1.2', '--tls-max', '1.2',
                '--proxy', f'http://127.0.0.1:{PORT}', '--noproxy', '',
                '--config', '-', '--header', 'Accept: application/vnd.github+json',
                '--header', 'Content-Type: application/octet-stream', '--header', 'Expect:',
@@ -49,7 +53,7 @@ def main(args):
     obs = dict(zip(metrics, values.strip().split('|')))
     record = dict(at=datetime.now().astimezone().isoformat(timespec='seconds'), uploader_pid=os.getppid(),
                   child_pid=child.pid, name=name, release_id=release_id, local_port=PORT,
-                  actual_route='d57_local_mihomo', http_version='1.1',
+                  actual_route='d57_local_mihomo', http_version='1.1', tls_config='TLS 1.2',
                   loopback_peer_observed=(obs.get('remote_ip') == '127.0.0.1' and obs.get('remote_port') == str(PORT)),
                   connect_status=obs.get('http_connect'), github_status=obs.get('http_code'),
                   payload_B_sent=int(float(obs.get('size_upload') or '0')),
@@ -58,6 +62,13 @@ def main(args):
         interrupted.write_text(str(child.returncode) + '\n')
         record.update(returncode=child.returncode, transport_observation=message.strip()[-300:])
         append_log('d57-local-asset-interruptions.jsonl', record)
+        if (record['connect_status'] == '200' and record['github_status'] == '000'
+                and record['tls_s'] == 0 and record['payload_B_sent'] == 0 and child.returncode == 35):
+            failure = dict(profile_revision=profile_revision, failed=record,
+                           status='Two saved D57 upstreams failed before GitHub TLS. Using the active official route.')
+            temp = state.with_suffix('.writing')
+            temp.write_text(json.dumps(failure) + '\n')
+            temp.replace(state)
         print(('error connecting: ' if obs.get('http_code') in ('000', None) else '') + message.strip(), file=sys.stderr)
         return child.returncode
     asset = json.loads(response)
