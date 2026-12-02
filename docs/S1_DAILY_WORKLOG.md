@@ -4,13 +4,13 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-03 上海日结（截至00:16）
+### 2026-12-03 上海日结（截至00:18）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 0、闭合 0 个事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。采集物理时钟日界增量为 0 步，执行几何另有 0 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 122,880/122,880，达到 8,192 的头为 15/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
-共享物理池当日峰值 0 槽。53 个资源快照中，共享 cgroup 平均 0.93/25 核，可回收后 RAM 最低 51.08 GiB，GPU 最低余 97,249 MiB，IO pressure 最高 0.29%。
+共享物理池当日峰值 0 槽。58 个资源快照中，共享 cgroup 平均 1.19/25 核，可回收后 RAM 最低 51.08 GiB，GPU 最低余 97,249 MiB，IO pressure 最高 0.29%。
 
 当日验收的视频样例为 5041 帧，30 fps，最后 PTS 168.000 s，源足加载 PTS 19.267 s（物理 19.280 s）、释放 PTS 19.667 s（物理 19.684 s）、异足重载 PTS 20.867 s（物理 20.866 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-005/w62-E-93c793039076-w62-e-final-e-exec-s6202-v032-b-short-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6202-v032-b-short-u2.json)
 
@@ -11680,6 +11680,11 @@ GitHub Release 已核累计 4173 项、1481082345305 字节，逐件 URL、size�
 ### 2026-12-03 00:16 上海 · w62/0aaee91abdad9c
 
 GitHub Release 已核累计 4182 项、1484816905229 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 c50ba958b，发布进程会核对远端 main。
+
+
+### 2026-12-03 00:18 上海 · w62/eacd6065bfd076
+
+本次整合的源码与运行回执为 [de6ceed15 Continue pending material and joint original deliveries after a GitHub transport interruption](https://github.com/kaiwen123-yang/MCP-RL/commit/de6ceed151c1fa9dd72dd32de6984e25ef392c23)、[cc4313a1d Record W62 E 93c793039076 closed physics and training receipts](https://github.com/kaiwen123-yang/MCP-RL/commit/cc4313a1d7843e74de04267cb949e3531a520280)。
 
 <!-- W62 Shanghai events end -->
 
