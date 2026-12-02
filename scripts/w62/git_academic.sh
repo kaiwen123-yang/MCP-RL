@@ -1,4 +1,14 @@
 #!/bin/bash
+if [ "$PWD" = /root/autodl-tmp/MCP-RL-w62-publish ]; then
+    for arg in "$@"; do
+        case "$arg" in
+            push|fetch|ls-remote)
+                export NO_PROXY="${NO_PROXY:+$NO_PROXY,}github.com" no_proxy="${no_proxy:+$no_proxy,}github.com"
+                exec /usr/bin/git -c http.https://github.com/.proxy= -c remote.origin.proxy= "$@"
+                ;;
+        esac
+    done
+fi
 case "$PWD $*" in
     *MCP-RL*|*.mcp-rl-*)
         for arg in "$@"; do

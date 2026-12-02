@@ -2,6 +2,23 @@
 case "$PWD $*" in
     *MCP-RL*|*.mcp-rl-*) source /root/autodl-tmp/MCP-RL-w62/scripts/w62/official_egress.sh || exit 69 ;;
 esac
+# Keep the single W62 worktree's git-object operations on first-party GitHub.
+# Catalog reads with a known endpoint can use the same native HTTPS connection.
+case "$PWD" in
+    /root/autodl-tmp/MCP-RL-w62-publish)
+        case "$1 $2" in
+            "api repos/kaiwen123-yang/MCP-RL/git/"*)
+                export no_proxy="${no_proxy:+$no_proxy,}api.github.com" NO_PROXY="${NO_PROXY:+$NO_PROXY,}api.github.com"
+                ;;
+        esac ;;
+esac
+if [ "$1" = api ] && [ "$2" = -H ] && [ "$3" = 'Cache-Control: no-cache' ]; then
+    case "$4" in
+        repos/kaiwen123-yang/MCP-RL/releases/*)
+            export no_proxy="${no_proxy:+$no_proxy,}api.github.com" NO_PROXY="${NO_PROXY:+$NO_PROXY,}api.github.com"
+            ;;
+    esac
+fi
 # Consume the original same-publisher POST acknowledgement once. Other callers retain live GETs.
 handoff=/root/autodl-tmp/MCP-RL-w62/work/w62/production/post-response-handoffs/$PPID.json
 if [ -f "$handoff" ]; then
