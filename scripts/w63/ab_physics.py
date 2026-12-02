@@ -281,5 +281,15 @@ def fork_query(world,out,policy,**kw):
 
 
 def attach_provider(world,provider):
+    from w63.ab_material import ProviderControl
+    if not isinstance(world.ctl,ProviderControl):
+        raise ValueError('Register ProviderControl in acquire(...,mixins=...) before the physical prefix')
     world.ctl.w63_provider=provider
+    # The frozen W44 actor normally reads 20 frames of all-foot observations and
+    # a shared material recovery vector. Remove both for every F arm/scope.
+    # Retain current observations and the identical pre-fork committed command.
+    def current_actor_observation(raw):
+        selected=raw.copy();selected[-(20*27+12):]=0.
+        return selected
+    world.joint.actor_observation=current_actor_observation
 
