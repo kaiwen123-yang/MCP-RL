@@ -252,7 +252,12 @@ def claim(args):
                     window=json.loads(evidence.read_bytes())
                     if (0<=time.time()-window['wall']<30 and window['cgroup_cpu_PSI_avg10']<2
                             and window['throttled_period_fraction']<.03 and window['margin']<=2):
-                        room_for_ticket+=max(0.,config['spare_cpu']-2.)
+                        # The six-window quiet reading also exposes measured non-research load.
+                        # Probe 1.5 spare cores only while the whole cgroup is unthrottled.
+                        spare=1.5 if (window['throttled_period_fraction']==0 and window['cgroup_cpu_PSI_avg10']<.5
+                                and window['maximum_recent_non_W62']<=.5) else 2.
+                        room_for_ticket+=max(0.,config['spare_cpu']-spare)
+                        snap['W63_measured_spare_cores']=spare
             if job.get('net_startup_cpu'):
                 room_for_ticket += sum(startup_used.values())
             if job.get('cpu_margin_policy')=='measured_dedicated_W62':

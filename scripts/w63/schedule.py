@@ -176,12 +176,12 @@ def run():
                 pressure=resources['available_ram_gib']<7 or resources['io_pressure_pct']>15 or resources['total_cpu_cores']>24
                 if pressure:
                     width=max(2,min(width-2,limit));trial=None
-                elif trial is not None and (closed or rate) and sample['actual_slots']>=width-2:
+                elif trial is not None and (closed or rate) and sample['actual_slots']>=width-1:
                     old_width,old_rates,old_rate=trial
                     comparable=[(closed[k]/sample['elapsed'])/v for k,v in old_rates.items() if closed[k]>=2 and v>0]
                     if (comparable and sum(comparable)/len(comparable)<.97) or (not comparable and old_rate and rate < .97*old_rate):width=old_width
                     trial=None
-                elif waiting and (closed or rate) and sample['actual_slots']>=width-2 and width<limit:
+                elif waiting and (closed or rate) and sample['actual_slots']>=width-1 and width<limit:
                     rates={k:v/sample['elapsed'] for k,v in closed.items() if v>=2}
                     if rates or rate:trial=(width,rates,rate);width=min(width+2,limit)
                 sample_at=stamp
