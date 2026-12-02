@@ -4,7 +4,7 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至17:05）
+### 2026-12-02 上海日结（截至17:09）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
@@ -18,7 +18,7 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。3,206 个资源快照中，共享 cgroup 平均 22.89/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
+共享物理池当日峰值 24 槽。3,218 个资源快照中，共享 cgroup 平均 22.88/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 159.467 s（物理 159.480 s）、释放 PTS 159.633 s（物理 159.635 s）、异足重载 PTS 168.300 s（物理 168.287 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-e-fisher-s6202-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-fisher-s6202-v032-a-recovered-u1.json)
 
@@ -10864,6 +10864,15 @@ E 本次结束原资格 0 条、学习头/未训练对照曲线 1/0 条、新可
 E 的 E-Fisher 种子 6203 在 8192 个已用事件冻结评价，A 案运行 40.124 s，终止 task_complete，实际推进指标 0.9769，原事件回报 14.2127，匹配时间窗内机械功 639.81 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/e-fisher-s6203/w62-e-curve-e-fisher-s6203-v032-A.json)
 
 GitHub Release 已核累计 3196 项、1049426752445 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 23d99b73c，发布进程会核对远端 main。
+
+
+### 2026-12-02 17:09 上海 · w62/bf3b42adffd5a0
+
+E 本次结束原资格 0 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 2/0 条。
+
+旧十二目标冻结学习头 e-nominal-s6203 在 B 案 short/U1 完成 168.000 s，身体穿越 23 次，稳定回家为是。按原分母 6/12 达标。其余目标中 3 个没有源足加载、3 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-nominal-s6203/w62-e-final-e-nominal-s6203-v032-b-short-u1-physical.json)
+
+旧十二目标冻结学习头 e-exec-s6203 在 B 案 recovered/U1 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 0/12 达标。其余目标中 5 个没有源足加载、7 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6203/w62-e-final-e-exec-s6203-v032-b-recovered-u1-physical.json)
 
 <!-- W62 Shanghai events end -->
 
