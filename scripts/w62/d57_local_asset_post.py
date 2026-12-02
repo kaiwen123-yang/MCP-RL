@@ -27,16 +27,18 @@ def main(args):
     interrupted = WORK / 'production' / 'd57-local-interruptions' / key
     parent = Path('/proc', str(os.getppid()), 'cmdline').read_bytes().split(b'\0')
     module = b'w62.learning.parallel_final_delivery'
-    local_lane = module in parent and parent[parent.index(module) + 2:parent.index(module) + 3] == [b'11']
+    lane = int(parent[parent.index(module) + 2]) if module in parent else None
+    local_lane = lane == 11
+    native_lanes = {2, 6, 8, 10, 12, 14, 16, 18}
     listener = Path('/root/.config/mihomo/config.yaml')
     state = WORK / 'production' / 'd57-local-upstream-tls.json'
     profile_revision = (listener.stat().st_mtime_ns, Path('/proc/sys/kernel/random/boot_id').read_text().strip())
     unavailable = json.loads(state.read_bytes()) if local_lane and state.exists() else {}
-    native = local_lane and unavailable.get('profile_revision') == list(profile_revision)
+    native = lane in native_lanes or (local_lane and unavailable.get('profile_revision') == list(profile_revision))
     native_block = WORK / 'production' / 'd57-native-release-unavailable.json'
     if native:
         interrupted = WORK / 'production' / 'd57-native-interruptions' / key
-    if not local_lane or interrupted.exists() or (native and native_block.exists()):
+    if (not local_lane and not native) or interrupted.exists() or (native and native_block.exists()):
         os.execv(sys.executable, [sys.executable, str(OFFICIAL), *args])
     interrupted.parent.mkdir(exist_ok=True)
     claim = json.loads((WORK / 'release-volumes' / 'claims' / (key + '.json')).read_bytes())
@@ -72,7 +74,12 @@ def main(args):
         record.update(returncode=child.returncode, transport_observation=message.strip()[-300:])
         append_log(prefix + '-asset-interruptions.jsonl', record)
         if native and record['github_status'] == '000' and record['payload_B_sent'] == 0:
-            native_block.write_text(json.dumps(record) + '\n')
+            success = WORK / 'production' / 'd57-native-asset-acks.jsonl'
+            attempts = WORK / 'production' / 'd57-native-asset-interruptions.jsonl'
+            last_success = json.loads(success.read_text().splitlines()[-1])['at'] if success.exists() else None
+            failed = [json.loads(line) for line in attempts.read_text().splitlines()[-6:]]
+            if not last_success or (len(failed) == 6 and all(row['at'] > last_success for row in failed)):
+                native_block.write_text(json.dumps(record) + '\n')
         if (not native and record['connect_status'] == '200' and record['github_status'] == '000'
                 and record['tls_s'] == 0 and record['payload_B_sent'] == 0 and child.returncode == 35):
             failure = dict(profile_revision=profile_revision, failed=record,
