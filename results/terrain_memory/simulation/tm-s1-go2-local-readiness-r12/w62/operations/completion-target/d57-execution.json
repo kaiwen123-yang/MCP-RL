@@ -1,7 +1,7 @@
 {
-  "observed": "2026-12-02T20:37:19+08:00",
+  "observed": "2026-12-02T20:55:56+08:00",
   "scope": "D57 only",
-  "target_shanghai": "2026-12-02T19:00:00+08:00",
+  "target_shanghai": "2026-12-02T22:00:00+08:00",
   "deadline": null,
   "wall_deadline_enabled": false,
   "previous_slot_ceiling": 26,
@@ -47,7 +47,7 @@
   "training_implementation": "w62-material-buffer-82e75e50c235bf062dd3",
   "estimates": "remaining-work.json",
   "transfer_sources": "../closed-output-delivery.json",
-  "worklog": "截至 20:37，E 线 15 个策略均已冻结，F 线未见条件和四格评估均已完成 96/96。目前有 3 个学习头物理评估在运行，零个排队。按最后 E600 的原生物理时钟估算完工；已有 159 个学习头评估完成整组发布，估算仍待上传约 309.9 GB。原件继续使用官方学术加速传输。",
+  "worklog": "截至 20:55，15 个 E 策略已冻结，F 的两套评估均为 96/96。机制窗口 119 个完整走完，均未达标，另 1 个全身控制器中断。当前 2 条最终物理评估在跑。GitHub 完整签收 159/240 组，估计余 301.1 GB。按 22:00 目标仍需 277.3 GB/h。新增 4 路直接按分包发送，正常成功使用 GitHub 返回的字节数及摘要。20:47 起恢复 D57 自建出口，已记录 0 个自建出口成功回执、12 次传输中断，官方出口并行签收。H 已验收 235 批，第 236 批通过 8 路直连传输，20:51 已回读新增 6.227/10.047 GB，下一批已配置 12 路。",
   "revised_at": "2026-12-01T23:30:02+08:00",
   "supersedes_target": "2026-12-02T17:00:00+08:00",
   "earned_media_tmux": "w62-earned-final-media",
@@ -279,34 +279,51 @@
   "evening_tail": {
     "w62-e-final-e-exec-s6201-v032-a-e600-nominal-93c793039076": {
       "stage": "E600",
-      "physical_s": 467.5020000132724,
+      "physical_s": 573.5019999993112,
       "target_s": 600,
       "projected_end": {
-        "15": "2026-12-02T21:28+08:00",
-        "30": "2026-12-02T21:27+08:00",
-        "60": "2026-12-02T21:28+08:00"
+        "15": "2026-12-02T21:00+08:00",
+        "30": "2026-12-02T21:01+08:00",
+        "60": "2026-12-02T21:03+08:00"
       }
     },
     "w62-e-final-e-exec-s6201-v032-b-e600-nominal-93c793039076": {
       "stage": "E600",
-      "physical_s": 264.0020000065169,
+      "physical_s": 313.5020000081601,
       "target_s": 600,
       "projected_end": {
-        "15": "2026-12-02T22:41+08:00",
-        "30": "2026-12-02T22:38+08:00",
-        "60": "2026-12-02T22:40+08:00"
-      }
-    },
-    "w62-e-final-e-fisher-s6203-v032-b-recovered-u2-93c793039076": {
-      "stage": "recovered",
-      "physical_s": 216.50200000494004,
-      "target_s": 288,
-      "projected_end": {
-        "15": "2026-12-02T21:13+08:00",
-        "30": "2026-12-02T21:14+08:00",
-        "60": "2026-12-02T21:14+08:00"
+        "15": "2026-12-02T22:38+08:00",
+        "30": "2026-12-02T22:40+08:00",
+        "60": "2026-12-02T22:42+08:00"
       }
     }
   },
-  "official_delivery_progress": 159
+  "official_delivery_progress": 159,
+  "signed_delivery_forecast": "evening-delivery.json",
+  "evening_upload": {
+    "d57_proxy_switch": "2026-12-02T20:47:19+08:00",
+    "new_data_processes": [
+      868699,
+      868705,
+      868711,
+      868717
+    ],
+    "local_ack_count": 0,
+    "local_ack_B": 0,
+    "local_interrupted_requests": 12,
+    "official_ack_B_since_switch": 3377378156,
+    "github_required_GB_h": 277.3270813634944,
+    "remaining_estimated_B": 301108794024.5,
+    "historical_B_E600_finish_from_matching_output_chunks": "22:22–22:27 at 20:46, 11 complete cases"
+  },
+  "evening_archive": {
+    "asof": "2026-12-02T20:51:00+08:00",
+    "batches_signed": 235,
+    "batch": 236,
+    "new_verified_GB": 6.227,
+    "batch_new_GB": 10.047,
+    "new_streams_next_batch": 12,
+    "active_streams_at_read": 8,
+    "next_batch_config_commit": "bb56e5031edb7aa82ca4fd3b9edab6a2df09dee9"
+  }
 }
