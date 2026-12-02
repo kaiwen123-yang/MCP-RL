@@ -4,7 +4,7 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至21:11）
+### 2026-12-02 上海日结（截至21:13）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
@@ -18,7 +18,7 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。3,982 个资源快照中，共享 cgroup 平均 21.64/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
+共享物理池当日峰值 24 槽。3,987 个资源快照中，共享 cgroup 平均 21.62/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 75.667 s（物理 75.660 s）、释放 PTS 75.667 s（物理 75.664 s）、异足重载 PTS 84.367 s（物理 84.352 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-004/w62-E-93c793039076-w62-e-final-e-exec-s6201-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6201-v032-a-recovered-u1.json)
 
@@ -11333,6 +11333,11 @@ GitHub Release 已核累计 3372 项、1123739909757 字节，逐件 URL、size�
 ### 2026-12-02 21:11 上海 · w62/9f445ed867d29d
 
 截至 21:04，15 个 E 策略已冻结，F 的两套评估均为 96/96。机制窗口 119 个完整走完，均未达标，另 1 个全身控制器中断。当前 1 条最终物理评估在跑。GitHub 完整签收 160/240 组，估计余 294.4 GB。按 22:00 目标仍需 319.9 GB/h。新增 4 路直接按分包发送，正常成功使用 GitHub 返回的字节数及摘要。20:47 起恢复 D57 自建出口，已记录 0 个自建出口成功回执、14 次传输中断，官方出口并行签收。H 已验收 235 批，第 236 批通过 8 路直连传输，20:51 已回读新增 6.227/10.047 GB，下一批已配置 12 路。 20:58:21 新增的第 8 路直接从 GitHub POST 得到资产 822253287、149,031,752 B 及 SHA-256，用同一响应完成签收。 两个 D57 自建出口均在 TLS 握手阶段断开，累计 14 次未获 GitHub 签收，最后两次正文各发出 0 B。21:04 后续分包已使用可签收的官方线路。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
+
+
+### 2026-12-02 21:13 上海 · w62/279d55a05c89fe
+
+本次整合的源码与运行回执为 [837ef1cd7 Record W62 E 93c793039076 closed physics and training receipts](https://github.com/kaiwen123-yang/MCP-RL/commit/837ef1cd71a31c648cc91c81c248411cbe84d932)。
 
 <!-- W62 Shanghai events end -->
 
