@@ -101,9 +101,9 @@ def main(args):
     # for reuse by another traversal without new server requests.
     def collect(r):
         cmd=[sys.executable,str(Path(pages.__file__).resolve()),*args[:3],API+r+'/assets?per_page=100',*args[4:]]
-        return r,subprocess.run(cmd,capture_output=True,env={**os.environ,'W62_GH_PAGE_CONCURRENCY':'3'})
+        return r,subprocess.run(cmd,capture_output=True,env=os.environ)
     start=time.monotonic()
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=min(4,len(state['ids']))) as pool:
         for r,res in pool.map(collect,state['ids']):
             if r==raw_id:
                 primary=res

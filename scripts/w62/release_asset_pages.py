@@ -1,4 +1,5 @@
 """Fetch a W62 Release asset inventory in ordered pages using the caller's authenticated D57 route."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -55,9 +56,18 @@ def main(args):
     # Interior rows are reused only on GitHub's own HTTP 304 for that exact page.
     if 'next' in links and count<=1:
         os.execv(GH,[GH,*args])
-    # Keep one authenticated academic TLS connection for all pages of a volume.
-    # Independent volumes still overlap within the shared inventory traversal.
-    rest=[fetch(args[3],folder,page,page<count) for page in range(2,count+1)]
+    # Each of the two page streams keeps its own TLS connection. Assemble by page
+    # number so enumeration and the final membership checks keep their original order.
+    def page_stream(numbers):
+        return {number:fetch(args[3],folder,number,number<count) for number in numbers}
+    if count > 2:
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            odd=pool.submit(page_stream,range(3,count+1,2))
+            numbered=page_stream(range(2,count+1,2))
+            numbered.update(odd.result())
+        rest=[numbered[number] for number in range(2,count+1)]
+    else:
+        rest=list(page_stream(range(2,count+1)).values())
     pages=[first]+[values for values,_,_ in rest]
     rows=[row for values in pages for row in values]
     ids={row['id'] for row in rows}
