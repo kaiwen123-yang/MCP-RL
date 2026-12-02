@@ -32,7 +32,11 @@ def main(args):
     state = WORK / 'production' / 'd57-local-upstream-tls.json'
     profile_revision = (listener.stat().st_mtime_ns, Path('/proc/sys/kernel/random/boot_id').read_text().strip())
     unavailable = json.loads(state.read_bytes()) if local_lane and state.exists() else {}
-    if not local_lane or interrupted.exists() or unavailable.get('profile_revision') == list(profile_revision):
+    native = local_lane and unavailable.get('profile_revision') == list(profile_revision)
+    native_block = WORK / 'production' / 'd57-native-release-unavailable.json'
+    if native:
+        interrupted = WORK / 'production' / 'd57-native-interruptions' / key
+    if not local_lane or interrupted.exists() or (native and native_block.exists()):
         os.execv(sys.executable, [sys.executable, str(OFFICIAL), *args])
     interrupted.parent.mkdir(exist_ok=True)
     claim = json.loads((WORK / 'release-volumes' / 'claims' / (key + '.json')).read_bytes())
@@ -41,8 +45,9 @@ def main(args):
     token = subprocess.check_output(['/usr/local/bin/gh', 'auth', 'token', '--hostname', 'github.com']).strip()
     body = args[args.index('--input') + 1]
     metrics = ('remote_ip', 'remote_port', 'http_connect', 'http_code', 'size_upload', 'time_appconnect', 'time_total')
-    command = ['curl', '--disable', '--silent', '--show-error', '--fail-with-body', '--http1.1', '--tlsv1.2', '--tls-max', '1.2',
-               '--proxy', f'http://127.0.0.1:{PORT}', '--noproxy', '',
+    transfer = (['--proxy', '', '--noproxy', '*', '--connect-timeout', '20', '--http1.1'] if native else
+                ['--http1.1', '--tlsv1.2', '--tls-max', '1.2', '--proxy', f'http://127.0.0.1:{PORT}', '--noproxy', ''])
+    command = ['curl', '--disable', '--silent', '--show-error', '--fail-with-body', *transfer,
                '--config', '-', '--header', 'Accept: application/vnd.github+json',
                '--header', 'Content-Type: application/octet-stream', '--header', 'Expect:',
                '--upload-file', body, '--request', 'POST',
@@ -58,11 +63,17 @@ def main(args):
                   connect_status=obs.get('http_connect'), github_status=obs.get('http_code'),
                   payload_B_sent=int(float(obs.get('size_upload') or '0')),
                   tls_s=float(obs.get('time_appconnect') or '0'), total_s=float(obs.get('time_total') or '0'))
+    if native:
+        record.update(actual_route='d57_github_direct', github_peer=obs.get('remote_ip'), local_port=None,
+                      loopback_peer_observed=False, tls_config='system trust store')
+    prefix = 'd57-native' if native else 'd57-local'
     if child.returncode:
         interrupted.write_text(str(child.returncode) + '\n')
         record.update(returncode=child.returncode, transport_observation=message.strip()[-300:])
-        append_log('d57-local-asset-interruptions.jsonl', record)
-        if (record['connect_status'] == '200' and record['github_status'] == '000'
+        append_log(prefix + '-asset-interruptions.jsonl', record)
+        if native and record['github_status'] == '000' and record['payload_B_sent'] == 0:
+            native_block.write_text(json.dumps(record) + '\n')
+        if (not native and record['connect_status'] == '200' and record['github_status'] == '000'
                 and record['tls_s'] == 0 and record['payload_B_sent'] == 0 and child.returncode == 35):
             failure = dict(profile_revision=profile_revision, failed=record,
                            status='Two saved D57 upstreams failed before GitHub TLS. Using the active official route.')
@@ -75,13 +86,14 @@ def main(args):
     if (asset['name'], asset['size'], asset['digest'], asset['state']) != (name, claim['size'], claim['digest'], 'uploaded'):
         raise ValueError('GitHub response differs from the W62 Release reservation')
     record.update(asset_id=asset['id'], size=asset['size'], digest=asset['digest'])
-    append_log('d57-local-asset-acks.jsonl', record)
+    append_log(prefix + '-asset-acks.jsonl', record)
     revision = parent[parent.index(module) + 1].decode()
     result = Path('/root/autodl-tmp/MCP-RL-w62-learning/results/terrain_memory/simulation/'
                   'tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs') / revision
     actual = dict(record, requested_route=parent[parent.index(module) + 3].decode(),
                   release_tag=claim['release_tag'], url=asset['browser_download_url'])
-    with (result / 'private-release-posts.jsonl').open('a') as published:
+    route_file = 'direct-release-posts.jsonl' if native else 'private-release-posts.jsonl'
+    with (result / route_file).open('a') as published:
         published.write(json.dumps(actual) + '\n')
     reported = {**{k: asset[k] for k in FIELDS}, 'uploader': asset['uploader']['login']}
     encoded = json.dumps(reported)
