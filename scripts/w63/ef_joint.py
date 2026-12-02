@@ -8,6 +8,7 @@ import numpy as np
 from w63.ab_material import ProviderControl
 from w63.ab_physics import acquire, attach_provider, fork_query, run_one
 from w63.ef_cost import JOBS, write
+from w63.ef_metrics import path_metrics
 from w63.ef_learning import DEV, TRAIN, compact, seedof
 
 ARMS=('independent','A_then_C','alternating','simultaneous')
@@ -98,13 +99,14 @@ class Planner:
                  executable_control_opportunity=exposed,actual_support_commit=accepted,
                  material_visibility=self.v,scope=self.scope,query_rng=self.query_rng)
 
-def trial(w,path,theta,scope,v,qr):
+def trial(w,path,theta,scope,v,qr,metrics=False):
     policy=Planner(theta,scope,v,qr)
     r=fork_query(w,path,policy)
     # Support failures are ITT observations with zero query, not updates from fabricated physical branches.
     return dict(**compact(r),defn=scope+'/'+v,calibration_cost=r.get('calibration_cost'),
                 physical_cost=r.get('physical_cost'),opportunity=r.get('executable_control_opportunity',False),
-                native_path=str(path),decisions=str(path/'policy-decisions.json'),scope=scope,visibility=v)
+                native_path=str(path),decisions=str(path/'policy-decisions.json'),scope=scope,visibility=v,
+                metrics=path_metrics(path,r) if metrics else None,query_rng=qr,planner_law='deterministic minimum option cost')
 
 def train(job,arm,seed,index):
     path=JOBS/job;init=initial(seed);theta=init.copy()
@@ -157,15 +159,15 @@ def evaluate(job,arm,seed,case,mat,autonomous=False):
     baseline=Planner(theta,'whole_belief_and_provider','shared',qr)
     w=acquire(path/'support',case,mat,scene,mixins=(ProviderControl,),acquisition_policy=baseline if autonomous else None)
     trials={}
-    trials['A1C1.shared']=trial(w,path/'final-shared',theta,'whole_belief_and_provider','shared',qr)
+    trials['A1C1.shared']=trial(w,path/'final-shared',theta,'whole_belief_and_provider','shared',qr,metrics=True)
     if arm=='simultaneous' and not autonomous:
         for a,c in ((0,0),(1,0),(0,1)):
             name=f'A{a}C{c}';swapped=np.r_[theta[:NA] if a else init[:NA],theta[NA:] if c else init[NA:]]
-            trials[name]=trial(w,path/name,swapped,'whole_belief_and_provider','shared',qr)
+            trials[name]=trial(w,path/name,swapped,'whole_belief_and_provider','shared',qr,metrics=True)
         for scope in ('planner_only','whole_belief_and_provider'):
             for visibility in ('private_per_foot','reset','age_only'):
                 name=scope+'.'+visibility
-                trials[name]=trial(w,path/name,theta,scope,visibility,qr)
+                trials[name]=trial(w,path/name,theta,scope,visibility,qr,metrics=True)
     # All COW forks descend from this single pristine parent at the same point, including its controller/QP/RNG/queue.
     # Both shared scopes resolve planner/provider to the exact same shared object in Planner.bind.
     key=dict(support=str(w.support_path),source_prefix_sha256=w.prefix_sha,source_registration=str(w.support_path/'registration.json'),

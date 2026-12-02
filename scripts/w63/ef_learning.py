@@ -1,6 +1,8 @@
 """Paired A/B real event collection; freeze and evaluate each policy without seed selection."""
 from concurrent.futures import ProcessPoolExecutor
 import json
+import os
+import traceback
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +11,7 @@ import torch
 from w62.learning.update import update
 from w63.ab_physics import acquire, fork_query, run_one
 from w63.ef_cost import JOBS, write
+from w63.ef_metrics import path_metrics
 from w63.ef_policy import ACTIVE, SamplingPolicy, action, checkpoint
 
 E_METHODS=('PPO','SPO','E_Fisher','E_nominal','E_exec')
@@ -35,6 +38,31 @@ class Override:
             self.first=False
             return self.choice
         return (0,0.,[0.,0.])
+
+def execution_receipts(path,result,rows):
+    """Attach the actual held input, total torque, planned/observed GRF and event chart at matched clocks."""
+    if not rows: return
+    with np.load(path/'trajectory.npz') as archive:
+        trace=archive['control']
+    events=result['events']
+    for row in rows:
+        t0,t1=row['start_s'],row['end_s']
+        physical=[e for e in events if t0-1e-7<=e['t']<t1-1e-7]
+        row['actuator_events']=physical
+        row['execution_samples']=[]
+        targets=[(f'{ms}ms',t0+ms/1000) for ms in (20,100,350) if t0+ms/1000<=result['query_end_s']+1e-8]
+        targets.append(('option_end',t1))
+        targets.extend((e['event'],e['t']) for e in physical if e['event'] in ('support_commit','liftoff','touchdown'))
+        for name,t in targets:
+            i=int(np.abs(trace[:,0]-t).argmin())
+            if abs(trace[i,0]-t)>.0021:continue
+            x=trace[i]
+            row['execution_samples'].append(dict(node=name,requested_s=t,recorded_s=float(x[0]),
+                mapped_and_applied_position_rad=x[38:50].tolist(),measured_total_actuator_torque_Nm=x[50:62].tolist(),
+                measured_feet_world_m=x[62:74].tolist(),measured_GRF_N=x[74:86].tolist(),
+                WBC_GRF_N=x[86:98].tolist(),measured_contact=x[98:102].tolist(),planned_contact=x[102:106].tolist()))
+        row['accepted_support_commit']=any(e['event']=='support_commit' for e in physical)
+        row['source_missing']=result['source_missing']
 
 def execution_samples(path,result):
     if result.get('physical_termination') or not result['query_steps']:
@@ -103,24 +131,38 @@ def collect(args):
         mat=TRAIN[(version-1+i+ci)%8]
         path=JOBS/job/case/f'{i:03d}';path.mkdir(parents=True,exist_ok=False)
         scene=seedof(63,seed,version,i,ci,2)
-        w=acquire(path/'support',case,mat,scene)
-        if (version-1)%2==ci and method in ('E_nominal','E_exec') and resp is None and w.registry.geometry is not None and not w.stop:
-            from w63.ab_physics import Options
-            # Capture the exact first issued query event on a private fork without consuming the exploration generator.
-            ctx=Options(w,None,False).context(float(w.data.time))
-            ctx['abs_work_J']=ctx['slip_m']=ctx['progress_m']=0.
-            from w63.ef_policy import obs
-            z=obs(ctx)
-            with torch.no_grad():_,mu=actor(z[None])
-            selected=dict(legal=list(map(bool,ctx['mask'])),oldmean=mu[0].tolist(),obs=z.tolist(),
-                          event_id=f'{job}/{case}/{i:03d}/00000')
-            resp=response(w,path,method,selected,version)
-        actor_session=SamplingPolicy(actor,critic,generator,f'{job}/{case}/{i:03d}')
-        rr=run_one(w,path/'query',actor_session)
-        if rr.get('reason')=='technical_interruption':
-            raise RuntimeError(f'{path}: {rr.get("error")}')
-        write(path/'events.json',actor_session.rows)
-        fresh=actor_session.rows
+        child=os.fork()
+        if child==0:
+            try:
+                w=acquire(path/'support',case,mat,scene)
+                if (version-1)%2==ci and method in ('E_nominal','E_exec') and resp is None and w.registry.geometry is not None and not w.stop:
+                    from w63.ab_physics import Options
+                    # Capture the exact first issued query event on a private fork without consuming the exploration generator.
+                    ctx=Options(w,None,False).context(float(w.data.time))
+                    ctx['abs_work_J']=ctx['slip_m']=ctx['progress_m']=0.
+                    from w63.ef_policy import obs
+                    z=obs(ctx)
+                    with torch.no_grad():_,mu=actor(z[None])
+                    selected=dict(legal=list(map(bool,ctx['mask'])),oldmean=mu[0].tolist(),obs=z.tolist(),
+                                  event_id=f'{job}/{case}/{i:03d}/00000')
+                    resp=response(w,path,method,selected,version)
+                actor_session=SamplingPolicy(actor,critic,generator,f'{job}/{case}/{i:03d}')
+                rr=run_one(w,path/'query',actor_session)
+                if rr.get('reason')=='technical_interruption':
+                    raise RuntimeError(f'{path}: {rr.get("error")}')
+                execution_receipts(path/'query',rr,actor_session.rows)
+                write(path/'events.json',actor_session.rows)
+                torch.save(generator.get_state(),path/'explore-state.pt')
+                os._exit(0)
+            except BaseException:
+                (path/'worker-error.txt').write_text(traceback.format_exc())
+                os._exit(1)
+        _,status=os.waitpid(child,0)
+        if os.waitstatus_to_exitcode(status)!=0:raise RuntimeError(f'Physical case worker failed at {path}')
+        rr=read(path/'query/result.json')
+        if (path/'response.json').exists():resp=read(path/'response.json')
+        generator.set_state(torch.load(path/'explore-state.pt',weights_only=True))
+        fresh=read(path/'events.json')
         if resp is not None and resp['event_id'].startswith(f'{job}/{case}/{i:03d}/') and fresh:
             if not np.allclose(resp['obs'],fresh[0]['obs'],rtol=0,atol=1e-6):
                 raise ValueError('Paired geometry and sampled action have different state/time')
@@ -151,6 +193,7 @@ def train(job,method,seed,version):
     info=update(actor,critic,oa,oc,streams,method.replace('_','-'),rng(63,seed,version,3),rng(63,seed,version,4),resp)
     ck=dict(seed=seed,method=method,version=version,used=version*256,actor=actor.state_dict(),critic=critic.state_dict(),
             actor_optimizer=oa.state_dict(),critic_optimizer=oc.state_dict())
+    write(path/'used-event-ids.json',[r['event_id'] for stream in streams for r in stream])
     torch.save(ck,path/'checkpoint.pt')
     return dict(status='complete',used=256,cumulative_head_used=version*256,robot_physics_steps=phy,
                 extra_response_physics_steps=(resp or {}).get('extra_steps',0),guided_used=0,
@@ -164,7 +207,8 @@ def evaluate(job,method,seed,version,case,material,stochastic):
     scene=seedof(63,material,ci,7)
     w=acquire(path/'support',case,material,scene)
     p=SamplingPolicy(actor,critic,rng(63,material,seed,ci,8),job,greedy=not stochastic,entropy=False)
-    r=run_one(w,path/'query',p);write(path/'decisions.json',p.rows)
+    r=run_one(w,path/'query',p);execution_receipts(path/'query',r,p.rows);write(path/'decisions.json',p.rows)
     return dict(status='complete' if r['reason']!='technical_interruption' else 'technical_interruption',
                 **compact(r),used=0,policy_updates=0,requested_actor_mode='stochastic' if stochastic else 'greedy',
-                seed=seed,method=method,material=material,scene=scene,checkpoint=str(ck))
+                seed=seed,method=method,material=material,scene=scene,checkpoint=str(ck),
+                metrics=path_metrics(path/'query',r),raw=str(path/'query'),query_rng_seed=seedof(63,material,seed,ci,8))

@@ -24,7 +24,7 @@ def jobs(root):
         rows.append(entry('F-scope-development-'+case,('scopedev',case),1,[f'w63-b-task-m630801-s63091-{case}'],.05))
     for seed in range(6301,6306):
         for m in METHODS:
-            prev=[FREEZE]
+            prev=[FREEZE,'E-interface-ready']
             for version in range(1,33):
                 name=f'E-train-{m}-{seed}-{version:02d}'
                 rows.append(entry(name,('train',m,seed,version),2,prev,12.,7.))
@@ -44,7 +44,7 @@ def jobs(root):
                     own=[name]
     for seed in range(6381,6386):
         for arm in ARMS:
-            prev=[FREEZE]
+            prev=[FREEZE,'F-interface-ready']
             for i in range(24):
                 name=f'F-pair-{arm}-{seed}-{i:02d}'
                 rows.append(entry(name,('pair',arm,seed,i),1,prev,3.))
@@ -54,9 +54,17 @@ def jobs(root):
                     for mat in mats:
                         name=f'F-{split}-{arm}-{seed}-{case}-{mat}'
                         rows.append(entry(name,('final',arm,seed,case,mat,aut),1,prev,10. if arm=='simultaneous' and not aut else 1.5))
+    for lane in ('E','F'):
+        terminal=[r['id'] for r in rows if r['id'].startswith(lane+'-')]
+        result=entry(lane+'-final-statistics',('statistics',lane),1,[],.09)
+        result['after_terminal']=terminal
+        rows.append(result)
     return rows
 
 def run(job,cmd,a):
+    if cmd=='statistics':
+        from w63.ef_summary import learning,joint
+        return (learning if a[0]=='E' else joint)(job)
     if cmd=='replay':
         from w63.ef_replay import run
         return run(job)

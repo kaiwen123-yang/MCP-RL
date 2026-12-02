@@ -55,13 +55,13 @@ def register(args):
     code='import json,sys;from pathlib import Path;from '+args.module+' import jobs;print(json.dumps(jobs(Path.cwd())))'
     rows=json.loads(subprocess.check_output([str(ENV_PY),'-c',code],cwd=runtime,env=env,text=True))
     included=[]
+    known={name for p in (WORK/'manifests').glob('*.json') for name in read(p)['ids']}
     for row in rows:
         name=row['id']
         if args.prefix and not any(name.startswith(k) for k in args.prefix): continue
         if args.skip and any(name.startswith(k) for k in args.skip):continue
         entry=dict(row,source_commit=rev,runtime=str(runtime),registered=now(),**FLAGS)
-        old=list((WORK/'manifests').glob('*.json'))
-        if any(name in read(p)['ids'] for p in old):continue
+        if name in known:continue
         for i,a in enumerate(entry['argv']):
             if a==sys.executable:entry['argv'][i]=str(ENV_PY)
         included.append(entry)
@@ -77,6 +77,14 @@ def run():
     processes={}; entries={};seen=set(); state={p.stem:read(p) for p in (WORK/'state').glob('*.json')}
     width=min(22,current_capacity())
     tick=time.monotonic(); prev={};sample_at=time.time(); trial=None; windows=[]
+    if (WORK/'pool.json').exists():width=min(current_capacity(),read(WORK/'pool.json')['width'])
+    def clock_totals():
+        out={}
+        for path in list((WORK/'jobs').glob('w63-b-*/*/live.json'))+list((WORK/'d-original').glob('*/raw/*/live.json')):
+            row=read(path);v=row.get('physical_s',row.get('physical_time_s'))
+            if v is not None:out[str(path)]=float(v)
+        return out
+    prev=clock_totals()
     while True:
         for p in sorted((WORK/'manifests').glob('*.json')):
             if p.name not in seen:
@@ -94,19 +102,41 @@ def run():
             r.update(state='closed' if valid else 'technical_interruption',closed=now(),exit_code=rc,closed_unix=time.time())
             save(WORK/'state'/(name+'.json'),r)
             print(now(),r['state'],name,rc,flush=True)
-        active=sum(entries[k]['slots'] for k,v in state.items() if k in entries and v['state']=='submitted')
         hold_file=WORK/'held-sources.json'
         held=read(hold_file) if hold_file.exists() else {}
         def paused(n,r):
             return any(n.startswith(h['prefix']) and r['source_commit'].startswith(h['source']) for h in held.get('held',[]))
-        waiting=[r for n,r in entries.items() if n not in state and not paused(n,r) and all(state.get(d,{}).get('state')=='closed' for d in r.get('deps',[]))]
+        def terminal(n):
+            return state.get(n,{}).get('state') in ('closed','technical_interruption','unrun_predecessor')
+        def ready(n):
+            st=state.get(n,{})
+            if st.get('state')!='closed':return False
+            if n in ('registration-frozen','E-interface-ready','F-interface-ready'):
+                return read(WORK/'jobs'/n/'receipt.json').get('released',False)
+            return True
+        for n,r in entries.items():
+            if n in state or paused(n,r):continue
+            invalid=[d for d in r.get('deps',[]) if terminal(d) and not ready(d)]
+            if invalid:
+                record=dict(id=n,source_commit=r['source_commit'],state='unrun_predecessor',
+                            blocked_by=invalid,closed=now(),closed_unix=time.time(),**FLAGS)
+                state[n]=record;save(WORK/'state'/(n+'.json'),record)
+        active=sum(entries[k]['slots'] for k,v in state.items() if k in entries and v['state']=='submitted')
+        def c_ready():
+            from w63.registration import c_evidence,C_IDS
+            return bool(c_evidence()) or all(terminal(n) for n in C_IDS)
+        waiting=[r for n,r in entries.items() if n not in state and not paused(n,r)
+                 and all(ready(d) for d in r.get('deps',[]))
+                 and (not r.get('wait_for_C_path') or c_ready())
+                 and all(terminal(d) for d in r.get('after_terminal',[]))
+                 and (not r.get('any_deps') or any(ready(d) for d in r['any_deps']))]
         # Round-robin at the level of admitted research families, not the ordering of a matrix.
         demand=Counter((entries[k].get('lane') or k.split('-')[0]).upper() for k,v in state.items() if k in entries and v['state']=='submitted')
         while waiting and active<width:
             fits=[r for r in waiting if r['slots']<=width-active]
             if not fits:break
             def family(r):return (r.get('lane') or r['id'].split('-')[0]).upper()
-            row=min(fits,key=lambda r:demand[family(r)])
+            row=min(fits,key=lambda r:(demand[family(r)],0 if r['id'] in ('c-three-actions-00','E-reward-development-A','d2-original-matrix-numerics') else 1))
             waiting.remove(row);n=row['id'];runtime=Path(row['runtime'])
             cmd=[str(ENV_PY),str(runtime/'scripts/w61/lease.py'),'--runtime',str(runtime),'--job','w63-'+n,'--slots',str(row['slots']),
                  '--cores',str(row.get('cores',row['slots'])),'--ram-gib',str(row.get('ram_gib',2.5*row['slots'])),
@@ -129,20 +159,23 @@ def run():
                 if r['state']=='closed' and r.get('closed_unix',0)>sample_at:
                     closed[entries[name].get('lane') or name.split('-')[0]]+=1
             if stamp-sample_at>=120:
-                sample=dict(width=width,elapsed=stamp-sample_at,closed=dict(closed),actual_slots=len(pool['slots']),eligible=len(waiting))
+                physical=clock_totals()
+                rate=sum(max(0,x-prev.get(k,0.)) for k,x in physical.items())/(stamp-sample_at)
+                prev=physical
+                sample=dict(physical_s_per_wall_s=rate,width=width,elapsed=stamp-sample_at,closed=dict(closed),actual_slots=len(pool['slots']),eligible=len(waiting))
                 windows.append(sample)
                 with (WORK/'throughput.jsonl').open('a') as log: print(json.dumps(dict(sample,at=now())),file=log)
                 pressure=resources['available_ram_gib']<7 or resources['io_pressure_pct']>15 or resources['total_cpu_cores']>24
                 if pressure:
                     width=max(2,min(width-2,limit));trial=None
-                elif trial is not None and closed and sample['actual_slots']>=width-2:
-                    old_width,old_rates=trial
+                elif trial is not None and (closed or rate) and sample['actual_slots']>=width-2:
+                    old_width,old_rates,old_rate=trial
                     comparable=[(closed[k]/sample['elapsed'])/v for k,v in old_rates.items() if closed[k]>=2 and v>0]
-                    if comparable and sum(comparable)/len(comparable)<.97:width=old_width
+                    if (comparable and sum(comparable)/len(comparable)<.97) or (not comparable and old_rate and rate < .97*old_rate):width=old_width
                     trial=None
-                elif waiting and closed and sample['actual_slots']>=width-2 and width<limit:
+                elif waiting and (closed or rate) and sample['actual_slots']>=width-2 and width<limit:
                     rates={k:v/sample['elapsed'] for k,v in closed.items() if v>=2}
-                    if rates:trial=(width,rates);width=min(width+2,limit)
+                    if rates or rate:trial=(width,rates,rate);width=min(width+2,limit)
                 sample_at=stamp
             save(WORK/'pool.json',dict(at=now(),width=width,lease_source_at=pool['at'],resources=resources,shared_locked_slots=pool['slots'],
                  total_registered=len(entries),states=dict(Counter(r['state'] for r in state.values())),

@@ -27,4 +27,15 @@ def jobs(root):
         job=f'c-three-actions-{n:02d}'
         specs.append(dict(id=job,argv=[sys.executable,'scripts/w63/cd_response.py',str(n)],
                           slots=1,deps=[],scratch_gib=2.,lane='C'))
+    specs.append(dict(id='c-matched-device-batches',argv=[sys.executable,'-m','w63.cd_batched'],
+                      slots=1,deps=[f'c-three-actions-{i:02d}' for i in (0,8,16,24)],scratch_gib=.1,lane='C'))
+    for dist in DISTURBANCES:
+        for case in CASES:
+            deps=[]
+            for arm in METHODS:
+                prefix='d' if arm=='base' and dist not in ('delay-only','bias-only') else 'd2'
+                deps.append(f'{prefix}-{arm}-{dist}-{case.lower()}-e30')
+            specs.append(dict(id=f'd-impact-{dist}-{case.lower()}',
+                              argv=[sys.executable,'-m','w63.cd_metrics',dist,case],
+                              slots=1,deps=[],after_terminal=deps,scratch_gib=.05,lane='D'))
     return specs

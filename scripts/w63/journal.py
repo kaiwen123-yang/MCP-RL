@@ -43,7 +43,12 @@ def counts():
         if job.startswith('w63-b-'):
             c['B_closed_new_robot_steps']=r.get('physics_steps',0)
             c['B_physical_queries_closed']=r.get('real_queries',sum(q.get('query_steps',0)>0 for q in r.get('queries',[])))
-        if job.startswith('E-train-'):c['E_formal_used']=r.get('used_delta',r.get('batch_used',0))
+        if job.startswith('c-three-actions-'):
+            c['C_real_350ms_branches']=r.get('real_queries',0)
+            c['C_robot_steps']=r.get('physics_steps',0)
+            c['C_predictor_steps_separate']=r.get('predictor_steps',0)
+            c['C_QP_projections']=r.get('new_qp_solves',0)
+        if job.startswith('E-train-'):c['E_formal_used']=r.get('used',0)
         if job.startswith('F-pair-'):
             c['F_formal_query']=r.get('real_queries',0)
             c['F_formal_pair']=int(c['F_formal_query']==2)
@@ -100,6 +105,7 @@ def describe(idx):
     log=['',title,'',f'事件 ID `{event}`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../{REL.as_posix()}/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。','',
       f'按原件闭合归日，当天新增 {json.dumps(d,ensure_ascii=False,sort_keys=True)}。累计 B 已闭合真实查询 {n("B_physical_queries_closed")}；D 新原路线回合 {n("D_original_new_episodes")}，独立复用 W62 原对照 {n("D_exact_old_comparators")}。E 优化器正式使用 {n("E_formal_used")}/204800；F 正式 {n("F_formal_pair")}/480 对，实际查询 {n("F_formal_query")}/960。进行中的物理时钟、开发回放和技术中断另列。','',
       f'材料柱原生积分累计 {n("material_column_integration_steps")} 步；GPU 同信息前瞻输出 {n("gpu_coupon_forecasts")} 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 {n("historical_5kHz_rows_replayed")} 行。这些量单列。','',
+      '容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。已经核验的原件继续保留，写盘承诺不足的作业等待新增可用容量。','',
       f'现场共享池占用 {len(idx["resource"]["shared_locked_slots"])} 槽，W63 准入宽度 {idx["resource"]["width"]}，CPU {res["total_cpu_cores"]:.1f}/{res["quota_cores"]:.0f} 核，可用 RAM {res["available_ram_gib"]:.1f} GiB，GPU {res["gpu_util_percent"]}%、空闲显存 {res["free_gpu_mib"]} MiB，scratch {res["scratch_free_gib"]:.1f} GiB。已提交 {idx["resource"]["states"].get("submitted",0)} 张票据；其余依租约、原件或开发证据接续。','',
       f'技术中断/准入前撤回的票据累计 {len(idx["technical_issues"])}，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。','',
       f'原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 {idx["gpu_release_assets"]} 项、{idx["release_bytes"]} 字节。[D57 直传原件]({BASE}/releases/tag/w63-simulation-originals-001)。']
@@ -113,8 +119,10 @@ def commit_record():
     n=len(idx['jobs']);assets=idx['gpu_release_assets']
     mark=[date,n//24,assets//15,idx['release_registration'],bool(assets),bool(idx['counts'].get('D_original_new_episodes')),bool(idx['counts'].get('F_formal_pair')),bool(idx['counts'].get('E_formal_used'))]
     if prev.get('mark')==mark:return
-    git(J,'fetch','origin','main')
-    git(J,'merge','--ff-only','origin/main')
+    remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
+    if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:
+        git(J,'fetch','--no-tags','origin','refs/heads/main')
+    git(J,'rebase',remote)
     doc=J/'docs/S1_DAILY_WORKLOG.md'
     body=doc.read_text()
     if event not in body:
