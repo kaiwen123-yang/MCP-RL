@@ -38,10 +38,22 @@ def jobs(root):
 def digest(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 
+def native_sources():
+    from w63.ab_native import native_prefix
+    rows=[]
+    for path in JOBS.glob('*/*/registration.json'):
+        reg=read(path)
+        if reg.get('native_measurement_period_s')!=.0002 or reg.get('observed_footprint') is None:continue
+        result=native_prefix(path.parent,reg)
+        if result.get('meets_native_40ms') and reg.get('registered_before_first_control_release'):
+            rows.append(dict(source=str(path),sha256=digest(path),case=reg['initialization']['case'],**result))
+    return rows
+
 def register():
     p=JOBS/'b-registration-basis/receipt.json';basis=read(p);c=c_evidence()
     physical=basis['development_path']
-    measured=basis['resolution_condition_met'] and physical['protection_before_release'] and physical['any_positive_overlap'] and bool(c)
+    native=native_sources()
+    measured=basis['resolution_condition_met'] and physical['protection_before_release'] and physical['any_positive_overlap'] and bool(c) and bool(native)
     dep_hash={'B':digest(p)}
     content=dict(schema='w63-causal-registration-v1',frozen_at=now(),development_provenance=dep_hash,
         code=os.environ['W63_SOURCE_COMMIT'],frozen_files={x.name:digest(x) for x in sorted((ROOT/'scripts/w63').glob('*.py'))
@@ -66,14 +78,14 @@ def register():
                     private='leg-specific fitted parameters, observations and cell banks, no other-foot support',
                     reset='no inter-event state, source fit or cached delayed modes',age_only='nominal law, public release time and geometry; no online adaptation',
                     identical_plant='same parent live fork; COW simulator/controller/solver/commands/RNG',frozen_noop_reuse='identical actual shared planner/provider object'),
-        development_path=physical,source_resolution_samples=basis['airborne_5kHz_samples'],measured_C_branches=c,**FLAGS)
+        development_path=physical,native_5khz_qualified_development_sources=native,source_resolution_samples=basis['airborne_5kHz_samples'],measured_C_branches=c,**FLAGS)
     path=WORK.parent.parent/'experiments/terrain_memory/w63/registration.json'
     if measured:
         if path.exists():raise RuntimeError('Immutable scientific registration already present')
         save(path,content)
     return dict(released=bool(measured),registration=str(path) if measured else None,
                 sha256=digest(path) if measured else None,actual_development_path=physical,measured_C_branches=len(c),
-                threshold_resolved=basis['resolution_condition_met'],real_heldout_queries=0)
+                threshold_resolved=basis['resolution_condition_met'],native_5khz_qualified_sources=native,real_heldout_queries=0)
 
 def lane(name):
     reg=read(JOBS/'registration-frozen/receipt.json')

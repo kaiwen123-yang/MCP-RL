@@ -88,14 +88,18 @@ def fit_spectrum(prior,rows,theta,leg=None):
          np.r_[obs[mask],ridge*np.ones(len(baseline))],bounds=(.01,np.inf),method='bvls').x
     c=baseline*pos
     # Compare energy of the *same* mapped state as parameters switch at a publication.
-    def energy(coeff):
-        return sum(.5*(coeff[0]*s.e**2+coeff[1:]@(s.e-s.z)**2)*1e6*.025*THICKNESS*.02**2 for s in bank.cells.values())
+    def energy(coeff,states):
+        return sum(.5*(coeff[0]*s.e**2+coeff[1:]@(s.e-s.z)**2)*1e6*.025*THICKNESS*.02**2 for s in states.cells.values())
+    remapped=replay(c,prior.tau,fitrows)[3]
     estimate=replay(c,prior.tau,subset[:stop])[0]
     target=np.array([r['fz'] for r in subset[split:stop]])
     m=np.array([r['soft'] for r in subset[split:stop]],bool)
     band=float(np.quantile(np.abs(estimate[split:stop]-target)[m],.95)) if len(m) and m.any() else None
     return c,band,dict(fit_bearing_samples=int((mask&(obs>1.)).sum()),parameter_ratio=pos.tolist(),
-                        energy_before_J=energy(baseline),energy_after_J=energy(c),absolute_support_indices=[first,split,stop],
+                        energy_before_J=energy(baseline,bank),energy_after_same_state_J=energy(c,bank),
+                        energy_after_J=energy(c,remapped),remap='replay acquired support with the new spectrum',
+                        energy_scope='normal spectrum fit-window diagnostic at stored cell sample times',
+                        absolute_support_indices=[first,split,stop],
                         calibration_rmse_N=float(np.sqrt(np.mean((estimate[split:stop]-target)[m]**2))) if len(m) and m.any() else None,
                         interval_calibration='within-support CDF; independent-trajectory coverage reported separately')
 

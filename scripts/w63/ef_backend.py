@@ -36,6 +36,11 @@ class FController(OptionControl,CommonForceControl,B3):
               feet=self.feet,allowed=self.w59_joint.allowed,mission=mission,registry=self.w63_target_source,
               case=self.cfg['ef63']['case'],work_j=0.,slip_m=0.,max_x=float(data.qpos[0]))
             world=self.native_world
+            base_observer=world.joint.observer.completed
+            def completed(start,end,xyz,velocity,fz):
+                base_observer(start,end,xyz,velocity,fz)
+                world.registry.measure(end,np.asarray(xyz),np.asarray(fz),yaw(world))
+            world.joint.observer.completed=completed
             mission.home=data.qpos[:2].copy()
             mission.route_speed=.215;mission.lateral=0.
             original_update=mission.update
@@ -51,9 +56,7 @@ class FController(OptionControl,CommonForceControl,B3):
             mission.update=route
         w=self.native_world
         w.max_x=max(w.max_x,float(data.qpos[0]))
-        feet=material_info['force_boundary_bottom']
         if w.registry.geometry is None and t>=12: w.registry.closed=True
-        w.registry.measure(t,feet,grf[:,2],yaw(w))
         if self.query_start is None and (w.registry.geometry is not None or t>=12.):
             self.query_start=t
             self.w63_runner=Options(w,self.policy,False)

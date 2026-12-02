@@ -23,7 +23,7 @@ def jobs(root):
     for case in 'AB':
         rows.append(entry('E-reward-settlement-'+case,('settlement',case),1,['E-reward-development-'+case],.05))
     for case in 'AB':
-        rows.append(entry('F-scope-development-'+case,('scopedev',case),1,[f'w63-b-task-m630801-s63091-{case}'],.05))
+        rows.append(entry('F-scope-development-'+case,('scopedev',case),1,[],1.))
     for seed in range(6301,6306):
         for m in METHODS:
             prev=[FREEZE,'E-interface-ready']

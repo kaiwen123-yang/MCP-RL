@@ -56,7 +56,6 @@ def measured(w):
 
 def measure(w,fixed=False):
     feet,fz,on=measured(w)
-    w.registry.measure(float(w.data.time), feet,fz,yaw(w),fixed)
     return feet,fz,on
 
 
@@ -80,6 +79,12 @@ def acquire(out,case,specimen,seed,*,mixins=(),acquisition_policy=None):
     config['development_cases'][case]=entry
     w=MotionWorld(out,case,specimen,config,tuple(mixins)+(OptionControl,))
     w.registry=Footprint()
+    observe_base=w.joint.observer.completed
+    def completed(start,end,xyz,velocity,fz):
+        observe_base(start,end,xyz,velocity,fz)
+        runner=getattr(w.ctl,'w63_runner',None)
+        w.registry.measure(end,np.asarray(xyz),np.asarray(fz),yaw(w),bool(runner and runner.fixed))
+    w.joint.observer.completed=completed
     w.mission=OptionRoute(w.mission.task,config)
     w.mission.lateral=0.;w.mission.route_speed=.215
     # Public target does not exist before a measured load. The ordinary route is common to all paired branches.
@@ -93,7 +98,6 @@ def acquire(out,case,specimen,seed,*,mixins=(),acquisition_policy=None):
     while w.ticks<round(12./DT) and not w.stop:
         try:
             w.step(True)
-            measure(w)
             if w.registry.geometry is not None:
                 break
         except Exception as exc:
@@ -114,6 +118,8 @@ def acquire(out,case,specimen,seed,*,mixins=(),acquisition_policy=None):
          source_missing=w.registry.geometry is None,audit=w.registry.score(),
          initial_condition=entry,prefix_end='physical_termination' if w.stop else
          'first_controllable_route_tick_after_causal_registration' if w.registry.geometry is not None else '12s_source_limit',
+         native_measurement_period_s=.0002,registered_before_first_control_release=bool(
+              w.registry.geometry is not None and w.registry.release is None),
          action_on_next_2ms_tick=True,initialization=w.identity))
     return w
 

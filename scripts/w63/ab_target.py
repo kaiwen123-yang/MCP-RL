@@ -1,4 +1,4 @@
-"""Causal registration from completed measured sole boundaries and total foot loads (500 Hz)."""
+"""Causal registration from completed measured sole boundaries and total foot loads at the completed native sample clock."""
 import numpy as np
 
 from w62.material.belief import CELL, SOLE
@@ -78,7 +78,7 @@ class Footprint:
         centre = np.average((r[:, :2]+r[:, 2:])/2, axis=0, weights=area)
         return dict(source_leg=SOURCE, target_leg=TARGET, t_reg=self.t_reg, source_start=self.start,
                     release_s=self.release, xy=centre.tolist(), rectangles=r.tolist(),
-                    registration='measured-FR-union-500Hz-v1', world_frame=True)
+                    registration='measured-FR-union-native-interval-v2', world_frame=True)
 
     def measure(self, t, xyz, fz, yaw, fixed=False):
         dt = t-self.previous_t
@@ -93,7 +93,7 @@ class Footprint:
                 self.source_samples.clear()
                 return
             self.source_samples.append((t, xyz[SOURCE, :2].copy(), float(fz[SOURCE])))
-            if len(self.source_samples)*DT < LOAD_S-1.e-10:
+            if t-self.source_samples[0][0] < LOAD_S-1.e-10:
                 return
             centres = [x[1] for x in self.source_samples]
             delta = np.median(centres, axis=0)-xyz[TARGET, :2]
@@ -105,8 +105,8 @@ class Footprint:
                 self.source_samples.clear()
                 return
             self.geometry = strips(centres)
-            self.t_reg, self.start = float(t), float(self.source_samples[0][0]-DT)
-            self.source_impulse = sum(x[2]*DT for x in self.source_samples)
+            self.t_reg, self.start = float(t), float(self.source_samples[0][0])
+            self.source_impulse = float(np.trapz([x[2] for x in self.source_samples],x=[x[0] for x in self.source_samples]))
             self.log(t,'source_registered',start_s=self.start,source_leg=SOURCE,whole_sole_impulse_Ns=self.source_impulse,
                      cell_impulse_Ns=None,n_observed=len(centres),projection_m=[float(along),float(cross)])
         selected = self.geometry_at(fixed)
@@ -127,16 +127,18 @@ class Footprint:
         self.max_overlap = max(self.max_overlap, area)
         self.area_time += area*dt
         if area/SOLE >= .2 and self.interference is None:
-            if self.loaded_s == 0.:
-                self.target_start = float(t-dt)
-            self.loaded_s += dt
-            self.whole_sole_impulse += float(fz[TARGET])*dt
+            if self.target_start is None:
+                self.target_start = float(t)
+            else:
+                self.whole_sole_impulse += float(fz[TARGET])*dt
+            self.loaded_s = t-self.target_start
             if self.loaded_s >= LOAD_S-1.e-9 and not self.sustained:
                 self.sustained = True
                 self.first_target = self.target_start
                 self.log(t,'sustained_reload',onset_s=self.target_start,gap_s=self.target_start-self.release)
         else:
             self.loaded_s = 0.
+            self.target_start = None
         self.max_loaded_s = max(self.max_loaded_s, self.loaded_s)
 
     def score(self):

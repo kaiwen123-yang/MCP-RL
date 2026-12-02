@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import subprocess
 import numpy as np
 import torch
 
@@ -9,7 +10,7 @@ from s1_w59_learning import original_reward
 from w62.learning.update import update
 from w63.ab_material import CausalMaterialBelief
 from w63.ab_physics import acquire,run_one
-from w63.ef_cost import JOBS,write
+from w63.ef_cost import JOBS,ROOT,write
 from w63.ef_learning import compact,rng
 from w63.ef_policy import SamplingPolicy,checkpoint
 
@@ -67,7 +68,24 @@ def reanalyze(path,case,result,support_steps,rows):
                 interpretation='Same first frozen actor and physical events. Compare optimizer responses only; no return improvement inferred.')
 
 def scope(job,case):
-    src=JOBS/f'w63-b-task-m630801-s63091-{case}'/'support'
+    source=None
+    native_files=('ab_target.py','ab_physics.py')
+    current=[(ROOT/'scripts/w63'/n).read_bytes() for n in native_files]
+    for ready in sorted(JOBS.glob('w63-b-*/support/registration.json')):
+        reg=json.loads(ready.read_text())
+        identity=reg['initialization']
+        if (identity['case'],identity['specimen'],reg['seed'])!=(case,630801,63091):continue
+        if identity['controller'][:4]!=['W62MotionControl','OptionControl','FootprintB0','CommonForceControl']:continue
+        source_files=[subprocess.check_output(['git','-C',str(ROOT),'show',f'{identity["code"]}:scripts/w63/{n}']) for n in native_files]
+        if source_files==current:
+            source=ready.parent
+            break
+    steps=0
+    if source is None:
+        source=JOBS/job/'support'
+        world=acquire(source,case,630801,63091)
+        steps=int(world.joint.physics_steps)
+    src=source
     reg=json.loads((src/'registration.json').read_text())
     with np.load(src/'support.npz') as data:
         rows=[{k:data[k][i] for k in data} for i in range(len(data['time']))]
@@ -79,4 +97,7 @@ def scope(job,case):
         out[v]=dict(view=view,cache_cell_counts=[len(b.cells) for b in bank.banks],
                     parameter_sha256=[hashlib.sha256(b.c.tobytes()).hexdigest() for b in bank.banks],fit=bank.meta)
     return dict(status='complete',case=case,target=target,source_missing=target is None,prefix_sha256=reg['parent_support_sha256'],
-                source_path=str(src),visible_response=out,formal_used=0,robot_physics_steps=0,formal_queries=0)
+                source_path=str(src),visible_response=out,formal_used=0,robot_physics_steps=steps,
+                acquisition_steps=steps,physical_queries=0,formal_queries=0,observed_registration_hz=5000,
+                original_prefix_reused=steps==0,source_code=reg['initialization']['code'],
+                source_material=630801,initial_seed=63091)
