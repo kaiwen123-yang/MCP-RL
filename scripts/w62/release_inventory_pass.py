@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import time
@@ -40,11 +39,6 @@ def forward(result):
     return result.returncode
 
 
-def timed(args, command):
-    res=subprocess.run(command,capture_output=True)
-    return args, res
-
-
 def main(args):
     pid=os.getppid()
     raw_id=args[3].removeprefix(API).split('/')[0]
@@ -65,20 +59,25 @@ def main(args):
         generation=time.time_ns()
         state=dict(ids=ids,generation=generation,meta={},assets={})
         save(marker,state)
-        with ThreadPoolExecutor(max_workers=4) as pool:
-            pending=[pool.submit(timed,r,[pages.GH,*args[:3],API+r,*args[4:]]) for r in ids]
-            primary=None
-            for future in pending:
-                r,res=future.result()
-                if r==raw_id:
-                    primary=res
-                elif res.returncode==0:
-                    state['meta'][r]=res.stdout.decode()
-        if primary is None or primary.returncode:
-            if primary is not None:return forward(primary)
+        from official_release_metadata import get
+        primary = None
+        for release_id in ids:
+            try:
+                response=get(API+release_id).json()
+            except RuntimeError:
+                if release_id==raw_id:
+                    raise
+                break
+            value=json.dumps({key:response.get(key) for key in ('id','tag_name','html_url','target_commitish')})+'\n'
+            if release_id==raw_id:
+                primary=value
+            else:
+                state['meta'][release_id]=value
+        if primary is None:
             os.execv(pages.GH,[pages.GH,*args])
         save(marker,state)
-        return forward(primary)
+        sys.stdout.write(primary)
+        return 0
     state=json.loads(marker.read_bytes()) if marker.exists() else {}
     if not state or (time.time_ns()-state['generation'])/1e9>120:
         if len(args)==7:return pages.main(args)
