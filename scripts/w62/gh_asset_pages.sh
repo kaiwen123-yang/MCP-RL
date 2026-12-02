@@ -3,7 +3,14 @@
 if [ "$#" -eq 7 ] && [ "$1" = api ] && [ "$2" = -H ] && [ "$3" = 'Cache-Control: no-cache' ] && [ "$5" = --paginate ] && [ "$6" = --jq ]; then
     case "$4" in
         repos/kaiwen123-yang/MCP-RL/releases/*/assets\?per_page=100)
-            exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python /root/autodl-tmp/MCP-RL-w62/scripts/w62/release_asset_pages.py "$@"
+            exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python /root/autodl-tmp/MCP-RL-w62/scripts/w62/release_inventory_pass.py "$@"
+            ;;
+    esac
+fi
+if [ "$#" -eq 6 ] && [ "$1" = api ] && [ "$2" = -H ] && [ "$3" = 'Cache-Control: no-cache' ] && [ "$5" = --jq ] && [ "$6" = '{id,tag_name,html_url,target_commitish}' ]; then
+    case "$4" in
+        repos/kaiwen123-yang/MCP-RL/releases/[0-9]*)
+            exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python /root/autodl-tmp/MCP-RL-w62/scripts/w62/release_inventory_pass.py "$@"
             ;;
     esac
 fi
