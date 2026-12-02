@@ -47,7 +47,7 @@
   "training_implementation": "w62-material-buffer-82e75e50c235bf062dd3",
   "estimates": "remaining-work.json",
   "transfer_sources": "../closed-output-delivery.json",
-  "worklog": "22:07，E 已冻结 15/15，F 两套 96/96。运动 E600 通过 29/30。机制 119 个完整窗口均未达标，另 1 个 WBC 中断。GitHub 完整签收 177/240 组，逐件净待发约 222.83 GB。近30/60分钟实际签收 105.8/72.7 GB/h。原生直连已实测14路，并行官方出口。H两位Windows接收者桌面更新后于21:51独立恢复。第236批已验收，额外封存组并行提前回读。用户授权40条H物理连接，22:04:14在第237批核得40条真实传输。7392个文件26.82 GB逻辑量，按散列复用后需新传16.24 GB，分50包。22:04:31至22:06:34的40路在写字节净增617885330 B，约5.02 MB/s；仍等整包回读。22:00估计全量净余394.65 GB，到06:00需13.70 MB/s，当前H仍控制全轮交付时间。",
+  "worklog": "22:07，E 已冻结 15/15，F 两套 96/96。运动 E600 通过 29/30。机制 119 个完整窗口均未达标，另 1 个 WBC 中断。GitHub 完整签收 177/240 组，逐件净待发约 222.83 GB。近30/60分钟实际签收 105.8/72.7 GB/h。原生直连已实测14路，并行官方出口。H两位Windows接收者桌面更新后于21:51独立恢复。第236批已验收，额外封存组并行提前回读。用户授权40条H物理连接，22:04:14在第237批核得40条真实传输。7392个文件26.82 GB逻辑量，按散列复用后需新传16.24 GB，分50包。22:04:31至22:06:34的40路在写字节净增617885330 B，约5.02 MB/s；仍等整包回读。22:00估计全量净余394.65 GB，到06:00需13.70 MB/s，当前H仍控制全轮交付时间。 22:08:54–22:10:07，GitHub 实际同时发送22–23个分包，两出口TCP确认合计32.50 MB/s；同期 H 平台中继4.19 MB/s。两者并行。22:09:11 第237批已有1.528 GB写入，40路新包仍在传，完整签收以H回读为准。",
   "revised_at": "2026-12-01T23:30:02+08:00",
   "supersedes_target": "2026-12-02T17:00:00+08:00",
   "earned_media_tmux": "w62-earned-final-media",
@@ -441,6 +441,21 @@
     "H_237_network_active_B_220634": 862175389,
     "H_237_owner_pid": 31480,
     "H_previous_scope_estimated_net_remaining_GB_at_2200": 394.65,
-    "H_required_MB_s_at_2200": 13.7
+    "H_required_MB_s_at_2200": 13.7,
+    "simultaneous_payload_sample": {
+      "end_shanghai": "2026-12-02T22:10:07+08:00",
+      "duration_s": 73,
+      "github_connections_min_max": [
+        22,
+        23
+      ],
+      "github_native_MB_s": 17.68,
+      "github_academic_MB_s": 14.82,
+      "H_platform_relay_MB_s": 4.19,
+      "total_interface_min_max_MB_s": [
+        31.24,
+        52.77
+      ]
+    }
   }
 }
