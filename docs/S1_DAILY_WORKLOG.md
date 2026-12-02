@@ -4,15 +4,15 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-03 上海日结（截至00:33）
+### 2026-12-03 上海日结（截至00:35）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 0、闭合 0 个事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。采集物理时钟日界增量为 0 步，执行几何另有 0 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 122,880/122,880，达到 8,192 的头为 15/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
-- **D57 整轮工期**　12 月 3 日 00:19，训练与冻结物理评估完成，0 个物理租约、0 个排队。E 原件和视频完整签收 238/240 组，未交齐 14 个 ZIP、1 个视频，预计 7.268 GB。尾部按原冻结成员、同一来源签名和名称锁并行备发，首个新增尾包已由 GitHub 接收，资产823048451。另有 F-v4 独立闭合结果 8 组，阶段结算时尚缺3个final和5个factorial交付，约3.51 GB；恢复正式发布者继续渲染/传送。既有E30/E60/E300/E600各30/30通过，机制窗口119个完整未达标，1个技术中断。H/D57 双签237批，D57累计实退约1016.58 GB；#238在传。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
+- **D57 整轮工期**　12 月 3 日 00:33 GitHub 正式交付收齐，main 总索引 settled，未验收闭合原件 0。E 的 240 组完整签收，最后一组于 00:26:07 落下回执；F-v4 的开发 4、训练 144、最终评估 96、四格评估 24 共 268 组签收，最后一组于 00:33:03 落下回执。GPU 专项 26 组无缺件。E30/E60/E300/E600 各 30/30 通过，材料机制 119 个完整窗口均未达判据，另 1 个 WBC 中断。同步时 H 已有 237 批两端最终回执，累计释放 D57 空间 1016.58 GB。H 第238批仍在传，00:33:23 本批新增 29.84 GB 已回读，另 22.61 GB 来自旧档复用回读。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
-共享物理池当日峰值 0 槽。108 个资源快照中，共享 cgroup 平均 1.00/25 核，可回收后 RAM 最低 51.08 GiB，GPU 最低余 96,541 MiB，IO pressure 最高 0.32%。
+共享物理池当日峰值 0 槽。113 个资源快照中，共享 cgroup 平均 0.97/25 核，可回收后 RAM 最低 51.08 GiB，GPU 最低余 96,541 MiB，IO pressure 最高 0.32%。
 
 当日验收的视频样例为 5041 帧，30 fps，最后 PTS 168.000 s，源足加载 PTS 19.267 s（物理 19.280 s）、释放 PTS 19.667 s（物理 19.684 s）、异足重载 PTS 20.867 s（物理 20.866 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-005/w62-E-93c793039076-w62-e-final-e-exec-s6202-v032-b-short-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6202-v032-b-short-u2.json)
 
@@ -11711,6 +11711,11 @@ GitHub Release 已核累计 4256 项、1518883177352 字节，逐件 URL、size�
 GitHub Release 已核累计 4259 项、1519648682381 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 80b36b082，发布进程会核对远端 main。
 
 W62 的已登记科学队列按自然状态收尾。E 实际入训 122880/122880，真正训练到 8192 的头有 15 个，旧十二目标学习头长窗实际结束 120/120。F 实际训练 144/144 对、288/288 个真实查询，未见评价 96/96、另行四格 96/96。各身份的失败与条件未运行项见最终 E 结果、F 头终态及运行索引。所述物理为 D57 的 Go2 仿真；实机回合为零，NX 时延未测。
+
+
+### 2026-12-03 00:35 上海 · w62/274ea367c12e6c
+
+12 月 3 日 00:33 GitHub 正式交付收齐，main 总索引 settled，未验收闭合原件 0。E 的 240 组完整签收，最后一组于 00:26:07 落下回执；F-v4 的开发 4、训练 144、最终评估 96、四格评估 24 共 268 组签收，最后一组于 00:33:03 落下回执。GPU 专项 26 组无缺件。E30/E60/E300/E600 各 30/30 通过，材料机制 119 个完整窗口均未达判据，另 1 个 WBC 中断。同步时 H 已有 237 批两端最终回执，累计释放 D57 空间 1016.58 GB。H 第238批仍在传，00:33:23 本批新增 29.84 GB 已回读，另 22.61 GB 来自旧档复用回读。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
 <!-- W62 Shanghai events end -->
 
