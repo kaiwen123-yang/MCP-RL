@@ -41,7 +41,7 @@ def reference():
     write(REFERENCE,result);return result
 
 
-def live_slots():
+def live_slots(kinds):
     answer=[]
     for i in range(len(read(POOL/'capacity.json')['cpu_groups'])):
         p=POOL/f'slot-{i}.lock'
@@ -50,7 +50,7 @@ def live_slots():
             try:fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB)
             except BlockingIOError:
                 slot=json.load(f);job=slot['job']
-                if job.startswith('w62-e-final-') and ('-recovered-' in job or '-e600-nominal-' in job):
+                if job.startswith('w62-e-final-') and any(kind in job for kind in kinds):
                     answer.append((i,slot))
     return answer
 
@@ -69,9 +69,9 @@ def closed_bytes(root,start,dev):
     return allocated,count,sig
 
 
-def reconcile(floor):
+def reconcile(floor, kinds, latest_name, first_name):
     with (POOL/'admission.lock').open('a') as g:
-        fcntl.flock(g,fcntl.LOCK_EX);owners=live_slots()
+        fcntl.flock(g,fcntl.LOCK_EX);owners=live_slots(kinds)
     measured=[]
     for i,entry in owners:
         name=entry['job'];r=read(POOL/'jobs'/(name+'.json'))
@@ -105,16 +105,26 @@ def reconcile(floor):
     out=dict(at=stamp(),retained_entire_E600_floor_B=floor,active_holders=accepted,
         credited_B=sum(v['credited_B'] for v in accepted),unchanged_shared_free_margin_GiB=read(POOL/'capacity.json')['spare_scratch_gib'],
         meaning='Declared whole-run commitment minus measured closed exclusive chunks already counted as allocated disk. Every live holder also retains a full historical native E600 floor. No output is moved.')
-    write(WORK/'current-native-commitment.json',out)
-    proof=BASE/REL/'operations/dedicated-physics/first-native-disk-reconciliation.json'
+    write(WORK/latest_name,out)
+    proof=BASE/REL/'operations/dedicated-physics'/first_name
     if out['credited_B'] and not proof.exists():write(proof,dict(reference=reference(),**out))
 
 
 if __name__=='__main__':
-    with (WORK/'native-credit.lock').open('a') as lock:
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--medium-outputs',action='store_true')
+    medium=parser.parse_args().medium_outputs
+    if medium:
+        kinds=('-short-', '-e300-nominal-')
+        service,latest,first='medium-native-credit.lock','current-medium-native-commitment.json','first-medium-native-disk-reconciliation.json'
+    else:
+        kinds=('-recovered-','-e600-nominal-')
+        service,latest,first='native-credit.lock','current-native-commitment.json','first-native-disk-reconciliation.json'
+    with (WORK/service).open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         floor=reference()['e600_reference_floor_B']
         while True:
-            reconcile(floor)
+            reconcile(floor,kinds,latest,first)
             if settled():break
             time.sleep(20)
