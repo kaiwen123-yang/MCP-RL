@@ -77,8 +77,9 @@ def main():
         guard.seek(0);msvcrt.locking(guard.fileno(),msvcrt.LK_NBLCK,1)
         subprocess.run(SSH+[f'cd {REMOTE} && touch h-sealed-persistent.enabled'],stdin=subprocess.DEVNULL,check=True)
         sessions=PhysicalSessions()
-        width=json.loads((MASTER/'transfer-width.json').read_text())['workers']
-        with ThreadPoolExecutor(width) as network, ThreadPoolExecutor(1) as disk:
+        network = None
+        width = None
+        with ThreadPoolExecutor(1) as disk:
             try:
                 while True:
                     if pending_formal():
@@ -87,6 +88,13 @@ def main():
                     with physical_archive_writer():
                         if pending_formal():
                             sessions.close();continue
+                        requested=json.loads((MASTER/'transfer-width.json').read_text())['workers']
+                        if requested != width:
+                            if network is not None:
+                                network.shutdown(wait=True)
+                                sessions.close()
+                            network=ThreadPoolExecutor(requested)
+                            width=requested
                         catalogs=list(MASTER.parent.glob(PREFIX+'*'))
                         known=[c.name[len(PREFIX):] for c in catalogs]
                         pending=[json.loads((c/'sealed-source.json').read_text()) for c in catalogs if (c/'sealed-source.json').is_file() and not (c/'final.json').is_file()]
@@ -96,6 +104,9 @@ def main():
                         if plans:run(plans,network,disk,sessions)
                         if pending_formal() or not plans:sessions.close()
                     time.sleep(1 if plans else 15)
-            finally:sessions.close()
+            finally:
+                if network is not None:
+                    network.shutdown(wait=True)
+                sessions.close()
 if __name__=='__main__':main()
 
