@@ -12,7 +12,7 @@ ROOT=Path('H:/MPC+RL')
 MASTER=ROOT/'00_catalog/migration-20261130-w62-closed'
 SRC=ROOT/'00_catalog/migration-20261130-project-process'
 REMOTE='/root/autodl-tmp/.mcp-rl-w62-closed-20261130'
-SSH=['ssh','-T','-o','BatchMode=yes','-o','ConnectTimeout=12','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3','autodl-d57']
+SSH=[sys.executable,str(MASTER/'tools/h_direct_ssh.py')]
 
 def media():
     label=ctypes.create_unicode_buffer(260);serial=ctypes.c_ulong()
@@ -46,6 +46,12 @@ def receive(batch):
         '            from archive_hash_catalog import possible_hashes\n'
         '            needed=possible_hashes(c,p,needed)\n'
         '            if not needed:continue')
+    lines=program.splitlines(keepends=True)
+    matches=[i for i,line in enumerate(lines) if line.startswith("SSH=['ssh'")]
+    if len(matches)!=1:
+        raise ValueError('Expected the registered H transfer SSH command')
+    lines[matches[0]]="SSH=[sys.executable,"+repr(str(MASTER/'tools/h_direct_ssh.py'))+"]\n"
+    program=''.join(lines)
     code=tools/'receive_process.py';code.write_text(program,encoding='utf-8')
     (out/'读取原件.py').write_bytes((SRC/'读取原件.py').read_bytes())
     log=ROOT/'99_transfer_logs'/tag/'receiver.log'
