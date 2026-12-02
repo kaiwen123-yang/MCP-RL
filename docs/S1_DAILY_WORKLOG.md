@@ -4,21 +4,21 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至22:04）
+### 2026-12-02 上海日结（截至22:07）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
 当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 122,880/122,880，达到 8,192 的头为 15/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
 - **策略**　e-exec-s6201 在 2,048 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2144/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2230/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
-- **D57 整轮工期**　22:00，E 已冻结 15/15，F 两套 96/96。运动 E600 通过 29/30。机制 119 个完整窗口均未达标，另 1 个 WBC 中断。GitHub 已完整签收 173/240 组，逐包估算待发 235.69 GB，06:00 需要 29.34 GB/h。最近 30/60 分钟实际签收 83.0/64.6 GB/h。D57 原生上传实测 14 路及并行官方线路；原生已签 69 个独立资产。Windows 桌面更新中断了 H 两个接收进程，21:51 由独立 Windows 进程接手续传，24 条真实连接，至 21:55:46 新取得 1.695 GB 整组回执。第 236 批已验收，第 237 批 7392 份原件（逻辑 26.82 GB）等待 H 回读及 D57 退役。21:26 含待闭合来源的 H 净新量 405.67 GB；全量 06:00 目标高于现有 H 持续回读速度。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
+- **D57 整轮工期**　22:07，E 已冻结 15/15，F 两套 96/96。运动 E600 通过 29/30。机制 119 个完整窗口均未达标，另 1 个 WBC 中断。GitHub 完整签收 177/240 组，逐件净待发约 222.83 GB。近30/60分钟实际签收 105.8/72.7 GB/h。原生直连已实测14路，并行官方出口。H两位Windows接收者桌面更新后于21:51独立恢复。第236批已验收，额外封存组并行提前回读。用户授权40条H物理连接，22:04:14在第237批核得40条真实传输。7392个文件26.82 GB逻辑量，按散列复用后需新传16.24 GB，分50包。22:04:31至22:06:34的40路在写字节净增617885330 B，约5.02 MB/s；仍等整包回读。22:00估计全量净余394.65 GB，到06:00需13.70 MB/s，当前H仍控制全轮交付时间。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 - **原资格与机制对照**　E 修正原路线 e-fisher-s6202 的 A 案 E30，实际发出 single 任务，仿真 29.99999999995676 s，结果 passed。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6202/w62-e-final-e-fisher-s6202-v032-a-e30-nominal-physical.json)
 - **冻结学习原件预发**　冻结评估 w62-e-final-e-fisher-s6202-v032-a-e300-nominal-93c793039076 的首个已封口材料分包取得 GitHub 签收，大小 518,642,405 字节。整案仍按其物理、视频与完整清单分别入账。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-sealed-native-material.json)
 - **官方学术线路交付**　截至 15:41，D57 外部传输只允许 AutoDL 官方学术加速。额外的自建代理发送者已停用，留存 4 个已签收的分包及原始目录。H 收件通过物理网卡直连官方 SSH，现场确认 8 条直连。第 227 批 8 路完成 20.09 GB 全量回读和退役。中等时长任务已封口的真实文件释放了 10.15 GiB 重复预约。截至此次取数，记录到 13 个官方线路 POST 回执。物理和交付预算分开计算，切换前后的混合线路速率不作为今后速度。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/official-afternoon-acceleration.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。4,150 个资源快照中，共享 cgroup 平均 20.88/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 17.70%。
+共享物理池当日峰值 24 槽。4,160 个资源快照中，共享 cgroup 平均 20.83/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 17.70%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 75.667 s（物理 75.660 s）、释放 PTS 75.667 s（物理 75.664 s）、异足重载 PTS 84.367 s（物理 84.352 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-004/w62-E-93c793039076-w62-e-final-e-exec-s6201-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6201-v032-a-recovered-u1.json)
 
@@ -11409,6 +11409,11 @@ GitHub Release 已核累计 3547 项、1202408486922 字节，逐件 URL、size�
 ### 2026-12-02 22:04 上海 · w62/bd2cd6088aa82e
 
 GitHub Release 已核累计 3553 项、1204730882722 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 0ab478667，发布进程会核对远端 main。
+
+
+### 2026-12-02 22:07 上海 · w62/255241dde8daf7
+
+22:07，E 已冻结 15/15，F 两套 96/96。运动 E600 通过 29/30。机制 119 个完整窗口均未达标，另 1 个 WBC 中断。GitHub 完整签收 177/240 组，逐件净待发约 222.83 GB。近30/60分钟实际签收 105.8/72.7 GB/h。原生直连已实测14路，并行官方出口。H两位Windows接收者桌面更新后于21:51独立恢复。第236批已验收，额外封存组并行提前回读。用户授权40条H物理连接，22:04:14在第237批核得40条真实传输。7392个文件26.82 GB逻辑量，按散列复用后需新传16.24 GB，分50包。22:04:31至22:06:34的40路在写字节净增617885330 B，约5.02 MB/s；仍等整包回读。22:00估计全量净余394.65 GB，到06:00需13.70 MB/s，当前H仍控制全轮交付时间。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
 <!-- W62 Shanghai events end -->
 
