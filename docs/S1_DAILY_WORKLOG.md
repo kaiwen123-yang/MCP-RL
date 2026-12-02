@@ -4,17 +4,17 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-03 上海日结（截至00:01）
+### 2026-12-03 上海日结（截至00:04）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 0、闭合 0 个事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。采集物理时钟日界增量为 0 步，执行几何另有 0 步。
 
-当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 168,960/122,880，达到 8,192 的头为 30/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
+当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 122,880/122,880，达到 8,192 的头为 15/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
-采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
+共享物理池当日峰值 0 槽。15 个资源快照中，共享 cgroup 平均 0.67/25 核，可回收后 RAM 最低 51.08 GiB，GPU 最低余 97,249 MiB，IO pressure 最高 0.29%。
 
-共享物理池当日峰值 0 槽。5 个资源快照中，共享 cgroup 平均 1.24/25 核，可回收后 RAM 最低 51.08 GiB，GPU 最低余 97,249 MiB，IO pressure 最高 0.27%。
+当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 76.433 s（物理 76.422 s）、释放 PTS 76.433 s（物理 76.424 s）、异足重载 PTS 85.033 s（物理 85.022 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-005/w62-E-93c793039076-w62-e-final-e-fisher-s6201-v032-a-recovered-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-fisher-s6201-v032-a-recovered-u2.json)
 
-当天纳入 GitHub 核验的资产 0 项、0 字节，累计 4,031 项。H 补档当天按实际读回释放 D57 空间 0 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 21 项、9,146,085,139 字节，累计 4,052 项。H 补档当天按实际读回释放 D57 空间 0 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-02 上海日结
 
@@ -11648,6 +11648,11 @@ GitHub Release 已核累计 4031 项、1416874936428 字节，逐件 URL、size�
 本日 W62 在新控制器上检验同一世界地块的跨足复用。资格按控制器、A/B 案例逐级取得。共同力域保持固定，材料估计、步态、规划、任务动力学、事件策略与联合训练分别保留对照。W61 运行和旧归档沿原身份接续。
 
 D57 此刻占用 0/30 个物理槽，cgroup 实测 1.01/25 核，可回收后 RAM 余 51.58 GiB，GPU 空余 97249 MiB，IO pressure 0.08%，scratch 余 368.1 GiB。
+
+
+### 2026-12-03 00:04 上海 · w62/ce026635f238a8
+
+GitHub Release 已核累计 4052 项、1426021021567 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 526d7c7c3，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
