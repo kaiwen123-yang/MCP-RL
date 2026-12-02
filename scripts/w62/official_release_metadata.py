@@ -1,4 +1,4 @@
-"""Read fixed W62 GitHub release metadata using the official AutoDL HTTPS connection."""
+"""Fetch W62 Release metadata from GitHub, with the AutoDL academic route available."""
 import ssl
 import os
 import subprocess
@@ -24,14 +24,21 @@ def get(endpoint, headers=None):
         if not system_ca:
             raise RuntimeError('D57 system TLS trust store is unavailable')
         session.verify=system_ca
-        session.proxies.update({'http':os.environ['http_proxy'],'https':os.environ['https_proxy']})
         session.headers.update({'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',
                                 'Cache-Control':'no-cache','User-Agent':'MCP-RL-D57-release-metadata'})
         _state.session=session
+    request=dict(headers=headers or {},allow_redirects=False)
+    url='https://api.github.com/'+endpoint
     try:
-        reply=_state.session.get('https://api.github.com/'+endpoint,headers=headers or {},timeout=(12,40),allow_redirects=False)
-    except requests.RequestException as error:
-        raise RuntimeError('Official AutoDL GitHub metadata connection failed: '+type(error).__name__+' (connection timeout or reset)') from None
+        reply=_state.session.get(url,timeout=(4,10),**request)
+    except requests.RequestException:
+        reply=None
+    if reply is None or reply.status_code in (500,502,503,504):
+        proxy={'http':os.environ['http_proxy'],'https':os.environ['https_proxy']}
+        try:
+            reply=_state.session.get(url,proxies=proxy,timeout=(12,40),**request)
+        except requests.RequestException as error:
+            raise RuntimeError('GitHub Release metadata connection failed: '+type(error).__name__) from None
     if reply.status_code not in (200,304):
         raise RuntimeError('Official GitHub metadata HTTP '+str(reply.status_code))
     return reply
