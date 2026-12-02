@@ -4,11 +4,11 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至08:08）
+### 2026-12-02 上海日结（截至08:10）
 
-当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 42,170、闭合 42,182 个事件，实际入训 43,008 条，接受 actor 更新 921 次、critic 更新 2,688 次。采集物理时钟日界增量为 59,226,790 步，执行几何另有 6,604,570 步。
+当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 42,225、闭合 42,237 个事件，实际入训 43,264 条，接受 actor 更新 922 次、critic 更新 2,704 次。采集物理时钟日界增量为 59,299,290 步，执行几何另有 6,660,410 步。
 
-当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 119,808/122,880，达到 8,192 的头为 10/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
+当天 F 开发查询结束 0 条，正式训练闭合 0 对、结束 0 条真实查询，A/C 非零块更新 0/0 次。截至当日，E 累计实际入训 120,064/122,880，达到 8,192 的头为 10/15；F 累计训练 144/144 对、288/288 条，未见和单独四格分别 96/96、96/96。
 
 - **策略**　e-exec-s6201 在 2,048 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2144/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2230/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
 - **D57 整轮工期**　01:41，目标为北京时间 12 月 2 日 19:00 在 D57 完成全部合格阶段及原件交付。已冻结 1/15 个学习头，已有 11 张学习头原资格或机制票开始执行。双采集器新票扣除同一测量窗口内已经计入 cgroup 的启动用量；首张实证票可用 CPU 由 0.32 核增至 2.31 核，并获两个槽。领先的 E-Fisher/6202 v030、v031 已按各自真实累计入训版本获得双槽，慢头 E-exec 的优先级仍生效。按 24 个当前速度等效槽，全晋级排程的物理结束时间为 2026-12-03 00:03；若只缩短最终学习头的窗口，需要约 28.6% 的整窗耗时下降。新学习长窗的连续材料原件可在发布者与 H 解析器确认同一顺序后预发完整分包；仅完整末端清单、视频和回执齐全才算交付。 E-Fisher/6202 的 A 案 E30 已通过 150,000 个实际物理步，租约用时 453 秒；同头 E60 于 01:35:35 入场。 E30 的 NVENC 视频已有 901 帧。E30 的结果不替代 E600 和完整机制窗的时间。 B 案 E30 亦正式通过，150,000 个物理步，租约 443 秒。同案同阶段实测已接入估算，其余阶段仍用各自的完整参考。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
@@ -17,13 +17,13 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。1,528 个资源快照中，共享 cgroup 平均 22.42/25 核，可回收后 RAM 最低 44.27 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 1.45%。
+共享物理池当日峰值 24 槽。1,535 个资源快照中，共享 cgroup 平均 22.42/25 核，可回收后 RAM 最低 39.67 GiB，GPU 最低余 69,613 MiB，IO pressure 最高 1.45%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 159.467 s（物理 159.480 s）、释放 PTS 159.633 s（物理 159.635 s）、异足重载 PTS 168.300 s（物理 168.287 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-e-fisher-s6202-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-fisher-s6202-v032-a-recovered-u1.json)
 
 旧十二目标的 e-fisher-s6202 在 A/short/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.4396、6.8074、8.0154 s，对应 MP4 的呈现时刻为 6.433、6.800、8.000 s。离足间隔 1.2080 s，足印重叠 0.996 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-e-fisher-s6202-v032-a-short-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-fisher-s6202-v032-a-short-u1.json)
 
-当天纳入 GitHub 核验的资产 974 项、354,264,056,987 字节，累计 2,449 项。H 补档当天按实际读回释放 D57 空间 339,023,405,056 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 982 项、355,263,296,417 字节，累计 2,457 项。H 补档当天按实际读回释放 D57 空间 339,023,405,056 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -9308,6 +9308,15 @@ E 本次增加 53 个请求、51 个闭合事件，实际入训 0 条，接受 a
 E 本次结束原资格 2 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 1 条，旧机制学习头/未训练对照 0/0 条。
 
 GitHub Release 已核累计 2449 项、798553990808 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 3dada53d0，发布进程会核对远端 main。
+
+
+### 2026-12-02 08:10 上海 · w62/d3b91a10cc0a84
+
+E 本次增加 55 个请求、55 个闭合事件，实际入训 256 条，接受 actor 更新 1 次、critic 更新 16 次。
+
+E 本次结束原资格 0 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 2 条，旧机制学习头/未训练对照 0/0 条。
+
+GitHub Release 已核累计 2457 项、799553230238 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 002a2a6b4，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
