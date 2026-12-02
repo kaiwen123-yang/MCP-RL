@@ -159,12 +159,12 @@ def account():
         anchor=(RAW/'final-originals'/r['job'].rsplit('-',1)[0]/filename)
         tails=[]
         for lease_file in pool.glob('w62-e-final-*-v032-*.json'):
-            other=read(lease_file)
-            if other.get('exit_code')!=0 or other['command'][-3:-1]!=r['command'][-3:-1]:
+            peer=read(lease_file)
+            if peer.get('exit_code')!=0 or peer['command'][-3:-1]!=r['command'][-3:-1]:
                 continue
-            same=RAW/'final-originals'/other['job'].rsplit('-',1)[0]/filename
+            same=RAW/'final-originals'/peer['job'].rsplit('-',1)[0]/filename
             if same.is_file():
-                seconds=datetime.fromisoformat(other['ended']).timestamp()-same.stat().st_mtime
+                seconds=datetime.fromisoformat(peer['ended']).timestamp()-same.stat().st_mtime
                 if seconds>0:
                     tails.append(seconds)
         timing={}
