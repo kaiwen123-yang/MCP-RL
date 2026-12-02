@@ -65,6 +65,15 @@ def counts():
         if receipt.exists():
             value=read(receipt);case['verified_assets']=value['assets'];assets.extend(value['assets'])
         result[job]=case
+    # Each sealed fork result is definitive even while other forks share a live support parent.
+    for parent in (WORK/'jobs').glob('w63-b-*'):
+        for file in parent.glob('*/result.json'):
+            r=read(file)
+            if 'query_steps' not in r:continue
+            c=Counter(B_sealed_physical_queries=int(r['query_steps']>0),B_sealed_query_steps=r['query_steps'],
+                      B_sealed_missing_source=int(r['source_missing']),B_sealed_success=int(r['success']))
+            day=datetime.fromtimestamp(file.stat().st_mtime,TZ).date().isoformat()
+            tot.update(c);daily.setdefault(day,Counter()).update(c)
     return result,tot,daily,issues,reasons,assets
 
 def clocks():
@@ -82,6 +91,8 @@ def snapshot():
     pool=read(WORK/'pool.json')
     streams=clocks()
     manifests=[row for p in sorted((WORK/'manifests').glob('*.json')) for row in read(p)['jobs']]
+    manifests=list({r['id']:r for r in manifests}.values())
+    touched={p.stem for p in (WORK/'state').glob('*.json')}
     contract=read(ROOT/'experiments/terrain_memory/s1-w63-research-contract.json')
     stamp=now();today=stamp[:10];state=pool.get('states',{})
     return dict(window='W63',status='in_progress',sampled=stamp,base='de6eb624d74952ddf17e1228fd434293d2e4fa86',
@@ -90,7 +101,8 @@ def snapshot():
         counts=dict(tot),shanghai_close_dates=days,technical_issues=issues,terminations=reasons,
         gpu_release_assets=len(assets),release_bytes=sum(a['size'] for a in assets),resource=pool,
         latest_native_clocks=streams[:25],distinct_runtime_commits=sorted({r['source_commit'] for r in manifests}),
-        admitted_manifests=[dict(id=r['id'],source=r['source_commit'][:12],deps=r.get('deps',[])) for r in manifests],
+        registered_unique=len(manifests),actual_commands={r['id']:dict(argv=r['argv'],source_commit=r['source_commit'],slots=r['slots']) for r in manifests if r['id'] in touched and (WORK/'jobs'/r['id']).is_dir()},
+        registration_by_family=Counter(r.get('lane') or r['id'].split('-')[0] for r in manifests),
         held_sources=read(WORK/'held-sources.json') if (WORK/'held-sources.json').exists() else {},
         release_registration=read(WORK/'registration-state.json') if (WORK/'registration-state.json').exists() else 'development_open',
         jobs=results)
@@ -103,12 +115,19 @@ def describe(idx):
     n=lambda k:t.get(k,0)
     res=idx['resource']['resources'];cl=idx['latest_native_clocks']
     log=['',title,'',f'事件 ID `{event}`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../{REL.as_posix()}/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。','',
-      f'按原件闭合归日，当天新增 {json.dumps(d,ensure_ascii=False,sort_keys=True)}。累计 B 已闭合真实查询 {n("B_physical_queries_closed")}；D 新原路线回合 {n("D_original_new_episodes")}，独立复用 W62 原对照 {n("D_exact_old_comparators")}。E 优化器正式使用 {n("E_formal_used")}/204800；F 正式 {n("F_formal_pair")}/480 对，实际查询 {n("F_formal_query")}/960。进行中的物理时钟、开发回放和技术中断另列。','',
+      f'按原件闭合归日，本上海日截至本次记录的新增量为 {json.dumps(d,ensure_ascii=False,sort_keys=True)}。累计 B 已闭合真实查询 {n("B_physical_queries_closed")}；D 新原路线回合 {n("D_original_new_episodes")}，独立复用 W62 原对照 {n("D_exact_old_comparators")}。E 优化器正式使用 {n("E_formal_used")}/204800；F 正式 {n("F_formal_pair")}/480 对，实际查询 {n("F_formal_query")}/960。进行中的物理时钟、开发回放和技术中断另列。','',
       f'材料柱原生积分累计 {n("material_column_integration_steps")} 步；GPU 同信息前瞻输出 {n("gpu_coupon_forecasts")} 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 {n("historical_5kHz_rows_replayed")} 行。这些量单列。','',
       '容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。已经核验的原件继续保留，写盘承诺不足的作业等待新增可用容量。','',
       f'现场共享池占用 {len(idx["resource"]["shared_locked_slots"])} 槽，W63 准入宽度 {idx["resource"]["width"]}，CPU {res["total_cpu_cores"]:.1f}/{res["quota_cores"]:.0f} 核，可用 RAM {res["available_ram_gib"]:.1f} GiB，GPU {res["gpu_util_percent"]}%、空闲显存 {res["free_gpu_mib"]} MiB，scratch {res["scratch_free_gib"]:.1f} GiB。已提交 {idx["resource"]["states"].get("submitted",0)} 张票据；其余依租约、原件或开发证据接续。','',
       f'技术中断/准入前撤回的票据累计 {len(idx["technical_issues"])}，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。','',
       f'原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 {idx["gpu_release_assets"]} 项、{idx["release_bytes"]} 字节。[D57 直传原件]({BASE}/releases/tag/w63-simulation-originals-001)。']
+    log+=['',f'逐分支读取不可变 result.json，累计已封口 B 物理查询 {n("B_sealed_physical_queries")} 条、{n("B_sealed_query_steps")} 新子步，源缺失 {n("B_sealed_missing_source")} 条，任务成功 {n("B_sealed_success")} 条。共享同一前序的其他分支可仍在运行。']
+    if n('D_original_new_episodes') and 'd2-queue-nominal-a-e30' in idx['jobs']:
+        log+=['','队列预测控制器 A/nominal 的原路线 E30 已通过，30.000 s、150,000 子步。首版在保存原生派生对象时退出，修正版保持队列和偏置并移除不可序列化的派生缓存。其他扰动、B 案和更长资格以各自原回执为准。']
+    if 'd2-original-matrix-numerics' in idx['jobs']:
+        log+=['','D 的七个冻结矩阵中五份硬不可行证书按摘要保留。两份有原始可行点的矩阵分别经 59、14 次活动集迭代求解，求解段约 9.21、1.80 ms；完整在线控制耗时尚待测量。']
+    if idx['counts'].get('B_sealed_physical_queries'):
+        log+=['','按 5 kHz 原测力复算，16 个首版 P1 动态前序在旧 t_reg 的连续跨度为 32.2–39.8 ms，0/16 达到 40.0 ms。已跑样本保留旧标记，正式源注册改为原生连续加载 40 ms、下一可控时刻分支，并要求独立开发原件确认。']
     if cl:log+=['',f'最近写入的原物理时钟 `{cl[0]["path"]}`，仿真 {cl[0]["sim_clock_s"]:.4f} s。']
     log+=['','视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。','']
     return event,'\n'.join(log)
@@ -118,6 +137,8 @@ def commit_record():
     last=WORK/'journal-last.json';prev=read(last) if last.exists() else {}
     n=len(idx['jobs']);assets=idx['gpu_release_assets']
     mark=[date,n//24,assets//15,idx['release_registration'],bool(assets),bool(idx['counts'].get('D_original_new_episodes')),bool(idx['counts'].get('F_formal_pair')),bool(idx['counts'].get('E_formal_used'))]
+    mark.extend([n//24,idx['counts'].get('B_sealed_physical_queries',0)//8,'sealed-fork-v1',
+                 [v for v in ('d2-original-matrix-numerics','E-reward-development-A','F-scope-development-A','video-first-registered-source') if v in idx['jobs']]])
     if prev.get('mark')==mark:return
     remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
     if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:
