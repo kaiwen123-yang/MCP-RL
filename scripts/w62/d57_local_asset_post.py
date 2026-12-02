@@ -1,5 +1,6 @@
 """Send one W62 production lane through the server-local egress using GitHub's Release POST."""
 from datetime import datetime
+import fcntl
 from hashlib import sha256
 import json
 import os
@@ -19,6 +20,21 @@ def append_log(filename, row):
         out.write(json.dumps(row) + '\n')
 
 
+def reserve_native_slot():
+    slots = WORK / 'production' / 'native-release-slots'
+    slots.mkdir(exist_ok=True)
+    for index in range(12):
+        lock = (slots / str(index)).open('a')
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            lock.close()
+            continue
+        os.set_inheritable(lock.fileno(), True)
+        return lock
+    return None
+
+
 def main(args):
     endpoint = urlsplit(args[3])
     name = parse_qs(endpoint.query)['name'][0]
@@ -29,7 +45,7 @@ def main(args):
     module = b'w62.learning.parallel_final_delivery'
     lane = int(parent[parent.index(module) + 2]) if module in parent else None
     local_lane = lane == 11
-    native_lanes = {2, 6, 8, 10, 12, 14, 16, 18}
+    native_lanes = {2, 6, 7, 8, 10, 12, 13, 14, 16, 17, 18}
     listener = Path('/root/.config/mihomo/config.yaml')
     state = WORK / 'production' / 'd57-local-upstream-tls.json'
     profile_revision = (listener.stat().st_mtime_ns, Path('/proc/sys/kernel/random/boot_id').read_text().strip())
@@ -40,6 +56,10 @@ def main(args):
         interrupted = WORK / 'production' / 'd57-native-interruptions' / key
     if (not local_lane and not native) or interrupted.exists() or (native and native_block.exists()):
         os.execv(sys.executable, [sys.executable, str(OFFICIAL), *args])
+    if native:
+        permit = reserve_native_slot()
+        if permit is None:
+            os.execv(sys.executable, [sys.executable, str(OFFICIAL), *args])
     interrupted.parent.mkdir(exist_ok=True)
     claim = json.loads((WORK / 'release-volumes' / 'claims' / (key + '.json')).read_bytes())
     if claim['name'] != name or claim['release_id'] != release_id:

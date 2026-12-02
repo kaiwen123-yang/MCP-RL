@@ -56,18 +56,19 @@ def main(args):
     # Interior rows are reused only on GitHub's own HTTP 304 for that exact page.
     if 'next' in links and count<=1:
         os.execv(GH,[GH,*args])
-    # Each of the two page streams keeps its own TLS connection. Assemble by page
-    # number so enumeration and the final membership checks keep their original order.
-    def page_stream(numbers):
-        return {number:fetch(args[3],folder,number,number<count) for number in numbers}
-    if count > 2:
-        with ThreadPoolExecutor(max_workers=1) as pool:
-            odd=pool.submit(page_stream,range(3,count+1,2))
-            numbered=page_stream(range(2,count+1,2))
-            numbered.update(odd.result())
-        rest=[numbered[number] for number in range(2,count+1)]
+    # Readers of the active release run while other publishers wait for its
+    # capacity lock. Fetch its real pages concurrently without repeating pages.
+    def read_page(number):
+        return fetch(args[3],folder,number,number<count)
+    inventory = WORK.parent/'inventory.json'
+    volumes = json.loads(inventory.read_bytes())['volumes'] if inventory.is_file() else []
+    active = volumes and str(volumes[-1]['id']) == parsed.group(1)
+    width = min(6 if active else 2, count-1)
+    if width > 1:
+        with ThreadPoolExecutor(max_workers=width) as pool:
+            rest=list(pool.map(read_page,range(2,count+1)))
     else:
-        rest=list(page_stream(range(2,count+1)).values())
+        rest=[read_page(number) for number in range(2,count+1)]
     pages=[first]+[values for values,_,_ in rest]
     rows=[row for values in pages for row in values]
     ids={row['id'] for row in rows}
