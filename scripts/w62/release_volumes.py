@@ -313,9 +313,13 @@ def publish_file(path,name=None):
             send=network(route,['api','--method','POST',endpoint,'-H','Content-Type: application/octet-stream',
                                 '--input',path,'--jq',ASSET_FIELDS],(guard.fileno(),))
             if not send.returncode:
+                # uploads.github.com returns the canonical asset metadata in the successful POST.
                 reported=json.loads(send.stdout)
-                final=get(f"{API}/releases/assets/{reported['id']}",'--jq',ASSET_FIELDS)
-                result=uploaded(final,volume,name,n,checksum);result["transfer_route"]=route;remember(final,volume)
+                if type(reported.get('id')) is not int or reported['id'] < 1:
+                    raise ValueError('Upload response lacks a valid GitHub asset ID: '+name)
+                result=uploaded(reported,volume,name,n,checksum)
+                result.update(transfer_route=route, verification_source='github_upload_post_response')
+                remember(reported,volume)
                 claim=WORK/'claims'/(name_key(name)+'.json')
                 claim.unlink(missing_ok=True)
                 return result
