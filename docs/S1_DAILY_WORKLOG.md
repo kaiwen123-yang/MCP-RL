@@ -4,7 +4,7 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至22:51）
+### 2026-12-02 上海日结（截至22:55）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
@@ -18,13 +18,13 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。4,300 个资源快照中，共享 cgroup 平均 20.21/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 17.70%。
+共享物理池当日峰值 24 槽。4,315 个资源快照中，共享 cgroup 平均 20.15/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 17.70%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 75.667 s（物理 75.660 s）、释放 PTS 75.667 s（物理 75.664 s）、异足重载 PTS 84.367 s（物理 84.352 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-004/w62-E-93c793039076-w62-e-final-e-exec-s6201-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6201-v032-a-recovered-u1.json)
 
 旧十二目标的 e-exec-s6201 在 A/recovered/U2 完成全程视频。F02 的地块 [88, -8]，源足加载、释放与异足再加载的物理时刻依次为 26.7990、26.8080、34.6792 s，对应 MP4 的呈现时刻为 26.800、26.800、34.667 s。离足间隔 7.8712 s，足印重叠 10.937 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-004/w62-E-93c793039076-w62-e-final-e-exec-s6201-v032-a-recovered-u2-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6201-v032-a-recovered-u2.json)
 
-当天纳入 GitHub 核验的资产 2,204 项、813,284,757,939 字节，累计 3,679 项。H 补档当天按实际读回释放 D57 空间 687,903,731,712 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 2,214 项、817,660,406,602 字节，累计 3,689 项。H 补档当天按实际读回释放 D57 空间 687,903,731,712 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -11490,6 +11490,11 @@ E 修正原路线 e-exec-s6201 的 B 案 E600，实际发出 long 任务，仿�
 截至 22:50，15 个 E 策略已冻结，F 两套评估均完成 96/96。最后 E-exec/6201 B/E600 于 22:20:16 完成 600 模拟秒、3,000,000 步并通过。E30、E60、E300、E600 均通过 30/30，120 个机制窗口中119个完整且未达判据，另1个全身控制器中断。GitHub 完整签收 191/240 组，37 组部分签收，余 352 个分包及视频、约 145.45 GB；近30/60分钟签收 112.1/110.7 GB/h。H 第236批双方已签，第237批至22:48:56新增完整回读24/50包（7.79GB），复用回读10.38GB，在途已写6.38GB，剩约2.07GB待传及最后回读、退役。按21:26去重清单折算H全量待传约379.12GB，06:00需14.65MB/s，本批实测5.22MB/s。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
 GitHub Release 已核累计 3679 项、1257574691760 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 ad6585b48，发布进程会核对远端 main。
+
+
+### 2026-12-02 22:55 上海 · w62/d7d8fce27d3a0e
+
+GitHub Release 已核累计 3689 项、1261950340423 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 d0b4750ae，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
