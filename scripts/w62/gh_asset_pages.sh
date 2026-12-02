@@ -4,6 +4,9 @@ case "$PWD $*" in
 esac
 if [ "$1" = api ] && [ "$2" = --method ] && [ "$3" = POST ] && [ "$W62_EFFECTIVE_EGRESS" = autodl-academic ]; then
     case "$4" in
+        https://uploads.github.com/repos/kaiwen123-yang/MCP-RL/releases/*/assets\?name=w62-*)
+            exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python /root/autodl-tmp/MCP-RL-w62/scripts/w62/d57_local_asset_post.py "$@"
+            ;;
         https://uploads.github.com/repos/kaiwen123-yang/MCP-RL/releases/*/assets\?name=*)
             exec /root/autodl-tmp/MCP-RL/work/envs/d57/bin/python /root/autodl-tmp/MCP-RL-w62/scripts/w62/official_asset_post.py "$@"
             ;;
