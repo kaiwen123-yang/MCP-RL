@@ -185,11 +185,12 @@ def main():
                 F_factorial=table['F_factorial_queries'],complete_native_counts={k+' / '+v:n for (k,v),n in counts.items()},
                 running_pool_slots=sum(len(j.get('slots',[])) for j in all_jobs if j['state']=='running'),
                 measured_slot_occupancy={str(m):occupancy(m) for m in (30,60,120)},physics_work_slot_h=sum(x[1] for x in tasks)/60,
-                required_continuous_slots=(sum(x[1] for x in tasks)*60)/(deadline-now),
+                target_elapsed=now>=deadline,
+                required_continuous_slots=((sum(x[1] for x in tasks)*60)/(deadline-now) if now<deadline else None),
                 projected_physics_finish={str(cap):clock(now+60*pack(tasks,cap)) for cap in (20,22,23,24,25,26,28,30)},
                 complete_learned_native_deliveries=len(verified),remaining_learned_final_release_B=native_needed,other_visible_pending=other,future_curve_B=future_curves,estimated_release_B=needed,
                 remaining_release_B_by_stage=by_stage,release_inventory_asof=clock(inventory['checked_unix']),release_windows=windows,
-                required_release_GB_h=needed/1e9*3600/(deadline-now),projected_release_finish=projected,
+                required_release_GB_h=(needed/1e9*3600/(deadline-now) if now<deadline else None),projected_release_finish=projected,
                 scope='All remaining original stages pass. Physics costs use completed learned cases of the same stage and case, existing clocks, curves and reachable cases. Upload sizes use verified same-stage originals, deduct live asset IDs once and combine native estimates with other visible closed E originals and a learned-curve median for unproduced curve files. Final H readback is additional. Upload projections assume continuing availability and the specified signed rate.')
     write(DEST.parent/'completion-target/afternoon-delivery.json',report)
     print({k:report[k] for k in ('observed','physics_work_slot_h','projected_physics_finish','remaining_learned_final_release_B','complete_learned_native_deliveries','required_release_GB_h')})
