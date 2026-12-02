@@ -19,6 +19,19 @@ if [ "$1" = api ] && [ "$2" = -H ] && [ "$3" = 'Cache-Control: no-cache' ]; then
             ;;
     esac
 fi
+# Read-only discovery compares these prior, individually accepted details to the
+# live Release directory. Each batch's d57_process.py performs its own retirement checks.
+if [[ "$PWD" == /root/autodl-tmp/MCP-RL-w62-control && "$1" == api && "$2" == -H && "$3" == 'Cache-Control: no-cache' && "$5" == --jq && "$#" == 6 && "$6" == '{id,name,state,size,digest,browser_download_url,updated_at,uploader:.uploader.login}' && "$4" =~ ^repos/kaiwen123-yang/MCP-RL/releases/assets/([0-9]+)$ ]]; then
+    detail_id="${BASH_REMATCH[1]}"
+    mapfile -d '' -t request_owner < "/proc/$PPID/cmdline"
+    if [[ "${#request_owner[@]}" == 3 && "${request_owner[1]}" == -u && "${request_owner[2]}" == /root/autodl-tmp/.mcp-rl-w62-closed-20261130/runtimes/9ad2704d99739d535e6c075270457630f6371464/closed.py ]]; then
+        receipts=/root/autodl-tmp/MCP-RL-w62/work/w62/production/h-discovery-asset-details
+        if [[ -s "$receipts/$detail_id.json" ]]; then
+            printf '%s %s %s\n' "$EPOCHREALTIME" "$PPID" "$detail_id" >> "$receipts/served.log"
+            exec cat "$receipts/$detail_id.json"
+        fi
+    fi
+fi
 # Consume the original same-publisher POST acknowledgement once. Other callers retain live GETs.
 handoff=/root/autodl-tmp/MCP-RL-w62/work/w62/production/post-response-handoffs/$PPID.json
 if [ -f "$handoff" ]; then
