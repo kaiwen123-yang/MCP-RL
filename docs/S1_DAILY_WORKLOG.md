@@ -1398,6 +1398,35 @@ D 的七个冻结矩阵中五份硬不可行证书按摘要保留。两份有原
 
 视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
 
+
+#### 2026-12-03 04:23 上海 · W63 仿真
+
+事件 ID `20261203/w63/94a0e8e314db`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。
+
+按原件闭合归日，本上海日截至本次记录的新增量为 {"B_closed_new_robot_steps": 13784965, "B_physical_queries_closed": 112, "B_sealed_missing_source": 44, "B_sealed_physical_queries": 112, "B_sealed_query_steps": 13129735, "B_sealed_success": 0, "C_QP_projections": 33751, "C_predictor_steps_separate": 1848000, "C_real_350ms_branches": 96, "C_robot_steps": 1050390, "D_closed_new_robot_steps": 4098070, "D_exact_old_comparators": 10, "D_original_new_episodes": 20, "E_formal_used": 0, "F_formal_pair": 0, "F_formal_query": 0, "gpu_coupon_forecasts": 1670400, "historical_5kHz_rows_replayed": 1920000, "material_column_integration_steps": 2880000, "settled_tickets": 6768, "technical_interrupted_tickets": 21, "unrun_predecessor": 2}。累计 B 已闭合真实查询 112；D 新原路线回合 20，独立复用 W62 原对照 10。E 优化器正式使用 0/204800；F 正式 0/480 对，实际查询 0/960。进行中的物理时钟、开发回放和技术中断另列。
+
+材料柱原生积分累计 2880000 步；GPU 同信息前瞻输出 1670400 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 1920000 行。这些量单列。
+
+容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。已经核验的原件继续保留，写盘承诺不足的作业等待新增可用容量。
+
+现场共享池占用 20 槽，W63 准入宽度 26，CPU 20.2/25 核，可用 RAM 73.5 GiB，GPU 0%、空闲显存 91553 MiB，scratch 396.1 GiB。已提交 26 张票据；其余依租约、原件或开发证据接续。
+
+技术中断/准入前撤回的票据累计 21，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。
+
+原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 378 项、40998164480 字节。[D57 直传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w63-simulation-originals-001)。
+
+逐分支读取不可变 result.json，累计已封口 B 物理查询 112 条、13129735 新子步，源缺失 44 条，任务成功 0 条。共享同一前序的其他分支可仍在运行。
+
+队列预测控制器 A/nominal 的原路线 E30 已通过，30.000 s、150,000 子步。首版在保存原生派生对象时退出，修正版保持队列和偏置并移除不可序列化的派生缓存。其他扰动、B 案和更长资格以各自原回执为准。
+
+D 的七个冻结矩阵中五份硬不可行证书按摘要保留。两份有原始可行点的矩阵分别经 59、14 次活动集迭代求解，求解段约 9.21、1.80 ms；完整在线控制耗时尚待测量。
+
+按 5 kHz 原测力复算，16 个首版 P1 动态前序在旧 t_reg 的连续跨度为 32.2–39.8 ms，0/16 达到 40.0 ms。已跑样本保留旧标记，正式源注册改为原生连续加载 40 ms、下一可控时刻分支，并要求独立开发原件确认。
+
+最近写入的原物理时钟 `d-original/S5-w63-transient-load-ce28636b1365-b/raw/w63-transient-load-b-ce28636b1365-e60/live.json`，仿真 25.0020 s。
+
+视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
+
 <!-- W62 Shanghai events begin -->
 ## W62 实际执行
 
