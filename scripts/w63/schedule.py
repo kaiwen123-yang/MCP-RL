@@ -95,7 +95,11 @@ def run():
             save(WORK/'state'/(name+'.json'),r)
             print(now(),r['state'],name,rc,flush=True)
         active=sum(entries[k]['slots'] for k,v in state.items() if k in entries and v['state']=='submitted')
-        waiting=[r for n,r in entries.items() if n not in state and all(state.get(d,{}).get('state')=='closed' for d in r.get('deps',[]))]
+        hold_file=WORK/'held-sources.json'
+        held=read(hold_file) if hold_file.exists() else {}
+        def paused(n,r):
+            return any(n.startswith(h['prefix']) and r['source_commit'].startswith(h['source']) for h in held.get('held',[]))
+        waiting=[r for n,r in entries.items() if n not in state and not paused(n,r) and all(state.get(d,{}).get('state')=='closed' for d in r.get('deps',[]))]
         # Round-robin at the level of admitted research families, not the ordering of a matrix.
         demand=Counter((entries[k].get('lane') or k.split('-')[0]).upper() for k,v in state.items() if k in entries and v['state']=='submitted')
         while waiting and active<width:

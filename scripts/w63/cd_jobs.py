@@ -16,7 +16,8 @@ def jobs(root):
                 reused=method=='base' and dist not in ('delay-only','bias-only')
                 previous=[]
                 for i,level in enumerate(LEVELS[:1] if reused else LEVELS):
-                    job=f'd-{method}-{dist}-{case.lower()}-{level.lower()}'
+                    prefix='d' if reused else 'd2'
+                    job=f'{prefix}-{method}-{dist}-{case.lower()}-{level.lower()}'
                     specs.append(dict(id=job,argv=[sys.executable,'scripts/w63/cd_qualify.py',method,dist,case,level],
                         slots=1,deps=previous,scratch_gib=0.01 if reused else [2,4,13,25][i],lane='D'))
                     previous=[job]

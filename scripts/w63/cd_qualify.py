@@ -1,6 +1,7 @@
 """Run the original Go2 qualification with a frozen W63 controller and the original W44 actor."""
 from pathlib import Path
 import hashlib
+import faulthandler
 import json
 import os
 import subprocess
@@ -29,7 +30,8 @@ def save(path,record):
 
 
 def job_id(method,dist,case,level):
-    return f'd-{method}-{dist}-{case.lower()}-{level.lower()}'
+    prefix='d' if method=='base' and dist not in ('delay-only','bias-only') else 'd2'
+    return f'{prefix}-{method}-{dist}-{case.lower()}-{level.lower()}'
 
 
 def reuse(job,case,dist):
@@ -57,6 +59,11 @@ def reuse(job,case,dist):
 
 
 def run(method,dist,case,level):
+    faulthandler.enable(all_threads=True)
+    from s1_w59_snapshots import CONTROLLER_EXCLUDE
+    # The nominal model and scratch MjData are rebuilt in Ahead.__init__. The queued command,
+    # bias estimate, uncertainty, chart, and prior native control solution remain in the snapshot.
+    CONTROLLER_EXCLUDE.update({'nominal_plant','pred'})
     job=job_id(method,dist,case,level)
     out=JOBS/job
     receipt=out/'receipt.json'
