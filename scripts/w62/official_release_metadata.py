@@ -1,7 +1,6 @@
 """Read fixed W62 GitHub release metadata using the official AutoDL HTTPS connection."""
-import json
+import ssl
 import os
-from pathlib import Path
 import subprocess
 from threading import local
 
@@ -19,6 +18,12 @@ def get(endpoint, headers=None):
         token=subprocess.check_output(['/usr/local/bin/gh','auth','token','--hostname','github.com'],text=True).strip()
         session=requests.Session()
         session.trust_env=False
+        # Use the same D57-managed CA store as the authenticated GitHub CLI.
+        # This keeps full certificate and hostname checks on the official route.
+        system_ca=ssl.get_default_verify_paths().cafile
+        if not system_ca:
+            raise RuntimeError('D57 system TLS trust store is unavailable')
+        session.verify=system_ca
         session.proxies.update({'http':os.environ['http_proxy'],'https':os.environ['https_proxy']})
         session.headers.update({'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json',
                                 'Cache-Control':'no-cache','User-Agent':'MCP-RL-D57-release-metadata'})
