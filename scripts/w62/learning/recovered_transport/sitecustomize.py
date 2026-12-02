@@ -39,6 +39,7 @@ def install():
 
 
 senders = {
+    'w62.learning.academic_delivery',
     'w62.learning.native_delivery',
     'w62.learning.parallel_final_delivery',
     'w62.learning.sealed_native_material',
