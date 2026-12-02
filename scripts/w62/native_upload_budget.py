@@ -60,6 +60,15 @@ def account():
     now=time.time()
     prepared=scanned()
     inv,signed=remote_acks()
+    claims={}
+    for claim_path in (INV.parent/'claims').glob('*.json'):
+        try:
+            claim=read(claim_path)
+        except FileNotFoundError:
+            continue
+        if claim.get('size',0)>0 and claim.get('digest','').startswith('sha256:'):
+            claims[claim['name']]=claim
+
     rows=case_rows()
     done_archives=defaultdict(list)
     cases={}; ratios=defaultdict(list); partrows=[];invalid=[];missing=[]
@@ -77,7 +86,7 @@ def account():
         if verified:
             if r['stage_status']!='technical_interruption':done_archives[(r['case'],stage)].append(meta['receipt_B'])
             continue
-        if not paths[0][1].is_dir() or mov is None or not mov.is_file():
+        if not (paths[0][1]/'trajectory.npz').is_file() or mov is None or not mov.is_file():
             missing.append(dict(label=key,reason='Source directory or expected movie unavailable',roots=meta))
             continue
         groups,count=groups_for(paths,mov,512*1024**2,material_first=meta['order']=='material_chunks_first')
@@ -97,17 +106,24 @@ def account():
             if remote:remote_asset_ids.add(remote['id'])
             z=prepared.get(name)
             measured=(z['bytes'] if z and z['source']==ss else None)
+            wire_source='prepared_ZIP_source_signature' if measured is not None else None
+            claim=claims.get(name)
+            if claim and measured is None:
+                # reserve() records the actual bytes and hash of the already produced upload,
+                # independently of whether its HTTP POST is acknowledged or interrupted.
+                measured=claim['size']
+                wire_source='last_prepared_name_claim'
             if sig and not (a and a.get('source_signature')!=ss):
                 ratios[stage,kind].append([rawbytes,sig['size']])
             bound=sum(n+(n>>12)+(n>>14)+(n>>25)+13+2*len(k.encode())+512 for (k,p),n in zip(g,sizes))+1024
             partrows.append(dict(label=key,name=name,stage=stage,kind=kind,members=len(g),source_B=rawbytes,
-                                 wire_if_prepared_B=measured,signed_B=sig['size'] if sig else None,
+                                 wire_if_prepared_B=measured,wire_size_source=wire_source,signed_B=sig['size'] if sig else None,
                                  accepted_by='label' if a else 'inventory' if remote else None,
                                  expected_source_signature=ss,upper_B=bound))
         name=key+'-full.mp4';a=ref.get(name);remote=signed.get(name);sig=a or remote
         if remote:remote_asset_ids.add(remote['id'])
         partrows.append(dict(label=key,name=name,stage=stage,kind='video',members=1,source_B=mov.stat().st_size,
-                             wire_if_prepared_B=mov.stat().st_size,signed_B=sig['size'] if sig else None,
+                             wire_if_prepared_B=mov.stat().st_size,wire_size_source='completed_MP4',signed_B=sig['size'] if sig else None,
                              accepted_by='label' if a else 'inventory' if remote else None,upper_B=mov.stat().st_size))
     sample=[p for values in ratios.values() for p in values]
     def ratio(values):
@@ -138,10 +154,29 @@ def account():
         samples=done_archives[case,stage.lower()]
         live=read(RAW/'final-originals'/r['job'].rsplit('-',1)[0]/'live.json')
         expected=round(median(samples))
+        group_index=int(live['physical_time_s'])-1
+        filename=f'material-{group_index:04d}.npz'
+        anchor=(RAW/'final-originals'/r['job'].rsplit('-',1)[0]/filename)
+        tails=[]
+        for lease_file in pool.glob('w62-e-final-*-v032-*.json'):
+            peer=read(lease_file)
+            if peer.get('exit_code')!=0 or peer['command'][-3:-1]!=r['command'][-3:-1]:
+                continue
+            same=RAW/'final-originals'/peer['job'].rsplit('-',1)[0]/filename
+            if same.is_file():
+                seconds=datetime.fromisoformat(peer['ended']).timestamp()-same.stat().st_mtime
+                if seconds>0:
+                    tails.append(seconds)
+        timing={}
+        if tails and anchor.exists():
+            captured=anchor.stat().st_mtime
+            timing=dict(anchor=filename,peer_count=len(tails),peer_min=clock(captured+min(tails)),
+                        peer_median=clock(captured+median(tails)),peer_max=clock(captured+max(tails)),
+                        method='Same case and stage: timestamp of the closed native material block to actual lease end.')
         open_cases.append(dict(label=key,case=case,stage=stage,physical_s=live['physical_time_s'],
-                               signed_B=sent,full_archive_reference_count=len(samples),forecast_total_B=expected,
+                               signed_B=sent,full_archive_reference_count=len(samples),forecast_total_B=expected,physical_completion=timing,
                                forecast_pending_B=max(0,expected-sent)))
-    missing_wire=sum(round(median(done_archives[meta['roots']['case'],meta['roots']['stage']]))-meta['roots']['receipt_B'] for meta in missing)
+    missing_wire=sum(max(0,round(median(done_archives[meta['roots']['case'],meta['roots']['stage']]))-meta['roots']['receipt_B']) for meta in missing)
     other_B=sum(v['remaining_B'] for v in other.values())
     closed=sum(a['forecast_wire_B'] for a in pending)
     total=closed+sum(q['forecast_pending_B'] for q in open_cases)+other_B+missing_wire
