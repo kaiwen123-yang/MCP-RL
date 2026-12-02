@@ -70,7 +70,7 @@ def main(args):
     # Interior rows are reused only on GitHub's own HTTP 304 for that exact page.
     if 'next' in links and count<=1:
         os.execv(GH,[GH,*args])
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get('W62_GH_PAGE_CONCURRENCY','5'))) as pool:
         reads=[pool.submit(fetch,args[3],folder,page,page<count) for page in range(2,count+1)]
         rest=[job.result() for job in reads]
     pages=[first]+[values for values,_,_ in rest]
