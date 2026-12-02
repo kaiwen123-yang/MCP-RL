@@ -1,4 +1,5 @@
 """Upload closed W63 originals directly from D57. Verify each GitHub-assigned asset digest."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import argparse
 import fcntl
 import hashlib
@@ -23,10 +24,23 @@ def gh(*args):
     if result.returncode: raise RuntimeError(result.stderr[-1400:])
     return result.stdout
 
+from threading import Lock
+volume_lock=Lock()
 def release():
+    with volume_lock:
+        return choose_volume()
+
+def choose_volume():
     tag='w63-simulation-originals-001'
     group=len(list(PUB.glob('*/*.ack.json')))//700+1
     tag=f'w63-simulation-originals-{group:03d}'
+    cached=PUB/(tag+'-volume.json')
+    if cached.exists():return read(cached)
+    for existing in (PUB).glob('*/0001.release.json'):
+        prior=read(existing)
+        if prior['tag_name']==tag:
+            save(cached,prior)
+            return prior
     try:
         return json.loads(gh('api',f'repos/{REPO}/releases/tags/{tag}','--jq','{id,tag_name}'))
     except RuntimeError as exc:
@@ -99,10 +113,15 @@ def publish(state):
             with path.open('rb') as f:wanted='sha256:'+hashlib.file_digest(f,'sha256').hexdigest()
             # Metadata confirmation handles interrupted POSTs without clobbering a published asset.
             query=f'repos/{REPO}/releases/tags/{tag}'
-            found=gh('api',query,'--jq',f'.assets[]|select(.name=="{label}")|{{id,name,size,digest,browser_download_url}}').strip()
-            if not found:
-                gh('release','upload',tag,str(path),'--repo',REPO)
+            attempted=dest/f'{i:04d}.attempted'
+            found=''
+            if attempted.is_file():
                 found=gh('api',query,'--jq',f'.assets[]|select(.name=="{label}")|{{id,name,size,digest,browser_download_url}}').strip()
+            if not found:
+                attempted.touch()
+                url=f'https://uploads.github.com/repos/{REPO}/releases/{rel["id"]}/assets?name={label}'
+                found=gh('api','--method','POST',url,'-H','Content-Type: application/octet-stream','--input',str(path),
+                         '--jq','{id,name,size,digest,browser_download_url}').strip()
             if not found:raise RuntimeError('No GitHub metadata for '+label)
             row=asset_meta(json.loads(found))
             if row['size']!=path.stat().st_size or row['digest']!=wanted:raise ValueError('Remote digest/size mismatch '+label)
@@ -114,18 +133,18 @@ def publish(state):
 def main():
     PUB.mkdir(exist_ok=True)
     lock=(WORK/'delivery.lock').open('a')
-    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    fcntl.flock(lock,fcntl.LOCK_EX)
     while True:
         pending=sorted((p for p in (WORK/'state').glob('*.json') if not (PUB/p.stem/'complete.json').is_file()),
                        key=lambda p:p.stat().st_mtime)
-        for p in pending:
-            state=read(p)
-            if state['state'] not in ('closed','technical_interruption'):continue
-            try:publish(state)
-            except (OSError,RuntimeError,ValueError) as exc:
-                save(PUB/'last_error.json',dict(at=now(),job=p.stem,error=str(exc)))
-                print(now(),p.stem,str(exc),flush=True)
-                # Leave original local and advance other already-closed jobs next pass.
-                break
+        pending=[(p,read(p)) for p in pending if read(p)['state'] in ('closed','technical_interruption')]
+        with ThreadPoolExecutor(max_workers=3) as transfers:
+            tasks={transfers.submit(publish,s):p.stem for p,s in pending[:12]}
+            for item in as_completed(tasks):
+                try:item.result()
+                except (OSError,RuntimeError,ValueError) as exc:
+                    name=tasks[item]
+                    save(PUB/('last-error-'+name+'.json'),dict(at=now(),job=name,error=str(exc)))
+                    print(now(),name,str(exc),flush=True)
         time.sleep(12)
 if __name__=='__main__':main()

@@ -118,7 +118,12 @@ def run():
                 return read(WORK/'jobs'/n/'receipt.json').get('released',False)
             return True
         for n,r in entries.items():
-            if n in state or paused(n,r):continue
+            if n in state:continue
+            if paused(n,r):
+                state[n]=dict(id=n,source_commit=r['source_commit'],state='unrun_predecessor',
+                              blocked_by=['superseded_before_dispatch'],closed=now(),closed_unix=time.time(),**FLAGS)
+                save(WORK/'state'/(n+'.json'),state[n])
+                continue
             invalid=[d for d in r.get('deps',[]) if terminal(d) and not ready(d)]
             if invalid:
                 record=dict(id=n,source_commit=r['source_commit'],state='unrun_predecessor',
