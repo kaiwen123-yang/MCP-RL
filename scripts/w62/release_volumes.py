@@ -345,11 +345,22 @@ def publish_file(path,name=None):
                                 '--input',path,'--jq',ASSET_FIELDS],(guard.fileno(),))
             if not send.returncode:
                 # uploads.github.com returns the canonical asset metadata in the successful POST.
-                reported=json.loads(send.stdout)
-                if type(reported.get('id')) is not int or reported['id'] < 1:
-                    raise ValueError('Upload response lacks a valid GitHub asset ID: '+name)
+                try:
+                    reported=json.loads(send.stdout)
+                except json.JSONDecodeError as exc:
+                    raise TransportFailure('Incomplete upload response; retain the existing claim: '+name) from exc
+                if not isinstance(reported,dict) or type(reported.get('id')) is not int or reported['id'] < 1:
+                    raise TransportFailure('Upload response has no asset ID; retain the existing claim: '+name)
+                source='github_upload_post_response'
+                if any(reported.get(k) is None for k in ('name','state','size','digest','browser_download_url')):
+                    partial=reported
+                    reported=get(f"{API}/releases/assets/{partial['id']}",'--jq',ASSET_FIELDS)
+                    identity=('id','name','state','size','digest','browser_download_url')
+                    if any(partial.get(k) is not None and partial[k] != reported.get(k) for k in identity):
+                        raise ValueError('Exact-ID metadata conflicts with the upload response: '+name)
+                    source='github_exact_id_after_incomplete_post_response'
                 result=uploaded(reported,volume,name,n,checksum)
-                result.update(transfer_route=route, verification_source='github_upload_post_response')
+                result.update(transfer_route=route, verification_source=source)
                 remember(reported,volume)
                 claim=WORK/'claims'/(name_key(name)+'.json')
                 claim.unlink(missing_ok=True)
