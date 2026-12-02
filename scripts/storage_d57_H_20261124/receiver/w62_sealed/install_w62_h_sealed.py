@@ -53,7 +53,7 @@ def main():
         sep='\r\n' if b'\r\n' in data else '\n'
         install(TEMPLATE,text.replace(before,after).replace('\n',sep).encode())
     p=MASTER/'transfer-width.json';config=json.loads(p.read_text())
-    config.update(workers=24,combined_physical_limit=24,ssh_handshakes=4,metadata_workers=3,
+    config.update(workers=40,combined_physical_limit=40,ssh_handshakes=4,metadata_workers=3,
                   direct_helper_sha256=hashlib.sha256((MASTER/'tools/h_direct_ssh.py').read_bytes()).hexdigest(),
                   deployed_sha256=hashlib.sha256(TEMPLATE.read_bytes()).hexdigest())
     install(p,(json.dumps(config,indent=2)+'\n').encode())
