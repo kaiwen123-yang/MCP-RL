@@ -24,10 +24,27 @@ spec=importlib.util.spec_from_file_location('h_formal',BASE/'receive_process.py'
 formal=importlib.util.module_from_spec(spec);spec.loader.exec_module(formal)
 
 def pending_formal():
-    return any(not (p/'final.json').is_file() for p in MASTER.parent.glob('migration-20261130-w62-closed-[0-9]*'))
+    return any(not (p/'complete-H-proof.json').is_file() and not (p/'final.json').is_file() for p in MASTER.parent.glob('migration-20261130-w62-closed-[0-9]*'))
 
 from collections import defaultdict
 from itertools import zip_longest
+
+def add_receipts_awaiting_retirement(reused, files):
+    needed = {h:n for _,_,n,h in files}
+    for items in reused.values():
+        for h,_,_ in items:
+            needed.pop(h,None)
+    for batch in MASTER.parent.glob('migration-20261130-w62-closed-[0-9]*'):
+        if not needed or (batch/'final.json').is_file() or not (batch/'complete-H-proof.json').is_file():
+            continue
+        with closing(sqlite3.connect((batch/'archive-index.sqlite').as_uri()+'?mode=ro',uri=True)) as db:
+            hashes = tuple(needed)
+            query = 'select h,n,archive,member from objects where h in ('+','.join('?' for _ in hashes)+')'
+            for h,n,archive,member in db.execute(query,hashes):
+                if needed.get(h)==n and (ROOT/archive).is_file():
+                    reused.setdefault(archive,[]).append((h,n,member))
+                    del needed[h]
+
 
 def setup(plan):
     key=plan['key']; tag=PREFIX+key;cat=MASTER.parent/tag
@@ -51,6 +68,7 @@ def setup(plan):
     transfer=cat/'transfer-plan.json'
     if not transfer.exists():
         reused=formal.old_matches()
+        add_receipts_awaiting_retirement(reused,plan['files'])
         seen={h for group in reused.values() for h,n,m in group}
         todo=[]
         for fid,path,n,h in plan['files']:

@@ -52,6 +52,17 @@ def main():
         if text.count(before)!=1:raise RuntimeError('Missing registered receiver entry point')
         sep='\r\n' if b'\r\n' in data else '\n'
         install(TEMPLATE,text.replace(before,after).replace('\n',sep).encode())
+    data=TEMPLATE.read_bytes();text=data.decode().replace('\r\n','\n')
+    if 'def retire_verified(' not in text:
+        end="    media()\n    cp=subprocess.run(SSH+[TOOL+'retire']"
+        entry='            with physical_archive_writer():\n                receive()\n        else:\n            receive()'
+        if text.count(end)!=1 or text.count(entry)!=1:raise RuntimeError('Missing transfer and retirement boundary')
+        text=text.replace(end, '    return meta,proof,n,b,h,reuse_b,total\n\n'
+                              'def retire_verified(meta,proof,n,b,h,reuse_b,total):\n'+end)
+        text=text.replace(entry,'            with physical_archive_writer():\n                verified=receive()\n'
+                          '        else:\n            verified=receive()\n        retire_verified(*verified)')
+        sep='\r\n' if b'\r\n' in data else '\n'
+        install(TEMPLATE,text.replace('\n',sep).encode())
     p=MASTER/'transfer-width.json';config=json.loads(p.read_text())
     config.update(workers=40,combined_physical_limit=40,ssh_handshakes=4,metadata_workers=3,
                   direct_helper_sha256=hashlib.sha256((MASTER/'tools/h_direct_ssh.py').read_bytes()).hexdigest(),
