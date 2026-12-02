@@ -15,3 +15,9 @@ if [[ "$0" == w62-release && "$PWD" == /root/autodl-tmp/MCP-RL-w62-control ]]; t
     fi
     unset w62_request_owner
 fi
+
+# The W62 integrator can start outside the project virtual environment. Let its
+# stock gh keep fast-forward and object requests on the tested native TLS path.
+if [ "$PWD" = /root/autodl-tmp/MCP-RL-w62-publish ]; then
+    export no_proxy="$no_proxy,api.github.com,github.com" NO_PROXY="$NO_PROXY,api.github.com,github.com"
+fi
