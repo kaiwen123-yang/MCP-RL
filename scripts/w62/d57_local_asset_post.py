@@ -74,6 +74,11 @@ def main(args):
     else:
         interrupted.write_text(str(child.returncode) + '\n')
         record['returncode'] = child.returncode
+        message = err.decode('utf8', 'replace').lower()
+        causes = ('connection refused', 'connection reset', 'tls handshake timeout', 'context deadline exceeded',
+                  'http 401', 'http 403', 'http 404', 'http 422', 'http 429', 'http 502', 'http 503',
+                  'http 504', 'i/o timeout', 'eof')
+        record['transport_observation'] = next((c for c in causes if c in message), 'other')
         append_log('d57-local-asset-interruptions.jsonl', record)
     sys.stdout.buffer.write(out)
     sys.stderr.buffer.write(err)
