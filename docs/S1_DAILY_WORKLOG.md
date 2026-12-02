@@ -81,6 +81,27 @@ W63计划E204800真实used，150greedy曲线、600greedy正式query、200stochas
 
 视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
 
+
+#### 2026-12-03 01:54 上海 · W63 仿真
+
+事件 ID `20261203/w63/d64f672b36a9`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。
+
+按原件闭合归日，当天新增 {"B_closed_new_robot_steps": 0, "B_physical_queries_closed": 0, "D_closed_new_robot_steps": 0, "D_exact_old_comparators": 6, "gpu_coupon_forecasts": 1670400, "historical_5kHz_rows_replayed": 1920000, "material_column_integration_steps": 2880000, "settled_tickets": 58, "technical_interrupted_tickets": 21}。累计 B 已闭合真实查询 0；D 新原路线回合 0，独立复用 W62 原对照 6。E 优化器正式使用 0/204800；F 正式 0/480 对，实际查询 0/960。进行中的物理时钟、开发回放和技术中断另列。
+
+材料柱原生积分累计 2880000 步；GPU 同信息前瞻输出 1670400 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 1920000 行。这些量单列。
+
+容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。已经核验的原件继续保留，写盘承诺不足的作业等待新增可用容量。
+
+现场共享池占用 21 槽，W63 准入宽度 24，CPU 21.2/25 核，可用 RAM 48.7 GiB，GPU 0%、空闲显存 96534 MiB，scratch 361.5 GiB。已提交 24 张票据；其余依租约、原件或开发证据接续。
+
+技术中断/准入前撤回的票据累计 21，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。
+
+原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 7 项、4556800 字节。[D57 直传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w63-simulation-originals-001)。
+
+最近写入的原物理时钟 `jobs/w63-b-task-m630803-s63092-A/fixed-natural/live.json`，仿真 23.0000 s。
+
+视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
+
 <!-- W62 Shanghai events begin -->
 ## W62 实际执行
 
