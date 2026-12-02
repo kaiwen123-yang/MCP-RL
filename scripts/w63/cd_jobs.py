@@ -21,7 +21,7 @@ def jobs(root):
                     specs.append(dict(id=job,argv=[sys.executable,'scripts/w63/cd_qualify.py',method,dist,case,level],
                         slots=1,deps=previous,scratch_gib=0.01 if reused else [2,4,13,25][i],lane='D'))
                     previous=[job]
-    specs.append(dict(id='d-original-matrix-numerics',argv=[sys.executable,'scripts/w63/cd_numerics.py'],
+    specs.append(dict(id='d2-original-matrix-numerics',argv=[sys.executable,'scripts/w63/cd_numerics.py'],
                       slots=1,deps=[],scratch_gib=.02,lane='D'))
     for n in range(32):
         job=f'c-three-actions-{n:02d}'

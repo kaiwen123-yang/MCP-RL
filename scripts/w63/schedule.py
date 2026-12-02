@@ -38,7 +38,7 @@ def snapshot(rev):
     path=WORK/'sources'/rev[:12]
     if not (path/'.git').exists():
         git('worktree','add','--quiet','--no-checkout','--detach',str(path),rev)
-        git('-C',str(path),'sparse-checkout','set','--cone','scripts','src','experiments','patches','docs/research/20261203-w62-review/raw')
+        git('-C',str(path),'sparse-checkout','set','--cone','scripts','src','experiments','patches','docs/research/20261203-w62-review')
         git('-C',str(path),'checkout','--quiet','--detach',rev)
     for name in ['envs','upstreams','assets','terrain-memory','w56-r60','w57-m','r11-frozen','w63']:
         target=path/'work'/name

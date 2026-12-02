@@ -1,6 +1,7 @@
 """Exact archived matrices. Use equality elimination and a primal-feasible active-set optimizer."""
 import hashlib
 import json
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -9,7 +10,7 @@ from scipy import linalg,sparse
 
 ROOT=Path(__file__).resolve().parents[2]
 AUDIT=ROOT/'docs/research/20261203-w62-review'
-OUT=ROOT/'work/w63/jobs/d-original-matrix-numerics'
+OUT=ROOT/'work/w63/jobs'/os.environ.get('W63_JOB','d2-original-matrix-numerics')
 SOURCES=Path('/root/autodl-tmp/MCP-RL-w62-control/work/w62/d-science/qp')
 
 
