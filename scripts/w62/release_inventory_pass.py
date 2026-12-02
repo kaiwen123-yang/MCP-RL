@@ -55,15 +55,35 @@ def main(args):
     if raw_id=='463527757' and len(args)==6 and args[-1]==META:
         # The shared inventory always begins with the primary numeric metadata GET.
         # This is a new traversal even for the same persistent publisher/process ID.
-        ids=[str(v['id']) for v in json.loads(inventory.read_bytes())['volumes']]
+        catalog=json.loads(inventory.read_bytes())
+        volumes=catalog['volumes']
+        ids=[str(v['id']) for v in volumes]
+        claims=[]
+        for claim in (ROOT/'claims').glob('*.json'):
+            try:
+                claims.append(json.loads(claim.read_bytes())['release_id'])
+            except FileNotFoundError:
+                continue
+        # Already-full historical volumes cannot receive new allocations. Re-read
+        # them if they have unfinished work or the next volume may be required.
+        unfinished={r['release_id'] for r in catalog['assets'].values()
+                    if r['state']=='starter' and '-incomplete-upload-' not in r['name']}
+        sealed={}
+        if volumes[-1]['observed_count']+len(claims)<1000:
+            sealed={str(v['id']):v for v in volumes[:-1] if v['observed_count']==1000
+                    and v['id'] not in claims and v['id'] not in unfinished}
         generation=time.time_ns()
-        state=dict(ids=ids,generation=generation,meta={},assets={})
+        state=dict(ids=ids,generation=generation,meta={},assets={},sealed=list(sealed))
         save(marker,state)
         from official_release_metadata import get
         primary = None
         for release_id in ids:
             try:
-                response=get(API+release_id).json()
+                if release_id in sealed:
+                    known=sealed[release_id]
+                    response=dict(id=known['id'],tag_name=known['tag'],html_url=known['url'],target_commitish=known['target'])
+                else:
+                    response=get(API+release_id).json()
             except RuntimeError:
                 if release_id==raw_id:
                     raise
@@ -89,6 +109,13 @@ def main(args):
         return 0
     if len(args)!=7 or args[-1]!=pages.PROJECTION:
         os.execv(pages.GH,[pages.GH,*args])
+    if raw_id in state.get('sealed',[]):
+        # This traversal holds the same capacity lock as all catalog mutations.
+        inv=json.loads(inventory.read_bytes())
+        for row in inv['assets'].values():
+            if str(row['release_id'])==raw_id:
+                print(json.dumps(row,separators=(',',':')))
+        return 0
     if raw_id in state['assets']:
         data=(loc/state['assets'].pop(raw_id)).read_bytes()
         save(marker,state)

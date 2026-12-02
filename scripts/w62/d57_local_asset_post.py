@@ -42,7 +42,10 @@ def main(args):
     receipts = WORK / 'production' / 'd57-local-interruptions'
     receipts.mkdir(exist_ok=True)
     interrupted = receipts / key
-    if interrupted.exists():
+    parent = Path('/proc', str(os.getppid()), 'cmdline').read_bytes().split(b'\0')
+    module = b'w62.learning.parallel_final_delivery'
+    local_lane = module in parent and parent[parent.index(module) + 2:parent.index(module) + 3] == [b'3']
+    if not local_lane or interrupted.exists():
         os.execv(sys.executable, [sys.executable, str(OFFICIAL), *args])
     route = dict(os.environ)
     for var in ('all_proxy', 'ALL_PROXY'):
@@ -71,6 +74,8 @@ def main(args):
         if (r['name'], r['size'], r['digest'], r['state']) != (name, claim['size'], claim['digest'], 'uploaded'):
             raise ValueError('GitHub response differs from the W62 Release reservation')
         record.update(asset_id=r['id'], size=r['size'], digest=r['digest'])
+        from post_response_handoff import stage_post_receipt
+        stage_post_receipt(args, out)
         append_log('d57-local-asset-acks.jsonl', record)
     else:
         interrupted.write_text(str(child.returncode) + '\n')
