@@ -10,7 +10,7 @@ $python = (Get-Command python.exe).Source
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $startup = New-CimInstance -ClassName Win32_ProcessStartup -ClientOnly -Property @{ShowWindow=[uint16]0}
 foreach ($role in 'receive_batches','receive_persistent_sealed') {
-    $script = Join-Path $master "tools\$role.py"
+    $script = Join-Path $master "tools`$role.py"
     $live = Get-CimInstance Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" |
         Where-Object {$_.CommandLine -and $_.CommandLine.Replace('/','\').Contains($script)}
     if ($live) {
@@ -19,11 +19,11 @@ foreach ($role in 'receive_batches','receive_persistent_sealed') {
     }
     # WMI owns the hidden process independently of the terminal or desktop that called this script.
     $body = @"
-\$env:W62_H_DIRECT_IFINDEX='$index'
-\$env:W62_H_DIRECT_IP='$ip'
-\$PSDefaultParameterValues['Out-File:Encoding']='utf8'
-& '$($python.Replace("'","''"))' -u '$script' >> '$master\$role-$stamp.out.log' 2>> '$master\$role-$stamp.err.log'
-exit \$LASTEXITCODE
+`$env:W62_H_DIRECT_IFINDEX='$index'
+`$env:W62_H_DIRECT_IP='$ip'
+`$PSDefaultParameterValues['Out-File:Encoding']='utf8'
+& '$($python.Replace("'","''"))' -u '$script' >> '$master`$role-$stamp.out.log' 2>> '$master`$role-$stamp.err.log'
+exit `$LASTEXITCODE
 "@
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($body))
     $result = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{
