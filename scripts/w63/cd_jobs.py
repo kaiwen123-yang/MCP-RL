@@ -1,0 +1,29 @@
+"""Registered D original stages, C matched-response sources and same-matrix numerical analysis."""
+from pathlib import Path
+import sys
+
+LEVELS=('E30','E60','E300','E600')
+CASES=('A','B')
+METHODS=('base','queue','transient','both')
+DISTURBANCES=('nominal','load','friction','delay-only','bias-only','delay-bias','combined')
+
+
+def jobs(root):
+    specs=[]
+    for dist in DISTURBANCES:
+        for method in METHODS:
+            for case in CASES:
+                reused=method=='base' and dist not in ('delay-only','bias-only')
+                previous=[]
+                for i,level in enumerate(LEVELS[:1] if reused else LEVELS):
+                    job=f'd-{method}-{dist}-{case.lower()}-{level.lower()}'
+                    specs.append(dict(id=job,argv=[sys.executable,'scripts/w63/cd_qualify.py',method,dist,case,level],
+                        slots=1,deps=previous,scratch_gib=0.01 if reused else [2,4,13,25][i],lane='D'))
+                    previous=[job]
+    specs.append(dict(id='d-original-matrix-numerics',argv=[sys.executable,'scripts/w63/cd_numerics.py'],
+                      slots=1,deps=[],scratch_gib=.02,lane='D'))
+    for n in range(32):
+        job=f'c-three-actions-{n:02d}'
+        specs.append(dict(id=job,argv=[sys.executable,'scripts/w63/cd_response.py',str(n)],
+                          slots=1,deps=[],scratch_gib=2.,lane='C'))
+    return specs
