@@ -49,7 +49,7 @@ def snapshot(rev):
     return path
 
 def register(args):
-    rev=git('rev-parse','HEAD')
+    rev=git('rev-parse',args.source or 'HEAD')
     runtime=snapshot(rev)
     env=dict(os.environ,PYTHONPATH=os.pathsep.join(str(runtime/n) for n in ('scripts','src','.')))
     code='import json,sys;from pathlib import Path;from '+args.module+' import jobs;print(json.dumps(jobs(Path.cwd())))'
@@ -132,7 +132,7 @@ def run():
         active=sum(entries[k]['slots'] for k,v in state.items() if k in entries and v['state']=='submitted')
         def c_ready():
             from w63.registration import c_evidence,C_IDS
-            return bool(c_evidence()) or all(terminal(n) for n in C_IDS)
+            return bool(c_evidence()) or all(terminal('c-clock-'+n[-2:]) for n in C_IDS)
         waiting=[r for n,r in entries.items() if n not in state and not paused(n,r)
                  and all(ready(d) for d in r.get('deps',[]))
                  and (not r.get('wait_for_C_path') or c_ready())
@@ -192,7 +192,7 @@ def run():
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest='action',required=True)
-    s=sub.add_parser('register');s.add_argument('module');s.add_argument('--prefix',nargs='*');s.add_argument('--repin-unissued',action='store_true');s.add_argument('--skip',nargs='*')
+    s=sub.add_parser('register');s.add_argument('module');s.add_argument('--prefix',nargs='*');s.add_argument('--repin-unissued',action='store_true');s.add_argument('--source');s.add_argument('--skip',nargs='*')
     sub.add_parser('run')
     args=p.parse_args()
     register(args) if args.action=='register' else run()

@@ -16,16 +16,17 @@ C_IDS=[f'c-three-actions-{i:02d}' for i in range(32)]
 def c_evidence():
     rows=[]
     for name in C_IDS:
-        for filename in ('receipt.json','running.json'):
-            p=JOBS/name/filename
-            if not p.exists():continue
-            rec=read(p)
-            for b in rec.get('branches',[]):
-                if (b.get('query_steps',0)>0 and not b.get('source_missing',True) and b.get('projection_solves',0)>0
-                        and (b.get('same_clock_errors') or {}).get('0.02')):
-                    rows.append(dict(id=name,method=b['method'],evidence=str(p),real_steps=b['query_steps'],
-                                     matched_20ms=b['same_clock_errors']['0.02'],qp_projections=b['projection_solves']))
-            break
+        p=JOBS/('c-clock-'+name[-2:])/'receipt.json'
+        original=JOBS/name/'receipt.json'
+        if not p.exists() or not original.exists():continue
+        metrics={b['method']:b for b in read(original).get('branches',[])}
+        for b in read(p)['branches']:
+            h=b.get('same_clock_errors',{}).get('0.02',{})
+            m=metrics.get(b['method'],{})
+            if (b['status']=='paired' and b['real_query_steps']>0 and not b['source_missing']
+                    and h.get('force_L2_N') is not None and m.get('projection_solves',0)>0):
+                rows.append(dict(id=name,method=b['method'],evidence=str(p),real_steps=b['real_query_steps'],
+                    matched_20ms=h,qp_projections=m['projection_solves']))
     return rows
 
 def jobs(root):

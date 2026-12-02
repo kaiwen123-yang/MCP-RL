@@ -42,15 +42,21 @@ def physical_cost(r):
 
 
 def compact_trajectory(w,start):
-    rows=np.asarray(w.trace)
-    samples={}
-    for h in STAMPS:
-        if not len(rows) or rows[-1,0]<start+h-.0021: continue
-        j=np.argmin(abs(rows[:,0]-(start+h-.002)))
-        samples[str(h)]=dict(time=float(rows[j,0]),feet=rows[j,62:74].reshape(4,3),
-                            grf=rows[j,74:86].reshape(4,3),command=rows[j,38:50],
-                            body=rows[j,1:4],planned_contact=rows[j,102:106])
-    return samples
+    from w63.cd_align import samples
+    # Native root pose and foot geometry at the exact terminal configuration.
+    # Kinematics on separate scratch data does not take a physics step.
+    terminal=mujoco.MjData(w.model)
+    terminal.qpos[:]=w.data.qpos
+    mujoco.mj_kinematics(w.model,terminal)
+    np.savez_compressed(w.out/'w63-response-end.npz',time=float(w.data.time),
+                        body=w.data.qpos[:3],feet=terminal.geom_xpos[w.feet])
+    raw=samples(w.out,start)
+    exact={}
+    for h,d in raw.items():
+        if not {'grf_N','foot_xyz_m','held_u_rad','body_xyz_m'}.issubset(d):continue
+        exact[h]=dict(time=d['pose_time_s'],force_time=d['force_post_time_s'],feet=d['foot_xyz_m'],
+                      grf=d['grf_N'],command=d['held_u_rad'],body=d['body_xyz_m'])
+    return exact
 
 
 def causal_model_response(w,out,option,device,belief,ctx):
