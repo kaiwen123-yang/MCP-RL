@@ -76,7 +76,11 @@ def main(args):
         raise ValueError('GitHub response differs from the W62 Release reservation')
     record.update(asset_id=asset['id'], size=asset['size'], digest=asset['digest'])
     append_log('d57-local-asset-acks.jsonl', record)
-    print(json.dumps({**{k: asset[k] for k in FIELDS}, 'uploader': asset['uploader']['login']}))
+    reported = {**{k: asset[k] for k in FIELDS}, 'uploader': asset['uploader']['login']}
+    encoded = json.dumps(reported)
+    from post_response_handoff import stage_post_receipt
+    stage_post_receipt(args, encoded)
+    print(encoded)
     return 0
 
 
