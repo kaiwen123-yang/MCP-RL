@@ -4,7 +4,7 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至13:01）
+### 2026-12-02 上海日结（截至13:02）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
@@ -17,13 +17,13 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。2,441 个资源快照中，共享 cgroup 平均 22.73/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
+共享物理池当日峰值 24 槽。2,446 个资源快照中，共享 cgroup 平均 22.73/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 159.467 s（物理 159.480 s）、释放 PTS 159.633 s（物理 159.635 s）、异足重载 PTS 168.300 s（物理 168.287 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-e-fisher-s6202-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-fisher-s6202-v032-a-recovered-u1.json)
 
 旧十二目标的 e-fisher-s6202 在 A/short/U1 完成全程视频。F01 的地块 [53, -6]，源足加载、释放与异足再加载的物理时刻依次为 6.4396、6.8074、8.0154 s，对应 MP4 的呈现时刻为 6.433、6.800、8.000 s。离足间隔 1.2080 s，足印重叠 0.996 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-e-fisher-s6202-v032-a-short-u1-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-fisher-s6202-v032-a-short-u1.json)
 
-当天纳入 GitHub 核验的资产 1,516 项、543,380,292,779 字节，累计 2,991 项。H 补档当天按实际读回释放 D57 空间 552,974,946,304 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 1,520 项、543,805,975,044 字节，累计 2,995 项。H 补档当天按实际读回释放 D57 空间 552,974,946,304 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-01 上海日结
 
@@ -10232,6 +10232,23 @@ GitHub Release 已核累计 2960 项、975856829246 字节，逐件 URL、size�
 E 本次结束原资格 1 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 1/0 条。
 
 GitHub Release 已核累计 2991 项、987670226600 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 d9d900656，发布进程会核对远端 main。
+
+
+### 2026-12-02 13:02 上海 · w62/e3e756ca87dddb
+
+E 本次结束原资格 0 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 1/0 条。
+
+E 的 E-nominal 种子 6202 在 8192 个已用事件冻结评价，A 案运行 39.982 s，终止 task_complete，实际推进指标 0.9755，原事件回报 14.2066，匹配时间窗内机械功 647.05 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/e-nominal-s6202/w62-e-curve-e-nominal-s6202-v032-A.json)
+
+E 的 PPO 种子 6202 在 8192 个已用事件冻结评价，A 案运行 40.110 s，终止 task_complete，实际推进指标 0.9770，原事件回报 14.2099，匹配时间窗内机械功 631.53 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/ppo-s6202/w62-e-curve-ppo-s6202-v032-A.json)
+
+E 的 PPO 种子 6202 在 8192 个已用事件冻结评价，B 案运行 40.652 s，终止 task_complete，实际推进指标 0.9769，原事件回报 14.2282，匹配时间窗内机械功 624.70 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/ppo-s6202/w62-e-curve-ppo-s6202-v032-B.json)
+
+E 的 PPO 种子 6203 在 8192 个已用事件冻结评价，A 案运行 40.064 s，终止 task_complete，实际推进指标 0.9764，原事件回报 14.2126，匹配时间窗内机械功 634.33 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/ppo-s6203/w62-e-curve-ppo-s6203-v032-A.json)
+
+E 的 PPO 种子 6203 在 8192 个已用事件冻结评价，B 案运行 40.454 s，终止 task_complete，实际推进指标 0.9747，原事件回报 14.2200，匹配时间窗内机械功 634.11 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/ppo-s6203/w62-e-curve-ppo-s6203-v032-B.json)
+
+GitHub Release 已核累计 2995 项、988095908865 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 06a9b867e，发布进程会核对远端 main。
 
 <!-- W62 Shanghai events end -->
 
