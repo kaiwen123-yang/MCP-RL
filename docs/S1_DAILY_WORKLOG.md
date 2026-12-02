@@ -4,7 +4,7 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至18:47）
+### 2026-12-02 上海日结（截至18:49）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
@@ -18,7 +18,7 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。3,525 个资源快照中，共享 cgroup 平均 22.78/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
+共享物理池当日峰值 24 槽。3,531 个资源快照中，共享 cgroup 平均 22.78/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 75.667 s（物理 75.660 s）、释放 PTS 75.667 s（物理 75.664 s）、异足重载 PTS 84.367 s（物理 84.352 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-004/w62-E-93c793039076-w62-e-final-e-exec-s6201-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6201-v032-a-recovered-u1.json)
 
@@ -11067,6 +11067,11 @@ E 本次结束原资格 0 条、学习头/未训练对照曲线 1/0 条、新可
 ### 2026-12-02 18:47 上海 · w62/3916f2b4913aa8
 
 E 本次结束原资格 0 条、学习头/未训练对照曲线 0/0 条、新可达历史查询 0 条，旧机制学习头/未训练对照 1/0 条。
+
+
+### 2026-12-02 18:49 上海 · w62/09198fb24b68aa
+
+本次整合的源码与运行回执为 [4709a278a Record W62 E 93c793039076 w62-e-final-e-exec-s6203-v032-a-e600-nominal verified sealed material group](https://github.com/kaiwen123-yang/MCP-RL/commit/4709a278a3a6061373b0e80c2657881f438aabe3)。
 
 <!-- W62 Shanghai events end -->
 
