@@ -238,7 +238,7 @@
     "F_latest_runtime": "w62-f16-world-response-v4",
     "F_latest_gate": "qualified",
     "F_head_blockers": [],
-    "actual_W62_active_slots": 21,
+    "actual_W62_active_slots": 20,
     "actual_W62_waiting_tickets": 12,
     "unverified_closed_originals": [
       "joint/delivery/w62-f16-v4-factorial-simultaneous-6281-06.json",
@@ -263,13 +263,13 @@
     "hardware_episodes": 0,
     "NX_timing_measured": false
   },
-  "shanghai": "2026-12-02T15:02:01.453834+08:00",
-  "event_signature": "63e8c3bae3c5f0",
+  "shanghai": "2026-12-02T15:03:46.667554+08:00",
+  "event_signature": "eb11daffae004d",
   "source_branches": {
     "codex/w62": "476abcefcaa402bc96e040f8a79da3b52abb2c0d",
     "codex/w62-control": "23c017c957b8a84b38838b293261d876c66a58cd",
     "codex/w62-motion": "d494bb02844ad8d7568026b07fc2caff42b9e6df",
-    "codex/w62-learning": "fab8c38fd86e96fa7d0350f0dd0a43a2f7970a3f"
+    "codex/w62-learning": "fe0d997c53c22442e5e4ef723728cb6a1953d34e"
   },
   "actual": {
     "controller_episodes": 125,
@@ -329,12 +329,12 @@
     "H_W61_prior_retired_files": 17142,
     "H_W61_prior_freed_bytes": 161476788224,
     "E_collector_batches_released": 480,
-    "E_original_evaluation_substeps": 139040140,
-    "E_original_evaluations_closed": 125,
-    "E_original_corrected_staged_substeps": 131240140,
-    "E_original_corrected_stages_closed": 113,
-    "E_original_corrected_stages_passed": 113,
-    "E_legacy_mechanism_substeps": 86438570,
+    "E_original_evaluation_substeps": 139465130,
+    "E_original_evaluations_closed": 126,
+    "E_original_corrected_staged_substeps": 131665130,
+    "E_original_corrected_stages_closed": 114,
+    "E_original_corrected_stages_passed": 114,
+    "E_legacy_mechanism_substeps": 86581070,
     "E_legacy_windows_closed": 71,
     "E_control_legacy_substeps": 18240000,
     "E_control_legacy_windows_closed": 16,
@@ -508,12 +508,12 @@
       "E_collector_batches_released": 179,
       "E_excluded": 0,
       "E_8192": 15,
-      "E_original_evaluation_substeps": 111440140,
-      "E_original_evaluations_closed": 97,
-      "E_original_corrected_staged_substeps": 111440140,
-      "E_original_corrected_stages_closed": 97,
-      "E_original_corrected_stages_passed": 97,
-      "E_legacy_mechanism_substeps": 86438570,
+      "E_original_evaluation_substeps": 111865130,
+      "E_original_evaluations_closed": 98,
+      "E_original_corrected_staged_substeps": 111865130,
+      "E_original_corrected_stages_closed": 98,
+      "E_original_corrected_stages_passed": 98,
+      "E_legacy_mechanism_substeps": 86581070,
       "E_legacy_windows_closed": 71,
       "E_control_legacy_substeps": 0,
       "E_control_legacy_windows_closed": 0,
@@ -716,7 +716,7 @@
     }
   },
   "pool_day_accounting": {
-    "offset": 38886221,
+    "offset": 38903738,
     "days": {
       "2026-11-30": {
         "samples": 93,
@@ -737,8 +737,8 @@
         "max_gpu_util_pct": 100
       },
       "2026-12-02": {
-        "samples": 2819,
-        "sum_total_cores": 64359.294195245995,
+        "samples": 2824,
+        "sum_total_cores": 64473.993090852746,
         "peak_slots": 24,
         "min_available_ram_GiB": 30.63400650024414,
         "min_free_gpu_MiB": 21772,
@@ -17696,8 +17696,8 @@
   "E_acquisition": {
     "runtimes": {
       "93c793039076": {
-        "observation_start": "2026-12-02T15:02:01+08:00",
-        "observation_end": "2026-12-02T15:02:01+08:00",
+        "observation_start": "2026-12-02T15:03:46+08:00",
+        "observation_end": "2026-12-02T15:03:46+08:00",
         "day_boundaries": [
           {
             "path": "learning/w62-e-b0-execution-v1/runs/93c793039076/counters-at-20261201T000000.json",
@@ -20752,6 +20752,28 @@
             "observed_actor_target": true
           },
           {
+            "id": "w62-e-final-e-nominal-s6203-v032-a-e600-nominal",
+            "steps": 3000000,
+            "status": "passed",
+            "evaluator": "w62-e-r12-original-continuous-v2",
+            "issued_mission": "long",
+            "required_roundtrips": 10,
+            "completed_roundtrips": 10,
+            "legal_roundtrips": {
+              "criterion": "bidirectional_material_roundtrips_v1",
+              "required": 10,
+              "observed": {
+                "completed_roundtrips": 10,
+                "legal_outbound_traversals": 10,
+                "legal_return_traversals": 10
+              },
+              "evidence_available": true,
+              "completed": true
+            },
+            "public_world_key": null,
+            "observed_actor_target": null
+          },
+          {
             "id": "w62-e-final-ppo-s6201-v032-a-e30-nominal",
             "steps": 150000,
             "status": "passed",
@@ -21547,108 +21569,103 @@
             "observed_actor_target": null
           },
           {
-            "id": "w62-e-final-e-nominal-s6203-v032-a-e600-nominal",
-            "steps": 2965010,
-            "status": "running_lower_bound"
-          },
-          {
             "id": "w62-e-final-ppo-s6201-v032-a-e600-nominal",
-            "steps": 2900010,
+            "steps": 2955010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-nominal-s6203-v032-b-e600-nominal",
-            "steps": 2550010,
+            "steps": 2602510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-ppo-s6201-v032-b-e600-nominal",
-            "steps": 2295010,
+            "steps": 2310010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-spo-s6203-v032-a-e600-nominal",
-            "steps": 2052510,
+            "steps": 2067510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-spo-s6203-v032-b-e600-nominal",
-            "steps": 1302510,
+            "steps": 1332510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-fisher-s6201-v032-b-e300-nominal",
-            "steps": 1420010,
+            "steps": 1472510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6202-v032-a-e300-nominal",
-            "steps": 1112510,
+            "steps": 1130010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6202-v032-b-e300-nominal",
-            "steps": 985010,
+            "steps": 1002510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6203-v032-a-e300-nominal",
-            "steps": 1005010,
+            "steps": 1027510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6203-v032-b-e300-nominal",
-            "steps": 950010,
+            "steps": 982510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6201-v032-a-e300-nominal",
-            "steps": 747510,
+            "steps": 765010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6201-v032-a-recovered-u1",
-            "steps": 562510,
+            "steps": 582510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6201-v032-a-recovered-u2",
-            "steps": 502510,
+            "steps": 522510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6201-v032-b-e300-nominal",
-            "steps": 685010,
+            "steps": 715010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-fisher-s6203-v032-a-e600-nominal",
-            "steps": 470010,
+            "steps": 502510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6201-v032-b-recovered-u1",
-            "steps": 375010,
+            "steps": 397510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6201-v032-b-recovered-u2",
-            "steps": 235010,
+            "steps": 252510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-ppo-s6201-v032-a-short-u1",
-            "steps": 237510,
+            "steps": 255010,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-ppo-s6201-v032-a-short-u2",
-            "steps": 90010,
+            "steps": 107510,
             "status": "running_lower_bound"
           },
           {
             "id": "w62-e-final-e-exec-s6202-v032-b-recovered-u1",
-            "steps": 80010,
+            "steps": 107510,
             "status": "running_lower_bound"
           }
         ],
@@ -72015,32 +72032,32 @@
     "source": "/root/autodl-tmp/MCP-RL-w62/work/w62/pool/state.json",
     "observed_peak_W62_period": 27,
     "measured_admission_after_claims": {
-      "at": "2026-12-02T15:01:55+08:00",
-      "ticket": "w62-e-final-e-exec-s6203-v032-a-recovered-u1-93c793039076",
+      "at": "2026-12-02T15:03:46+08:00",
+      "ticket": "w62-e-final-e-nominal-s6203-v032-a-short-u1-93c793039076",
       "target": 30,
-      "occupied": 21,
-      "free_slots": 9,
-      "actually_free_scratch_GiB": 595.9828643798828,
-      "existing_scratch_claims_GiB": 484.1028633117676,
-      "gross_slot_commitment_GiB": 484.1028633117676,
+      "occupied": 20,
+      "free_slots": 10,
+      "actually_free_scratch_GiB": 593.9341697692871,
+      "existing_scratch_claims_GiB": 450.8149757385254,
+      "gross_slot_commitment_GiB": 450.8149757385254,
       "applied_verified_sealed_output_credit_GiB": 0.0,
       "other_project_disk_floor_GiB": 6,
-      "remaining_scratch_after_claims_and_floor_GiB": 105.88000106811523,
-      "measured_total_cpu_cores": 22.71793840969099,
-      "available_RAM_GiB": 53.608951568603516,
-      "free_GPU_MiB": 81530,
+      "remaining_scratch_after_claims_and_floor_GiB": 137.11919403076172,
+      "measured_total_cpu_cores": 23.187300962792193,
+      "available_RAM_GiB": 58.436805725097656,
+      "free_GPU_MiB": 82241,
       "io_pressure_pct": 0.0,
       "demand": {
         "cores": 1.0,
         "ram_gib": 5.0,
         "gpu_mib": 700,
-        "scratch_gib": 20.0
+        "scratch_gib": 12.0
       },
       "note": "This resource sample is taken under the kernel admission lock. The governor gross ready count is before existing scratch claims. Only new admission processes can deduct evidenced closed same-device chunks, with a whole-run reference floor. Flushed F branch clocks include the shared support; per-query and per-support steps are in F_actual_physical_runs."
     },
     "sealed_native_disk_blocks": {
       "schema": "w62-bd-original-e600-scratch-completed-chunks-v1",
-      "observed_shanghai": "2026-12-02T15:01:59+08:00",
+      "observed_shanghai": "2026-12-02T15:03:44+08:00",
       "reference": "/root/autodl-tmp/MCP-RL-w62-publish/results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/native-e600-block-reference.json",
       "reference_sha256": "3b845ca8ee99f7b442722a446bcaad15267e0ea76b0b9542b5ad8a970864f14a",
       "jobs": {},
@@ -72048,13 +72065,12 @@
       "credited_B": 0,
       "scope": "Same-device, one-link, post-admission, closed original chunks in the exact live job directory. Complete reference output remains reserved for each case. Read-only observation of slot inodes and their physical processes."
     },
-    "at": "2026-12-02T15:01:59+08:00",
-    "wall": 1796194919.402685,
+    "at": "2026-12-02T15:03:35+08:00",
+    "wall": 1796195015.5599487,
     "width": 30,
     "slots": {
       "2": "w62-e-final-e-fisher-s6203-v032-a-e600-nominal-93c793039076",
       "3": "w62-e-final-ppo-s6201-v032-a-short-u2-93c793039076",
-      "4": "w62-e-final-e-nominal-s6203-v032-a-e600-nominal-93c793039076",
       "5": "w62-e-final-spo-s6203-v032-b-e600-nominal-93c793039076",
       "6": "w62-e-final-ppo-s6201-v032-a-e600-nominal-93c793039076",
       "7": "w62-e-final-e-exec-s6203-v032-b-e300-nominal-93c793039076",
@@ -72149,14 +72165,14 @@
       }
     },
     "resources": {
-      "total_cpu_cores": 22.99804791243809,
+      "total_cpu_cores": 22.748046796113314,
       "quota_cores": 25.0,
-      "available_ram_gib": 53.46937561035156,
-      "free_gpu_mib": 81530,
-      "gpu_util_percent": 4,
+      "available_ram_gib": 57.62765121459961,
+      "free_gpu_mib": 81470,
+      "gpu_util_percent": 5,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 595.8000564575195,
-      "scratch_free_inodes": 1473027093
+      "scratch_free_gib": 593.9979133605957,
+      "scratch_free_inodes": 1473026633
     },
     "clocks": {},
     "sim_s_per_wall_s_by_job": {},
@@ -72216,10 +72232,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 651918,
-          "physical_clock_s": 75.00200000024275,
+          "physical_clock_s": 79.50200000039213,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194910.1855044,
+          "last_flush_unix_s": 1796195020.4233303,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6201-v032-b-recovered-u1/live.json"
         }
       }
@@ -72308,10 +72324,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 665569,
-          "physical_clock_s": 47.00199999991714,
+          "physical_clock_s": 50.50199999990898,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194916.8742473,
+          "last_flush_unix_s": 1796195020.9391205,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6201-v032-b-recovered-u2/live.json"
         }
       }
@@ -72360,10 +72376,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 665676,
-          "physical_clock_s": 47.501999999915974,
+          "physical_clock_s": 51.00199999990782,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194917.3340232,
+          "last_flush_unix_s": 1796195019.5436919,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-ppo-s6201-v032-a-short-u1/live.json"
         }
       }
@@ -72412,10 +72428,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 678648,
-          "physical_clock_s": 18.001999999984722,
+          "physical_clock_s": 21.501999999976565,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194917.601893,
+          "last_flush_unix_s": 1796195018.967931,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-ppo-s6201-v032-a-short-u2/live.json"
         }
       }
@@ -72529,10 +72545,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 651847,
-          "physical_clock_s": 94.00200000087348,
+          "physical_clock_s": 100.50200000108926,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194918.14163,
+          "last_flush_unix_s": 1796195017.8763943,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-fisher-s6203-v032-a-e600-nominal/live.json"
         }
       }
@@ -72621,10 +72637,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 680088,
-          "physical_clock_s": 16.001999999989383,
+          "physical_clock_s": 21.501999999976565,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194911.7967198,
+          "last_flush_unix_s": 1796195026.4729896,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6202-v032-b-recovered-u1/live.json"
         }
       }
@@ -72935,6 +72951,71 @@
       }
     },
     {
+      "job": "w62-e-curve-e-nominal-s6203-v032-B-93c793039076",
+      "state": "waiting",
+      "owner_pid": 684291,
+      "pid": null,
+      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
+      "command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w62.learning.collect",
+        "--out",
+        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/curve-originals/w62-e-curve-e-nominal-s6203-v032-B",
+        "--weights",
+        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/policy-032.pt",
+        "--method",
+        "E-nominal",
+        "--case",
+        "B",
+        "--seed",
+        "6203",
+        "--version",
+        "32",
+        "--role",
+        "curve",
+        "--quota",
+        "100000",
+        "--duration",
+        "60"
+      ],
+      "executed_command": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-u",
+        "/root/autodl-tmp/MCP-RL-w62/work/w62/production/w62-material-buffer-84c7ab7153cdfb832091/m1_execution.py",
+        "-m",
+        "w62.learning.collect",
+        "--out",
+        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/curve-originals/w62-e-curve-e-nominal-s6203-v032-B",
+        "--weights",
+        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/e-nominal-s6203/policy-032.pt",
+        "--method",
+        "E-nominal",
+        "--case",
+        "B",
+        "--seed",
+        "6203",
+        "--version",
+        "32",
+        "--role",
+        "curve",
+        "--quota",
+        "100000",
+        "--duration",
+        "60"
+      ],
+      "slots": null,
+      "slots_requested": 1,
+      "registered": "2026-12-02T15:03:36+08:00",
+      "started": null,
+      "demand": {
+        "cores": 1.0,
+        "ram_gib": 3.0,
+        "gpu_mib": 700,
+        "scratch_gib": 1.0
+      }
+    },
+    {
       "job": "w62-e-final-e-exec-s6203-v032-a-recovered-u2-93c793039076",
       "state": "waiting",
       "owner_pid": 675745,
@@ -73058,10 +73139,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 566302,
-          "physical_clock_s": 284.0020000071808,
+          "physical_clock_s": 294.5020000075294,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194920.1448772,
+          "last_flush_unix_s": 1796195024.3857713,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-fisher-s6201-v032-b-e300-nominal/live.json"
         }
       }
@@ -73110,10 +73191,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 626272,
-          "physical_clock_s": 112.50200000148762,
+          "physical_clock_s": 116.5020000016204,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194912.0725853,
+          "last_flush_unix_s": 1796195023.8859618,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6201-v032-a-recovered-u1/live.json"
         }
       }
@@ -73162,10 +73243,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 580678,
-          "physical_clock_s": 222.50200000513922,
+          "physical_clock_s": 226.0020000052554,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194914.9431875,
+          "last_flush_unix_s": 1796195021.6708279,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6202-v032-a-e300-nominal/live.json"
         }
       }
@@ -73214,10 +73295,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 590200,
-          "physical_clock_s": 197.0020000042927,
+          "physical_clock_s": 200.5020000044089,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194911.7047646,
+          "last_flush_unix_s": 1796195017.3846068,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6202-v032-b-e300-nominal/live.json"
         }
       }
@@ -73266,10 +73347,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 626901,
-          "physical_clock_s": 100.50200000108926,
+          "physical_clock_s": 104.50200000122204,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194915.426952,
+          "last_flush_unix_s": 1796195025.773249,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6201-v032-a-recovered-u2/live.json"
         }
       }
@@ -73318,10 +73399,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 590204,
-          "physical_clock_s": 201.0020000044255,
+          "physical_clock_s": 205.50200000457488,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194918.8332932,
+          "last_flush_unix_s": 1796195023.038289,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6203-v032-a-e300-nominal/live.json"
         }
       }
@@ -73370,10 +73451,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 627555,
-          "physical_clock_s": 137.00200000230092,
+          "physical_clock_s": 143.0020000025001,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194913.02812,
+          "last_flush_unix_s": 1796195021.870748,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6201-v032-b-e300-nominal/live.json"
         }
       }
@@ -73422,10 +73503,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 597406,
-          "physical_clock_s": 190.00200000406033,
+          "physical_clock_s": 196.5020000042761,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194913.0401142,
+          "last_flush_unix_s": 1796195026.1691017,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6203-v032-b-e300-nominal/live.json"
         }
       }
@@ -73474,10 +73555,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 620946,
-          "physical_clock_s": 149.50200000271587,
+          "physical_clock_s": 153.00200000283206,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194914.303499,
+          "last_flush_unix_s": 1796195026.6329308,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-exec-s6201-v032-a-e300-nominal/live.json"
         }
       }
@@ -73526,10 +73607,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 508833,
-          "physical_clock_s": 459.0020000129902,
+          "physical_clock_s": 462.0020000130898,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194916.1505997,
+          "last_flush_unix_s": 1796195019.4357367,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-ppo-s6201-v032-b-e600-nominal/live.json"
         }
       }
@@ -73578,63 +73659,11 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 517034,
-          "physical_clock_s": 410.5020000113802,
+          "physical_clock_s": 413.50200001147977,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194913.3319721,
+          "last_flush_unix_s": 1796195015.3974876,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-spo-s6203-v032-a-e600-nominal/live.json"
-        }
-      }
-    },
-    {
-      "job": "w62-e-final-e-nominal-s6203-v032-a-e600-nominal-93c793039076",
-      "state": "running",
-      "owner_pid": 462564,
-      "pid": 501432,
-      "runtime": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076",
-      "command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "-m",
-        "w62.learning.final",
-        "E-nominal",
-        "6203",
-        "32",
-        "A",
-        "E600",
-        "nominal"
-      ],
-      "executed_command": [
-        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
-        "/root/autodl-tmp/MCP-RL-w62/work/w62/production/native-frozen-e-d115a95c11b354e7b0b8/native_frozen_physics.py",
-        "w62-e-final-e-nominal-s6203-v032-a-e600-nominal-93c793039076",
-        "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/36eb46b98647/scripts/w62/learning/original_entry.py",
-        "E-nominal",
-        "6203",
-        "32",
-        "A",
-        "E600",
-        "nominal"
-      ],
-      "slots": [
-        4
-      ],
-      "slots_requested": 1,
-      "registered": "2026-12-02T11:12:47+08:00",
-      "started": "2026-12-02T11:50:30+08:00",
-      "demand": {
-        "cores": 1.0,
-        "ram_gib": 5.0,
-        "gpu_mib": 700,
-        "scratch_gib": 40.0
-      },
-      "flushed_physical_clocks": {
-        "native R12": {
-          "pid": 501432,
-          "physical_clock_s": 593.0019999944163,
-          "reported_native_steps": null,
-          "stage_closed": false,
-          "last_flush_unix_s": 1796194917.5139358,
-          "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-nominal-s6203-v032-a-e600-nominal/live.json"
         }
       }
     },
@@ -73682,10 +73711,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 502878,
-          "physical_clock_s": 510.00200001468323,
+          "physical_clock_s": 520.5020000126153,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194921.523806,
+          "last_flush_unix_s": 1796195023.222218,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-e-nominal-s6203-v032-b-e600-nominal/live.json"
         }
       }
@@ -73734,10 +73763,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 565333,
-          "physical_clock_s": 260.5020000064007,
+          "physical_clock_s": 266.50200000659987,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194921.3520522,
+          "last_flush_unix_s": 1796195023.9019556,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-spo-s6203-v032-b-e600-nominal/live.json"
         }
       }
@@ -73786,10 +73815,10 @@
       "flushed_physical_clocks": {
         "native R12": {
           "pid": 502071,
-          "physical_clock_s": 580.0019999976796,
+          "physical_clock_s": 591.0019999949184,
           "reported_native_steps": null,
           "stage_closed": false,
-          "last_flush_unix_s": 1796194917.4019902,
+          "last_flush_unix_s": 1796195023.4821177,
           "path": "/root/autodl-tmp/MCP-RL-w62-learning/work/w62/snapshots/93c793039076/work/w62/learning/w62-e-b0-execution-v1/final-originals/w62-e-final-ppo-s6201-v032-a-e600-nominal/live.json"
         }
       }
@@ -73797,7 +73826,7 @@
   ],
   "archive": {
     "supplement": {
-      "at": "2026-12-02T15:01:56+08:00",
+      "at": "2026-12-02T15:03:27+08:00",
       "pid": 731095,
       "state": "H-transfer-or-readback",
       "current": "batch-0231",
@@ -77080,10 +77109,6 @@
   "recent_events": [
     {
       "date": "2026-12-02",
-      "marker": "22a9f6bf04fd74"
-    },
-    {
-      "date": "2026-12-02",
       "marker": "bf5df89d65e60c"
     },
     {
@@ -77197,6 +77222,10 @@
     {
       "date": "2026-12-02",
       "marker": "63e8c3bae3c5f0"
+    },
+    {
+      "date": "2026-12-02",
+      "marker": "eb11daffae004d"
     }
   ]
 }
