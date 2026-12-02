@@ -13,6 +13,8 @@ def main(args):
     child=subprocess.run(['/usr/local/bin/gh',*args],capture_output=True,close_fds=False)
     if child.returncode==0:
         asset=json.loads(child.stdout)
+        from post_response_handoff import stage_post_receipt
+        stage_post_receipt(args, child.stdout)
         if isinstance(asset,dict) and asset.get('id') and asset.get('digest'):
             record=dict(at=datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
                         uploader_pid=os.getppid(),asset_id=asset['id'],name=asset.get('name'),

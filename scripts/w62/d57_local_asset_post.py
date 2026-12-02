@@ -71,6 +71,8 @@ def main(args):
         if (r['name'], r['size'], r['digest'], r['state']) != (name, claim['size'], claim['digest'], 'uploaded'):
             raise ValueError('GitHub response differs from the W62 Release reservation')
         record.update(asset_id=r['id'], size=r['size'], digest=r['digest'])
+        from post_response_handoff import stage_post_receipt
+        stage_post_receipt(args, out)
         append_log('d57-local-asset-acks.jsonl', record)
     else:
         interrupted.write_text(str(child.returncode) + '\n')
