@@ -50,6 +50,7 @@ def incremental(delta,actual):
 def selected_facts(day,old,allfacts,changed):
     # Each lane has a fixed evidence preference. Detailed outcomes and per-case data remain in the events and the index.
     prefs={
+        "官方学术线路交付":("dedicated/official-delivery",),
         "冻结学习原件预发":("dedicated/early-native-originals",),
         "D57 整轮工期":("dedicated/completion-target",),
         "材料原件压缩与采样":("dedicated/material-archive",),
