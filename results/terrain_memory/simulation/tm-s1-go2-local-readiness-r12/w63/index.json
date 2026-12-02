@@ -1,7 +1,7 @@
 {
   "window": "W63",
   "status": "in_progress",
-  "sampled": "2026-12-03T02:04:27+08:00",
+  "sampled": "2026-12-03T02:06:23+08:00",
   "base": "de6eb624d74952ddf17e1228fd434293d2e4fa86",
   "physical_scope": "D57 simulation only",
   "frozen_work": "W62",
@@ -110,27 +110,35 @@
   },
   "counts": {
     "material_column_integration_steps": 2880000,
-    "settled_tickets": 396,
+    "settled_tickets": 400,
     "historical_5kHz_rows_replayed": 1920000,
     "technical_interrupted_tickets": 21,
     "B_closed_new_robot_steps": 0,
     "B_physical_queries_closed": 0,
     "D_closed_new_robot_steps": 150000,
-    "D_exact_old_comparators": 6,
+    "D_exact_old_comparators": 8,
     "D_original_new_episodes": 1,
+    "C_real_350ms_branches": 3,
+    "C_robot_steps": 34000,
+    "C_predictor_steps_separate": 57750,
+    "C_QP_projections": 1011,
     "gpu_coupon_forecasts": 1670400
   },
   "shanghai_close_dates": {
     "2026-12-03": {
       "material_column_integration_steps": 2880000,
-      "settled_tickets": 396,
+      "settled_tickets": 400,
       "historical_5kHz_rows_replayed": 1920000,
       "technical_interrupted_tickets": 21,
       "B_closed_new_robot_steps": 0,
       "B_physical_queries_closed": 0,
       "D_closed_new_robot_steps": 150000,
-      "D_exact_old_comparators": 6,
+      "D_exact_old_comparators": 8,
       "D_original_new_episodes": 1,
+      "C_real_350ms_branches": 3,
+      "C_robot_steps": 34000,
+      "C_predictor_steps_separate": 57750,
+      "C_QP_projections": 1011,
       "gpu_coupon_forecasts": 1670400
     }
   },
@@ -222,23 +230,24 @@
   },
   "terminations": {
     "stage_passed": 6,
-    "execution_error": 1
+    "execution_error": 2,
+    "invalid_contact:[[0, 13, 0, 1]]": 1
   },
-  "gpu_release_assets": 32,
-  "release_bytes": 650127360,
+  "gpu_release_assets": 45,
+  "release_bytes": 1405440000,
   "resource": {
-    "at": "2026-12-03T02:04:23+08:00",
+    "at": "2026-12-03T02:05:54+08:00",
     "width": 26,
-    "lease_source_at": "2026-12-03T02:04:06+08:00",
+    "lease_source_at": "2026-12-03T02:05:40+08:00",
     "resources": {
-      "total_cpu_cores": 22.596070730164957,
+      "total_cpu_cores": 21.76941959558638,
       "quota_cores": 25.0,
-      "available_ram_gib": 47.733367919921875,
-      "free_gpu_mib": 96468,
+      "available_ram_gib": 48.901390075683594,
+      "free_gpu_mib": 97248,
       "gpu_util_percent": 0,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 357.88434982299805,
-      "scratch_free_inodes": 1472894331
+      "scratch_free_gib": 357.4190216064453,
+      "scratch_free_inodes": 1472893294
     },
     "shared_locked_slots": {
       "0": "w63-w63-b-task-m630801-s63091-A",
@@ -261,17 +270,16 @@
       "17": "w63-w63-b-task-m630804-s63092-A",
       "18": "w63-w63-b-gap-v2-m630803-A",
       "19": "w63-w63-b-task-m630804-s63091-B",
-      "20": "w63-w63-b-task-m630804-s63092-B",
-      "22": "w63-c-three-actions-00"
+      "20": "w63-w63-b-task-m630804-s63092-B"
     },
     "total_registered": 7123,
     "states": {
       "submitted": 26,
-      "closed": 23,
+      "closed": 26,
       "technical_interruption": 21,
       "unrun_predecessor": 352
     },
-    "dependency_pending": 6608,
+    "dependency_pending": 6605,
     "eligible": 93,
     "deadline": null,
     "wall_deadline_enabled": false,
@@ -279,130 +287,130 @@
   },
   "latest_native_clocks": [
     {
-      "path": "jobs/w63-b-task-m630802-s63092-B/fixed-protect/live.json",
-      "sim_clock_s": 17.999999999984727,
-      "pid": 61181,
-      "updated": 1796234665.0214267
-    },
-    {
-      "path": "jobs/w63-b-task-m630801-s63091-B/fixed-protect/live.json",
-      "sim_clock_s": 18.999999999982396,
-      "pid": 60530,
-      "updated": 1796234664.5454102
-    },
-    {
-      "path": "jobs/w63-b-task-m630804-s63092-A/fixed-protect/live.json",
-      "sim_clock_s": 11.99999999999871,
-      "pid": 63852,
-      "updated": 1796234661.1652925
-    },
-    {
-      "path": "jobs/w63-b-gap-m630802-B/fixed-2.0/live.json",
-      "sim_clock_s": 15.999999999989388,
-      "pid": 62076,
-      "updated": 1796234660.893283
-    },
-    {
-      "path": "jobs/w63-b-gap-m630801-B/fixed-2.0/live.json",
-      "sim_clock_s": 18.999999999982396,
-      "pid": 60529,
-      "updated": 1796234659.7692437
-    },
-    {
-      "path": "jobs/w63-b-task-m630803-s63092-B/fixed-protect/live.json",
-      "sim_clock_s": 14.999999999991719,
-      "pid": 62396,
-      "updated": 1796234656.7691393
-    },
-    {
-      "path": "jobs/w63-b-task-m630802-s63091-A/fixed-protect/live.json",
-      "sim_clock_s": 18.999999999982396,
-      "pid": 60703,
-      "updated": 1796234656.0851154
-    },
-    {
-      "path": "jobs/w63-b-gap-v2-m630803-A/stable_wait-0.5/live.json",
-      "sim_clock_s": 19.999999999980066,
-      "pid": 60332,
-      "updated": 1796234655.8131058
-    },
-    {
       "path": "jobs/w63-b-task-m630804-s63091-A/fixed-protect/live.json",
-      "sim_clock_s": 11.99999999999871,
-      "pid": 63676,
-      "updated": 1796234651.6089592
-    },
-    {
-      "path": "jobs/w63-b-task-m630801-s63092-B/fixed-protect/live.json",
-      "sim_clock_s": 18.999999999982396,
-      "pid": 60413,
-      "updated": 1796234648.48885
-    },
-    {
-      "path": "jobs/w63-b-gap-m630801-A/fixed-2.0/live.json",
-      "sim_clock_s": 17.999999999984727,
-      "pid": 60901,
-      "updated": 1796234645.856758
-    },
-    {
-      "path": "jobs/w63-b-task-m630804-s63091-B/fixed-protect/live.json",
-      "sim_clock_s": 10.000000000003372,
-      "pid": 64261,
-      "updated": 1796234645.3847415
-    },
-    {
-      "path": "jobs/w63-b-task-m630801-s63091-A/fixed-protect/live.json",
-      "sim_clock_s": 17.999999999984727,
-      "pid": 60849,
-      "updated": 1796234640.568573
-    },
-    {
-      "path": "jobs/w63-b-task-m630804-s63092-B/fixed-protect/live.json",
-      "sim_clock_s": 10.000000000003372,
-      "pid": 64262,
-      "updated": 1796234635.5083954
-    },
-    {
-      "path": "jobs/w63-b-task-m630803-s63091-B/fixed-protect/live.json",
       "sim_clock_s": 14.999999999991719,
-      "pid": 62213,
-      "updated": 1796234633.3123186
-    },
-    {
-      "path": "jobs/w63-b-task-m630802-s63092-A/fixed-protect/live.json",
-      "sim_clock_s": 17.999999999984727,
-      "pid": 61025,
-      "updated": 1796234632.896304
-    },
-    {
-      "path": "jobs/w63-b-task-m630803-s63092-A/fixed-protect/live.json",
-      "sim_clock_s": 13.99999999999405,
-      "pid": 62767,
-      "updated": 1796234631.8522673
-    },
-    {
-      "path": "jobs/w63-b-task-m630803-s63091-A/fixed-protect/live.json",
-      "sim_clock_s": 13.99999999999405,
-      "pid": 62578,
-      "updated": 1796234630.5322208
-    },
-    {
-      "path": "jobs/w63-b-task-m630802-s63091-B/fixed-protect/live.json",
-      "sim_clock_s": 17.999999999984727,
-      "pid": 60600,
-      "updated": 1796234627.2441053
+      "pid": 63676,
+      "updated": 1796234776.2172399
     },
     {
       "path": "jobs/w63-b-gap-m630802-A/fixed-2.0/live.json",
-      "sim_clock_s": 17.999999999984727,
+      "sim_clock_s": 20.999999999977735,
       "pid": 60850,
-      "updated": 1796234623.943989
+      "updated": 1796234774.3651772
+    },
+    {
+      "path": "jobs/w63-b-task-m630801-s63091-B/fixed-protect/live.json",
+      "sim_clock_s": 20.999999999977735,
+      "pid": 60530,
+      "updated": 1796234774.1771708
+    },
+    {
+      "path": "jobs/w63-b-task-m630804-s63091-B/fixed-protect/live.json",
+      "sim_clock_s": 12.99999999999638,
+      "pid": 64261,
+      "updated": 1796234771.1010666
     },
     {
       "path": "jobs/w63-b-task-m630801-s63092-A/fixed-protect/live.json",
-      "sim_clock_s": 16.999999999987057,
+      "sim_clock_s": 19.999999999980066,
       "pid": 61078,
-      "updated": 1796234623.1319604
+      "updated": 1796234770.7450547
+    },
+    {
+      "path": "jobs/w63-b-gap-m630801-B/fixed-2.0/live.json",
+      "sim_clock_s": 20.999999999977735,
+      "pid": 60529,
+      "updated": 1796234768.8929918
+    },
+    {
+      "path": "jobs/w63-b-task-m630803-s63091-B/fixed-protect/live.json",
+      "sim_clock_s": 17.999999999984727,
+      "pid": 62213,
+      "updated": 1796234766.7209182
+    },
+    {
+      "path": "jobs/w63-b-task-m630802-s63092-B/fixed-protect/live.json",
+      "sim_clock_s": 19.999999999980066,
+      "pid": 61181,
+      "updated": 1796234765.4568753
+    },
+    {
+      "path": "jobs/w63-b-task-m630803-s63092-A/fixed-protect/live.json",
+      "sim_clock_s": 16.999999999987057,
+      "pid": 62767,
+      "updated": 1796234764.004826
+    },
+    {
+      "path": "jobs/w63-b-gap-v2-m630803-A/stable_wait-0.5/live.json",
+      "sim_clock_s": 21.999999999975405,
+      "pid": 60332,
+      "updated": 1796234760.8927205
+    },
+    {
+      "path": "jobs/w63-b-task-m630803-s63091-A/fixed-protect/live.json",
+      "sim_clock_s": 16.999999999987057,
+      "pid": 62578,
+      "updated": 1796234759.5486748
+    },
+    {
+      "path": "jobs/w63-b-task-m630802-s63091-A/fixed-protect/live.json",
+      "sim_clock_s": 20.999999999977735,
+      "pid": 60703,
+      "updated": 1796234758.784649
+    },
+    {
+      "path": "jobs/w63-b-task-m630801-s63092-B/fixed-protect/live.json",
+      "sim_clock_s": 20.999999999977735,
+      "pid": 60413,
+      "updated": 1796234755.256529
+    },
+    {
+      "path": "jobs/w63-b-task-m630804-s63092-B/fixed-protect/live.json",
+      "sim_clock_s": 12.99999999999638,
+      "pid": 64262,
+      "updated": 1796234750.8363788
+    },
+    {
+      "path": "jobs/w63-b-gap-m630802-B/fixed-2.0/live.json",
+      "sim_clock_s": 17.999999999984727,
+      "pid": 62076,
+      "updated": 1796234750.3563623
+    },
+    {
+      "path": "jobs/w63-b-gap-m630801-A/fixed-2.0/live.json",
+      "sim_clock_s": 19.999999999980066,
+      "pid": 60901,
+      "updated": 1796234746.4802303
+    },
+    {
+      "path": "jobs/w63-b-task-m630803-s63092-B/fixed-protect/live.json",
+      "sim_clock_s": 16.999999999987057,
+      "pid": 62396,
+      "updated": 1796234745.468196
+    },
+    {
+      "path": "jobs/w63-b-task-m630804-s63092-A/fixed-protect/live.json",
+      "sim_clock_s": 13.99999999999405,
+      "pid": 63852,
+      "updated": 1796234743.1241162
+    },
+    {
+      "path": "jobs/w63-b-task-m630801-s63091-A/fixed-protect/live.json",
+      "sim_clock_s": 19.999999999980066,
+      "pid": 60849,
+      "updated": 1796234742.3520896
+    },
+    {
+      "path": "jobs/w63-b-task-m630802-s63091-B/fixed-protect/live.json",
+      "sim_clock_s": 19.999999999980066,
+      "pid": 60600,
+      "updated": 1796234731.8877325
+    },
+    {
+      "path": "jobs/w63-b-task-m630802-s63092-A/fixed-protect/live.json",
+      "sim_clock_s": 19.999999999980066,
+      "pid": 61025,
+      "updated": 1796234731.0077024
     },
     {
       "path": "jobs/w63-b-task-m630804-s63092-B/fixed-natural/live.json",
@@ -93460,7 +93468,19 @@
         "B_physical_queries_closed": 0,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823442134,
+          "name": "w63-b-gap-m630804-A-4ca37440874c-p0001.tar",
+          "size": 10240,
+          "digest": "sha256:9e193475dbdd7490e6bfa0a4f5a1fc3379a25c204ed926c46098acaa9601440c",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/w63-b-gap-m630804-A-4ca37440874c-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:04:38+08:00",
+          "source_commit": "4ca37440874caca1511a304d1caaf905acf0bb79"
+        }
+      ]
     },
     "d-base-nominal-a-e30": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -93502,7 +93522,29 @@
       "reason": "stage_passed",
       "stage_status": "passed",
       "passed": true,
-      "physical_s": 29.99999999995676
+      "physical_s": 29.99999999995676,
+      "verified_assets": [
+        {
+          "id": 823443718,
+          "name": "d2-queue-nominal-a-e30-e6b58e44a53d-p0001.tar",
+          "size": 267223040,
+          "digest": "sha256:6a56b65063a3f45789efd2b2230ece5edaf18302dce813d76a2e4f27a6bb071c",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d2-queue-nominal-a-e30-e6b58e44a53d-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:05:39+08:00",
+          "source_commit": "e6b58e44a53d88e9c0c6b9c6f9b118bd299ccc13"
+        },
+        {
+          "id": 823445777,
+          "name": "d2-queue-nominal-a-e30-e6b58e44a53d-p0002.tar",
+          "size": 97167360,
+          "digest": "sha256:c11a13992a09d30d8fb7f5609bab1bfb273ed65b25ce21abd1cc745a54f4d0cf",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d2-queue-nominal-a-e30-e6b58e44a53d-p0002.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:06:14+08:00",
+          "source_commit": "e6b58e44a53d88e9c0c6b9c6f9b118bd299ccc13"
+        }
+      ]
     },
     "a-columns-630702": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -93609,7 +93651,19 @@
       },
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/E-reward-development-A/receipt.json",
       "formal_used": 0,
-      "query_steps": 44776
+      "query_steps": 44776,
+      "verified_assets": [
+        {
+          "id": 823445817,
+          "name": "E-reward-development-A-bb4ea2cb02eb-p0001.tar",
+          "size": 107079680,
+          "digest": "sha256:11b9c190a4f1c4d6127a72d9849f1b2a6fd488adc48d5ef8a025037e57de781b",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/E-reward-development-A-bb4ea2cb02eb-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:06:18+08:00",
+          "source_commit": "bb4ea2cb02eb0a93e9cf33ccf36d0c03b8c29169"
+        }
+      ]
     },
     "a-columns-630704": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -93633,6 +93687,23 @@
           "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d"
         }
       ]
+    },
+    "c-three-actions-00": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T02:05:21+08:00",
+      "outcome": "completed",
+      "counts": {
+        "C_real_350ms_branches": 3,
+        "C_robot_steps": 34000,
+        "C_predictor_steps_separate": 57750,
+        "C_QP_projections": 1011,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/c-three-actions-00/receipt.json",
+      "new_qp_solves": 1011,
+      "real_queries": 3,
+      "query_steps": 5250
     },
     "d-queue-nominal-b-e30": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -94166,7 +94237,19 @@
         "technical_interrupted_tickets": 1,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823441229,
+          "name": "d-queue-friction-a-e30-fbe93c6ca7b1-p0001.tar",
+          "size": 53401600,
+          "digest": "sha256:ccb58ca1d2ed1b72952df3bc9927bd1f0f1883a0d16c891348a0dd24b1813287",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d-queue-friction-a-e30-fbe93c6ca7b1-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:04:33+08:00",
+          "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d"
+        }
+      ]
     },
     "d-queue-friction-b-e30": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -94177,7 +94260,19 @@
         "technical_interrupted_tickets": 1,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823441223,
+          "name": "d-queue-friction-b-e30-fbe93c6ca7b1-p0001.tar",
+          "size": 53401600,
+          "digest": "sha256:5f94d30b74458ad245d874d38d13c239e58d7059b3ef14bfa9a6ba5668e711e7",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d-queue-friction-b-e30-fbe93c6ca7b1-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:04:31+08:00",
+          "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d"
+        }
+      ]
     },
     "video-d-queue-friction-b-e30": {
       "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
@@ -94307,7 +94402,19 @@
         "technical_interrupted_tickets": 1,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823444096,
+          "name": "d-queue-load-b-e30-fbe93c6ca7b1-p0001.tar",
+          "size": 53401600,
+          "digest": "sha256:8c6a98f08f23f323f80cf029e2807bea888414c9a008bfd3db21524a7f32a109",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d-queue-load-b-e30-fbe93c6ca7b1-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:05:35+08:00",
+          "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d"
+        }
+      ]
     },
     "w63-b-gap-m630803-A": {
       "source_commit": "4ca37440874caca1511a304d1caaf905acf0bb79",
@@ -94320,7 +94427,19 @@
         "B_physical_queries_closed": 0,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823442142,
+          "name": "w63-b-gap-m630803-A-4ca37440874c-p0001.tar",
+          "size": 10240,
+          "digest": "sha256:b2b4113435948524f731d793555e8cf3bda7813646edf66f6928daa476f8ced9",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/w63-b-gap-m630803-A-4ca37440874c-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:04:38+08:00",
+          "source_commit": "4ca37440874caca1511a304d1caaf905acf0bb79"
+        }
+      ]
     },
     "d-transient-load-a-e30": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -94354,7 +94473,19 @@
         "technical_interrupted_tickets": 1,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823444078,
+          "name": "d-transient-load-b-e30-fbe93c6ca7b1-p0001.tar",
+          "size": 53442560,
+          "digest": "sha256:1b7639d5259dec2f0365fedcfeba12368cee4a3304ec98f8b94c44df0bf35aa8",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d-transient-load-b-e30-fbe93c6ca7b1-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:05:36+08:00",
+          "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d"
+        }
+      ]
     },
     "d-queue-nominal-b-e600": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -94432,7 +94563,19 @@
         "settled_tickets": 1
       },
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/a-spectrum-forecast/receipt.json",
-      "actual_gpu_forecasts": 1670400
+      "actual_gpu_forecasts": 1670400,
+      "verified_assets": [
+        {
+          "id": 823441242,
+          "name": "a-spectrum-forecast-fbe93c6ca7b1-p0001.tar",
+          "size": 16711680,
+          "digest": "sha256:6d385b0cbbf034a1faf2fde3c657eef759ec2ef54a82357240f45cc613784f9b",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/a-spectrum-forecast-fbe93c6ca7b1-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:04:28+08:00",
+          "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d"
+        }
+      ]
     },
     "d-queue-nominal-b-e300": {
       "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
@@ -94453,7 +94596,19 @@
         "technical_interrupted_tickets": 1,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823442157,
+          "name": "d-both-friction-a-e30-fbe93c6ca7b1-p0001.tar",
+          "size": 53432320,
+          "digest": "sha256:96133ef4ef1e6c5dd844873e051d105edae0c04822246397760150d194a9f2c4",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d-both-friction-a-e30-fbe93c6ca7b1-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:04:45+08:00",
+          "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d"
+        }
+      ]
     },
     "video-d-transient-nominal-a-e30": {
       "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
@@ -94476,7 +94631,19 @@
         "B_physical_queries_closed": 0,
         "settled_tickets": 1
       },
-      "native_receipt": null
+      "native_receipt": null,
+      "verified_assets": [
+        {
+          "id": 823442445,
+          "name": "w63-b-gap-m630803-B-4ca37440874c-p0001.tar",
+          "size": 10240,
+          "digest": "sha256:358e99f9428424b8ee82ca876e6154abd17c93fa15b5bf1f36d2e11bfef46189",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/w63-b-gap-m630803-B-4ca37440874c-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:04:44+08:00",
+          "source_commit": "4ca37440874caca1511a304d1caaf905acf0bb79"
+        }
+      ]
     },
     "d-original-matrix-numerics": {
       "source_commit": "e8bea64ceff53c058c29e19f655e68630b270c54",
@@ -97823,7 +97990,58 @@
         "settled_tickets": 1
       },
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-original-matrix-numerics/receipt.json",
-      "new_qp_solves": 2
+      "new_qp_solves": 2,
+      "verified_assets": [
+        {
+          "id": 823445835,
+          "name": "d2-original-matrix-numerics-43b75531a096-p0001.tar",
+          "size": 20480,
+          "digest": "sha256:581a540f5a8271c56d5c5fe65c87f8e5751f9bc7ea78d0948d1892672737bfd7",
+          "browser_download_url": "https://github.com/kaiwen123-yang/MCP-RL/releases/download/w63-simulation-originals-001/d2-original-matrix-numerics-43b75531a096-p0001.tar",
+          "tag": "w63-simulation-originals-001",
+          "verified": "2026-12-03T02:05:44+08:00",
+          "source_commit": "43b75531a096913038200a35c37203d051f4aa7d"
+        }
+      ]
+    },
+    "d-base-delay-bias-a-e30": {
+      "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
+      "state": "closed",
+      "closed": "2026-12-03T02:05:33+08:00",
+      "outcome": "exact_frozen_comparator_reuse",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "D_exact_old_comparators": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d-base-delay-bias-a-e30/receipt.json",
+      "reason": "execution_error",
+      "passed": false
+    },
+    "video-first-registered-source": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T02:06:10+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-first-registered-source/receipt.json",
+      "used": 0
+    },
+    "d-base-delay-bias-b-e30": {
+      "source_commit": "fbe93c6ca7b13952dc99dcaab30cab398b58af8d",
+      "state": "closed",
+      "closed": "2026-12-03T02:05:51+08:00",
+      "outcome": "exact_frozen_comparator_reuse",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "D_exact_old_comparators": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d-base-delay-bias-b-e30/receipt.json",
+      "reason": "invalid_contact:[[0, 13, 0, 1]]",
+      "passed": false
     }
   }
 }
