@@ -295,7 +295,11 @@ def retire_failed_starter(row,name,size,checksum):
     response=network('direct',['api','--method','PATCH',f"{API}/releases/assets/{row['id']}",'-f','name='+renamed,'--jq',ASSET_FIELDS])
     proof=get(f"{API}/releases/assets/{row['id']}",'--jq',ASSET_FIELDS)
     if proof['name']==name and proof['state']=='uploaded':return
-    if proof['name']!=renamed:raise RuntimeError('GitHub did not confirm preservation of interrupted starter: '+response.stderr.strip())
+    if proof['name']!=renamed:
+        error='GitHub did not confirm preservation of interrupted starter: '+response.stderr.strip()
+        if response.returncode and transient(response.stderr):
+            raise TransportFailure(error)
+        raise RuntimeError(error)
     write(WORK/'interruptions'/f"{row['id']}.json",dict(original=name,remote=proof,release_id=row['release_id'],expected_sha256=checksum,expected_size=size))
 
 
