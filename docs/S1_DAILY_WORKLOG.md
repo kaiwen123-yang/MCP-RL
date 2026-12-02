@@ -4,7 +4,7 @@
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-02 上海日结（截至13:02）
+### 2026-12-02 上海日结（截至13:04）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 44,677、闭合 44,691 个事件，实际入训 46,080 条，接受 actor 更新 933 次、critic 更新 2,880 次。采集物理时钟日界增量为 62,760,260 步，执行几何另有 8,663,740 步。
 
@@ -17,7 +17,7 @@
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
-共享物理池当日峰值 24 槽。2,446 个资源快照中，共享 cgroup 平均 22.73/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
+共享物理池当日峰值 24 槽。2,451 个资源快照中，共享 cgroup 平均 22.73/25 核，可回收后 RAM 最低 30.63 GiB，GPU 最低余 21,772 MiB，IO pressure 最高 1.45%。
 
 当日验收的视频样例为 8641 帧，30 fps，最后 PTS 288.000 s，源足加载 PTS 159.467 s（物理 159.480 s）、释放 PTS 159.633 s（物理 159.635 s）、异足重载 PTS 168.300 s（物理 168.287 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-002/w62-E-93c793039076-w62-e-final-e-fisher-s6202-v032-a-recovered-u1-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-fisher-s6202-v032-a-recovered-u1.json)
 
@@ -10249,6 +10249,41 @@ E 的 PPO 种子 6203 在 8192 个已用事件冻结评价，A 案运行 40.064 
 E 的 PPO 种子 6203 在 8192 个已用事件冻结评价，B 案运行 40.454 s，终止 task_complete，实际推进指标 0.9747，原事件回报 14.2200，匹配时间窗内机械功 634.11 J。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-metrics/ppo-s6203/w62-e-curve-ppo-s6203-v032-B.json)
 
 GitHub Release 已核累计 2995 项、988095908865 字节，逐件 URL、size、SHA-256 随 W62 索引。代码合入父链 06a9b867e，发布进程会核对远端 main。
+
+
+### 2026-12-02 13:04 上海 · w62/31e0be933d981c
+
+旧十二目标冻结学习头 ppo-s6202 在 B 案 short/U1 完成 168.000 s，身体穿越 23 次，稳定回家为是。按原分母 4/12 达标。其余目标中 3 个没有源足加载、5 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/ppo-s6202/w62-e-final-ppo-s6202-v032-b-short-u1-physical.json)
+
+旧十二目标冻结学习头 spo-s6203 在 A 案 recovered/U1 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 2/12 达标。其余目标中 1 个没有源足加载、8 个有源足但无对、1 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/spo-s6203/w62-e-final-spo-s6203-v032-a-recovered-u1-physical.json)
+
+旧十二目标冻结学习头 spo-s6203 在 B 案 recovered/U1 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 0/12 达标。其余目标中 5 个没有源足加载、7 个有源足但无对、0 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/spo-s6203/w62-e-final-spo-s6203-v032-b-recovered-u1-physical.json)
+
+E 修正原路线 e-fisher-s6203 的 A 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 19.992 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6203/w62-e-final-e-fisher-s6203-v032-a-e60-nominal-physical.json)
+
+E 修正原路线 e-fisher-s6203 的 B 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 19.602 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6203/w62-e-final-e-fisher-s6203-v032-b-e60-nominal-physical.json)
+
+E 修正原路线 e-exec-s6202 的 A 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 19.952 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6202/w62-e-final-e-exec-s6202-v032-a-e60-nominal-physical.json)
+
+E 修正原路线 e-exec-s6202 的 B 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 19.764 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6202/w62-e-final-e-exec-s6202-v032-b-e60-nominal-physical.json)
+
+E 修正原路线 e-fisher-s6201 的 A 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 20.120 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6201/w62-e-final-e-fisher-s6201-v032-a-e60-nominal-physical.json)
+
+旧十二目标冻结学习头 e-fisher-s6201 在 A 案 recovered/U1 完成 288.000 s，身体穿越 23 次，稳定回家为是。按原分母 0/12 达标。其余目标中 1 个没有源足加载、9 个有源足但无对、2 个有对仍未达标。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6201/w62-e-final-e-fisher-s6201-v032-a-recovered-u1-physical.json)
+
+E 修正原路线 e-fisher-s6201 的 B 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 19.656 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6201/w62-e-final-e-fisher-s6201-v032-b-e60-nominal-physical.json)
+
+E 修正原路线 e-exec-s6203 的 A 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 20.010 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6203/w62-e-final-e-exec-s6203-v032-a-e60-nominal-physical.json)
+
+E 修正原路线 e-exec-s6203 的 B 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 19.800 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6203/w62-e-final-e-exec-s6203-v032-b-e60-nominal-physical.json)
+
+E 修正原路线 e-exec-s6201 的 A 案 E30，实际发出 single 任务，仿真 29.99999999995676 s，结果 passed。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6201/w62-e-final-e-exec-s6201-v032-a-e30-nominal-physical.json)
+
+E 修正原路线 e-exec-s6201 的 A 案 E60，实际发出 single 任务，仿真 59.999999999886846 s，结果 passed。合法往返 1/1 圈。末端连续稳定 20.034 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6201/w62-e-final-e-exec-s6201-v032-a-e60-nominal-physical.json)
+
+ppo-s6202 在 8,192 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2099/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2282/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
+
+ppo-s6203 在 8,192 实际入训事件的冻结检查点评价与两种未训练参考使用相同模型、初态与首次决策观测。A 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2126/14.2062/14.2105。B 案学习头、零 actor、固定 B0 的达成分别为 1/1/1，原事件回报依次为 14.2200/14.2256/14.2201。各案每个控制各自只有一条确定性评价，五法三种子的完整曲线继续按预登记分母记录。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/curve-matched-controls.json)
 
 <!-- W62 Shanghai events end -->
 
