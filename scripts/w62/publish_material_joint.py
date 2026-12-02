@@ -9,6 +9,7 @@ import time
 
 import numpy as np
 import publish_s1_w59 as pub
+from w62.release_volumes import TransportFailure
 from w61.mpc.video import render
 from w61.lease import POOL
 from s1_w59_learner_critic import atomic_json
@@ -102,7 +103,10 @@ def main():
     with (WORK/'material-joint-delivery.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         while True:
-            publish_closed()
+            try:
+                publish_closed()
+            except TransportFailure as error:
+                print('GitHub Release connection interrupted:', error, flush=True)
             time.sleep(32)
 
 
