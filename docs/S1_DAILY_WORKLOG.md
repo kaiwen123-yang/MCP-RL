@@ -14,6 +14,7 @@
 - **D57 整轮工期**　01:41，目标为北京时间 12 月 2 日 19:00 在 D57 完成全部合格阶段及原件交付。已冻结 1/15 个学习头，已有 11 张学习头原资格或机制票开始执行。双采集器新票扣除同一测量窗口内已经计入 cgroup 的启动用量；首张实证票可用 CPU 由 0.32 核增至 2.31 核，并获两个槽。领先的 E-Fisher/6202 v030、v031 已按各自真实累计入训版本获得双槽，慢头 E-exec 的优先级仍生效。按 24 个当前速度等效槽，全晋级排程的物理结束时间为 2026-12-03 00:03；若只缩短最终学习头的窗口，需要约 28.6% 的整窗耗时下降。新学习长窗的连续材料原件可在发布者与 H 解析器确认同一顺序后预发完整分包；仅完整末端清单、视频和回执齐全才算交付。 E-Fisher/6202 的 A 案 E30 已通过 150,000 个实际物理步，租约用时 453 秒；同头 E60 于 01:35:35 入场。 E30 的 NVENC 视频已有 901 帧。E30 的结果不替代 E600 和完整机制窗的时间。 B 案 E30 亦正式通过，150,000 个物理步，租约 443 秒。同案同阶段实测已接入估算，其余阶段仍用各自的完整参考。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 - **原资格与机制对照**　E 修正原路线 e-fisher-s6202 的 A 案 E30，实际发出 single 任务，仿真 29.99999999995676 s，结果 passed。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-fisher-s6202/w62-e-final-e-fisher-s6202-v032-a-e30-nominal-physical.json)
 - **冻结学习原件预发**　冻结评估 w62-e-final-e-fisher-s6202-v032-a-e300-nominal-93c793039076 的首个已封口材料分包取得 GitHub 签收，大小 518,642,405 字节。整案仍按其物理、视频与完整清单分别入账。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/first-sealed-native-material.json)
+- **官方学术线路交付**　截至 15:41，D57 外部传输只允许 AutoDL 官方学术加速。额外的自建代理发送者已停用，留存 4 个已签收的分包及原始目录。H 收件通过物理网卡直连官方 SSH，现场确认 8 条直连。第 227 批 8 路完成 20.09 GB 全量回读和退役。中等时长任务已封口的真实文件释放了 10.15 GiB 重复预约。截至此次取数，记录到 13 个官方线路 POST 回执。物理和交付预算分开计算，切换前后的混合线路速率不作为今后速度。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/official-afternoon-acceleration.json)
 
 采集和优化各按本身的真实时间归账。跨日仍打开或等待响应的事件，在闭合或进入优化器的日期分别累计。
 
@@ -10694,6 +10695,11 @@ E 修正原路线 e-exec-s6202 的 B 案 E300，实际发出 long 任务，仿�
 E 修正原路线 e-exec-s6203 的 A 案 E300，实际发出 long 任务，仿真 300.0000000077119 s，结果 passed。合法往返 5/5 圈。末端连续稳定 69.424 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6203/w62-e-final-e-exec-s6203-v032-a-e300-nominal-physical.json)
 
 E 修正原路线 e-exec-s6203 的 B 案 E300，实际发出 long 任务，仿真 300.0000000077119 s，结果 passed。合法往返 5/5 圈。末端连续稳定 66.932 s。 [实际记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/final-evaluation/e-exec-s6203/w62-e-final-e-exec-s6203-v032-b-e300-nominal-physical.json)
+
+
+### 2026-12-02 15:43 上海 · w62/2a65609332735a
+
+截至 15:41，D57 外部传输只允许 AutoDL 官方学术加速。额外的自建代理发送者已停用，留存 4 个已签收的分包及原始目录。H 收件通过物理网卡直连官方 SSH，现场确认 8 条直连。第 227 批 8 路完成 20.09 GB 全量回读和退役。中等时长任务已封口的真实文件释放了 10.15 GiB 重复预约。截至此次取数，记录到 13 个官方线路 POST 回执。物理和交付预算分开计算，切换前后的混合线路速率不作为今后速度。 [配对执行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/official-afternoon-acceleration.json)
 
 <!-- W62 Shanghai events end -->
 
