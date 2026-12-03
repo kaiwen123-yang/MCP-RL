@@ -141,6 +141,25 @@ def archive_receipts():
                 previous_independent_0239=read(old) if old.is_file() else None,
                 archive_aggregate_complete=(control/'completion.json').is_file())
 
+def reorientation_outcomes():
+    groups={}
+    for parent in sorted((WORK/'jobs').glob('rv3-value-*')):
+        file=next((p for p in (parent/'receipt.json',parent/'running.json') if p.is_file()),None)
+        rows=read(file)['branches'] if file else []
+        groups[parent.name]=dict(closed_parent=bool(file and file.name=='receipt.json'),
+            measured_queries=sum(r.get('query_steps',0)>0 for r in rows),
+            complete_routes=sum(bool(r.get('success')) for r in rows),
+            measured_query_substeps=sum(r.get('query_steps',0) for r in rows))
+    result=dict(assigned_parents=8,maximum_queries=64,parents=groups,
+        sealed_queries=sum(x['measured_queries'] for x in groups.values()),formal_learning_released=False,
+        endpoint_job='rv3-paired-physical-endpoint-v1')
+    file=WORK/'jobs'/result['endpoint_job']/'receipt.json'
+    if file.is_file():
+        record=read(file)
+        result['endpoint_status']=record['status']
+        result['paired']={k:{key:v[key] for key in ('matched_parents','material_relative','interval','decision')} for k,v in record['paired'].items()}
+    return result
+
 def reorientation_hold():
     path=WORK/'reorientation-20261203/hold-effective.json'
     if not path.is_file():return None
@@ -158,7 +177,7 @@ def snapshot():
     touched={p.stem for p in (WORK/'state').glob('*.json')}
     contract=read(ROOT/'experiments/terrain_memory/s1-w63-research-contract.json')
     stamp=now();today=stamp[:10];state=pool.get('states',{})
-    return dict(window='W63',status='in_progress',sampled=stamp,reorientation_hold=reorientation_hold(),archive_receipts=archive_receipts(),base='de6eb624d74952ddf17e1228fd434293d2e4fa86',
+    return dict(window='W63',status='in_progress',sampled=stamp,reorientation_hold=reorientation_hold(),reorientation_outcomes=reorientation_outcomes(),archive_receipts=archive_receipts(),base='de6eb624d74952ddf17e1228fd434293d2e4fa86',
         physical_scope='D57 simulation only',frozen_work='W62',contract=contract['plan'],background=FLAGS,
         formal_denominators={'E':contract['E'],'F':contract['F'],'memory':contract['memory_causality']},
         counts=dict(tot),shanghai_close_dates=days,technical_issues=issues,terminations=reasons,
@@ -198,7 +217,7 @@ def describe(idx):
     elif current:
         log+=['',f'正式 E3/F3 沿原有 25/20 头预算，源足卸载和连续离地确认分别记录。新代源码 `{current["source_commit"][:12]}`，登记 SHA-256 `{current["registration_sha256"]}`。首版事件评分和未运行票据继续保留，额外响应物理单独计数。']
     if hold:
-        log+=['',f'纠偏新身份已闭合原生机器人 {n("reorientation_robot_steps"):,} 子步，fresh/loaded 与四候选共 {n("reorientation_material_intervention_queries")} 条查询，另有 {n("reorientation_prediction_steps"):,} 模型预测步。E30 记录以完整原路线为单位，累计 {n("reorientation_E30_physical_steps"):,} 物理步。此前的 12 材料、36 条力控柱均复用；新的物理结果、未运行分支、归约和程序见[纠偏原件记录](../{REL.as_posix()}/reorientation)。']
+        log+=['',f'纠偏已结算整组记录的机器人原生步数 {n("reorientation_robot_steps"):,}，逐个 fresh/loaded 分支已封口 {idx["reorientation_outcomes"]["sealed_queries"]}/64 条（含仍在运行的父组），另有 {n("reorientation_prediction_steps"):,} 模型预测步。E30 记录以完整原路线为单位，累计 {n("reorientation_E30_physical_steps"):,} 物理步。此前的 12 材料、36 条力控柱均复用；新的物理结果、未运行分支、归约和程序见[纠偏原件记录](../{REL.as_posix()}/reorientation)。']
     archives=idx.get('archive_receipts')
     if archives:
         h=archives['scoped_cumulative'];d=archives['new_on_shanghai_date']
@@ -236,6 +255,7 @@ def commit_record():
     mark.extend([idx['counts'].get('reorientation_material_intervention_queries',0),
                  idx['counts'].get('reorientation_other_task_queries',0),idx['counts'].get('reorientation_E30_physical_steps',0),
                  'rv3-paired-physical-endpoint-v1' in idx['jobs']])
+    mark.append(idx['reorientation_outcomes']['sealed_queries']//4)
     if prev.get('mark')==mark:return
     remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
     if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:

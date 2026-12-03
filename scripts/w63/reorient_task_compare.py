@@ -46,4 +46,24 @@ def main():
     d=STORE/ID;d.mkdir(exist_ok=True,parents=True)
     save(d/'receipt.json',dict(id=ID,status='complete',rows=rows,physics_steps=0,formal_used=0,
         interpretation='Two development route checks; directed and nominal start from the same living fork. Work reported only for complete matched pairs, never an estimate of independent material-history benefit.'))
-if __name__=='__main__':main()
+def segment_work():
+    rows=[]
+    for case in 'AB':
+        d=STORE/('reorient-C-directed-shuttle-'+case)
+        parent=read(d/'receipt.json');n,alt=parent['branches']['nominal'],parent['branches']['directed']
+        dec=alt['directed_route']['phase_choices'].get('return')
+        if dec is None:
+            rows.append(dict(case=case,reason='no_return_decision'));continue
+        start=n['query_start_s'];end=min(n['query_end_s'],alt['query_end_s']);t=dec['at']
+        cut=[start,t,min(t+.35,end),min(t+2.,end),end];work={}
+        for lab in ('nominal','directed'):
+            z=trace_window(d/lab,start,end);clock=np.rint(z[:,0].astype(float)/.0002)*.0002
+            energy=np.abs(z[:,1:13].astype(float)*z[:,13:25].astype(float)).sum(axis=1)*.0002
+            work[lab]=[float(energy[(clock>lo+1.e-8)&(clock<=hi+1.e-8)].sum()) for lo,hi in zip(cut,cut[1:])]
+        rows.append(dict(case=case,reason='observed',cuts_s=cut,work_J=work,delta_J=np.asarray(work['directed'])-work['nominal'],
+            predicted_work_quick_J=next(m['terms']['work']*400. for m in dec['model'] if m['mode']==0),
+            predicted_work_selected_J=next(m['terms']['work']*400. for m in dec['model'] if m['mode']==dec['chosen'])))
+    save(STORE/ID/'energy-segments.json',dict(rows=rows,physics_steps=0,method='abs(total actuator force times joint velocity) integrated at original poststep 5 kHz time in four disjoint windows; only overlapped duration compared.'))
+if __name__=='__main__':
+    import sys
+    segment_work() if sys.argv[1:]==['--energy-segments'] else main()

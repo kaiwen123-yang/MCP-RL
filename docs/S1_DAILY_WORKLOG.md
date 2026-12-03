@@ -1,5 +1,17 @@
 # S1 每日工作日志
 
+### 2026-12-03 · 纠偏开发实测与后台续接
+
+事件 ID `20261203/w63/reorientation-development`。2026-12-03T17:31:19+08:00，首批冻结工作保持原调度器身份。申请时已提交的四个 E3/F3 作业已自然结束；旧 E 累计 768 used，旧 F 累计 42 对/84 query。纠偏身份正式训练样本为 0。
+
+- 新 B 在同一原材料和种子上按真实 FR 在软带内侧连续受载 40 ms 获取新的固定世界目标，120,000 个查询子步走完 24 s。RR 重载间隔 1.1734 s，最长连续软地受载 443.8 ms，最大交叠占足底 97.71%，回家误差 5.38 mm。此前 B 的 8 个 A0C0 原案例仍为 1/8 有持续软载。闭合过面支撑与 RR 在刚地的正交叠分别计量。
+- 新 C 的两个真实同父 A/B 完整往返对照均封口。A 两臂同选 quick，功均 491.558 J。B 返程选择绕行，首 350 ms 省 0.391 J，但全程增加 31.555 J（6.42%）。E 的 79 维因果输入和不确定度缺测标志已接到开发 actor；原生读回的 38 个决策上 shared/private/reset 的固定策略都选 quick，age-only 有 7 次选择 detour。此读回不增加物理或策略更新。
+- 8 个 A 父各有两种离线材料干预、四个候选，共最多 64 个分支。此刻已封口 9 条，其中 9 条完成路线。第一父 quick 的两臂初始实发动作相同，loaded/fresh 整程功 491.558/499.296 J。保护选项的已测两臂没有 RR 再加载处理格。归约按父前序、材料和同一公共观测配对。首父不能判定 5%。
+- 同任务 30 s 性能对照各 150,000 子步，原版 694.498 s，新版 694.614 s，整机速比 0.99983×。仅同拍 SVD 和常驻载荷分配通过原行映射门；MPC 和常驻 WBC 的数值偏差另列。新旧真执行器和材料边界保持。文献的热启动和分解复用仅限已核输入。D 原任务的真实可行未收敛和硬不可行按各自矩阵归因。
+- 原日记、人工细节和历史事件保留。当天自动摘要按上海日期就地覆盖，显示新分支的真实闭合而不把未开始的旧票据计为训练。科学源和各签收原件见[运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)与[紧凑物理结果](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation)。
+- 后继：同一 `w63-science` 跑完 `rv3-value-*` 后按父读 `rv3-ports-*`，最后由 `rv3-paired-physical-endpoint-v1` 发布配对端点和材料簇区间。完整评估资格、正式学习、联合学习继续受纠偏证据约束，当前均未放行。大型原件由既有 `w63-release` 从 D57 直传并逐卷签收。
+
+
 ### 2026-12-03 · D57 纠偏生效
 
 事件 ID `20261203/w63/reorientation-hold`。科学根目录为 `/root/autodl-tmp/MCP-RL-w63`，申请时间 2026-12-03T15:10:26.211018+08:00，同一科学调度器 PID 333309 于下一秒写出首条 `E3-train-PPO-6301-03` 的 `superseded_before_dispatch`。原 6 条规则仍在，合并后 8 条。控制文件 SHA-256 为 `9c7295c38630b415198bb6ee96f476abd2ccd2ca5efa49e2c669d58f805035b4`。E3 未派 1,870 张、F3 未派 1,079 张，观察到的缓存尾部新增 0。26 张已提交票据保留原提交时间、源码和 owner，其中旧 E/F 为 E3-train-PPO-6301-02, F3-pair-A_then_C-6381-08, F3-pair-alternating-6381-06, F3-pair-independent-6381-07。D 原资格与 P2 原分支物理时钟持续增加。机器回执含完整保护名单、租约、前后摘要与时间。[现场回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation/hold-effective.json)。
