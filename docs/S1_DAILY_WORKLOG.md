@@ -2861,17 +2861,17 @@ H 归档按双端最终回执计数。新组本上海日释放 78,018 个路径�
 视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
 
 <!-- W63 daily auto begin 2026-12-03 -->
-#### 2026-12-03 21:07 上海 · W63 仿真
+#### 2026-12-03 21:31 上海 · W63 仿真
 
 事件 ID `20261203/w63/daily-auto-v1`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。
 
-按原件闭合归日，本上海日截至本次记录的新增量为 {"B_closed_new_robot_steps": 13784965, "B_physical_queries_closed": 112, "B_sealed_missing_source": 44, "B_sealed_physical_queries": 112, "B_sealed_query_steps": 13129735, "B_sealed_success": 0, "C_QP_projections": 33751, "C_predictor_steps_separate": 1848000, "C_real_350ms_branches": 96, "C_robot_steps": 1050390, "D_closed_new_robot_steps": 82195555, "D_exact_old_comparators": 10, "D_original_new_episodes": 104, "E3_actual_policy_updates": 3, "E3_curve_closed_physical": 0, "E3_extra_execution_response_steps": 0, "E3_formal_robot_steps": 4947450, "E3_greedy_closed_physical": 0, "E3_qualify_closed_physical": 0, "E3_stochastic_closed_physical": 0, "E_formal_used": 768, "F3_autonomous_unique_physical_queries": 0, "F3_final_unique_physical_queries": 0, "F_formal_pair": 42, "F_formal_query": 84, "gpu_coupon_forecasts": 1670400, "historical_5kHz_rows_replayed": 1920000, "material_column_integration_steps": 2880000, "reorientation_E30_physical_steps": 300000, "reorientation_material_intervention_queries": 52, "reorientation_other_task_queries": 5, "reorientation_prediction_steps": 28000, "reorientation_robot_steps": 7110200, "settled_tickets": 13294, "technical_interrupted_tickets": 22, "unrun_predecessor": 63}。累计 B 已闭合真实查询 112；D 新原路线回合 104，独立复用 W62 原对照 10。E 优化器正式使用 768/204800；F 正式 42/480 对，实际查询 84/960。进行中的物理时钟、开发回放和技术中断另列。
+按原件闭合归日，本上海日截至本次记录的新增量为 {"B_closed_new_robot_steps": 13784965, "B_physical_queries_closed": 112, "B_sealed_missing_source": 44, "B_sealed_physical_queries": 112, "B_sealed_query_steps": 13129735, "B_sealed_success": 0, "C_QP_projections": 33751, "C_predictor_steps_separate": 1848000, "C_real_350ms_branches": 96, "C_robot_steps": 1050390, "D_closed_new_robot_steps": 85195555, "D_exact_old_comparators": 10, "D_original_new_episodes": 105, "E3_actual_policy_updates": 3, "E3_curve_closed_physical": 0, "E3_extra_execution_response_steps": 0, "E3_formal_robot_steps": 4947450, "E3_greedy_closed_physical": 0, "E3_qualify_closed_physical": 0, "E3_stochastic_closed_physical": 0, "E_formal_used": 768, "F3_autonomous_unique_physical_queries": 0, "F3_final_unique_physical_queries": 0, "F_formal_pair": 42, "F_formal_query": 84, "gpu_coupon_forecasts": 1670400, "historical_5kHz_rows_replayed": 1920000, "material_column_integration_steps": 2880000, "reorientation_E30_physical_steps": 300000, "reorientation_material_intervention_queries": 52, "reorientation_other_task_queries": 5, "reorientation_prediction_steps": 28000, "reorientation_robot_steps": 7110200, "settled_tickets": 13296, "technical_interrupted_tickets": 22, "unrun_predecessor": 63}。累计 B 已闭合真实查询 112；D 新原路线回合 105，独立复用 W62 原对照 10。E 优化器正式使用 768/204800；F 正式 42/480 对，实际查询 84/960。进行中的物理时钟、开发回放和技术中断另列。
 
 材料柱原生积分累计 2880000 步；GPU 同信息前瞻输出 1670400 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 1920000 行。这些量单列。
 
 容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。经 H 盘原件回读、D57 身份和依赖复核的已封口过程文件逐批释放。训练、复现、未发布和在途任务所需输入继续占用原位置，准入按实有空间和在途承诺量核算。
 
-现场共享池占用 14 槽，W63 准入宽度 24，CPU 15.1/25 核，可用 RAM 58.2 GiB，GPU 0%、空闲显存 89419 MiB，scratch 593.4 GiB。已提交 14 张票据；其余依租约、原件或开发证据接续。
+现场共享池占用 14 槽，W63 准入宽度 24，CPU 14.3/25 核，可用 RAM 58.6 GiB，GPU 0%、空闲显存 90130 MiB，scratch 580.6 GiB。已提交 13 张票据；其余依租约、原件或开发证据接续。
 
 技术中断/准入前撤回的票据累计 22，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。
 
@@ -2891,7 +2891,7 @@ D 的七个冻结矩阵中五份硬不可行证书按摘要保留。两份有原
 
 H 归档按双端最终回执计数。新组本上海日释放 191,286 个路径、384,105,029,632 分配字节，累计 191,286 个路径、384,105,029,632 字节。双签 38/47 批。独立旧 0239 的最终回执单列，已取得为 True。
 
-最近写入的原物理时钟 `d-original/S5-w63-base-delay-only-ce28636b1365-b/raw/w63-base-delay-only-b-ce28636b1365-e600/live.json`，仿真 14.5020 s。
+最近写入的原物理时钟 `d-original/S5-w63-queue-bias-only-ce28636b1365-a/raw/w63-queue-bias-only-a-ce28636b1365-e300/live.json`，仿真 193.5020 s。
 
 视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
 <!-- W63 daily auto end 2026-12-03 -->
