@@ -131,6 +131,14 @@ def archive_receipts():
                 previous_independent_0239=read(old) if old.is_file() else None,
                 archive_aggregate_complete=(control/'completion.json').is_file())
 
+def reorientation_hold():
+    path=WORK/'reorientation-20261203/hold-effective.json'
+    if not path.is_file():return None
+    r=read(path)
+    return dict(request=r['hold_request_at'],verified_at=r['verified_at'],scheduler_pid=r['scheduler_pid'],
+                sha256=r['hash_after'],superseded=r['superseded_by_lane'],protected_EF=r['protected_EF'],
+                tail=r['tail_submitted'],first_superseded=r['first_superseded']['id'])
+
 def snapshot():
     results,tot,days,issues,reasons,assets=counts()
     pool=read(WORK/'pool.json')
@@ -140,7 +148,7 @@ def snapshot():
     touched={p.stem for p in (WORK/'state').glob('*.json')}
     contract=read(ROOT/'experiments/terrain_memory/s1-w63-research-contract.json')
     stamp=now();today=stamp[:10];state=pool.get('states',{})
-    return dict(window='W63',status='in_progress',sampled=stamp,archive_receipts=archive_receipts(),base='de6eb624d74952ddf17e1228fd434293d2e4fa86',
+    return dict(window='W63',status='in_progress',sampled=stamp,reorientation_hold=reorientation_hold(),archive_receipts=archive_receipts(),base='de6eb624d74952ddf17e1228fd434293d2e4fa86',
         physical_scope='D57 simulation only',frozen_work='W62',contract=contract['plan'],background=FLAGS,
         formal_denominators={'E':contract['E'],'F':contract['F'],'memory':contract['memory_causality']},
         counts=dict(tot),shanghai_close_dates=days,technical_issues=issues,terminations=reasons,
@@ -174,7 +182,10 @@ def describe(idx):
     if idx['counts'].get('B_sealed_physical_queries'):
         log+=['','按 5 kHz 原测力复算，16 个首版 P1 动态前序在旧 t_reg 的连续跨度为 32.2–39.8 ms，0/16 达到 40.0 ms。已跑样本保留旧标记，正式源注册改为原生连续加载 40 ms、下一可控时刻分支，并要求独立开发原件确认。']
     current=idx.get('source_stance_generation')
-    if current:
+    hold=idx.get('reorientation_hold')
+    if hold:
+        log+=['',f'现场纠偏于 {hold["request"]} 执行，科学调度器 PID {hold["scheduler_pid"]}。未派 E3/F3 已分别结算 {hold["superseded"]["E3"]}/{hold["superseded"]["F3"]} 张；保留申请时已提交的 {len(hold["protected_EF"])} 张及缓存尾部 {len(hold["tail"])} 张。原预算为历史分母。后续只登记具备科学依据的开发工作。[现场回执](../{REL.as_posix()}/reorientation/hold-effective.json)。']
+    elif current:
         log+=['',f'正式 E3/F3 沿原有 25/20 头预算，源足卸载和连续离地确认分别记录。新代源码 `{current["source_commit"][:12]}`，登记 SHA-256 `{current["registration_sha256"]}`。首版事件评分和未运行票据继续保留，额外响应物理单独计数。']
     archives=idx.get('archive_receipts')
     if archives:
@@ -209,6 +220,7 @@ def commit_record():
     mark.append('w63-daily-auto-v1')
     archive=idx.get('archive_receipts')
     if archive:mark.extend([archive['scoped_cumulative'].get('allocated_bytes_freed',0)//(32*1024**3),bool(archive['previous_independent_0239']),archive['archive_aggregate_complete']])
+    mark.append((idx.get('reorientation_hold') or {}).get('sha256'))
     if prev.get('mark')==mark:return
     remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
     if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:

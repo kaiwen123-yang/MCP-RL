@@ -2809,6 +2809,13 @@ H 归档按双端最终回执计数。新组本上海日释放 78,018 个路径�
 
 视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
 
+
+### 2026-12-03 · D57 纠偏生效
+
+事件 ID `20261203/w63/reorientation-hold`。科学根目录为 `/root/autodl-tmp/MCP-RL-w63`，申请时间 2026-12-03T15:10:26.211018+08:00，同一科学调度器 PID 333309 于下一秒写出首条 `E3-train-PPO-6301-03` 的 `superseded_before_dispatch`。原 6 条规则仍在，合并后 8 条。控制文件 SHA-256 为 `9c7295c38630b415198bb6ee96f476abd2ccd2ca5efa49e2c669d58f805035b4`。E3 未派 1,870 张、F3 未派 1,079 张，观察到的缓存尾部新增 0。26 张已提交票据保留原提交时间、源码和 owner，其中旧 E/F 为 E3-train-PPO-6301-02, F3-pair-A_then_C-6381-08, F3-pair-alternating-6381-06, F3-pair-independent-6381-07。D 原资格与 P2 原分支物理时钟持续增加。机器回执含完整保护名单、租约、前后摘要与时间。[现场回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation/hold-effective.json)。
+
+本次操作新增机器人物理步、优化器样本、QP 求解均为 0。来源复用既有 12 试件、36 条力控柱和 234,000 个标量材料步。限定 A 开发起点的同动作干预和四候选比较使用新身份；旧 E/F 总预算继续列作原分母，已发票据的自然闭合单计。
+
 <!-- W62 Shanghai events begin -->
 ## W62 实际执行
 

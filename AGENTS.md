@@ -2,7 +2,7 @@
 
 先读[运行中纠偏与证据](docs/S1_W63_REORIENTATION_20261203.md)和[更新后的启动提示词](docs/S1_W63_START_PROMPT.md)。按用户新指令，保留所有已 submitted/运行任务、继续有效 D/P2；新增 E3/F3 先通过材料信息价值、可靠任务测量、效应量/功效及新版本端到端检查，原大预算不自动放行。原合同、原分母和已发身份不改。
 
-本次已发布具体 held-sources 合并请求，**尚无 D57 现场应用回执**；GitHub发布不等于停止派发生效。该规则把未发票据 superseded，已 submitted 的租约等待者也保留。当前审查快照14:17为E512 used、F33pairs/66query，不是零训练。
+D57 科学树已于上海时间 15:10:26 合并两条 hold，15:10:27 出现首条 superseded 回执；已核 E3/F3 未发票据 1,870/1,079，缓存尾部新增 0。[现场证据](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation/hold-effective.json)。该规则把未发票据 superseded，已 submitted 的租约等待者也保留。当前审查快照14:17为E512 used、F33pairs/66query，不是零训练。
 
 允许必要的真实5kHz轨迹/人工视频定位事件回归，不新增全仓mock/import/smoke套件。journal新格式每日仅更新一个自动摘要，旧事件/人工段保留；进程部署需现场核实。后台无整轮墙钟截止，GitHub直交后不新增用户电脑归档，独立已授权H工作保持。
 
