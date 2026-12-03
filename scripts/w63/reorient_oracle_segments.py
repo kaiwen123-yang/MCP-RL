@@ -20,7 +20,7 @@ def common_stream(folder):
         chunks.append(np.rint(a[:,0].astype(float)/SIM_DT).astype(np.int64))
         work.append(power_ticks(a))
     return dict(native_ticks=np.concatenate(chunks),increments=np.concatenate(work),
-                ctrl_tick=np.rint(c[:,0].astype(float)/CTL_DT).astype(np.int64),body_xy=c[:,1:3].astype(float))
+                ctrl_tick=np.rint(c[:,0].astype(float)/CTL_DT).astype(np.int64),body_xy=c[:,1:3].astype(float),body_twist=c[:,20:26].astype(float))
 
 
 def phases(folder):
@@ -71,16 +71,29 @@ def route_segments(point,row,common,branch,common_dir,branch_dir):
                 inward=m;break
     report=dict(plane_world_x_m=plane,required_direction='world +x outward then -x after observed return',
         primary_unchanged_J=row['work_J'],reintegrated_full_J=float(cumulative[-1]),
-        absolute_raw_vs_receipt_error_J=float(cumulative[-1]-row['work_J']),
+        raw_minus_receipt_J=float(cumulative[-1]-row['work_J']),absolute_raw_vs_receipt_error_J=abs(float(cumulative[-1]-row['work_J'])),
         shared_prefix_work_J=float(common['increments'].sum()),shared_prefix_included_in_outward=True,
         outward_crossing=outward,return_phase_confirmed=returning,return_crossing=inward,physical_end_s=end,
         last_recorded_pose_s=float(ts[-1]),terminal_pose_lag_s=float(end-ts[-1]),actual_xy_path_sampled_m=float(distance[-1]),
         terminal_home_error_m=row['home_error_m'],stable=row['stable_terminal'],route_complete=row['route_returned'],
+        first_home_stability_confirmation_s=None,post_confirmation_work_to_24s_J=None,
         eligible=bool(row['success'] and row['first_committed_requested_mode'] and outward and inward),
         window_method='5kHz poststep abs(torque*qdot) rectangle quadrature; fractional 0.2ms work only at 500Hz linearly localized crossing. XY path is the 500Hz measured polyline through the final recorded pose.',
         matched_work_J=None,outward_work_J=None,return_work_J=None,excluded_turn_or_overshoot_work_J=None,
         matched_xy_path_m=None,outward_xy_path_m=None,return_xy_path_to_last_pose_m=None,excluded_xy_path_m=None)
     if not report['eligible']:return report
+    # Explanatory only: locate the first already observed 100ms home/stability interval.
+    # Net work after that timestamp may include later corrective motion.
+    twist=np.vstack([common['body_twist'],branch['body_twist']])
+    stable=(ts>=max(returning[0],inward['absolute_s']))&(np.linalg.norm(xy-point['home_xy'],axis=1)<=.12)
+    stable&=(np.linalg.norm(twist[:,:3],axis=1)<.10)&(np.linalg.norm(twist[:,3:],axis=1)<.35)
+    edges=np.diff(np.r_[False,stable,False].astype('i1'))
+    for a,b in zip(np.flatnonzero(edges==1),np.flatnonzero(edges==-1)):
+        if b-a>=51:
+            confirmed=float(ts[a+50])
+            report.update(first_home_stability_confirmation_s=confirmed,
+                          post_confirmation_work_to_24s_J=float(cumulative[-1]-np.interp(confirmed,wt,cumulative)))
+            break
     out=outward['cumulative_work_J'];back=float(cumulative[-1]-inward['cumulative_work_J'])
     skipped=float(inward['cumulative_work_J']-out)
     do=outward['cumulative_path_xy_m'];di=float(distance[-1]-inward['cumulative_path_xy_m'])

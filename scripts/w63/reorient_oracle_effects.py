@@ -69,7 +69,7 @@ def trace(folder,point):
             treated_cells_RR_500Hz_peak_normal_N=float(totals.max()) if len(totals) else None,
             treated_cells_RR_500Hz_peak_indentation_m=float(dep.max()) if len(dep) else None)
     return dict(native_ticks=ticks,fz=grf[:,:,2],tau=applied,pos=pos,ctrl_tick=np.rint(c[:,0].astype(float)/.002).astype(np.int64),
-                ctrl=c[:,38:50],body_xy=c[:,1:3].astype(float),increments=np.concatenate(work),target_load=loaded,summary=summary)
+                ctrl=c[:,38:50],body_xy=c[:,1:3].astype(float),body_twist=c[:,20:26].astype(float),increments=np.concatenate(work),target_load=loaded,summary=summary)
 
 
 def compare(a,b,split_s):
