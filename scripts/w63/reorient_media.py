@@ -7,6 +7,7 @@ import mujoco
 from w63.media import STORE,field,collapse,input_set,plan_events,sequence,native_movie,sha,read,save
 
 PARENTS={'perf-reorient-e30-queue-nominal-a-profile':('native',),
+         'perf-reorient-matched-e30-queue-nominal-a':('native',),
          'reorient-C-directed-shuttle-A':('nominal','directed'),
          'reorient-C-directed-shuttle-B':('nominal','directed'),
          'rv3-value-m630801-s63091-A':('loaded-0','fresh-0','loaded-2')}
