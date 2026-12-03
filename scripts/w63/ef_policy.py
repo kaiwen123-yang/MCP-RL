@@ -8,6 +8,7 @@ from torch import nn
 
 from w62.learning.policy import MixedPolicy, Critic, SIGMA, network
 from w63.ef_cost import CONFIG, settle
+from w63.ef_generation import validate_checkpoint
 
 ACTIVE=np.array([[0,1,1],[0,1,1],[1,0,0],[0,1,1]],np.float32)
 NS=4*3+4+4*3+2+3+4+3+4+4
@@ -115,6 +116,7 @@ def checkpoint(seed,method,folder=None):
     oa=torch.optim.Adam(actor.parameters(),lr=3e-4);oc=torch.optim.Adam(critic.parameters(),lr=3e-4)
     if folder is not None:
         ck=torch.load(Path(folder)/'checkpoint.pt',map_location='cpu',weights_only=True)
+        validate_checkpoint(ck)
         if (ck['method'],ck['seed'])!=(method,seed): raise ValueError('Head identity mismatch')
         actor.load_state_dict(ck['actor']);critic.load_state_dict(ck['critic'])
         oa.load_state_dict(ck['actor_optimizer']);oc.load_state_dict(ck['critic_optimizer'])

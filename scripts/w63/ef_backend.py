@@ -5,7 +5,7 @@ import numpy as np
 import torch
 
 from w63.ab_physics import OptionControl, Options, yaw
-from w63.ab_target import Footprint
+from w63.ef_generation import registry_type
 from w63.ef_cost import write
 from w63.ef_policy import obs,action,checkpoint
 from w62_common import CommonForceControl
@@ -24,7 +24,7 @@ class FController(OptionControl,CommonForceControl,B3):
         frozen=self.cfg['ef63']
         actor,_,_,_=checkpoint(frozen['seed'],frozen['method'],Path(frozen['checkpoint']).parent)
         self.policy=Frozen(actor)
-        self.w63_target_source=Footprint()
+        self.w63_target_source=registry_type(frozen.get('generation'))()
         self.w62_target_xy=None
         self.native_world=None
         self.previous_xy=None

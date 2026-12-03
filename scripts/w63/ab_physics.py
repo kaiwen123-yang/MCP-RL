@@ -67,9 +67,9 @@ def support_hash(path):
     return dig.hexdigest()
 
 
-def acquire(out,case,specimen,seed,*,mixins=(),acquisition_policy=None):
+def acquire(out,case,specimen,seed,*,mixins=(),acquisition_policy=None,registry_factory=Footprint,source_epoch_version=None):
     config=read(PROTOCOL)
-    config.update(id='W63-causal-footprint-v1',support_s=12.,query_s=24.,query_turn_s=11.,
+    config.update(id=source_epoch_version or 'W63-causal-footprint-v1',support_s=12.,query_s=24.,query_turn_s=11.,
                   far_progress_min_m=.70,home_radius_m=.12)
     config['development_cases']=dict(config['development_cases'])
     entry=dict(config['development_cases'][case])
@@ -78,7 +78,7 @@ def acquire(out,case,specimen,seed,*,mixins=(),acquisition_policy=None):
     entry['yaw_rad']+=float(rng.uniform(-.008,.008))
     config['development_cases'][case]=entry
     w=MotionWorld(out,case,specimen,config,tuple(mixins)+(OptionControl,))
-    w.registry=Footprint()
+    w.registry=registry_factory()
     observe_base=w.joint.observer.completed
     def completed(start,end,xyz,velocity,fz):
         observe_base(start,end,xyz,velocity,fz)

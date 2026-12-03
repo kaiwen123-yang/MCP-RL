@@ -3,6 +3,7 @@ from collections import Counter
 from datetime import datetime
 import fcntl
 import hashlib
+import os
 import json
 from pathlib import Path
 import subprocess
@@ -48,10 +49,21 @@ def counts():
             c['C_robot_steps']=r.get('physics_steps',0)
             c['C_predictor_steps_separate']=r.get('predictor_steps',0)
             c['C_QP_projections']=r.get('new_qp_solves',0)
-        if job.startswith('E-train-'):c['E_formal_used']=r.get('used',0)
-        if job.startswith('F-pair-'):
+        if job.startswith(('E-train-','E3-train-')):c['E_formal_used']=r.get('used',0)
+        if job.startswith(('F-pair-','F3-pair-')):
             c['F_formal_query']=r.get('real_queries',0)
             c['F_formal_pair']=int(c['F_formal_query']==2)
+        if job.startswith('E3-train-'):
+            c['E3_formal_robot_steps']=r.get('robot_physics_steps',0)
+            c['E3_extra_execution_response_steps']=r.get('extra_response_physics_steps',0)
+            c['E3_actual_policy_updates']=r.get('policy_updates',0)
+        if job.startswith(('E3-greedy-','E3-curve-','E3-stochastic-','E3-qualify-')):
+            category=job.split('-')[1]
+            c['E3_'+category+'_closed_physical']=int(r.get('query_steps',r.get('robot_physics_steps',0))>0)
+        if job.startswith(('F3-final-','F3-autonomous-')) and not job.endswith('statistics'):
+            c['F3_'+job.split('-')[1]+'_unique_physical_queries']=r.get('real_queries',0)
+        if r.get('generation') and r.get('source_missing') is True:
+            c['new_epoch_source_missing_receipts']=1
         if typ in ('blocked_own_prior_stage','unrun_preceding_identity'):c['unrun_predecessor']=1
         if r.get('reason'):reasons[str(r['reason'])[:100]]+=1
         c['settled_tickets']=1
@@ -78,8 +90,17 @@ def counts():
 
 def clocks():
     files=list((WORK/'d-original').glob('*/raw/*/live.json'))+list((WORK/'jobs').glob('w63-b-*/*/live.json'))
+    pool=read(WORK/'pool.json')
+    active={v.removeprefix('w63-') for v in pool.get('shared_locked_slots',{}).values() if v.startswith(('w63-E3-','w63-F3-'))}
+    for name in active:
+        folder=WORK/'jobs'/name
+        for pattern in ('support/live.json','*/live.json','A/*/query/live.json','B/*/query/live.json','A/*/support/live.json','B/*/support/live.json'):
+            files.extend(folder.glob(pattern))
+        if (folder/'source.json').exists():
+            p=Path(read(folder/'source.json')['raw'])/'live.json'
+            if p.exists():files.append(p)
     rows=[]
-    for f in files:
+    for f in set(files):
         r=read(f)
         sim=r.get('physical_time_s',r.get('physical_s'))
         if sim is None:continue
@@ -105,6 +126,7 @@ def snapshot():
         registration_by_family=Counter(r.get('lane') or r['id'].split('-')[0] for r in manifests),
         held_sources=read(WORK/'held-sources.json') if (WORK/'held-sources.json').exists() else {},
         release_registration=read(WORK/'registration-state.json') if (WORK/'registration-state.json').exists() else 'development_open',
+        source_stance_generation=read(WORK/'ef3/dispatch.json') if (WORK/'ef3/dispatch.json').exists() else None,
         jobs=results)
 
 def describe(idx):
@@ -128,6 +150,9 @@ def describe(idx):
         log+=['','D 的七个冻结矩阵中五份硬不可行证书按摘要保留。两份有原始可行点的矩阵分别经 59、14 次活动集迭代求解，求解段约 9.21、1.80 ms；完整在线控制耗时尚待测量。']
     if idx['counts'].get('B_sealed_physical_queries'):
         log+=['','按 5 kHz 原测力复算，16 个首版 P1 动态前序在旧 t_reg 的连续跨度为 32.2–39.8 ms，0/16 达到 40.0 ms。已跑样本保留旧标记，正式源注册改为原生连续加载 40 ms、下一可控时刻分支，并要求独立开发原件确认。']
+    current=idx.get('source_stance_generation')
+    if current:
+        log+=['',f'正式 E3/F3 沿原有 25/20 头预算，源足卸载和连续离地确认分别记录。新代源码 `{current["source_commit"][:12]}`，登记 SHA-256 `{current["registration_sha256"]}`。首版事件评分和未运行票据继续保留，额外响应物理单独计数。']
     if cl:log+=['',f'最近写入的原物理时钟 `{cl[0]["path"]}`，仿真 {cl[0]["sim_clock_s"]:.4f} s。']
     log+=['','视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。','']
     return event,'\n'.join(log)
@@ -139,6 +164,7 @@ def commit_record():
     mark=[date,n//24,assets//15,idx['release_registration'],bool(assets),bool(idx['counts'].get('D_original_new_episodes')),bool(idx['counts'].get('F_formal_pair')),bool(idx['counts'].get('E_formal_used'))]
     mark.extend([n//24,idx['counts'].get('B_sealed_physical_queries',0)//8,'sealed-fork-v1',
                  [v for v in ('d2-original-matrix-numerics','E-reward-development-A','F-scope-development-A','video-first-registered-source') if v in idx['jobs']]])
+    mark.append((idx.get('source_stance_generation') or {}).get('registration_sha256'))
     if prev.get('mark')==mark:return
     remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
     if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:
@@ -164,6 +190,8 @@ def commit_record():
 
 def main():
     lock=(WORK/'journal.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    if (WORK/'ef3/dispatch.json').is_file():
+        save(WORK/'ef3/journal-source.json',dict(pid=os.getpid(),sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()))
     while True:
         try:commit_record()
         except (OSError,subprocess.CalledProcessError,ValueError) as e:

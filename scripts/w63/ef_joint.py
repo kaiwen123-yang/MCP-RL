@@ -6,7 +6,9 @@ from pathlib import Path
 import numpy as np
 
 from w63.ab_material import ProviderControl
-from w63.ab_physics import acquire, attach_provider, fork_query, run_one
+from w63.ab_physics import attach_provider, fork_query, run_one
+from w63.ef_plant import acquire
+from w63.ef_generation import predecessor,validate_checkpoint
 from w63.ef_cost import JOBS, write
 from w63.ef_metrics import path_metrics
 from w63.ef_recovery import observation
@@ -19,8 +21,11 @@ SIGMA,LR,NORM=.12,.015,.08
 def initial(seed):
     return np.random.default_rng(np.random.SeedSequence([63,seed,1])).normal(0,.08,NA+NC)
 
-def pairid(arm,seed,i):return f'F-pair-{arm}-{seed}-{i:02d}'
-def load(p):return json.loads(Path(p).read_text())
+def pairid(arm,seed,i):return predecessor(f'F-pair-{arm}-{seed}-{i:02d}')
+def load(p):
+    record=json.loads(Path(p).read_text())
+    if Path(p).name=='receipt.json':validate_checkpoint(record)
+    return record
 def physical_cost(r):
     window=r.get('completed_query_window',False)
     # Legal avoidance of a registered footprint may complete the choice task. No forced-reload penalty here.

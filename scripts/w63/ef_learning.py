@@ -9,7 +9,9 @@ import numpy as np
 import torch
 
 from w62.learning.update import update
-from w63.ab_physics import acquire, fork_query, run_one
+from w63.ab_physics import fork_query, run_one
+from w63.ef_plant import acquire
+from w63.ef_generation import predecessor,checkpoint_identity
 from w63.ef_cost import JOBS, write
 from w63.ef_metrics import path_metrics
 from w63.ef_recovery import observation,settle_observation
@@ -20,7 +22,7 @@ TRAIN=list(range(630701,630709))
 DEV=list(range(630801,630805))
 HELD=list(range(630901,630913))
 
-def tag(method,seed,v):return f'E-train-{method}-{seed}-{v:02d}'
+def tag(method,seed,v):return predecessor(f'E-train-{method}-{seed}-{v:02d}')
 def rng(*ints):
     return torch.Generator().manual_seed(int(np.random.SeedSequence(ints).generate_state(1)[0]))
 def seedof(*ints):return int(np.random.SeedSequence(ints).generate_state(1)[0])
@@ -198,6 +200,7 @@ def train(job,method,seed,version):
     ck=dict(seed=seed,method=method,version=version,used=version*256,actor=actor.state_dict(),critic=critic.state_dict(),
             actor_optimizer=oa.state_dict(),critic_optimizer=oc.state_dict())
     write(path/'used-event-ids.json',[r['event_id'] for stream in streams for r in stream])
+    ck.update(checkpoint_identity())
     torch.save(ck,path/'checkpoint.pt')
     return dict(status='complete',used=256,cumulative_head_used=version*256,robot_physics_steps=phy,
                 extra_response_physics_steps=(resp or {}).get('extra_steps',0),guided_used=0,

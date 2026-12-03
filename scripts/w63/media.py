@@ -261,7 +261,7 @@ def run(parent):
     receipt=read(base/'receipt.json');items=[];unavailable=[]
     if receipt.get('status')=='exact_frozen_comparator_reuse':
         unavailable.append(dict(reason='prior frozen comparator referenced under original identity',original=receipt.get('original')))
-    elif receipt.get('raw') and (Path(receipt['raw'])/'trajectory.npz').is_file():
+    elif receipt.get('raw') and (Path(receipt['raw'])/'model.mjb').is_file() and (Path(receipt['raw'])/'trajectory.npz').is_file():
         items.append(native_movie(receipt,out/'full-native.mp4'))
     else:
         for p in sorted(base.rglob('result.json')):

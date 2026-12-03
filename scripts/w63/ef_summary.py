@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from w63.ef import ARMS, METHODS, LEVELS
+from w63.ef_generation import job_path
 from w63.ef_cost import JOBS,write
 from w63.ef_metrics import matched_work
 
@@ -14,7 +15,7 @@ def read(path):
     return json.loads(path.read_text()) if path.is_file() else None
 
 def receipt(name):
-    return read(JOBS/name/'receipt.json') or {}
+    return read(job_path(name)/'receipt.json') or {}
 
 def available(r):
     return bool(r and r.get('query_steps',0)>0 and r.get('reason')!='technical_interruption')
@@ -94,7 +95,7 @@ def learning(job):
                 if not r:continue
                 closed+=1;extra+=r.get('extra_response_physics_steps',0)
                 if not r.get('used'):continue
-                ids=read(JOBS/name/'used-event-ids.json')
+                ids=read(job_path(name)/'used-event-ids.json')
                 if not ids or len(ids)!=r['used'] or events.intersection(ids) or len(set(ids))!=len(ids):
                     raise ValueError(f'Invalid actual used event ledger {name}')
                 events.update(ids);observed+=len(ids);updates+=r.get('policy_updates',0)
