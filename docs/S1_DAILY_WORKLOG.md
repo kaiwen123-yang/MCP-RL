@@ -2846,7 +2846,7 @@ H 归档按双端最终回执计数。新组本上海日释放 78,018 个路径�
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-03 上海日结（截至14:40）
+### 2026-12-03 上海日结（截至15:17）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 0、闭合 0 个事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。采集物理时钟日界增量为 0 步，执行几何另有 0 步。
 
@@ -2854,7 +2854,7 @@ H 归档按双端最终回执计数。新组本上海日释放 78,018 个路径�
 
 - **D57 整轮工期**　12 月 3 日 00:33 GitHub 正式交付收齐，main 总索引 settled，未验收闭合原件 0。E 的 240 组完整签收，最后一组于 00:26:07 落下回执；F-v4 的开发 4、训练 144、最终评估 96、四格评估 24 共 268 组签收，最后一组于 00:33:03 落下回执。GPU 专项 26 组无缺件。E30/E60/E300/E600 各 30/30 通过，材料机制 119 个完整窗口均未达判据，另 1 个 WBC 中断。同步时 H 已有 237 批两端最终回执，累计释放 D57 空间 1016.58 GB。H 第238批仍在传，00:33:23 本批新增 29.84 GB 已回读，另 22.61 GB 来自旧档复用回读。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
-共享物理池当日峰值 24 槽。2,759 个资源快照中，共享 cgroup 平均 17.10/25 核，可回收后 RAM 最低 18.67 GiB，GPU 最低余 87,979 MiB，IO pressure 最高 2.49%。
+共享物理池当日峰值 24 槽。2,874 个资源快照中，共享 cgroup 平均 17.29/25 核，可回收后 RAM 最低 9.79 GiB，GPU 最低余 87,267 MiB，IO pressure 最高 2.49%。
 
 当日验收的视频样例为 5041 帧，30 fps，最后 PTS 168.000 s，源足加载 PTS 19.267 s（物理 19.280 s）、释放 PTS 19.667 s（物理 19.684 s）、异足重载 PTS 20.867 s（物理 20.866 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-005/w62-E-93c793039076-w62-e-final-e-exec-s6202-v032-b-short-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6202-v032-b-short-u2.json)
 
@@ -14583,6 +14583,11 @@ H 盘补档已回读并实际释放 563247 项、1395267444736 字节；原 W61 
 ### 2026-12-03 14:40 上海 · w62/f91f43aefaa454
 
 本次整合的源码与运行回执为 [8508ee75b Record verified W62 controls and H storage acknowledgements](https://github.com/kaiwen123-yang/MCP-RL/commit/8508ee75b3d9091ab9ca90b9d34df79092dc2ce8)。
+
+
+### 2026-12-03 15:17 上海 · w62/57b5ce7cbde420
+
+本次整合的源码与运行回执为 [0ed12d165 Record verified W62 controls and H storage acknowledgements](https://github.com/kaiwen123-yang/MCP-RL/commit/0ed12d1652b527bf525973a37faa9dae566632f9)。
 
 <!-- W62 Shanghai events end -->
 
