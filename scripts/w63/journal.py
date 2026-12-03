@@ -129,7 +129,7 @@ def archive_receipts():
     old=Path('/root/autodl-tmp/.mcp-rl-w62-closed-20261130/batch-0239/H-client-final.json')
     return dict(scoped_cumulative=dict(totals),new_on_shanghai_date=dict(today),
                 previous_independent_0239=read(old) if old.is_file() else None,
-                registration_after_aggregate=(control/'completion.json').is_file())
+                archive_aggregate_complete=(control/'completion.json').is_file())
 
 def snapshot():
     results,tot,days,issues,reasons,assets=counts()
@@ -194,7 +194,7 @@ def commit_record():
                  [v for v in ('d2-original-matrix-numerics','E-reward-development-A','F-scope-development-A','video-first-registered-source') if v in idx['jobs']]])
     mark.append((idx.get('source_stance_generation') or {}).get('registration_sha256'))
     archive=idx.get('archive_receipts')
-    if archive:mark.extend([archive['scoped_cumulative'].get('allocated_bytes_freed',0)//(32*1024**3),bool(archive['previous_independent_0239']),archive['registration_after_aggregate']])
+    if archive:mark.extend([archive['scoped_cumulative'].get('allocated_bytes_freed',0)//(32*1024**3),bool(archive['previous_independent_0239']),archive['archive_aggregate_complete']])
     if prev.get('mark')==mark:return
     remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
     if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:

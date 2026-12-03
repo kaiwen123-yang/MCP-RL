@@ -1,4 +1,4 @@
-"""Pre-holdout registration from immutable development evidence and final H/D57 receipts."""
+"""Pre-holdout registration from immutable development evidence and unused scientific budgets."""
 import fcntl
 import hashlib
 import json
@@ -9,7 +9,6 @@ import time
 import sys
 from collections import Counter
 
-from w63 import ef3_archive
 from w63.ef3_campaign import AUTH,REGISTRATION,WORK,audit_counts,digest,head,read,units
 from w63.ef_generation import ROOT,JOBS_ROOT,GENERATION,EPOCH,physical
 
@@ -134,17 +133,14 @@ def overview():
 
 def audit():
     report=overview()
-    archive='pending; no formal launch'
-    if (ef3_archive.ARCHIVE/'completion.json').is_file():archive=ef3_archive.verify()
     print(json.dumps(dict(budget=report['logical_budget'],unused=report['unused'],development=report['development'],
           asset_ids={k:report['runtime_inputs'][k] for k in ('material_registration_sha256','heldout_pre_training_robot_acquisitions')},
-          archive_gate=archive),ensure_ascii=False))
+          storage_admission="per-job shared disk lease"),ensure_ascii=False))
 
 def freeze():
-    archive=ef3_archive.verify()
     if REGISTRATION.exists():
         r=read(REGISTRATION)
-        if r['archive']['sha256']!=archive['sha256'] or r['generation']!=GENERATION:raise ValueError('Existing freeze identity differs')
+        if r['generation']!=GENERATION or r['source_tree']!=source_tree():raise ValueError('Existing freeze identity differs')
         print(str(REGISTRATION));return
     report=overview()
     if not report['unused']['all_prior_work_units_unrun'] or report['unused']['preexisting_new_generation_jobs']:
@@ -158,7 +154,7 @@ def freeze():
     from w63.schedule import now
     evidence=read(DATA/EVIDENCE_BASENAME)
     r=dict(schema='S1-W63-pre-heldout-registration/v3',generation=GENERATION,phase='frozen_pre_training_and_heldout',frozen_at=now(),
-       source_commit=head(),source_tree=source_tree(),archive=archive,**report,**FLAGS,
+       source_commit=head(),source_tree=source_tree(),**report,**FLAGS,
        source_epoch=dict(name=EPOCH,source_foot=1,target_foot=3,force_N=1.,native_sample_s=.0002,registration_s=.04,
          target='immutable union of observed qualifying FR samples through t_reg',acquire_s_max=12.,query_s_max=24.,
          confirmed_flight='publish on the completed sample after at least 40ms continuously below 1N and sole z>=0.001m, absolutely never report release at an earlier onset',
@@ -206,12 +202,11 @@ def journal_for_generation():
     subprocess.run(['tmux','new-session','-d','-s',session,'-c',str(ROOT),command],check=True)
 
 def launch():
-    archive=ef3_archive.verify()
-    if not REGISTRATION.exists():raise RuntimeError('Freeze the pre-training archive and scientific registration first')
+    if not REGISTRATION.exists():raise RuntimeError('Freeze the scientific registration before dispatch')
     reg=read(REGISTRATION)
     tracked=git('show','HEAD:'+REGISTRATION.relative_to(ROOT).as_posix(),bytes_out=True)
-    if hashlib.sha256(tracked).hexdigest()!=digest(REGISTRATION) or reg['source_tree']!=source_tree() or reg['archive']['sha256']!=archive['sha256']:
-        raise RuntimeError('The committed scientific code, archive or frozen registration no longer matches')
+    if hashlib.sha256(tracked).hexdigest()!=digest(REGISTRATION) or reg['source_tree']!=source_tree():
+        raise RuntimeError('The committed scientific code or frozen registration no longer matches')
     AUTH.parent.mkdir(parents=True,exist_ok=True)
     with (AUTH.parent/'dispatch.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
@@ -228,7 +223,7 @@ def launch():
             audit_counts();data_and_assets();commit=head()
             from w63.schedule import now,save
             save(AUTH,dict(generation=GENERATION,source_commit=commit,source_tree=reg['source_tree'],registration_sha256=digest(REGISTRATION),
-                 archive_sha256=archive['sha256'],enabled={k:v for k,v in reg['development']['lane_ready'].items()},opened=now(),**FLAGS))
+                 enabled={k:v for k,v in reg['development']['lane_ready'].items()},opened=now(),**FLAGS))
         subprocess.run([sys.executable,'-m','w63.schedule','register','w63.ef3_campaign','--source',commit],cwd=ROOT,check=True)
         journal_for_generation()
 
