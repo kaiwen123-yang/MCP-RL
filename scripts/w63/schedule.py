@@ -139,13 +139,29 @@ def run():
                  and all(terminal(d) for d in r.get('after_terminal',[]))
                  and (not r.get('any_deps') or any(ready(d) for d in r['any_deps']))]
         # Round-robin at the level of admitted research families, not the ordering of a matrix.
-        demand=Counter((entries[k].get('lane') or k.split('-')[0]).upper() for k,v in state.items() if k in entries and v['state']=='submitted')
-        while waiting and active<width:
-            fits=[r for r in waiting if r['slots']<=width-active]
+        def family(row):
+            return (row.get('lane') or row['id'].split('-')[0]).upper()
+        submitted=[entries[k] for k,v in state.items() if k in entries and v['state']=='submitted']
+        demand=Counter(family(row) for row in submitted)
+        pending_families=set()
+        occupied=0
+        for row in submitted:
+            lease=POOL/'jobs'/('w63-'+row['id']+'.json')
+            if lease.exists() and read(lease)['state']=='running':
+                occupied+=row['slots']
+            else:
+                pending_families.add(family(row))
+        # Keep the normal submission width. If one family's waiters fill it while
+        # physical slots are idle, let each other ready family place one request.
+        # The shared kernel lease still decides disk, CPU, RAM and actual slot admission.
+        offered=0
+        while waiting:
+            fits=[r for r in waiting if r['slots']<=width-active or
+                  (family(r) not in pending_families and occupied+offered+r['slots']<=width)]
             if not fits:break
-            def family(r):return (r.get('lane') or r['id'].split('-')[0]).upper()
             row=min(fits,key=lambda r:(demand[family(r)],0 if r['id'] in ('c-three-actions-00','E-reward-development-A','d2-original-matrix-numerics') else 1))
             waiting.remove(row);n=row['id'];runtime=Path(row['runtime'])
+            pending_families.add(family(row));offered+=row['slots']
             cmd=[str(ENV_PY),str(ROOT/'scripts/w61/lease.py'),'--runtime',str(runtime),'--job','w63-'+n,'--slots',str(row['slots']),
                  '--cores',str(row.get('cores',row['slots'])),'--ram-gib',str(row.get('ram_gib',2.5*row['slots'])),
                  '--gpu-mib',str(row.get('gpu_mib',1400 if n.startswith(('EF','c-')) else 0)),
