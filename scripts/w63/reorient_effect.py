@@ -84,14 +84,14 @@ def interval(values):
                 lower_bound_planning_alternative=.10,lower_bound_margin=.05,
                 interpretation='Exploratory interval on paired material means; bootstrap holds fold predictions fixed.')
 
-def comparison(parents, decisions, comparator, target="oracle"):
+def comparison(parents, decisions, comparator, target="oracle", metric="work_J"):
     pairrows=[]
     for parent in parents:
         deltas=[];joules=[];cells=[]
         for h in HISTORIES:
             d=decisions.get((parent['job'],h),{})
             base=d.get(comparator,{});oracle=d.get(target,{})
-            a,b=base.get('work_J'),oracle.get('work_J')
+            a,b=base.get(metric),oracle.get(metric)
             if a is None or b is None or a<=0:continue
             deltas.append((a-b)/a);joules.append(a-b)
             cells.append(dict(history=h,comparator_J=a,target_J=b,relative=(a-b)/a))
@@ -109,7 +109,7 @@ def comparison(parents, decisions, comparator, target="oracle"):
     elif ci['ci95'][0]>.05:decision='above_5pct_for_this_registered_selector_and_panel'
     elif ci['ci95'][1]<.05:decision='below_5pct_for_this_registered_selector_and_panel'
     else:decision='interval_spans_5pct'
-    return dict(comparator=comparator,target=target,assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
+    return dict(comparator=comparator,target=target,metric=metric,assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
                 material_relative=materials,interval=ci,decision=decision)
 
 def four_option_reference(parents,matrix):
@@ -199,6 +199,14 @@ def main():
                 row=p['branches'][m]
                 d['fixed_'+visibility]=dict(option=NAMES[m],mode=m,completed=success(row),work_J=endpoint(row),reason=row['reason'])
             decisions[(p['parent'],p['history'])]=d
+    for parent in parents:
+        n=parent['job'];path=STORE/n.replace('rv3-value-','rv3-ports-',1)/'receipt.json'
+        per_branch=read(path).get('per_branch',{}) if path.is_file() else {}
+        for h in HISTORIES:
+            for selected in decisions.get((n,h),{}).values():
+                recorded=per_branch.get(f"{h}-{selected['mode']}",{}).get('route_segments',{})
+                selected.update(matched_progress_J=recorded.get('matched_work_J') if selected['completed'] and recorded.get('eligible') else None,
+                                path_m=recorded.get('actual_xy_path_sampled_m'),excluded_turn_J=recorded.get('excluded_turn_or_overshoot_work_J'))
     score={key:dict(assigned=2*len(parents),evaluated=len(decisions),completed=sum(d[key]['completed'] for d in decisions.values()))
            for key in FEATURES}
     materials=[]
@@ -223,6 +231,8 @@ def main():
              policy_completion=score,paired=policy_comparisons,execution_authority=port,
              fixed_first_option_weights=vars(MaterialWeights()),
              fixed_causal_planner=fixed_comparisons,
+             same_policies_matched_progress_sensitivity={k:comparison(parents,decisions,k,metric='matched_progress_J') for k in ('public','age_only')},
+             fixed_shared_matched_progress_sensitivity={k:comparison(parents,decisions,k,'fixed_shared',metric='matched_progress_J') for k in ('public','age_only','fixed_reset','fixed_age_only')},
              fixed_scope='planner only, same frozen execution port; single committed action and shared continuation; no artificial treatment label supplied',
              formal_learning_released=False,formal_used=0,physics_steps=0)
     target=STORE/JOB;target.mkdir(parents=True,exist_ok=True)

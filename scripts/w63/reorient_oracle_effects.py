@@ -9,6 +9,7 @@ from w62.motion.world import save
 from w63.ab_native import overlap
 from w63.ab_target import SOLE,TARGET
 from w63.reorient_oracle import CONFIG,STORE,read
+from w63.reorient_oracle_segments import common_stream,power_ticks,route_segments
 
 
 def jobs(root):
@@ -21,7 +22,7 @@ def jobs(root):
 
 
 def trace(folder,point):
-    times=[];xyz=[];force=[];tau=[];cell_s=[];cell_n=[];cell_sink=[]
+    times=[];xyz=[];force=[];tau=[];work=[];cell_s=[];cell_n=[];cell_sink=[]
     keys=set(map(tuple,point['treated_cell_keys']))
     sel=point['pre_action_public']['target']['rectangles']
     with np.load(folder/'trajectory.npz') as z:
@@ -36,7 +37,7 @@ def trace(folder,point):
         times.append(ticks)
         xyz.append(f[:,6:18].reshape(-1,4,3))
         force.append(port[:,25:37].reshape(-1,4,3))
-        tau.append(port[:,13:25])
+        tau.append(port[:,13:25]);work.append(power_ticks(port))
         if len(cells):
             # Stored per-cell rows at every tenth 0.2 ms step, after integration. Force is
             # the actual finite-area normal reaction of each cell under the target foot.
@@ -68,7 +69,7 @@ def trace(folder,point):
             treated_cells_RR_500Hz_peak_normal_N=float(totals.max()) if len(totals) else None,
             treated_cells_RR_500Hz_peak_indentation_m=float(dep.max()) if len(dep) else None)
     return dict(native_ticks=ticks,fz=grf[:,:,2],tau=applied,pos=pos,ctrl_tick=np.rint(c[:,0].astype(float)/.002).astype(np.int64),
-                ctrl=c[:,38:50],target_load=loaded,summary=summary)
+                ctrl=c[:,38:50],body_xy=c[:,1:3].astype(float),increments=np.concatenate(work),target_load=loaded,summary=summary)
 
 
 def compare(a,b,split_s):
@@ -95,10 +96,12 @@ def main(name,job):
         save(dest/'receipt.json',dict(out,status='no_complete_paired_parent',branches=[]));return
     parent=read(original);point=read(source/'split.json')
     available={};summary={}
+    common=common_stream(source/'common')
     for row in parent['branches']:
         if not row['started'] or not row['query_steps']:continue
         key=f"{row['history']}-{row['mode']}"
         available[key]=trace(source/key,point);summary[key]=available[key]['summary']
+        summary[key]['route_segments']=route_segments(point,row,common,available[key],source/'common',source/key)
     history={};authority={}
     for m in range(4):
         loaded=f'loaded-{m}';fresh=f'fresh-{m}'
