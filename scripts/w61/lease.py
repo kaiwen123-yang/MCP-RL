@@ -134,6 +134,13 @@ def claim(args):
             recorded=json.loads(credit_path.read_bytes())
             if recorded.get("schema")=="w62-bd-original-e600-scratch-completed-chunks-v1":
                 evidence=recorded["jobs"]
+        p2_credit={}
+        p2_proofs={}
+        p2_file=POOL/'w63-p2-sealed-arms.json'
+        if args.job.startswith('w63-') and p2_file.is_file():
+            evidence_p2=json.loads(p2_file.read_bytes())
+            if evidence_p2['schema']=='w63_sealed_p2_arms':
+                p2_proofs=evidence_p2['jobs']
         # Account for every running lease, including a higher numbered slot
         # draining after a narrower target. Its locks and reservations remain real.
         for n in range(len(layout)):
@@ -168,6 +175,10 @@ def claim(args):
                                  max(0,int(declared*GIB)-proof["historical_entire_run_held_as_remaining_floor_B"]))
                     effective=declared-max(0,credited)/GIB
                     scratch_credits[entry["job"]]=dict(slot=n,credited_B=max(0,credited),remaining_GiB=effective)
+                p2=p2_proofs.get(entry["job"])
+                if (p2 and entry["job"].startswith("w63-p2-ac-") and p2["slot"]==n
+                        and p2["slot_started_unix_s"]==entry["start"] and p2["declared_gib"]==declared):
+                    p2_credit[entry["job"]]=p2["credited_bytes"]/GIB
                 scratch_claim+=effective
                 lock.close()
             else:
@@ -206,6 +217,12 @@ def claim(args):
         available_ram = snap["available_ram_gib"]-config["spare_ram_gib"]-reserved[1]
         available_gpu = snap["free_gpu_mib"]-config["spare_gpu_mib"]-reserved[2]
         available_disk = snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_claim
+        p2_released=sum(p2_credit.values())
+        if args.job.startswith('w63-'):
+            snap.update(w63_gross_commitments_gib=scratch_gross,w63_sealed_arm_credit_gib=p2_released,
+                        w63_sealed_arm_by_live_holder=p2_credit,
+                        w63_remaining_commitments_gib=scratch_claim-p2_released,
+                        w63_available_for_new_commitments_gib=available_disk+p2_released)
         if not free_count or snap["io_pressure_pct"]>config["max_io_pressure_pct"] or snap["scratch_free_inodes"]<config["spare_inodes"]:
             return None, snap
         waiting=[];pair_policy_owners=set();responses=[]
@@ -243,6 +260,8 @@ def claim(args):
                              "verified_written_native_credit_gib" in job.get("resource_sample",{}))
             disk_for_ticket=(available_disk if supports_sealed else
                              snap["scratch_free_gib"]-config["spare_scratch_gib"]-scratch_gross)
+            if job.get("scratch_accounting")=="w63_sealed_p2_arms":
+                disk_for_ticket=available_disk+p2_released
             room_for_ticket=available_cpu
             # W63 probes the next physical width only after observed query throughput.
             # The claim reads the same kernel locks and all native resource commitments.
@@ -605,7 +624,10 @@ def main(args):
         data = dict(job=args.job, runtime=str(args.runtime.resolve()), command=command, slots_requested=args.slots,
                     registered=stamp(), owner_pid=os.getpid(), state="waiting", deadline=None,
                     wall_deadline_enabled=False, kill_on_conversation_end=False)
+        if prev and prev['state']=='waiting':data['registered']=prev['registered']
         if args.job.startswith('w63-'):data['w63_dedicated_headroom']=True
+        if args.job.startswith(("w63-EF3-","w63-E3-","w63-F3-","w63-video-E3-","w63-video-F3-")):
+            data["scratch_accounting"]="w63_sealed_p2_arms"
         if args.job.startswith("w62-"):data["scratch_accounting"]="verified_closed_bd_e600_chunks"
         if args.job.startswith('w62-') and (prev is None or prev.get('cpu_margin_policy')=='measured_dedicated_W62'):
             data['cpu_margin_policy']='measured_dedicated_W62'
