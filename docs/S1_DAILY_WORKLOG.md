@@ -1,5 +1,11 @@
 # S1 每日工作日志
 
+### 2026-12-03 · D57 纠偏生效
+
+事件 ID `20261203/w63/reorientation-hold`。科学根目录为 `/root/autodl-tmp/MCP-RL-w63`，申请时间 2026-12-03T15:10:26.211018+08:00，同一科学调度器 PID 333309 于下一秒写出首条 `E3-train-PPO-6301-03` 的 `superseded_before_dispatch`。原 6 条规则仍在，合并后 8 条。控制文件 SHA-256 为 `9c7295c38630b415198bb6ee96f476abd2ccd2ca5efa49e2c669d58f805035b4`。E3 未派 1,870 张、F3 未派 1,079 张，观察到的缓存尾部新增 0。26 张已提交票据保留原提交时间、源码和 owner，其中旧 E/F 为 E3-train-PPO-6301-02, F3-pair-A_then_C-6381-08, F3-pair-alternating-6381-06, F3-pair-independent-6381-07。D 原资格与 P2 原分支物理时钟持续增加。机器回执含完整保护名单、租约、前后摘要与时间。[现场回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation/hold-effective.json)。
+
+本次操作新增机器人物理步、优化器样本、QP 求解均为 0。来源复用既有 12 试件、36 条力控柱和 234,000 个标量材料步。限定 A 开发起点的同动作干预和四候选比较使用新身份；旧 E/F 总预算继续列作原分母，已发票据的自然闭合单计。
+
 
 ## 2026-12-03 · W63 运行中纠偏与材料信号诊断
 
@@ -2810,17 +2816,43 @@ H 归档按双端最终回执计数。新组本上海日释放 78,018 个路径�
 视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
 
 
-### 2026-12-03 · D57 纠偏生效
+#### 2026-12-03 15:10 上海 · W63 仿真
 
-事件 ID `20261203/w63/reorientation-hold`。科学根目录为 `/root/autodl-tmp/MCP-RL-w63`，申请时间 2026-12-03T15:10:26.211018+08:00，同一科学调度器 PID 333309 于下一秒写出首条 `E3-train-PPO-6301-03` 的 `superseded_before_dispatch`。原 6 条规则仍在，合并后 8 条。控制文件 SHA-256 为 `9c7295c38630b415198bb6ee96f476abd2ccd2ca5efa49e2c669d58f805035b4`。E3 未派 1,870 张、F3 未派 1,079 张，观察到的缓存尾部新增 0。26 张已提交票据保留原提交时间、源码和 owner，其中旧 E/F 为 E3-train-PPO-6301-02, F3-pair-A_then_C-6381-08, F3-pair-alternating-6381-06, F3-pair-independent-6381-07。D 原资格与 P2 原分支物理时钟持续增加。机器回执含完整保护名单、租约、前后摘要与时间。[现场回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation/hold-effective.json)。
+事件 ID `20261203/w63/8376159a8c35`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。
 
-本次操作新增机器人物理步、优化器样本、QP 求解均为 0。来源复用既有 12 试件、36 条力控柱和 234,000 个标量材料步。限定 A 开发起点的同动作干预和四候选比较使用新身份；旧 E/F 总预算继续列作原分母，已发票据的自然闭合单计。
+按原件闭合归日，本上海日截至本次记录的新增量为 {"B_closed_new_robot_steps": 13784965, "B_physical_queries_closed": 112, "B_sealed_missing_source": 44, "B_sealed_physical_queries": 112, "B_sealed_query_steps": 13129735, "B_sealed_success": 0, "C_QP_projections": 33751, "C_predictor_steps_separate": 1848000, "C_real_350ms_branches": 96, "C_robot_steps": 1050390, "D_closed_new_robot_steps": 36948070, "D_exact_old_comparators": 10, "D_original_new_episodes": 49, "E3_actual_policy_updates": 2, "E3_curve_closed_physical": 0, "E3_extra_execution_response_steps": 0, "E3_formal_robot_steps": 3247980, "E3_greedy_closed_physical": 0, "E3_qualify_closed_physical": 0, "E3_stochastic_closed_physical": 0, "E_formal_used": 512, "F3_autonomous_unique_physical_queries": 0, "F3_final_unique_physical_queries": 0, "F_formal_pair": 39, "F_formal_query": 78, "gpu_coupon_forecasts": 1670400, "historical_5kHz_rows_replayed": 1920000, "material_column_integration_steps": 2880000, "settled_tickets": 12939, "technical_interrupted_tickets": 22, "unrun_predecessor": 3}。累计 B 已闭合真实查询 112；D 新原路线回合 49，独立复用 W62 原对照 10。E 优化器正式使用 512/204800；F 正式 39/480 对，实际查询 78/960。进行中的物理时钟、开发回放和技术中断另列。
+
+材料柱原生积分累计 2880000 步；GPU 同信息前瞻输出 1670400 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 1920000 行。这些量单列。
+
+容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。经 H 盘原件回读、D57 身份和依赖复核的已封口过程文件逐批释放。训练、复现、未发布和在途任务所需输入继续占用原位置，准入按实有空间和在途承诺量核算。
+
+现场共享池占用 22 槽，W63 准入宽度 24，CPU 22.2/25 核，可用 RAM 10.2 GiB，GPU 0%、空闲显存 87285 MiB，scratch 480.8 GiB。已提交 26 张票据；其余依租约、原件或开发证据接续。
+
+技术中断/准入前撤回的票据累计 22，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。
+
+原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 931 项、167286620160 字节。[D57 直传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w63-simulation-originals-001)。
+
+逐分支读取不可变 result.json，累计已封口 B 物理查询 112 条、13129735 新子步，源缺失 44 条，任务成功 0 条。共享同一前序的其他分支可仍在运行。
+
+队列预测控制器 A/nominal 的原路线 E30 已通过，30.000 s、150,000 子步。首版在保存原生派生对象时退出，修正版保持队列和偏置并移除不可序列化的派生缓存。其他扰动、B 案和更长资格以各自原回执为准。
+
+D 的七个冻结矩阵中五份硬不可行证书按摘要保留。两份有原始可行点的矩阵分别经 59、14 次活动集迭代求解，求解段约 9.21、1.80 ms；完整在线控制耗时尚待测量。
+
+按 5 kHz 原测力复算，16 个首版 P1 动态前序在旧 t_reg 的连续跨度为 32.2–39.8 ms，0/16 达到 40.0 ms。已跑样本保留旧标记，正式源注册改为原生连续加载 40 ms、下一可控时刻分支，并要求独立开发原件确认。
+
+正式 E3/F3 沿原有 25/20 头预算，源足卸载和连续离地确认分别记录。新代源码 `dda7a1ee99f7`，登记 SHA-256 `18c8ab098f6a17080ba42d59db4ef3bc86fda847944f1df2bc49bc7664d808e7`。首版事件评分和未运行票据继续保留，额外响应物理单独计数。
+
+H 归档按双端最终回执计数。新组本上海日释放 78,018 个路径、107,989,602,304 分配字节，累计 78,018 个路径、107,989,602,304 字节。双签 15/47 批。独立旧 0239 的最终回执单列，已取得为 True。
+
+最近写入的原物理时钟 `d-original/S5-w63-both-friction-ce28636b1365-b/raw/w63-both-friction-b-ce28636b1365-e30/live.json`，仿真 26.5020 s。
+
+视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。
 
 <!-- W62 Shanghai events begin -->
 ## W62 实际执行
 
 <!-- W62 daily readable summaries begin -->
-### 2026-12-03 上海日结（截至14:40）
+### 2026-12-03 上海日结（截至15:21）
 
 当天结束控制任务 0 个、B/C 物理查询 0 个。E 当天请求 0、闭合 0 个事件，实际入训 0 条，接受 actor 更新 0 次、critic 更新 0 次。采集物理时钟日界增量为 0 步，执行几何另有 0 步。
 
@@ -2828,13 +2860,13 @@ H 归档按双端最终回执计数。新组本上海日释放 78,018 个路径�
 
 - **D57 整轮工期**　12 月 3 日 00:33 GitHub 正式交付收齐，main 总索引 settled，未验收闭合原件 0。E 的 240 组完整签收，最后一组于 00:26:07 落下回执；F-v4 的开发 4、训练 144、最终评估 96、四格评估 24 共 268 组签收，最后一组于 00:33:03 落下回执。GPU 专项 26 组无缺件。E30/E60/E300/E600 各 30/30 通过，材料机制 119 个完整窗口均未达判据，另 1 个 WBC 中断。同步时 H 已有 237 批两端最终回执，累计释放 D57 空间 1016.58 GB。H 第238批仍在传，00:33:23 本批新增 29.84 GB 已回读，另 22.61 GB 来自旧档复用回读。 [实证](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/operations/completion-target/d57-execution.json)
 
-共享物理池当日峰值 24 槽。2,759 个资源快照中，共享 cgroup 平均 17.10/25 核，可回收后 RAM 最低 18.67 GiB，GPU 最低余 87,979 MiB，IO pressure 最高 2.49%。
+共享物理池当日峰值 24 槽。2,888 个资源快照中，共享 cgroup 平均 17.31/25 核，可回收后 RAM 最低 9.79 GiB，GPU 最低余 87,267 MiB，IO pressure 最高 2.49%。
 
 当日验收的视频样例为 5041 帧，30 fps，最后 PTS 168.000 s，源足加载 PTS 19.267 s（物理 19.280 s）、释放 PTS 19.667 s（物理 19.684 s）、异足重载 PTS 20.867 s（物理 20.866 s）。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-005/w62-E-93c793039076-w62-e-final-e-exec-s6202-v032-b-short-u2-full.mp4) · [时程依据](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6202-v032-b-short-u2.json)
 
 旧十二目标的 e-exec-s6203 在 A/short/U2 完成全程视频。F01 的地块 [88, -8]，源足加载、释放与异足再加载的物理时刻依次为 9.6636、10.0522、11.2162 s，对应 MP4 的呈现时刻为 9.667、10.067、11.200 s。离足间隔 1.1640 s，足印重叠 9.281 mm²。[全程视频](https://github.com/kaiwen123-yang/MCP-RL/releases/download/w62-research-005/w62-E-93c793039076-w62-e-final-e-exec-s6203-v032-a-short-u2-full.mp4) · [足印、足力与机身姿态](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/learning/w62-e-b0-execution-v1/runs/93c793039076/legacy-video-events/w62-e-final-e-exec-s6203-v032-a-short-u2.json)
 
-当天纳入 GitHub 核验的资产 228 项、102,773,745,953 字节，累计 4,259 项。H 补档当天按实际读回释放 D57 空间 378,684,936,192 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
+当天纳入 GitHub 核验的资产 228 项、102,773,745,953 字节，累计 4,259 项。H 补档当天按实际读回释放 D57 空间 423,776,227,328 字节，原 W61 独立批次另有 0 字节。源码身份、逐项 URL 和摘要见[执行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w62/index.json)及[原件发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w62-research)。
 
 ### 2026-12-02 上海日结
 
@@ -14557,6 +14589,16 @@ H 盘补档已回读并实际释放 563247 项、1395267444736 字节；原 W61 
 ### 2026-12-03 14:40 上海 · w62/f91f43aefaa454
 
 本次整合的源码与运行回执为 [8508ee75b Record verified W62 controls and H storage acknowledgements](https://github.com/kaiwen123-yang/MCP-RL/commit/8508ee75b3d9091ab9ca90b9d34df79092dc2ce8)。
+
+
+### 2026-12-03 15:17 上海 · w62/57b5ce7cbde420
+
+本次整合的源码与运行回执为 [0ed12d165 Record verified W62 controls and H storage acknowledgements](https://github.com/kaiwen123-yang/MCP-RL/commit/0ed12d1652b527bf525973a37faa9dae566632f9)。
+
+
+### 2026-12-03 15:21 上海 · w62/57f0a34bc158a2
+
+H 盘补档已回读并实际释放 573990 项、1440358735872 字节；原 W61 批次单列，D57 已确认释放 161476788224 字节。当前补档阶段 H-transfer-or-readback。
 
 <!-- W62 Shanghai events end -->
 
