@@ -106,11 +106,35 @@ def comparison(parents, decisions, comparator, target="oracle"):
     matched=sum(r['relative'] is not None for r in pairrows)
     if matched!=len(parents):decision='repair_task_or_complete_missing_comparisons_before_population_claim'
     elif not ci:decision='insufficient_independent_materials'
-    elif ci['ci95'][0]>.05:decision='above_5pct_for_this_candidate_family'
-    elif ci['ci95'][1]<.05:decision='below_5pct_for_this_candidate_family'
+    elif ci['ci95'][0]>.05:decision='above_5pct_for_this_registered_selector_and_panel'
+    elif ci['ci95'][1]<.05:decision='below_5pct_for_this_registered_selector_and_panel'
     else:decision='interval_spans_5pct'
     return dict(comparator=comparator,target=target,assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
                 material_relative=materials,interval=ci,decision=decision)
+
+def four_option_reference(parents,matrix):
+    """Evenly weight fresh and loaded within the same parent, with the same feasible options."""
+    rows=[]
+    for parent in parents:
+        twin=[r for r in matrix if r['parent']==parent['job']]
+        by={r['history']:r for r in twin}
+        common=[i for i in range(4) if all(r['successful'][i] for r in twin)]
+        row=dict(parent=parent['job'],material=parent['material'],seed=parent['seed'],
+                 both_histories_all_options_integrated=all(r['full_action_panel'] for r in twin),common_feasible_modes=common)
+        if common and row['both_histories_all_options_integrated']:
+            costs={h:[by[h]['recorded_J'][i] for i in common] for h in HISTORIES}
+            avg=(np.asarray(costs['fresh'])+costs['loaded'])/2.
+            blind=int(np.argmin(avg));best={h:int(np.argmin(costs[h])) for h in HISTORIES}
+            ideal=sum(costs[h][best[h]] for h in HISTORIES)/2.
+            row.update(best_same_action=common[blind],best_by_history={h:common[best[h]] for h in HISTORIES},
+                       rank_changes=best['loaded']!=best['fresh'],blind_J=float(avg[blind]),reference_J=float(ideal),
+                       difference_J=float(avg[blind]-ideal),relative=float(1.-ideal/avg[blind]))
+        rows.append(row)
+    material=[np.mean([r['relative'] for r in rows if r['material']==m and 'relative' in r])
+              for m in sorted({r['material'] for r in rows if 'relative' in r})]
+    return dict(parents=rows,matched_materials=len(material),interval=interval(material),
+                scope='descriptive best of physically measured complete common options for these parents, with equally weighted artificial histories; selection uses realized outcomes and is not an implementable online oracle',
+                any_task_or_authority_limitation=any(len(r['common_feasible_modes'])<4 for r in rows))
 
 def main():
     parents=read(CONFIG)['parents'];panels=[];matrix=[];mech=[];reasons={}
@@ -154,10 +178,15 @@ def main():
             decisions[(p['parent'],p['history'])]=d
     score={key:dict(assigned=2*len(parents),evaluated=len(decisions),completed=sum(d[key]['completed'] for d in decisions.values()))
            for key in FEATURES}
+    materials=[]
+    for m in sorted({p['material'] for p in parents}):
+        subset=[v for v,p in zip(mech,parents) if p['material']==m and v['fresh_J'] and v['loaded_J'] is not None]
+        if subset:materials.append(float(np.mean([1.-v['loaded_J']/v['fresh_J'] for v in subset])))
     out=dict(id=JOB,status='measured' if decisions else 'insufficient_executable_matched_panels',
              endpoint='5 kHz absolute joint mechanical work on comparable completed routes',practical_margin=.05,
              parents=len(parents),assigned_parent_history_options=8*len(parents),
-             observed_queries=sum(sum(r['worked']) for r in matrix),same_action_intervention=mech,branch_matrix=matrix,
+             observed_queries=sum(sum(r['worked']) for r in matrix),same_action_intervention=mech,same_quick_loaded_work_saving_vs_fresh=interval(materials),branch_matrix=matrix,
+             measured_four_option_reference=four_option_reference(parents,matrix),
              parent_disposition=reasons,full_crossfittable_parents=sorted(complete),selection_by_held_out_material=policies,
              out_of_material_choices=[dict(parent=n,history=h,policies=d) for (n,h),d in decisions.items()],
              policy_completion=score,paired={k:comparison(parents,decisions,k) for k in ('public','age_only')},
