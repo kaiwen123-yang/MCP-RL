@@ -13,7 +13,7 @@ from w63 import ef3_archive
 from w63.ef3_campaign import AUTH,REGISTRATION,WORK,audit_counts,digest,head,read,units
 from w63.ef_generation import ROOT,JOBS_ROOT,GENERATION,EPOCH,physical
 
-DATA=WORK/'diagnostics/fr-causal-epoch-v3'
+DATA=ROOT/'results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/development/source-stance'
 EVIDENCE_BASENAME='evidence-26fa0cd984d763d2.json'
 NORMAL=ROOT/'experiments/terrain_memory/w63/materials.json'
 RAW_BASE=Path('/root/autodl-tmp/MCP-RL-w59')
