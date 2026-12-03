@@ -2921,7 +2921,7 @@ H 归档按双端最终回执计数。新组本上海日释放 193,202 个路径
 保留本地恢复索引、训练权重、校准和测试输入。D57 上 W63 延续既有 tmux 作业。本次存储操作新增训练与仿真回合 0。
 
 <!-- W63 daily auto begin 2026-12-04 -->
-#### 2026-12-04 07:50 上海 · W63 仿真
+#### 2026-12-04 07:52 上海 · W63 仿真
 
 事件 ID `20261204/w63/daily-auto-v1`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。
 
@@ -2935,7 +2935,7 @@ H 归档按双端最终回执计数。新组本上海日释放 193,202 个路径
 
 技术中断/准入前撤回的票据累计 22，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。
 
-原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 2371 项、496733388800 字节。[D57 直传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w63-simulation-originals-001)。
+原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 2385 项、497176647680 字节。[D57 直传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w63-simulation-originals-001)。
 
 逐分支读取不可变 result.json，累计已封口 B 物理查询 112 条、13129735 新子步，源缺失 44 条，任务成功 0 条。共享同一前序的其他分支可仍在运行。
 
