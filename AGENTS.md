@@ -4,7 +4,7 @@
 
 D57 科学树已于上海时间 15:10:26 合并两条 hold，15:10:27 出现首条 superseded 回执；已核 E3/F3 未发票据 1,870/1,079，缓存尾部新增 0。[现场证据](results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation/hold-effective.json)。该规则把未发票据 superseded，已 submitted 的租约等待者也保留。当前审查快照14:17为E512 used、F33pairs/66query，不是零训练。
 
-允许必要的真实5kHz轨迹/人工视频定位事件回归，不新增全仓mock/import/smoke套件。journal新格式每日仅更新一个自动摘要，旧事件/人工段保留；进程部署需现场核实。后台无整轮墙钟截止，GitHub直交后不新增用户电脑归档，独立已授权H工作保持。
+允许必要的真实5kHz轨迹/人工视频定位事件回归，不新增全仓mock/import/smoke套件。D57 的独立 journal 已在发布事务间隙切换到按上海日期原位更新的摘要；历史事件、人工段和运行中的科学调度器均保留。后台无整轮墙钟截止，GitHub直交后不新增用户电脑归档，独立已授权H工作保持。
 
 以下内容是纠偏前的计划/执行历史；“六线”“正式预算放行”等表述不能覆盖本入口。
 

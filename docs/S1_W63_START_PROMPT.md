@@ -1,5 +1,7 @@
 # W63 运行中纠偏启动提示词（2026-12-03）
 
+**现场续接（12 月 3 日）**　科学调度器 PID 333309 已合并 hold，完整保护名单、首笔 superseded 和缓存尾部见[现场回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation/hold-effective.json)。新开发源码在 D57 的 `/root/autodl-tmp/MCP-RL-w63-reorient` 正常整合，科学工作树 `/root/autodl-tmp/MCP-RL-w63` 使用原调度器按登记的提交执行。后续接手先查[运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/index.json)、`rv3-value-*` 同父物理回执、`rv3-ports-*` 匹配观测和 `rv3-paired-physical-endpoint-v1` 配对端点。下文保留首次应用时的操作说明。
+
 以下可直接交给能访问 D57 的 Codex。用户已经授权停止新的 E3/F3 派发、保留正在执行任务、继续 D/P2，以及正常非强推 GitHub；不要再次请求同一授权。尚未执行的原 E/F 大预算不自动放行。本提示覆盖此前的六线正式扩展启动安排，历史合同仍约束各自已发身份。
 
 ## 可直接复制
