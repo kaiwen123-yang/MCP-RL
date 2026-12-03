@@ -1,0 +1,161 @@
+"""Evaluate the preregistered restricted policies on disjoint material folds."""
+import itertools
+import json
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+from scipy.stats import t
+
+from w63.reorient_oracle import CONFIG, NAMES, STORE, read
+
+JOB = 'rv3-paired-physical-endpoint-v1'
+HISTORIES = ('loaded', 'fresh')
+FEATURES = {
+    'age_only': ('age_s',),
+    'public': ('age_s', 'body_speed', 'target_distance', 'current_force'),
+    'oracle': ('age_s', 'body_speed', 'target_distance', 'current_force', 'residual_m')
+}
+
+def jobs(root):
+    parents = [x['job'] for x in read(CONFIG)['parents']]
+    return [dict(id=JOB, lane='restricted-material-value', slots=1, cores=.3,
+                 ram_gib=.8, scratch_gib=.012, deps=[], after_terminal=parents,
+                 argv=[sys.executable, '-m', 'w63.reorient_effect'])]
+
+def success(row):
+    return bool(row and row['started'] and row['success'] and row['first_committed_requested_mode'])
+
+def endpoint(row):
+    return row['work_J'] if success(row) else None
+
+def panel(parent, history, split, rows):
+    p = split['pre_action_public']
+    # No source-force curve, material ID or intervention label is included in a public selector.
+    inputs = {'age_s': split['goal_gap_age_s'], 'body_speed': float(np.linalg.norm(p['velocity'])),
+              'target_distance': float(np.linalg.norm(np.array(p['target']['xy'])-p['body_xy'])),
+              'current_force': float(np.sum(p['fz']))}
+    branch = STORE/parent['job']/f'{history}-0/intervention.json'
+    if branch.is_file():
+        state = read(branch)
+        inputs['residual_m'] = state['post']['residual_m']
+    return dict(parent=parent['job'], material=parent['material'], seed=parent['seed'],
+                history=history, inputs=inputs, branches=rows)
+
+def rank(rows):
+    values=[r['work_J'] for r in rows if success(r)]
+    return (len(rows)-len(values), float(np.mean(values)) if values else math.inf)
+
+def leaf(panels):
+    return min(range(4),key=lambda m:rank([p['branches'][m] for p in panels]))
+
+def select(rule, p):
+    if rule['feature'] is None:return rule['left']
+    return rule['left'] if p['inputs'][rule['feature']]<=rule['cut'] else rule['right']
+
+def fit(train, fields):
+    chosen=leaf(train)
+    best=dict(feature=None,cut=None,left=chosen,right=chosen)
+    cost=rank([p['branches'][chosen] for p in train])
+    for name in fields:
+        levels=sorted({p['inputs'][name] for p in train})
+        for a,b in zip(levels,levels[1:]):
+            cut=(a+b)/2
+            left=[p for p in train if p['inputs'][name]<=cut]
+            right=[p for p in train if p['inputs'][name]>cut]
+            if min(len({p['parent'] for p in group}) for group in (left,right))<2:continue
+            rule=dict(feature=name,cut=cut,left=leaf(left),right=leaf(right))
+            scores=rank([p['branches'][select(rule,p)] for p in train])
+            if scores<cost:best,cost=rule,scores
+    return best
+
+def interval(values):
+    if len(values)<2:return None
+    v=np.array(values,dtype=float);avg=v.mean();sd=v.std(ddof=1)
+    d=t.ppf(.975,len(v)-1)*sd/np.sqrt(len(v))
+    samples=[np.mean(draw) for draw in itertools.product(v,repeat=len(v))]
+    return dict(material_clusters=len(v),mean=float(avg),sd=float(sd),ci95=[float(avg-d),float(avg+d)],
+                empirical_material_percentile95=np.quantile(samples,[.025,.975]).tolist(),
+                approximate_independent_materials_80pct_for_5pct=max(2,math.ceil((2.8*sd/.05)**2)),
+                lower_bound_planning_alternative=.10,lower_bound_margin=.05,
+                interpretation='Exploratory interval on paired material means; bootstrap holds fold predictions fixed.')
+
+def comparison(parents, decisions, comparator):
+    pairrows=[]
+    for parent in parents:
+        deltas=[];joules=[];cells=[]
+        for h in HISTORIES:
+            d=decisions.get((parent['job'],h),{})
+            base=d.get(comparator,{});oracle=d.get('oracle',{})
+            a,b=base.get('work_J'),oracle.get('work_J')
+            if a is None or b is None or a<=0:continue
+            deltas.append((a-b)/a);joules.append(a-b)
+            cells.append(dict(history=h,comparator_J=a,oracle_J=b,relative=(a-b)/a))
+        pairrows.append(dict(parent=parent['job'],material=parent['material'],seed=parent['seed'],matched=cells,
+                             relative=float(np.mean(deltas)) if len(deltas)==2 else None,
+                             difference_J=float(np.mean(joules)) if len(joules)==2 else None))
+    materials={}
+    for m in sorted({p['material'] for p in parents}):
+        vals=[r['relative'] for r in pairrows if r['material']==m and r['relative'] is not None]
+        if vals:materials[str(m)]=float(np.mean(vals))
+    ci=interval(list(materials.values()))
+    matched=sum(r['relative'] is not None for r in pairrows)
+    if matched!=len(parents):decision='repair_task_or_complete_missing_comparisons_before_population_claim'
+    elif not ci:decision='insufficient_independent_materials'
+    elif ci['ci95'][0]>.05:decision='above_5pct_for_this_candidate_family'
+    elif ci['ci95'][1]<.05:decision='below_5pct_for_this_candidate_family'
+    else:decision='interval_spans_5pct'
+    return dict(comparator=comparator,assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
+                material_relative=materials,interval=ci,decision=decision)
+
+def main():
+    parents=read(CONFIG)['parents'];panels=[];matrix=[];mech=[];reasons={}
+    for parent in parents:
+        folder=STORE/parent['job'];p=folder/'receipt.json'
+        rec=read(p) if p.exists() else {};reasons[parent['job']]=rec.get('status','technical_or_unrun')
+        split=read(folder/'split.json') if (folder/'split.json').is_file() else None
+        observed={(r['history'],r['mode']):r for r in rec.get('branches',[])}
+        for h in HISTORIES:
+            rows=[observed.get((h,m)) for m in range(4)]
+            costs=[(endpoint(r),i) for i,r in enumerate(rows) if success(r)]
+            matrix.append(dict(parent=parent['job'],material=parent['material'],seed=parent['seed'],history=h,
+                worked=[bool(r and r['query_steps']>0) for r in rows],successful=[success(r) for r in rows],
+                recorded_J=[r.get('work_J') if r else None for r in rows],
+                best_of_recorded_successes=min(costs)[1] if costs else None,
+                full_action_panel=all(r and r['query_steps']>0 for r in rows)))
+            if split and all(r and r['query_steps']>0 for r in rows):
+                pp=panel(parent,h,split,rows)
+                if all(k in pp['inputs'] and math.isfinite(pp['inputs'][k]) for k in FEATURES['oracle']):panels.append(pp)
+        loaded,fresh=(observed.get((h,0)) for h in HISTORIES)
+        mech.append(dict(parent=parent['job'],loaded_J=endpoint(loaded),fresh_J=endpoint(fresh),
+            loaded_minus_fresh_J=loaded['work_J']-fresh['work_J'] if success(loaded) and success(fresh) else None,
+            loaded_reason=loaded['reason'] if loaded else None,fresh_reason=fresh['reason'] if fresh else None))
+    # Both interventions must be available to fit or evaluate a parent.
+    complete={p['parent'] for p in panels if sum(q['parent']==p['parent'] for q in panels)==2}
+    panels=[p for p in panels if p['parent'] in complete]
+    policies={};decisions={}
+    for material in sorted({r['material'] for r in parents}):
+        train=[p for p in panels if p['material']!=material];test=[p for p in panels if p['material']==material]
+        if not train or not test:continue
+        rules={key:fit(train,fields) for key,fields in FEATURES.items()}
+        policies[str(material)]=dict(training_materials=sorted({x['material'] for x in train}),rules=rules)
+        for p in test:
+            d={}
+            for key,rule in rules.items():
+                m=select(rule,p);row=p['branches'][m]
+                d[key]=dict(option=NAMES[m],mode=m,completed=success(row),work_J=endpoint(row),reason=row['reason'])
+            decisions[(p['parent'],p['history'])]=d
+    score={key:dict(assigned=2*len(parents),evaluated=len(decisions),completed=sum(d[key]['completed'] for d in decisions.values()))
+           for key in FEATURES}
+    out=dict(id=JOB,status='measured' if decisions else 'insufficient_executable_matched_panels',
+             endpoint='5 kHz absolute joint mechanical work on comparable completed routes',practical_margin=.05,
+             parents=len(parents),assigned_parent_history_options=8*len(parents),
+             observed_queries=sum(sum(r['worked']) for r in matrix),same_action_intervention=mech,branch_matrix=matrix,
+             parent_disposition=reasons,full_crossfittable_parents=sorted(complete),selection_by_held_out_material=policies,
+             out_of_material_choices=[dict(parent=n,history=h,policies=d) for (n,h),d in decisions.items()],
+             policy_completion=score,paired={k:comparison(parents,decisions,k) for k in ('public','age_only')},
+             formal_learning_released=False,formal_used=0,physics_steps=0)
+    target=STORE/JOB;target.mkdir(parents=True,exist_ok=True)
+    (target/'receipt.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
+if __name__=='__main__':main()
