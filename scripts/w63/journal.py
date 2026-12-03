@@ -107,6 +107,30 @@ def clocks():
         rows.append(dict(path=str(f.relative_to(WORK)),sim_clock_s=sim,pid=r.get('pid'),updated=f.stat().st_mtime))
     return sorted(rows,key=lambda r:r['updated'],reverse=True)
 
+def archive_receipts():
+    control=Path('/root/autodl-tmp/.mcp-rl-w63-h-20261203')
+    if not control.is_dir():return None
+    totals=Counter();today=Counter();now_day=now()[:10]
+    for group in control.glob('*-cohorts.json'):
+        names=read(group)
+        totals['registered_cohorts']+=len(names)
+        for name in names:
+            directory=control/name
+            signed=directory/'H-client-final.json'
+            if not signed.is_file():continue
+            receipt=read(signed)
+            if not receipt.get('authorized') or receipt.get('phase')!='H_verified_D57_retired':continue
+            k=Counter(signed_cohorts=1)
+            for status,count,logical,freed in receipt['outcomes']:
+                if status=='removed':
+                    k.update(removed_paths=count,raw_bytes=logical,allocated_bytes_freed=freed)
+            totals.update(k)
+            if receipt['at'][:10]==now_day:today.update(k)
+    old=Path('/root/autodl-tmp/.mcp-rl-w62-closed-20261130/batch-0239/H-client-final.json')
+    return dict(scoped_cumulative=dict(totals),new_on_shanghai_date=dict(today),
+                previous_independent_0239=read(old) if old.is_file() else None,
+                registration_after_aggregate=(control/'completion.json').is_file())
+
 def snapshot():
     results,tot,days,issues,reasons,assets=counts()
     pool=read(WORK/'pool.json')
@@ -116,7 +140,7 @@ def snapshot():
     touched={p.stem for p in (WORK/'state').glob('*.json')}
     contract=read(ROOT/'experiments/terrain_memory/s1-w63-research-contract.json')
     stamp=now();today=stamp[:10];state=pool.get('states',{})
-    return dict(window='W63',status='in_progress',sampled=stamp,base='de6eb624d74952ddf17e1228fd434293d2e4fa86',
+    return dict(window='W63',status='in_progress',sampled=stamp,archive_receipts=archive_receipts(),base='de6eb624d74952ddf17e1228fd434293d2e4fa86',
         physical_scope='D57 simulation only',frozen_work='W62',contract=contract['plan'],background=FLAGS,
         formal_denominators={'E':contract['E'],'F':contract['F'],'memory':contract['memory_causality']},
         counts=dict(tot),shanghai_close_dates=days,technical_issues=issues,terminations=reasons,
@@ -132,14 +156,14 @@ def snapshot():
 def describe(idx):
     at=idx['sampled'];day=at[:10];t=idx['counts'];d=idx['shanghai_close_dates'].get(day,{})
     title=f'#### {day} {at[11:16]} 上海 · W63 仿真'
-    fingerprint=hashlib.sha256(json.dumps([day,idx['counts'],idx['gpu_release_assets'],idx['release_registration']],sort_keys=True).encode()).hexdigest()[:12]
+    fingerprint=hashlib.sha256(json.dumps([day,idx['counts'],idx['gpu_release_assets'],idx['release_registration'],idx.get('archive_receipts')],sort_keys=True).encode()).hexdigest()[:12]
     event=f'{day.replace("-","")}/w63/{fingerprint}'
     n=lambda k:t.get(k,0)
     res=idx['resource']['resources'];cl=idx['latest_native_clocks']
     log=['',title,'',f'事件 ID `{event}`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../{REL.as_posix()}/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。','',
       f'按原件闭合归日，本上海日截至本次记录的新增量为 {json.dumps(d,ensure_ascii=False,sort_keys=True)}。累计 B 已闭合真实查询 {n("B_physical_queries_closed")}；D 新原路线回合 {n("D_original_new_episodes")}，独立复用 W62 原对照 {n("D_exact_old_comparators")}。E 优化器正式使用 {n("E_formal_used")}/204800；F 正式 {n("F_formal_pair")}/480 对，实际查询 {n("F_formal_query")}/960。进行中的物理时钟、开发回放和技术中断另列。','',
       f'材料柱原生积分累计 {n("material_column_integration_steps")} 步；GPU 同信息前瞻输出 {n("gpu_coupon_forecasts")} 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 {n("historical_5kHz_rows_replayed")} 行。这些量单列。','',
-      '容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。已经核验的原件继续保留，写盘承诺不足的作业等待新增可用容量。','',
+      '容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。经 H 盘原件回读、D57 身份和依赖复核的已封口过程文件逐批释放。训练、复现、未发布和在途任务所需输入继续占用原位置，准入按实有空间和在途承诺量核算。','',
       f'现场共享池占用 {len(idx["resource"]["shared_locked_slots"])} 槽，W63 准入宽度 {idx["resource"]["width"]}，CPU {res["total_cpu_cores"]:.1f}/{res["quota_cores"]:.0f} 核，可用 RAM {res["available_ram_gib"]:.1f} GiB，GPU {res["gpu_util_percent"]}%、空闲显存 {res["free_gpu_mib"]} MiB，scratch {res["scratch_free_gib"]:.1f} GiB。已提交 {idx["resource"]["states"].get("submitted",0)} 张票据；其余依租约、原件或开发证据接续。','',
       f'技术中断/准入前撤回的票据累计 {len(idx["technical_issues"])}，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。','',
       f'原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 {idx["gpu_release_assets"]} 项、{idx["release_bytes"]} 字节。[D57 直传原件]({BASE}/releases/tag/w63-simulation-originals-001)。']
@@ -153,6 +177,10 @@ def describe(idx):
     current=idx.get('source_stance_generation')
     if current:
         log+=['',f'正式 E3/F3 沿原有 25/20 头预算，源足卸载和连续离地确认分别记录。新代源码 `{current["source_commit"][:12]}`，登记 SHA-256 `{current["registration_sha256"]}`。首版事件评分和未运行票据继续保留，额外响应物理单独计数。']
+    archives=idx.get('archive_receipts')
+    if archives:
+        h=archives['scoped_cumulative'];d=archives['new_on_shanghai_date']
+        log+=['',f'H 归档按双端最终回执计数。新组本上海日释放 {d.get("removed_paths",0):,} 个路径、{d.get("allocated_bytes_freed",0):,} 分配字节，累计 {h.get("removed_paths",0):,} 个路径、{h.get("allocated_bytes_freed",0):,} 字节。双签 {h.get("signed_cohorts",0)}/{h.get("registered_cohorts",0)} 批。独立旧 0239 的最终回执单列，已取得为 {bool(archives["previous_independent_0239"])}。']
     if cl:log+=['',f'最近写入的原物理时钟 `{cl[0]["path"]}`，仿真 {cl[0]["sim_clock_s"]:.4f} s。']
     log+=['','视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。','']
     return event,'\n'.join(log)
@@ -165,6 +193,8 @@ def commit_record():
     mark.extend([n//24,idx['counts'].get('B_sealed_physical_queries',0)//8,'sealed-fork-v1',
                  [v for v in ('d2-original-matrix-numerics','E-reward-development-A','F-scope-development-A','video-first-registered-source') if v in idx['jobs']]])
     mark.append((idx.get('source_stance_generation') or {}).get('registration_sha256'))
+    archive=idx.get('archive_receipts')
+    if archive:mark.extend([archive['scoped_cumulative'].get('allocated_bytes_freed',0)//(32*1024**3),bool(archive['previous_independent_0239']),archive['registration_after_aggregate']])
     if prev.get('mark')==mark:return
     remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
     if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:
