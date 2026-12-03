@@ -1,0 +1,28 @@
+{
+  "schema": "S1-W63-held-sources-merge-request/v1",
+  "request_date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "observed_main": "c2043b25620a3bb80e28cfa2bc8f9f4a1cecd2d5",
+  "observed_runtime_source": "dda7a1ee99f732d988dc837c58c171fa5d478d18",
+  "observed_snapshot": "2026-12-03T14:17:32+08:00",
+  "runtime_file": "/root/autodl-tmp/MCP-RL-w63/work/w63/held-sources.json",
+  "apply_status": "not_applied_from_this_review_session",
+  "held": [
+    {
+      "prefix": "E3-",
+      "source": "",
+      "reason": "User 2026-12-03: supersede unissued E3 tickets pending material signal, executable task and effect-size review. Empty source intentionally matches every E3 source version. Preserve every already-submitted ticket."
+    },
+    {
+      "prefix": "F3-",
+      "source": "",
+      "reason": "User 2026-12-03: supersede unissued F3 tickets pending material signal, executable task and effect-size review. Empty source intentionally matches every F3 source version. Preserve every already-submitted ticket."
+    }
+  ],
+  "merge_rule": "Atomically append missing (prefix, source) pairs to the existing runtime held array; preserve every existing rule and unrelated key. Do not replace the complete runtime file with this request.",
+  "meaning": "Current scheduler marks matching entries without any state as unrun_predecessor / superseded_before_dispatch. This is not resumable suspension. Existing submitted entries, including lease waiters, are unaffected. A batch already assembled before the next hold read may still be submitted.",
+  "preserve": ["all submitted jobs", "D and P2 under their existing validity rules", "original denominators", "completed results", "video and original-data delivery", "existing separately authorized H work"],
+  "never": ["kill a worker or lease waiter", "restart the scientific scheduler to enforce this request", "change a running source identity", "erase state to reuse a superseded identity", "report remote effectiveness without a D57 receipt"],
+  "resume": "Use a new registered scientific identity only after the amended evidence gates. Removing a hold does not restore old terminal tickets.",
+  "background": {"deadline": null, "wall_deadline_enabled": false, "kill_on_conversation_end": false}
+}

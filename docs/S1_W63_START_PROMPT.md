@@ -1,39 +1,86 @@
-# W63 Codex 启动提示词
+# W63 运行中纠偏启动提示词（2026-12-03）
 
-日期：2026-12-03（Asia/Shanghai）。这份提示词用于具备实际仓库/D57执行环境的 Codex 续接；发布它不等于本次审查已开始W63实验。下面整段可以直接复制。
+以下可直接交给能访问 D57 的 Codex。用户已经授权停止新的 E3/F3 派发、保留正在执行任务、继续 D/P2，以及正常非强推 GitHub；不要再次请求同一授权。尚未执行的原 E/F 大预算不自动放行。本提示覆盖此前的六线正式扩展启动安排，历史合同仍约束各自已发身份。
 
-```text
-继续 MPC+RL 的 S1/W63。先读取当前仓库 AGENTS.md、docs/S1_W62_REVIEW_20261203.md、docs/S1_W63_RESEARCH_PLAN.md、experiments/terrain_memory/s1-w63-research-contract.json、results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/reviews/W62-review/handoff.json，以及唯一每日文件 docs/S1_DAILY_WORKLOG.md。必要证据在 docs/research/20261203-w62-review/，W62 最新执行依据为 w62/index.json 和逐案例原回执。旧对话没有完整逐字导出，不要假装读过缺失部分，也不要用旧入口状态覆盖最新回执。
+## 可直接复制
 
-不要停在计划、骨架或一个 probe。按已经给出的有限科学工作量，完成六条研发线的实际实现、匹配对照、原始结果与负结果，接口具备后同轮自动续接正式实验。先核 D57 实际工作树/未提交修改、PID/tmux、物理时钟、共享租约、原件依赖和资源；保留有效旧任务与独立H任务，不因静态索引settled就杀进程或重开相同实验。不能访问现场时如实报告阻塞，不声称已启动。
+继续 MPC+RL 的 W63。先读 AGENTS.md 顶部、docs/S1_W63_REORIENTATION_20261203.md、experiments/terrain_memory/w63/operations/reorientation-20261203.json、唯一 docs/S1_DAILY_WORKLOG.md，以及最新 w63/index.json。不要从旧“六线计划已发布”段落重新启动整轮。
 
-W62冻结事实：C0与reduced各自通过A/B原E30→60→300→600；E15头各8192、共122880真实used；F144pairs/288train query、96final和96factorial完成。这些是既有结果，不充W63实际工作量。原600s含回家保持，不说连续迈步600s。科学底座成立，材料历史和联合优势尚未成立。
+**第一件事是现场停止新 E3/F3 派发并核回执。** 前次审查只能访问 GitHub，本会话环境 SSH 因系统配置权限错误未连上 D57，所以仓库里的 hold 文件只是待应用合并请求，不能当成现场已经暂停。你能连接后，先核 /root/autodl-tmp/MCP-RL-w63 的真实工作树、w63-science PID/tmux、manifest、state、共享租约、物理时钟和已有修改；保留所有有效作业，不另启调度器、不 kill/restart 科学会话。
 
-先纠正研究起点：B0不是全局永远只有1.2s；F训练B是0/144 C暴露，但final B已40/48。当前问题是成熟前无法保护源足印。F9/24对8/24的额外一次只增加0.289mm²交叠，总cost差几乎来自10分罚项；不能称显著协同。NNLS只在旧短窗明显领先，最新16s条件重建神经更好，而真正8ms前瞻普遍输hold-last。C的1e-4是旧1e-5正则的十倍，不能凭系数说虚设。D的delay为2ms命令执行延迟，不是观测延迟；5份真硬不可行和2份可行未收敛分开，10个combined均在软区前body_fall/invalid_contact。
+将 experiments/terrain_memory/w63/operations/hold-e3-f3-20261203.json 的 held 两条规则原子合并到**运行科学根树** work/w63/held-sources.json，保留原有规则及其他字段。前缀必须是 E3-、F3-，source="" 有意匹配其所有源码版本；不加 w63-，不扩为全部 E/F，不将整个请求文件覆盖运行文件。下一节给出仅写这一个文件的示例。若现场位置或已有规则改变，以进程证据核对再做，不覆盖并发修改。
 
-按计划并行六线：
-A 同信息材料辨识、前瞻与统一force/inverse/恢复/域接口，保留NNLS、冻结PANN、神经和hold-last/age-only强对照；神经主修正非负谱或能量/耗散势，在线变参能量单独记录。
-B 实际源足受载后在t_reg仅用已发生足印注册世界固定目标，前序最多12s；在释放/被覆盖前分支和开放保护、等待、相位、绕行，query24s。目标不跟后足移动，不读未来完整足印，缺源/失败不补抽。P1强制重访与正式T_choice决策任务分开；合法避开旧足印不判决策失败。
-C 统一候选mode、执行状态时刻与真实MPC→分配→WBC→mapped/applied链；CPU/GPU对照固定同一矩阵，MPPI外层搜索单列。有限迭代分别给primal可行与dual/KKT精度，备选在当前应用状态重验。GPU批吞吐不是2ms闭环实时。
-D 已提交命令队列的应用状态预测、前瞻可行性、偏置独立消融和触地瞬态；保留真实actuator/总PD力矩/关节/接触/材料硬界。任务多数已软，不把新平方slack当新机制；不可行与数值不收敛分别解决，旧whitening负结果保留。
-E 同一任务/奖励/options下PPO、SPO、E-Fisher、E-nominal、E-exec，半马尔可夫时长/成本，明确模式熵与可行探索。5seed×5法×8192=204800 planned real used；3节点150条greedy曲线；600条greedy正式决策评价、200条stochastic开发诊断；额外执行响应物理不充used。每个新身份自己的原资格，不借旧E600。
-F 四训练方式×5seed×24pairs=480pairs/960真实query；final480，四格480逻辑格可严格复用120后新增360；两个history scope四可见性=960逻辑格、840唯一receipt，复用final shared120后新增720；端到端开发160另计。控制暴露包含成熟前保护/等待，不能沿用W62成熟后布尔值mask掉新权限。校准辅助项与真实物理成本分开；不要求joint必须赢。
+现有调度器会把命中的尚无 state 票据记成 unrun_predecessor / superseded_before_dispatch，原票不复活。已经 submitted 的包括资源等待者全部保留；已缓存的 waiting 批次可能在下一次读 hold 前继续派发。记录请求时间、文件摘要、首次 superseded 时间和这段尾部新增 submitted 的完整名单，保护它们自然结束。确认下一完整调度循环不再新发匹配票据，D/P2与已有任务时钟继续增长，才写“现场生效”。不得把 GitHub 提交或静态索引写成实时确认。
 
-精确材料清单、任务几何、加载阈值、reward归一化、动作合法域、缓存/参数干预白名单、随机数和运行身份在development阶段写入 experiments/terrain_memory/w63/registration.json 并冻结，再开放正式heldout。8train/4dev/12heldout核对历史使用，旧见过的材料不称新unseen。shared/private/reset/age-only同目标几何、公开时标、当前观测；源力曲线/冲量仅供审计，不能绕过消融泄露。单模块阴性不阻止预登记交互；只要求每类任务在development有可测通路，不要求每个正式材料先成功。
+之后按证据依赖推进三条工作流：
 
-六研发线共用动态物理池和一位接口整合者。W62有22槽实测混合吞吐、峰占27、目标30，不退回固定六槽，也不盲开30。按现场25核/96GB GPU及RAM、IO、磁盘承诺、实际闭合事件/完整query吞吐扩缩；同头A/B collector原子两槽、单评一槽，native workers全部计量。GPU做有收益的批材料/投影/学习/压缩，快控制不等待大批更新；物理释放后做视频。
+1. **科学信号与任务**：复用本次已经完成的12材料原件重算和36条50/100/150N力控柱诊断，别重跑同一材料计算凑工作量。先核实际动作权限；在预登记A起点上做同动作 fresh/loaded 干预、四候选受限先知与最佳无跨足历史/age-only对照。已有独立起点少于16就报告实际数，不补抽成功案例，不窥未来噪声。四动作最好值不是全局天花板，5%必须是物理端点的配对区间。若不可达、路线完不成或动作被投影成同一行为，先修该具体问题，不把它算材料阴性。
+2. **D**：现有有效delay/bias/combined与原资格继续，按原自然终止和同身份前序；旧失败源码的hold保留，不把D2误停。检查实际队列预测、硬不可行与数值失败分别记账。不要放软真实执行器/力矩/连续关节/材料硬界。
+3. **性能**：用一条代表性冻结E30做端到端逐周期剖析。先复用同tick已有SVD/曲率，再做固定CSC结构的常驻OSQP、更新全部变化数值/热启动；接触模式相同不足以缓存数值零空间。处理pickle和os.fork对native句柄/异步线程的限制。只按匹配负载测3–5倍目标，不承诺已达到，不为96GB显存占满造任务。
 
-所有后台deadline=null、wall_deadline_enabled=false、kill_on_conversation_end=false。不要设置整轮必须几点结束，也不要聊天结束杀进程。保留样本/episode科学预算、自然物理和数值终止、控制周期预算及用户停止。
+新实现只用新身份：C补当前有向路线/回家代价；B先复算世界足印与RR可达域，不先断言yaw是唯一根因；E接因果材料估计/置信，做shared/private/reset/age-only同信息对照；F先用固定规划器或2–4个物理参数，不急着恢复38维联合优化。成败与连续物理代价分开，失败仍计原分母和安全/完成率。按“可利用的物理信号→可靠事件与可完成任务→简单记忆策略→效应量/功效→约10例预登记完整视频与原生记录检查→正式学习→联合训练”推进。没有前置证据不注册数千个未来票据。
 
-按原身份完整保存真实物理、updated/used、支持前序、plus/minus、模型/normalizer/RNG、故障QP、5kHz足力与全程视频。视频叠加世界源/目标足印、实际与计划足印、mode/C作用、source/release/reload与PTS。原件运行端直传GitHub Release，核size/digest和源身份，正常非强推整合；GitHub核验后不在我的电脑二次下载、镜像或归档。本轮不新增自动迁移/删除，也不改另行授权H任务。
+允许必要的、基于真实5kHz轨迹和人工视频定位的事件回归；不把旧AGENTS关于全仓mock/hash/import/smoke的限制解释成禁止这项验证。不重写旧事件评分为新成功。训练记录精简只在新身份执行；保存关键事件/失败高频窗口、完整资格评价、必要观测/动作/奖励/RNG与原件，不能为提速失去结算依据。
 
-每天和每个重要事件持续详细写同一个 docs/S1_DAILY_WORKLOG.md：上海日期/事件ID、目标假设、实际改动和冻结身份、当天新增/累计真实工作、解决/未解/负结果、证据与视频PTS、资源并行/等待、论文具体借鉴及边界、GitHub回执、可续接下一步。人工审查条目放自动区外，不重复抄累计数充今天新增。完成每个自然工作块后继续已就绪后继，最终提交可复算正负结论，不以“显著胜出”作为完成条件。
+若当前材料/动作族实用历史价值不足，保留TM02快恢复对照，按未来实物试件测量规划泡棉/凝胶/土的新物理范围。参数先由实测和独立验证确定，不看控制结果调软、不直接放宽2%域、不把旧E600借给新物理。没有实测数据就如实列为待取得，不能伪造标定完成。
 
-W64保持Go2+Orin NX多速率目标，机载实时与硬件实验另列；当前不得声称已测NX或已做实机，也不要由这份仿真提示词直接操作机器人。
+日志继续只用 docs/S1_DAILY_WORKLOG.md：当前journal.py已有按上海日期一个自动区块的最小修订，先核代码与进程身份；只在发布事务自然边界切换**独立journal**，不能热换科学worker或重启科学调度器。新格式保留所有旧事件/人工段，此后当天更新同一摘要。日记详细写新增/累计、解决/未解、负结果、变更身份、视频PTS、资源和GitHub回执，不再每批追加同一段。
+
+所有后台 deadline=null、wall_deadline_enabled=false、kill_on_conversation_end=false；不设置整轮墙钟完成时刻。共享25核/96GB按现有租约及真实CPU/RAM/IO/VRAM余量使用，配对原子申请，不能在近满CPU池再叠满载。GitHub正常非强推；必要原件D57直传、核size/digest后无用户电脑二次归档。既有独立H任务按原授权，不新增归档/发布框架、不擅删被引用原件。
+
+最终分别报告：现场hold已生效或仍未证实、保护的submitted/尾部名单、D/P2真实进展、材料与动作信息价值、修改及有限验证、速度实测、实际新增训练/物理、未运行与阻塞、GitHub提交和精确续接点。不要把计划或代码发布写成实验结论。
+
+## 现场合并 hold 的最小示例
+
+先完成上面的 PID/路径核对，在真实科学根树普通 `git fetch origin main` 取得修订对象，**不 checkout/reset 正在运行的树**。下例从明确的远端提交读取请求，科学工作树不必先覆盖。该命令只改本地运行控制文件，不发新实验、不 kill 进程；GitHub发布端不得代执行后声称已应用。已有完全相同规则时不重复增加。
+
+```bash
+cd /root/autodl-tmp/MCP-RL-w63
+python - <<'PY'
+from pathlib import Path
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import hashlib, json, os, subprocess
+
+root = Path.cwd()
+assert root.resolve() == Path('/root/autodl-tmp/MCP-RL-w63').resolve()
+work = root / 'work/w63'
+assert (work / 'manifests').is_dir() and (work / 'state').is_dir()
+policy = 'experiments/terrain_memory/w63/operations/hold-e3-f3-20261203.json'
+revision = subprocess.check_output(['git', 'rev-parse', 'origin/main'], text=True).strip()
+request = json.loads(subprocess.check_output(['git', 'show', revision + ':' + policy]))
+rules = request['held']
+assert {(r['prefix'], r['source']) for r in rules} == {('E3-', ''), ('F3-', '')}
+target = work / 'held-sources.json'
+before = target.read_bytes() if target.exists() else None
+data = json.loads(before) if before is not None else {}
+existing = data.setdefault('held', [])
+assert isinstance(existing, list)
+protected = []
+for path in sorted((work / 'state').glob('*.json')):
+    state = json.loads(path.read_text())
+    if state.get('state') == 'submitted' and path.stem.startswith(('E3-', 'F3-')):
+        protected.append({'id': path.stem, 'source_commit': state['source_commit'],
+                          'owner_pid': state.get('owner_pid')})
+for rule in rules:
+    if not any((r['prefix'], r['source']) == (rule['prefix'], rule['source']) for r in existing):
+        existing.append(rule)
+raw = (json.dumps(data, ensure_ascii=False, indent=2) + '\n').encode()
+temporary = target.with_name(target.name + '.request.' + str(os.getpid()))
+with temporary.open('xb') as stream:
+    stream.write(raw)
+    stream.flush()
+    os.fsync(stream.fileno())
+if (target.read_bytes() if target.exists() else None) != before:
+    temporary.unlink()
+    raise RuntimeError('Concurrent held-sources edit: re-read and merge; do not overwrite')
+os.replace(temporary, target)
+print(json.dumps({'requested_at': datetime.now(ZoneInfo('Asia/Shanghai')).isoformat(),
+                  'policy_commit': revision,
+                  'file': str(target), 'sha256': hashlib.sha256(raw).hexdigest(),
+                  'protected_submitted_snapshot': protected,
+                  'effectiveness': 'pending scheduler receipt; not yet proven'}, ensure_ascii=False, indent=2))
+PY
 ```
 
-## 主要入口
-
-[完整W63计划](S1_W63_RESEARCH_PLAN.md) · [机器合同](../experiments/terrain_memory/s1-w63-research-contract.json) · [W62复核](S1_W62_REVIEW_20261203.md) · [唯一每日记录](S1_DAILY_WORKLOG.md)
-
-正式预算表示本轮计划工作，不表示已开始或已完成。开发阈值和最终注册文件由执行阶段依据实际观测冻结；不能把待实现接口写成当前已有能力。
+文件替换前的检查只减少误覆盖风险，不与其他写者建立共享事务锁；现场应用时先确认没有其他 hold 写者。调度器的已缓存批次竞态仍存在，必须按前述步骤核回执。不要拿它的全生命周期 scheduler.lock 做写者锁而无限等待。

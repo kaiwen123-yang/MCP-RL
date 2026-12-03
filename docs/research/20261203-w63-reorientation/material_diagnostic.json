@@ -1,0 +1,2534 @@
+{
+  "kind": "model_material_diagnostic_not_robot_or_real_specimen",
+  "source_commit": "c2043b25620a3bb80e28cfa2bc8f9f4a1cecd2d5",
+  "material_manifest_sha256": "56c5f3678bb0d4cb340b2e15e8a89ea5b35b3faad16ba82514d723a48071b10c",
+  "protocol": {
+    "force_N": [
+      50.0,
+      100.0,
+      150.0
+    ],
+    "load": "step from virgin to constant normal force for 1 second",
+    "unload": "instantaneous zero-stress rebound then continuous zero normal stress recovery",
+    "dt_s": 0.002,
+    "layer_thickness_m": 0.05,
+    "gamma": 0.025,
+    "sole_area_m2": 0.001,
+    "lateral_stress": 0.0,
+    "parameter_source": "experiments/terrain_memory/w63/materials.json",
+    "domain": "unchanged |strain| <= 0.02; all trial/equilibrium points checked",
+    "robot_steps": 0,
+    "training_used": 0,
+    "new_scalar_column_steps": 234000,
+    "limits": [
+      "Uniform representative column loading, not articulated touchdown or gait.",
+      "1 second constant load is a declared diagnostic, not an estimate of actual stance duration.",
+      "Implicit Euler at 2 ms; late residuals near solver tolerance are not metrology predictions.",
+      "No task-value upper bound follows from deformation alone."
+    ],
+    "heldout_materials_evaluated": 0
+  },
+  "recounted_original_coupons": [
+    {
+      "material": 630701,
+      "split": "train",
+      "file_sha256": "764d13b83175be0d0c815ce4c4f3fb9cb9672b6665e0cb024ded17c86901d659",
+      "force_peak_N": {
+        "minimum": 193.18465772348162,
+        "median": 282.30570006726333,
+        "maximum": 371.17217040637115
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.38934490252033377,
+        "median": 0.49467560192747895,
+        "maximum": 0.6303618649941748
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.17221963596640896,
+          "median": 0.23368756897617846,
+          "maximum": 0.29207671326301593
+        },
+        "1.0": {
+          "minimum": 0.1305986780209476,
+          "median": 0.17624983828075058,
+          "maximum": 0.2188500663878606
+        },
+        "2.0": {
+          "minimum": 0.0757126616085619,
+          "median": 0.10166402802266016,
+          "maximum": 0.1255251371308501
+        },
+        "4.0": {
+          "minimum": 0.025824841723577775,
+          "median": 0.03457911483317545,
+          "maximum": 0.04259340954047191
+        },
+        "8.0": {
+          "minimum": 0.003102682613989872,
+          "median": 0.004147232565510793,
+          "maximum": 0.0051096241010981465
+        },
+        "12.0": {
+          "minimum": 0.0003890892448752588,
+          "median": 0.0005192074550888567,
+          "maximum": 0.0006401626681303143
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630701",
+        "material": 630701,
+        "parameter_sha256": "131760c8803982937c96d2598c37b12b59b0cf0b5197f770fec8e15b213835d4",
+        "seed": 1493701,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012607237299883495,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630702,
+      "split": "train",
+      "file_sha256": "4ae40c802ab446e398bb0782e794e4f629eda648e4e0d8707dd3f22f7851f8f7",
+      "force_peak_N": {
+        "minimum": 320.17156356659956,
+        "median": 472.34882377740485,
+        "maximum": 554.9125256997323
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.3830325912288291,
+        "median": 0.5009797651931963,
+        "maximum": 0.6259081997065156
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.13304363771305497,
+          "median": 0.15483618069345073,
+          "maximum": 0.17294138280082716
+        },
+        "1.0": {
+          "minimum": 0.08851666015538079,
+          "median": 0.10093147766529875,
+          "maximum": 0.11056457456187102
+        },
+        "2.0": {
+          "minimum": 0.042992065621493256,
+          "median": 0.04857919876208415,
+          "maximum": 0.05283202537370393
+        },
+        "4.0": {
+          "minimum": 0.011407127441754804,
+          "median": 0.012932287410727723,
+          "maximum": 0.014133859339184292
+        },
+        "8.0": {
+          "minimum": 0.0009915128289507754,
+          "median": 0.0011375577685126853,
+          "maximum": 0.001260491921563168
+        },
+        "12.0": {
+          "minimum": 0.00010282082443282952,
+          "median": 0.0001187826757985221,
+          "maximum": 0.00013264556286717664
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630702",
+        "material": 630702,
+        "parameter_sha256": "f495d3a1981731dc706e07a1db5adb4da1082aaf5a67d698f54fed0db6935c8c",
+        "seed": 1493702,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012518163994130312,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630703,
+      "split": "train",
+      "file_sha256": "241f5a6bb21b12c9a4927f91451790bf292370aea6ba2f93965a2826772e30b8",
+      "force_peak_N": {
+        "minimum": 239.3808182765965,
+        "median": 342.1610517575101,
+        "maximum": 426.6943861763372
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.3920903383607086,
+        "median": 0.5057270903528874,
+        "maximum": 0.627024885397887
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.08753195131434584,
+          "median": 0.11904830932710911,
+          "maximum": 0.14626766771176386
+        },
+        "1.0": {
+          "minimum": 0.03392074612051299,
+          "median": 0.04601755628103165,
+          "maximum": 0.05638213791665269
+        },
+        "2.0": {
+          "minimum": 0.005139994966205197,
+          "median": 0.006969267109632556,
+          "maximum": 0.008534218185331639
+        },
+        "4.0": {
+          "minimum": 0.00012022563522610617,
+          "median": 0.00016297721464604364,
+          "maximum": 0.0001995430447688026
+        },
+        "8.0": {
+          "minimum": 7.236399053923744e-08,
+          "median": 9.807295049114839e-08,
+          "maximum": 1.1998655735191017e-07
+        },
+        "12.0": {
+          "minimum": 2.242253218901135e-10,
+          "median": 3.0395465484197865e-10,
+          "maximum": 3.714258788439483e-10
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630703",
+        "material": 630703,
+        "parameter_sha256": "88e67b7fbe91e37b9f10a6d9450aa10e004abb9bf2621172db0f1f0fc67298f9",
+        "seed": 1493703,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.01254049770795774,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630704,
+      "split": "train",
+      "file_sha256": "97020c04905d389fa1e0314649747941b2d230aab5a4cbe58085d7bfbe2b8519",
+      "force_peak_N": {
+        "minimum": 305.38214734922235,
+        "median": 456.5007248545303,
+        "maximum": 536.6795133686073
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.3780606827421183,
+        "median": 0.5345227729002032,
+        "maximum": 0.6232145873478643
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.11602665042345121,
+          "median": 0.15149660091655168,
+          "maximum": 0.17725897265463092
+        },
+        "1.0": {
+          "minimum": 0.0643877604018444,
+          "median": 0.08285506199442619,
+          "maximum": 0.09577594011923894
+        },
+        "2.0": {
+          "minimum": 0.02086483801372223,
+          "median": 0.026725653517760413,
+          "maximum": 0.030764336066496964
+        },
+        "4.0": {
+          "minimum": 0.002449849302899657,
+          "median": 0.0031433667987418572,
+          "maximum": 0.0036215443428659947
+        },
+        "8.0": {
+          "minimum": 4.7681697328206076e-05,
+          "median": 6.145518573002102e-05,
+          "maximum": 7.091479404063979e-05
+        },
+        "12.0": {
+          "minimum": 1.200456406594965e-06,
+          "median": 1.5505480092056712e-06,
+          "maximum": 1.7895226040733152e-06
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630704",
+        "material": 630704,
+        "parameter_sha256": "43b261dfbeb87992345436edaae84a2a8a2dd0c150e27479bf1ce868ec2b9b28",
+        "seed": 1493704,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012464291746957285,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630705,
+      "split": "train",
+      "file_sha256": "876b70b87fe9535b71c0e9ebf9a1bdfd8778f3302fe5083ebf373708ae6c1729",
+      "force_peak_N": {
+        "minimum": 411.7128504265905,
+        "median": 530.4820831379116,
+        "maximum": 624.8730190757809
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.4030066097650009,
+        "median": 0.5163469198159185,
+        "maximum": 0.6056726747454647
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.13792799389255886,
+          "median": 0.1637386800413238,
+          "maximum": 0.17572002784695104
+        },
+        "1.0": {
+          "minimum": 0.09562896967915051,
+          "median": 0.11042923530286608,
+          "maximum": 0.11676869958842251
+        },
+        "2.0": {
+          "minimum": 0.05026147389205959,
+          "median": 0.05718066150226917,
+          "maximum": 0.060040838586610044
+        },
+        "4.0": {
+          "minimum": 0.015402278871165269,
+          "median": 0.017506531841358423,
+          "maximum": 0.018391384417358297
+        },
+        "8.0": {
+          "minimum": 0.0016634234156267507,
+          "median": 0.001910823416984067,
+          "maximum": 0.0020217666173594872
+        },
+        "12.0": {
+          "minimum": 0.00020530077857184965,
+          "median": 0.00023813050855834732,
+          "maximum": 0.00025375870793968526
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630705",
+        "material": 630705,
+        "parameter_sha256": "0f0df1c797ab69312cf2cb91117cbbb1c8ef0be902ebbdd0a5e80a7f152cec6e",
+        "seed": 1493705,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012113453494909294,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630706,
+      "split": "train",
+      "file_sha256": "3d39bcc4902cfeccb57f1158aca9da9e3f52d5680db1fe5fe3cdd254a6dbbf15",
+      "force_peak_N": {
+        "minimum": 320.05161509173365,
+        "median": 442.82995289659823,
+        "maximum": 565.1128213743655
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.4047257047828339,
+        "median": 0.47499456239857546,
+        "maximum": 0.5931773142355445
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.10325735891307619,
+          "median": 0.13293719377900054,
+          "maximum": 0.16527071737096202
+        },
+        "1.0": {
+          "minimum": 0.052399116422984796,
+          "median": 0.0671201577918969,
+          "maximum": 0.08293515626426257
+        },
+        "2.0": {
+          "minimum": 0.014147209036198325,
+          "median": 0.018040166483616123,
+          "maximum": 0.022298826101876484
+        },
+        "4.0": {
+          "minimum": 0.0012007617756102224,
+          "median": 0.0015215106319132537,
+          "maximum": 0.001890786294527914
+        },
+        "8.0": {
+          "minimum": 1.3425794708991637e-05,
+          "median": 1.6986004825201466e-05,
+          "maximum": 2.1126942210272772e-05
+        },
+        "12.0": {
+          "minimum": 1.899228949328498e-07,
+          "median": 2.4019851229593674e-07,
+          "maximum": 2.9881736263856245e-07
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630706",
+        "material": 630706,
+        "parameter_sha256": "f96e0bbf8412f570d32f14da54438d2327c98f350a48270c22f2857888e31629",
+        "seed": 1493706,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.011863546284710891,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630707,
+      "split": "train",
+      "file_sha256": "ce3ce284f48409ec6e1fb4ff4ade7d269dcf427bad6261f217805ce2e928966a",
+      "force_peak_N": {
+        "minimum": 233.35456210696597,
+        "median": 320.886116519507,
+        "maximum": 381.346100190284
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.4042249375170652,
+        "median": 0.5256037388246211,
+        "maximum": 0.6087624417862475
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.16342059256660055,
+          "median": 0.22928981845646576,
+          "maximum": 0.26786677112642315
+        },
+        "1.0": {
+          "minimum": 0.1173241454999289,
+          "median": 0.16323271811587692,
+          "maximum": 0.18950617730027935
+        },
+        "2.0": {
+          "minimum": 0.06112596852957732,
+          "median": 0.08449977002383187,
+          "maximum": 0.09764818458655093
+        },
+        "4.0": {
+          "minimum": 0.016809698343925306,
+          "median": 0.02318654184822401,
+          "maximum": 0.026751165496280135
+        },
+        "8.0": {
+          "minimum": 0.0012874409096195706,
+          "median": 0.0017758442103336341,
+          "maximum": 0.002048458136503254
+        },
+        "12.0": {
+          "minimum": 9.987173441421028e-05,
+          "median": 0.00013779366282863376,
+          "maximum": 0.00015893605555367278
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630707",
+        "material": 630707,
+        "parameter_sha256": "62260cf0ed60ee03a9bbe0f18ba561c2208f8501904eda844ff66c8a04fff61c",
+        "seed": 1493707,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.01217524883572495,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630708,
+      "split": "train",
+      "file_sha256": "26e15c03944d84ea269034a5e417fc667de5b97fe5737b3877e5acb3d894490c",
+      "force_peak_N": {
+        "minimum": 363.4952019353867,
+        "median": 566.3591496433637,
+        "maximum": 671.5141166805278
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.4035719673618076,
+        "median": 0.5221655824724329,
+        "maximum": 0.6147302125203714
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.0921489429556898,
+          "median": 0.1178053001466914,
+          "maximum": 0.1375366501821732
+        },
+        "1.0": {
+          "minimum": 0.04015551778848928,
+          "median": 0.05098923391157467,
+          "maximum": 0.059093344852528824
+        },
+        "2.0": {
+          "minimum": 0.008038381723206171,
+          "median": 0.010226337236633725,
+          "maximum": 0.01182303150287361
+        },
+        "4.0": {
+          "minimum": 0.00037594650853946753,
+          "median": 0.00048244480693953164,
+          "maximum": 0.0005568842686692095
+        },
+        "8.0": {
+          "minimum": 1.363221202415776e-06,
+          "median": 1.7691272444680787e-06,
+          "maximum": 2.0382431112136984e-06
+        },
+        "12.0": {
+          "minimum": 6.6742857749072114e-09,
+          "median": 8.681863050682508e-09,
+          "maximum": 1.0003028432452935e-08
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630708",
+        "material": 630708,
+        "parameter_sha256": "96c5b5c63e94974db8552f12751caab0ff2ebcffb14c56e7430f50a1eb855bd6",
+        "seed": 1493708,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012294604250407428,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630801,
+      "split": "development",
+      "file_sha256": "a5e86c537b3081845fc8ed4ee1328a92464bd830d652b86fcaf8b5a53b222982",
+      "force_peak_N": {
+        "minimum": 282.5441302010167,
+        "median": 354.07130545213823,
+        "maximum": 495.8709741275278
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.3934047996614389,
+        "median": 0.47498858051579274,
+        "maximum": 0.6202343861737053
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.11207187900122609,
+          "median": 0.14563223848222434,
+          "maximum": 0.19487577457410174
+        },
+        "1.0": {
+          "minimum": 0.0590698005154001,
+          "median": 0.07651811000627856,
+          "maximum": 0.10191493282587805
+        },
+        "2.0": {
+          "minimum": 0.016708181106205852,
+          "median": 0.021593568245595825,
+          "maximum": 0.0287295406578528
+        },
+        "4.0": {
+          "minimum": 0.0014174332289782854,
+          "median": 0.0018258114313804419,
+          "maximum": 0.002433477733321221
+        },
+        "8.0": {
+          "minimum": 1.3177088330085643e-05,
+          "median": 1.6857262129709314e-05,
+          "maximum": 2.2562390914947915e-05
+        },
+        "12.0": {
+          "minimum": 1.633403173083806e-07,
+          "median": 2.0802723256935083e-07,
+          "maximum": 2.7919594063016244e-07
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630801",
+        "material": 630801,
+        "parameter_sha256": "1856bd2aadeb2fc887b849f95f87de3a7464e399b362659f7c16a61b1dcc03c6",
+        "seed": 1493801,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012404687723474106,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630802,
+      "split": "development",
+      "file_sha256": "dcea105ac53a64408725a323b85eb062beda7c2010b259eda2c7d82c110a9a20",
+      "force_peak_N": {
+        "minimum": 269.34843868712113,
+        "median": 416.5057680267715,
+        "maximum": 539.4021436362461
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.38961800932532653,
+        "median": 0.5053868700772222,
+        "maximum": 0.6340574317434771
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.1318291817815817,
+          "median": 0.1711612204692154,
+          "maximum": 0.21373807056829286
+        },
+        "1.0": {
+          "minimum": 0.07588286669885919,
+          "median": 0.09805099616334012,
+          "maximum": 0.12163409526999037
+        },
+        "2.0": {
+          "minimum": 0.025448638976143603,
+          "median": 0.03281574415480244,
+          "maximum": 0.04058821642973349
+        },
+        "4.0": {
+          "minimum": 0.002896198512296869,
+          "median": 0.0037347161041493184,
+          "maximum": 0.004616718973223894
+        },
+        "8.0": {
+          "minimum": 3.863797146588595e-05,
+          "median": 4.986642654912565e-05,
+          "maximum": 6.161515522488098e-05
+        },
+        "12.0": {
+          "minimum": 5.417913758254803e-07,
+          "median": 7.000179526984271e-07,
+          "maximum": 8.644366304042894e-07
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630802",
+        "material": 630802,
+        "parameter_sha256": "3e8745379a17f919b6956c214b7f52af48f32276e500c5042cdeef0293df49c1",
+        "seed": 1493802,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.01268114863486954,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630803,
+      "split": "development",
+      "file_sha256": "887c30e4514ce3caab4779ef3fb722100080a402be21a41b3ea5f6661e12b68e",
+      "force_peak_N": {
+        "minimum": 237.64453708116952,
+        "median": 384.1779842406539,
+        "maximum": 480.2408422220398
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.3835447985910616,
+        "median": 0.5245822091650951,
+        "maximum": 0.6368554023348346
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.18158795343351575,
+          "median": 0.24514039539417898,
+          "maximum": 0.30557983795268784
+        },
+        "1.0": {
+          "minimum": 0.1406497647062709,
+          "median": 0.1891873438571258,
+          "maximum": 0.2347839474293048
+        },
+        "2.0": {
+          "minimum": 0.08477837566148325,
+          "median": 0.1136427323828895,
+          "maximum": 0.14044772402593536
+        },
+        "4.0": {
+          "minimum": 0.031027218186540022,
+          "median": 0.04152038887439434,
+          "maximum": 0.05120823051521509
+        },
+        "8.0": {
+          "minimum": 0.004190266647606446,
+          "median": 0.005606455527710204,
+          "maximum": 0.006912324979551743
+        },
+        "12.0": {
+          "minimum": 0.0005698020482452878,
+          "median": 0.0007624803469008826,
+          "maximum": 0.0009400760685903996
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630803",
+        "material": 630803,
+        "parameter_sha256": "a6eb99cdb1c5483a09d80bc276a3368a57b8b786ca59f451a8040f739190cba3",
+        "seed": 1493803,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012737108046696692,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    },
+    {
+      "material": 630804,
+      "split": "development",
+      "file_sha256": "0d7fafc1084a19d745673586281d79693a870b95a383654a180abfb8b3331db4",
+      "force_peak_N": {
+        "minimum": 196.48882094767694,
+        "median": 273.98987215788526,
+        "maximum": 312.27349520663154
+      },
+      "max_imposed_depth_mm": {
+        "minimum": 0.3731670448432367,
+        "median": 0.507530974389593,
+        "maximum": 0.6064365745151808
+      },
+      "free_depth_mm": {
+        "0.5": {
+          "minimum": 0.10300445581579117,
+          "median": 0.13379451571537415,
+          "maximum": 0.15545571176316575
+        },
+        "1.0": {
+          "minimum": 0.047492602518138166,
+          "median": 0.061222374872318505,
+          "maximum": 0.0706732524055368
+        },
+        "2.0": {
+          "minimum": 0.01038639293557219,
+          "median": 0.013364399963591019,
+          "maximum": 0.015405170760062637
+        },
+        "4.0": {
+          "minimum": 0.000522091262898496,
+          "median": 0.000672166357751997,
+          "maximum": 0.000775381643944959
+        },
+        "8.0": {
+          "minimum": 1.6431496885941072e-06,
+          "median": 2.1210035604882225e-06,
+          "maximum": 2.4494860260262537e-06
+        },
+        "12.0": {
+          "minimum": 6.909945863415838e-09,
+          "median": 8.959302860047314e-09,
+          "maximum": 1.0331562196462473e-08
+        }
+      },
+      "paths": 32,
+      "receipt": {
+        "id": "a-columns-630804",
+        "material": 630804,
+        "parameter_sha256": "0c34b35be5f91c309cd196195b92a8dee9856c58c89e6a834930332bcaf6b048",
+        "seed": 1493804,
+        "source": "tm02.s1_material.ReferenceColumns",
+        "support_paths": 8,
+        "query_paths": 24,
+        "dt_s": 0.002,
+        "closed_displacement_steps": 48000,
+        "zero_stress_steps": 192000,
+        "minimum_force_N": 0.0,
+        "max_abs_principal_strain": 0.012128731490303617,
+        "native_mixed_boundary": "prescribed uniaxial strain then zero normal stress",
+        "robot_steps": 0,
+        "training_used": 0
+      }
+    }
+  ],
+  "force_controlled_calculations": [
+    {
+      "material": 630701,
+      "split": "train",
+      "parameter_sha256": "131760c8803982937c96d2598c37b12b59b0cf0b5197f770fec8e15b213835d4",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.06446918441946296,
+        0.12893836883892593,
+        0.19340755325838888
+      ],
+      "equilibrium_depth_mm": [
+        0.2390538810165327,
+        0.4781077620330654,
+        0.7171616430495981
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.06640633371623948,
+          0.1331732024049804,
+          0.20075421722931214
+        ],
+        "0.1": [
+          0.07392963683718534,
+          0.1494946402140253,
+          0.22865513340696317
+        ],
+        "0.25": [
+          0.08711708785056867,
+          0.17765597604616268,
+          0.2754056850199675
+        ],
+        "0.5": [
+          0.10669766758700774,
+          0.21854252388934559,
+          0.3406669087842176
+        ],
+        "1.0": [
+          0.13839824498926245,
+          0.2828317658054622,
+          0.4385343000326506
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.07392906056979948,
+          0.15389339696653626,
+          0.24512674677426172
+        ],
+        "0.5": [
+          0.05627798118850302,
+          0.11672131275901022,
+          0.18454712910738613
+        ],
+        "1.0": [
+          0.04287733082863987,
+          0.08874020640480064,
+          0.13972296579337207
+        ],
+        "2.0": [
+          0.02493649184964601,
+          0.05150979498183193,
+          0.08079996825415159
+        ],
+        "4.0": [
+          0.00848724378177234,
+          0.01751763515917945,
+          0.027436338767243443
+        ],
+        "7.0": [
+          0.0017119143135177356,
+          0.0035338407529462907,
+          0.005535910324565932
+        ],
+        "8.0": [
+          0.0010086246036490423,
+          0.0020822605532508057,
+          0.003262486103236413
+        ],
+        "12.0": [
+          0.00012478722629284764,
+          0.00025772954591831045,
+          0.00040412079881454213
+        ]
+      },
+      "small_stress_free_tau_s": [
+        1.787424004560423,
+        2.23415271195252
+      ],
+      "max_principal_strain_during_integration": 0.008770686000653012,
+      "max_equilibrium_principal_strain": 0.014343232860991961,
+      "max_newton_equation_residual_MPa": 9.980807777476564e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630702,
+      "split": "train",
+      "parameter_sha256": "f495d3a1981731dc706e07a1db5adb4da1082aaf5a67d698f54fed0db6935c8c",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.03108288678222826,
+        0.06216577356445652,
+        0.09324866034668478
+      ],
+      "equilibrium_depth_mm": [
+        0.09462304054391377,
+        0.18924608108782753,
+        0.28386912163174133
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.032022112638329235,
+          0.06435128320473468,
+          0.09742673697430634
+        ],
+        "0.1": [
+          0.03562575109162216,
+          0.07258352761584347,
+          0.11257707395577908
+        ],
+        "0.25": [
+          0.04177550310223461,
+          0.0861364442337507,
+          0.13587178212828094
+        ],
+        "0.5": [
+          0.05051843635341857,
+          0.10453232907041182,
+          0.1651120410574111
+        ],
+        "1.0": [
+          0.06367727177627809,
+          0.13081458679270602,
+          0.20380321228980125
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.03259438499404983,
+          0.06864881322824949,
+          0.11055455194311646
+        ],
+        "0.5": [
+          0.02267529871935702,
+          0.04719071567198604,
+          0.07413530632193646
+        ],
+        "1.0": [
+          0.01585810019548027,
+          0.03282850908869914,
+          0.05104825661515363
+        ],
+        "2.0": [
+          0.00785846332013091,
+          0.016216486975111268,
+          0.025066808536283052
+        ],
+        "4.0": [
+          0.0020277422427263858,
+          0.004187649066211173,
+          0.006481403080980334
+        ],
+        "7.0": [
+          0.0003006743794881785,
+          0.0006228009486420118,
+          0.0009689729475807164
+        ],
+        "8.0": [
+          0.00016404503912550089,
+          0.00034009581233208734,
+          0.0005299499718770416
+        ],
+        "12.0": [
+          1.628357674806025e-05,
+          3.384413472268849e-05,
+          5.296836176815872e-05
+        ]
+      },
+      "small_stress_free_tau_s": [
+        1.266404839784317,
+        1.8831506333826398
+      ],
+      "max_principal_strain_during_integration": 0.004076064245796025,
+      "max_equilibrium_principal_strain": 0.005677382432634826,
+      "max_newton_equation_residual_MPa": 9.975982658005922e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630703,
+      "split": "train",
+      "parameter_sha256": "88e67b7fbe91e37b9f10a6d9450aa10e004abb9bf2621172db0f1f0fc67298f9",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.045277601875960756,
+        0.09055520375192151,
+        0.13583280562788227
+      ],
+      "equilibrium_depth_mm": [
+        0.15423045247162043,
+        0.30846090494324085,
+        0.4626913574148612
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.04936485937266403,
+          0.09896543513199568,
+          0.14905483347215256
+        ],
+        "0.1": [
+          0.0642132744512187,
+          0.12929442770224853,
+          0.19613270321138776
+        ],
+        "0.25": [
+          0.08656420819056741,
+          0.17438481588074353,
+          0.2646774387579673
+        ],
+        "0.5": [
+          0.11211558931240509,
+          0.22531187714557008,
+          0.3405872694067661
+        ],
+        "1.0": [
+          0.13787408503131188,
+          0.2762310280396235,
+          0.41550569339728494
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.09259648315535111,
+          0.185675824287702,
+          0.2796728877694027
+        ],
+        "0.5": [
+          0.03582312569728955,
+          0.07117121920393574,
+          0.1055541449718575
+        ],
+        "1.0": [
+          0.013909524100956382,
+          0.027595704937027184,
+          0.04083472061966625
+        ],
+        "2.0": [
+          0.0021062252611636547,
+          0.0041776904108719905,
+          0.006179722636091019
+        ],
+        "4.0": [
+          4.9122111213747875e-05,
+          9.744198699027729e-05,
+          0.00014415885700660815
+        ],
+        "7.0": [
+          1.8499240411838024e-07,
+          3.67034645285885e-07,
+          5.431767994118938e-07
+        ],
+        "8.0": [
+          2.9319810247598477e-08,
+          5.81765524867197e-08,
+          8.61068614610186e-08
+        ],
+        "12.0": [
+          1.2966411318448347e-10,
+          2.5734552738503826e-10,
+          3.8105538538024127e-10
+        ]
+      },
+      "small_stress_free_tau_s": [
+        0.5215751263438158,
+        0.5876394909618229
+      ],
+      "max_principal_strain_during_integration": 0.008310113867945699,
+      "max_equilibrium_principal_strain": 0.009253827148297224,
+      "max_newton_equation_residual_MPa": 9.983414937875167e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630704,
+      "split": "train",
+      "parameter_sha256": "43b261dfbeb87992345436edaae84a2a8a2dd0c150e27479bf1ce868ec2b9b28",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.03502269461826461,
+        0.07004538923652923,
+        0.10506808385479384
+      ],
+      "equilibrium_depth_mm": [
+        0.10967742792262732,
+        0.21935485584525463,
+        0.329032283767882
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.03677466856292372,
+          0.07378356511320955,
+          0.11130252207899886
+        ],
+        "0.1": [
+          0.04335919832990832,
+          0.08767632242613066,
+          0.13400232477959922
+        ],
+        "0.25": [
+          0.05407550834931561,
+          0.10982148746962778,
+          0.168895844675675
+        ],
+        "0.5": [
+          0.0681072450240102,
+          0.1381207169987153,
+          0.21174435128623192
+        ],
+        "1.0": [
+          0.08624929909802725,
+          0.17388297152024323,
+          0.26402998982510517
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.051226604479762634,
+          0.10383758228371402,
+          0.15896190597031135
+        ],
+        "0.5": [
+          0.028459919516572115,
+          0.05705749262629653,
+          0.08566422717953576
+        ],
+        "1.0": [
+          0.015948386793324953,
+          0.03187245477710949,
+          0.04759876095776762
+        ],
+        "2.0": [
+          0.005121009675480934,
+          0.010225426871124633,
+          0.015249510196601142
+        ],
+        "4.0": [
+          0.0005795957178738502,
+          0.0011587485572014267,
+          0.0017316848486472137
+        ],
+        "7.0": [
+          2.7819370608696153e-05,
+          5.572364040319687e-05,
+          8.354151983984591e-05
+        ],
+        "8.0": [
+          1.0631077885683155e-05,
+          2.1304280097600324e-05,
+          3.196379971246823e-05
+        ],
+        "12.0": [
+          2.6140616600264044e-07,
+          5.243614790178221e-07,
+          7.88005498112757e-07
+        ]
+      },
+      "small_stress_free_tau_s": [
+        0.7968491055884328,
+        1.119268728666331
+      ],
+      "max_principal_strain_during_integration": 0.005280599796502103,
+      "max_equilibrium_principal_strain": 0.00658064567535764,
+      "max_newton_equation_residual_MPa": 9.97505119476605e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630705,
+      "split": "train",
+      "parameter_sha256": "0f0df1c797ab69312cf2cb91117cbbb1c8ef0be902ebbdd0a5e80a7f152cec6e",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.028024054750198892,
+        0.056048109500397784,
+        0.08407216425059667
+      ],
+      "equilibrium_depth_mm": [
+        0.08296091047285538,
+        0.16592182094571076,
+        0.24888273141856618
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.028714294833606414,
+          0.057617040595701725,
+          0.08696623494629566
+        ],
+        "0.1": [
+          0.03138142607791934,
+          0.0636016056632442,
+          0.09772071714749088
+        ],
+        "0.25": [
+          0.03600455412420425,
+          0.07370867359629678,
+          0.11500545409682184
+        ],
+        "0.5": [
+          0.04274552161054534,
+          0.08793326061615568,
+          0.1378797211526076
+        ],
+        "1.0": [
+          0.053332948545721924,
+          0.10932986147003747,
+          0.17005422478858645
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.025308893795523032,
+          0.05328175196963968,
+          0.08598206053798979
+        ],
+        "0.5": [
+          0.018596365721234024,
+          0.03887230122744299,
+          0.0617985940933737
+        ],
+        "1.0": [
+          0.013698265388778252,
+          0.028527995986637116,
+          0.04501840551659501
+        ],
+        "2.0": [
+          0.0074788687867428545,
+          0.015530816046496032,
+          0.024370677230580038
+        ],
+        "4.0": [
+          0.0022815605359717277,
+          0.004735774378128758,
+          0.007423942760786156
+        ],
+        "7.0": [
+          0.0004088382611426104,
+          0.0008497179237254065,
+          0.0013351035287256664
+        ],
+        "8.0": [
+          0.0002345257957951693,
+          0.00048767228037518366,
+          0.0007669178485984209
+        ],
+        "12.0": [
+          2.7627815107277303e-05,
+          5.755476841064764e-05,
+          9.080614539688958e-05
+        ]
+      },
+      "small_stress_free_tau_s": [
+        1.5312439231182697,
+        2.147809883091292
+      ],
+      "max_principal_strain_during_integration": 0.003401084495771729,
+      "max_equilibrium_principal_strain": 0.0049776546283713235,
+      "max_newton_equation_residual_MPa": 9.971535319674985e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630706,
+      "split": "train",
+      "parameter_sha256": "f96e0bbf8412f570d32f14da54438d2327c98f350a48270c22f2857888e31629",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.03474933161232027,
+        0.06949866322464054,
+        0.10424799483696082
+      ],
+      "equilibrium_depth_mm": [
+        0.1086233050618838,
+        0.2172466101237676,
+        0.3258699151856514
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.03677240057761227,
+          0.07365131736201251,
+          0.11075074918933477
+        ],
+        "0.1": [
+          0.04430733949380279,
+          0.08903993559998312,
+          0.13463830303263416
+        ],
+        "0.25": [
+          0.05631198083791703,
+          0.1133323614689108,
+          0.17176301064217434
+        ],
+        "0.5": [
+          0.07144279346534047,
+          0.1436355005881686,
+          0.21728970339884848
+        ],
+        "1.0": [
+          0.08965850666117312,
+          0.17979176641795686,
+          0.27083564692216755
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.05490917504885284,
+          0.11029310319331631,
+          0.16658765208520676
+        ],
+        "0.5": [
+          0.02746067647585238,
+          0.05485510289395102,
+          0.08208075686666064
+        ],
+        "1.0": [
+          0.013891964843603263,
+          0.027715271859099146,
+          0.04138416647462846
+        ],
+        "2.0": [
+          0.0036803458287577723,
+          0.007341707591490347,
+          0.010960701767052262
+        ],
+        "4.0": [
+          0.000299284518026804,
+          0.0005974834751975241,
+          0.0008931458469345778
+        ],
+        "7.0": [
+          9.515725749924819e-06,
+          1.9012948076289967e-05,
+          2.8461249949010468e-05
+        ],
+        "8.0": [
+          3.182411768406812e-06,
+          6.359599029131636e-06,
+          9.522335237660958e-06
+        ],
+        "12.0": [
+          4.4468391554243946e-08,
+          8.88861010638475e-08,
+          1.3314611573067067e-07
+        ]
+      },
+      "small_stress_free_tau_s": [
+        0.666735180881255,
+        0.9514657182055634
+      ],
+      "max_principal_strain_during_integration": 0.005416712938443351,
+      "max_equilibrium_principal_strain": 0.006517398303713028,
+      "max_newton_equation_residual_MPa": 9.998901415175787e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630707,
+      "split": "train",
+      "parameter_sha256": "62260cf0ed60ee03a9bbe0f18ba561c2208f8501904eda844ff66c8a04fff61c",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.056517418118583185,
+        0.11303483623716637,
+        0.1695522543557496
+      ],
+      "equilibrium_depth_mm": [
+        0.20426481702601498,
+        0.40852963405202997,
+        0.612794451078045
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.058468223915810844,
+          0.11728194647439702,
+          0.1768708797546736
+        ],
+        "0.1": [
+          0.06600380828824409,
+          0.13354660014368228,
+          0.2044404297621925
+        ],
+        "0.25": [
+          0.07905205774081789,
+          0.1612215821595807,
+          0.24987250724606605
+        ],
+        "0.5": [
+          0.09802635223173442,
+          0.20051267124613675,
+          0.31176669947764357
+        ],
+        "1.0": [
+          0.12760866679438457,
+          0.2599980776421657,
+          0.40119408547397495
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.07109124867580138,
+          0.14696324140499936,
+          0.23164183111822534
+        ],
+        "0.5": [
+          0.05138196960311777,
+          0.10567506557824721,
+          0.16490226494138455
+        ],
+        "1.0": [
+          0.037168805810497384,
+          0.07623926525879965,
+          0.11836895556915933
+        ],
+        "2.0": [
+          0.019476333600322596,
+          0.03986359384174075,
+          0.06164675205570471
+        ],
+        "4.0": [
+          0.0053623239844988995,
+          0.010967301856233461,
+          0.016937186702294403
+        ],
+        "7.0": [
+          0.0007785160546474418,
+          0.0015922655188965826,
+          0.002458989344044444
+        ],
+        "8.0": [
+          0.00040973503541734066,
+          0.0008380345833543034,
+          0.001294261831143035
+        ],
+        "12.0": [
+          3.168573568399506e-05,
+          6.481483858943714e-05,
+          0.00010012099449887494
+        ]
+      },
+      "small_stress_free_tau_s": [
+        1.52982114927467,
+        1.7296543376798974
+      ],
+      "max_principal_strain_during_integration": 0.0080238817094795,
+      "max_equilibrium_principal_strain": 0.0122558890215609,
+      "max_newton_equation_residual_MPa": 9.965176003823295e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630708,
+      "split": "train",
+      "parameter_sha256": "96c5b5c63e94974db8552f12751caab0ff2ebcffb14c56e7430f50a1eb855bd6",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.027909643723985446,
+        0.05581928744797089,
+        0.08372893117195634
+      ],
+      "equilibrium_depth_mm": [
+        0.0826016512877888,
+        0.1652033025755776,
+        0.2478049538633664
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.029719400464887892,
+          0.05953746854101709,
+          0.08955989108020826
+        ],
+        "0.1": [
+          0.03636414488963935,
+          0.07310498025646678,
+          0.11061031587710547
+        ],
+        "0.25": [
+          0.046611679995796546,
+          0.09380391630369661,
+          0.14214472509253645
+        ],
+        "0.5": [
+          0.058828497408874796,
+          0.11820460003125018,
+          0.17864065490061856
+        ],
+        "1.0": [
+          0.07213473835169056,
+          0.14455507750882096,
+          0.2175206734834974
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.0442250946277051,
+          0.08873579006085006,
+          0.13379174231154103
+        ],
+        "0.5": [
+          0.01915640241470092,
+          0.03815253691110992,
+          0.05681102530649295
+        ],
+        "1.0": [
+          0.008390192687078713,
+          0.01668803333924912,
+          0.024795752499435327
+        ],
+        "2.0": [
+          0.0016623717936701862,
+          0.0033063523079572546,
+          0.004912551654011167
+        ],
+        "4.0": [
+          7.553469942431053e-05,
+          0.00015034919070177336,
+          0.00022367254700354915
+        ],
+        "7.0": [
+          1.0334274398903316e-06,
+          2.0588774507792344e-06,
+          3.0675893769717307e-06
+        ],
+        "8.0": [
+          2.635046790393052e-07,
+          5.250666356074561e-07,
+          7.825390885828406e-07
+        ],
+        "12.0": [
+          1.277008960046291e-09,
+          2.545349648745736e-09,
+          3.795329326450655e-09
+        ]
+      },
+      "small_stress_free_tau_s": [
+        0.5660282871394732,
+        0.7621591515442478
+      ],
+      "max_principal_strain_during_integration": 0.004350413469669948,
+      "max_equilibrium_principal_strain": 0.004956099077267328,
+      "max_newton_equation_residual_MPa": 9.95074676823915e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630801,
+      "split": "development",
+      "parameter_sha256": "1856bd2aadeb2fc887b849f95f87de3a7464e399b362659f7c16a61b1dcc03c6",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.04485054186894967,
+        0.08970108373789934,
+        0.134551625606849
+      ],
+      "equilibrium_depth_mm": [
+        0.15030886740247534,
+        0.3006177348049507,
+        0.450926602207426
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.047546676077435575,
+          0.09522793996054942,
+          0.1431874235082139
+        ],
+        "0.1": [
+          0.05764513572046179,
+          0.11583706365249434,
+          0.17514270661748108
+        ],
+        "0.25": [
+          0.07393746240942571,
+          0.14881313480679417,
+          0.22556117718741509
+        ],
+        "0.5": [
+          0.09490221251494682,
+          0.1908401033977507,
+          0.28880339323450493
+        ],
+        "1.0": [
+          0.12103016908409016,
+          0.24275913091407345,
+          0.3658325249976005
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.07617962721514049,
+          0.1530580471761741,
+          0.23128089939075147
+        ],
+        "0.5": [
+          0.03997169646625651,
+          0.07992676805259552,
+          0.11979511083169893
+        ],
+        "1.0": [
+          0.021065633809020996,
+          0.04206716446265579,
+          0.06291299490555287
+        ],
+        "2.0": [
+          0.005920095176676753,
+          0.011817531064505749,
+          0.017662111366284105
+        ],
+        "4.0": [
+          0.0004929766688877068,
+          0.0009843206898736256,
+          0.0014717712886927043
+        ],
+        "7.0": [
+          1.3857389796742489e-05,
+          2.768365552109952e-05,
+          4.1429907794263215e-05
+        ],
+        "8.0": [
+          4.398888519282339e-06,
+          8.789366611972137e-06,
+          1.3157373568697602e-05
+        ],
+        "12.0": [
+          5.3052828112788806e-08,
+          1.0605567494819394e-07,
+          1.58890033528571e-07
+        ]
+      },
+      "small_stress_free_tau_s": [
+        0.7470276506255893,
+        0.9611454544402069
+      ],
+      "max_principal_strain_during_integration": 0.0073166504999520095,
+      "max_equilibrium_principal_strain": 0.00901853204414852,
+      "max_newton_equation_residual_MPa": 9.957665095261525e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630802,
+      "split": "development",
+      "parameter_sha256": "3e8745379a17f919b6956c214b7f52af48f32276e500c5042cdeef0293df49c1",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.04020598644954182,
+        0.08041197289908364,
+        0.12061795934862546
+      ],
+      "equilibrium_depth_mm": [
+        0.13261233136488965,
+        0.2652246627297793,
+        0.397836994094669
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.042221141528306916,
+          0.08456102083282412,
+          0.12714790581542978
+        ],
+        "0.1": [
+          0.04984404411568702,
+          0.10018478801071039,
+          0.1515431386203732
+        ],
+        "0.25": [
+          0.06242301545024699,
+          0.1257434807640587,
+          0.1908627513941956
+        ],
+        "0.5": [
+          0.07924608373723531,
+          0.15956349306677783,
+          0.24197881941338886
+        ],
+        "1.0": [
+          0.10171171598566228,
+          0.204249382722297,
+          0.30837080351895746
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.06150572953612047,
+          0.12383740982321335,
+          0.18775284417033195
+        ],
+        "0.5": [
+          0.03557395288778805,
+          0.07130897820245825,
+          0.10729129890751778
+        ],
+        "1.0": [
+          0.020602857885175078,
+          0.041237212843199714,
+          0.061889173191865404
+        ],
+        "2.0": [
+          0.006924341278345343,
+          0.013849865116812488,
+          0.02076245219163548
+        ],
+        "4.0": [
+          0.0007867733427165696,
+          0.0015735958741578168,
+          0.0023587795226024497
+        ],
+        "7.0": [
+          3.064132254756779e-05,
+          6.128911563398083e-05,
+          9.188225752682495e-05
+        ],
+        "8.0": [
+          1.0441313185392185e-05,
+          2.088545208946969e-05,
+          3.13122185781881e-05
+        ],
+        "12.0": [
+          1.4539290095089514e-07,
+          2.90866117609338e-07,
+          4.361799468970816e-07
+        ]
+      },
+      "small_stress_free_tau_s": [
+        0.9044647590617789,
+        1.0273586187889598
+      ],
+      "max_principal_strain_during_integration": 0.006167416070379149,
+      "max_equilibrium_principal_strain": 0.00795673988189338,
+      "max_newton_equation_residual_MPa": 9.941912015865029e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630803,
+      "split": "development",
+      "parameter_sha256": "a6eb99cdb1c5483a09d80bc276a3368a57b8b786ca59f451a8040f739190cba3",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.050788470841223274,
+        0.10157694168244655,
+        0.1523654125236698
+      ],
+      "equilibrium_depth_mm": [
+        0.1783461698067662,
+        0.3566923396135324,
+        0.5350385094202986
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.05207701539036439,
+          0.10423776852740896,
+          0.15657373253901635
+        ],
+        "0.1": [
+          0.05709964586763933,
+          0.11458458851372223,
+          0.17286909469716524
+        ],
+        "0.25": [
+          0.06597490391450744,
+          0.13277589955576827,
+          0.20126800850108081
+        ],
+        "0.5": [
+          0.07932503750923824,
+          0.1599369231947477,
+          0.24313545826839325
+        ],
+        "1.0": [
+          0.1014068656376334,
+          0.20440756511777772,
+          0.3105337215773336
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.05061839479641013,
+          0.10283062343533118,
+          0.15816830905366386
+        ],
+        "0.5": [
+          0.03935711309090217,
+          0.0798715008088631,
+          0.12262625900535506
+        ],
+        "1.0": [
+          0.030607220256378423,
+          0.06207571211812043,
+          0.0951978123101907
+        ],
+        "2.0": [
+          0.01851856140695905,
+          0.037535303664686034,
+          0.05750044471702205
+        ],
+        "4.0": [
+          0.006787300364259713,
+          0.013752962123122502,
+          0.021056659595757598
+        ],
+        "7.0": [
+          0.0015099965423884527,
+          0.003059567338689916,
+          0.0046840974014654676
+        ],
+        "8.0": [
+          0.0009156306821201587,
+          0.001855264984322767,
+          0.0028403668854992212
+        ],
+        "12.0": [
+          0.00012429949494685116,
+          0.0002518632554417951,
+          0.00038561159942184756
+        ]
+      },
+      "small_stress_free_tau_s": [
+        1.9681139691603773,
+        2.221842433699163
+      ],
+      "max_principal_strain_during_integration": 0.006210674431546673,
+      "max_equilibrium_principal_strain": 0.010700770188405973,
+      "max_newton_equation_residual_MPa": 9.997821667773188e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    },
+    {
+      "material": 630804,
+      "split": "development",
+      "parameter_sha256": "0c34b35be5f91c309cd196195b92a8dee9856c58c89e6a834930332bcaf6b048",
+      "force_N": [
+        50.0,
+        100.0,
+        150.0
+      ],
+      "instantaneous_depth_mm": [
+        0.05193075411700267,
+        0.10386150823400533,
+        0.15579226235100802
+      ],
+      "equilibrium_depth_mm": [
+        0.1818619457206307,
+        0.3637238914412614,
+        0.545585837161892
+      ],
+      "loaded_depth_mm": {
+        "0.02": [
+          0.056017237237224474,
+          0.11306222745022809,
+          0.1724813200089143
+        ],
+        "0.1": [
+          0.07103218230580267,
+          0.14594170015720148,
+          0.22902265569887656
+        ],
+        "0.25": [
+          0.09429798817563127,
+          0.19453994299965918,
+          0.30603382000534063
+        ],
+        "0.5": [
+          0.12245031882387054,
+          0.25059691320066324,
+          0.388620645344405
+        ],
+        "1.0": [
+          0.15426539394675706,
+          0.31167945178294115,
+          0.474255837918493
+        ]
+      },
+      "unloaded_residual_depth_mm": {
+        "0+": [
+          0.10233463982975441,
+          0.2078179435489358,
+          0.318463575567485
+        ],
+        "0.5": [
+          0.04703253971103545,
+          0.09258448983173904,
+          0.13443738538273264
+        ],
+        "1.0": [
+          0.021841418169161183,
+          0.042724629213889746,
+          0.06145455072079607
+        ],
+        "2.0": [
+          0.0047689366071993235,
+          0.009315765365694518,
+          0.013373562968699973
+        ],
+        "4.0": [
+          0.00023727255809633603,
+          0.0004639566488507541,
+          0.0006671464531733712
+        ],
+        "7.0": [
+          3.0029842196678617e-06,
+          5.884142864813346e-06,
+          8.489688758903328e-06
+        ],
+        "8.0": [
+          7.277348789725341e-07,
+          1.4269620532083853e-06,
+          2.06120895523556e-06
+        ],
+        "12.0": [
+          2.9966259222265914e-09,
+          5.88950727075124e-09,
+          8.539153999255247e-09
+        ]
+      },
+      "small_stress_free_tau_s": [
+        0.6345093238672567,
+        0.7733202417920542
+      ],
+      "max_principal_strain_during_integration": 0.00948511675836986,
+      "max_equilibrium_principal_strain": 0.010911716743237841,
+      "max_newton_equation_residual_MPa": 9.92730652543683e-09,
+      "within_original_2pct_domain": true,
+      "scalar_column_steps": 19500
+    }
+  ],
+  "force_controlled_summary": {
+    "train": {
+      "50": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.027909643723985446,
+          "median": 0.03488601311529244,
+          "maximum": 0.06446918441946296
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.053332948545721924,
+          "median": 0.08795390287960018,
+          "maximum": 0.13839824498926245
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.0826016512877888,
+          "median": 0.10915036649225555,
+          "maximum": 0.2390538810165327
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.025308893795523032,
+            "median": 0.053067889764307735,
+            "maximum": 0.09259648315535111
+          },
+          "0.5": {
+            "minimum": 0.018596365721234024,
+            "median": 0.027960297996212247,
+            "maximum": 0.05627798118850302
+          },
+          "1.0": {
+            "minimum": 0.008390192687078713,
+            "median": 0.014883812148218326,
+            "maximum": 0.04287733082863987
+          },
+          "2.0": {
+            "minimum": 0.0016623717936701862,
+            "median": 0.0062999392311118944,
+            "maximum": 0.02493649184964601
+          },
+          "4.0": {
+            "minimum": 4.9122111213747875e-05,
+            "median": 0.001303668980300118,
+            "maximum": 0.00848724378177234
+          },
+          "7.0": {
+            "minimum": 1.8499240411838024e-07,
+            "median": 0.00016424687504843733,
+            "maximum": 0.0017119143135177356
+          },
+          "8.0": {
+            "minimum": 2.9319810247598477e-08,
+            "median": 8.733805850559202e-05,
+            "maximum": 0.0010086246036490423
+          },
+          "12.0": {
+            "minimum": 1.2966411318448347e-10,
+            "median": 8.272491457031444e-06,
+            "maximum": 0.00012478722629284764
+          }
+        }
+      },
+      "100": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.05581928744797089,
+          "median": 0.06977202623058489,
+          "maximum": 0.12893836883892593
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.10932986147003747,
+          "median": 0.17683736896910004,
+          "maximum": 0.2828317658054622
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.1652033025755776,
+          "median": 0.2183007329845111,
+          "maximum": 0.4781077620330654
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.05328175196963968,
+            "median": 0.10706534273851517,
+            "maximum": 0.185675824287702
+          },
+          "0.5": {
+            "minimum": 0.03815253691110992,
+            "median": 0.05595629776012377,
+            "maximum": 0.11672131275901022
+          },
+          "1.0": {
+            "minimum": 0.01668803333924912,
+            "median": 0.0302002253818733,
+            "maximum": 0.08874020640480064
+          },
+          "2.0": {
+            "minimum": 0.0033063523079572546,
+            "median": 0.012878121458810333,
+            "maximum": 0.05150979498183193
+          },
+          "4.0": {
+            "minimum": 9.744198699027729e-05,
+            "median": 0.0026731988117062997,
+            "maximum": 0.01751763515917945
+          },
+          "7.0": {
+            "minimum": 3.67034645285885e-07,
+            "median": 0.00033926229452260434,
+            "maximum": 0.0035338407529462907
+          },
+          "8.0": {
+            "minimum": 5.81765524867197e-08,
+            "median": 0.00018070004621484383,
+            "maximum": 0.0020822605532508057
+          },
+          "12.0": {
+            "minimum": 2.5734552738503826e-10,
+            "median": 1.7184248100853155e-05,
+            "maximum": 0.00025772954591831045
+          }
+        }
+      },
+      "150": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.08372893117195634,
+          "median": 0.10465803934587734,
+          "maximum": 0.19340755325838888
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.17005422478858645,
+          "median": 0.26743281837363636,
+          "maximum": 0.4385343000326506
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.2478049538633664,
+          "median": 0.3274510994767667,
+          "maximum": 0.7171616430495981
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.08598206053798979,
+            "median": 0.16277477902775905,
+            "maximum": 0.2796728877694027
+          },
+          "0.5": {
+            "minimum": 0.05681102530649295,
+            "median": 0.0838724920230982,
+            "maximum": 0.18454712910738613
+          },
+          "1.0": {
+            "minimum": 0.024795752499435327,
+            "median": 0.04630858323718132,
+            "maximum": 0.13972296579337207
+          },
+          "2.0": {
+            "minimum": 0.004912551654011167,
+            "median": 0.01981009371359059,
+            "maximum": 0.08079996825415159
+          },
+          "4.0": {
+            "minimum": 0.00014415885700660815,
+            "median": 0.004106543964813774,
+            "maximum": 0.027436338767243443
+          },
+          "7.0": {
+            "minimum": 5.431767994118938e-07,
+            "median": 0.0005262572337102812,
+            "maximum": 0.005535910324565932
+          },
+          "8.0": {
+            "minimum": 8.61068614610186e-08,
+            "median": 0.0002809568857947549,
+            "maximum": 0.003262486103236413
+          },
+          "12.0": {
+            "minimum": 3.8105538538024127e-10,
+            "median": 2.687818363313574e-05,
+            "maximum": 0.00040412079881454213
+          }
+        }
+      }
+    },
+    "development": {
+      "50": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.04020598644954182,
+          "median": 0.04781950635508647,
+          "maximum": 0.05193075411700267
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.1014068656376334,
+          "median": 0.11137094253487623,
+          "maximum": 0.15426539394675706
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.13261233136488965,
+          "median": 0.16432751860462078,
+          "maximum": 0.1818619457206307
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.05061839479641013,
+            "median": 0.06884267837563048,
+            "maximum": 0.10233463982975441
+          },
+          "0.5": {
+            "minimum": 0.03557395288778805,
+            "median": 0.03966440477857934,
+            "maximum": 0.04703253971103545
+          },
+          "1.0": {
+            "minimum": 0.020602857885175078,
+            "median": 0.021453525989091088,
+            "maximum": 0.030607220256378423
+          },
+          "2.0": {
+            "minimum": 0.0047689366071993235,
+            "median": 0.0064222182275110486,
+            "maximum": 0.01851856140695905
+          },
+          "4.0": {
+            "minimum": 0.00023727255809633603,
+            "median": 0.0006398750058021382,
+            "maximum": 0.006787300364259713
+          },
+          "7.0": {
+            "minimum": 3.0029842196678617e-06,
+            "median": 2.224935617215514e-05,
+            "maximum": 0.0015099965423884527
+          },
+          "8.0": {
+            "minimum": 7.277348789725341e-07,
+            "median": 7.420100852337262e-06,
+            "maximum": 0.0009156306821201587
+          },
+          "12.0": {
+            "minimum": 2.9966259222265914e-09,
+            "median": 9.922286453184198e-08,
+            "maximum": 0.00012429949494685116
+          }
+        }
+      },
+      "100": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.08041197289908364,
+          "median": 0.09563901271017294,
+          "maximum": 0.10386150823400533
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.204249382722297,
+          "median": 0.22358334801592558,
+          "maximum": 0.31167945178294115
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.2652246627297793,
+          "median": 0.32865503720924155,
+          "maximum": 0.3637238914412614
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.10283062343533118,
+            "median": 0.13844772849969372,
+            "maximum": 0.2078179435489358
+          },
+          "0.5": {
+            "minimum": 0.07130897820245825,
+            "median": 0.07989913443072931,
+            "maximum": 0.09258448983173904
+          },
+          "1.0": {
+            "minimum": 0.041237212843199714,
+            "median": 0.04239589683827277,
+            "maximum": 0.06207571211812043
+          },
+          "2.0": {
+            "minimum": 0.009315765365694518,
+            "median": 0.012833698090659118,
+            "maximum": 0.037535303664686034
+          },
+          "4.0": {
+            "minimum": 0.0004639566488507541,
+            "median": 0.0012789582820157213,
+            "maximum": 0.013752962123122502
+          },
+          "7.0": {
+            "minimum": 5.884142864813346e-06,
+            "median": 4.448638557754017e-05,
+            "maximum": 0.003059567338689916
+          },
+          "8.0": {
+            "minimum": 1.4269620532083853e-06,
+            "median": 1.4837409350720913e-05,
+            "maximum": 0.001855264984322767
+          },
+          "12.0": {
+            "minimum": 5.88950727075124e-09,
+            "median": 1.9846089627876597e-07,
+            "maximum": 0.0002518632554417951
+          }
+        }
+      },
+      "150": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.12061795934862546,
+          "median": 0.14345851906525942,
+          "maximum": 0.15579226235100802
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.30837080351895746,
+          "median": 0.338183123287467,
+          "maximum": 0.474255837918493
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.397836994094669,
+          "median": 0.4929825558138623,
+          "maximum": 0.545585837161892
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.15816830905366386,
+            "median": 0.2095168717805417,
+            "maximum": 0.318463575567485
+          },
+          "0.5": {
+            "minimum": 0.10729129890751778,
+            "median": 0.12121068491852699,
+            "maximum": 0.13443738538273264
+          },
+          "1.0": {
+            "minimum": 0.06145455072079607,
+            "median": 0.062401084048709136,
+            "maximum": 0.0951978123101907
+          },
+          "2.0": {
+            "minimum": 0.013373562968699973,
+            "median": 0.01921228177895979,
+            "maximum": 0.05750044471702205
+          },
+          "4.0": {
+            "minimum": 0.0006671464531733712,
+            "median": 0.0019152754056475769,
+            "maximum": 0.021056659595757598
+          },
+          "7.0": {
+            "minimum": 8.489688758903328e-06,
+            "median": 6.665608266054408e-05,
+            "maximum": 0.0046840974014654676
+          },
+          "8.0": {
+            "minimum": 2.06120895523556e-06,
+            "median": 2.2234796073442854e-05,
+            "maximum": 0.0028403668854992212
+          },
+          "12.0": {
+            "minimum": 8.539153999255247e-09,
+            "median": 2.975349902128263e-07,
+            "maximum": 0.00038561159942184756
+          }
+        }
+      }
+    },
+    "combined": {
+      "50": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.027909643723985446,
+          "median": 0.042528264159245745,
+          "maximum": 0.06446918441946296
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.053332948545721924,
+          "median": 0.10155929081164784,
+          "maximum": 0.15426539394675706
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.0826016512877888,
+          "median": 0.1414605993836825,
+          "maximum": 0.2390538810165327
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.025308893795523032,
+            "median": 0.05820745229248665,
+            "maximum": 0.10233463982975441
+          },
+          "0.5": {
+            "minimum": 0.018596365721234024,
+            "median": 0.0356985392925388,
+            "maximum": 0.05627798118850302
+          },
+          "1.0": {
+            "minimum": 0.008390192687078713,
+            "median": 0.018275622339250015,
+            "maximum": 0.04287733082863987
+          },
+          "2.0": {
+            "minimum": 0.0016623717936701862,
+            "median": 0.0064222182275110486,
+            "maximum": 0.02493649184964601
+          },
+          "4.0": {
+            "minimum": 4.9122111213747875e-05,
+            "median": 0.00068318453029521,
+            "maximum": 0.00848724378177234
+          },
+          "7.0": {
+            "minimum": 1.8499240411838024e-07,
+            "median": 2.9230346578131973e-05,
+            "maximum": 0.0017119143135177356
+          },
+          "8.0": {
+            "minimum": 2.9319810247598477e-08,
+            "median": 1.053619553553767e-05,
+            "maximum": 0.0010086246036490423
+          },
+          "12.0": {
+            "minimum": 1.2966411318448347e-10,
+            "median": 2.0339953347676778e-07,
+            "maximum": 0.00012478722629284764
+          }
+        }
+      },
+      "100": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.05581928744797089,
+          "median": 0.08505652831849149,
+          "maximum": 0.12893836883892593
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.10932986147003747,
+          "median": 0.20432847392003736,
+          "maximum": 0.31167945178294115
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.1652033025755776,
+          "median": 0.282921198767365,
+          "maximum": 0.4781077620330654
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.05328175196963968,
+            "median": 0.11706525650826483,
+            "maximum": 0.2078179435489358
+          },
+          "0.5": {
+            "minimum": 0.03815253691110992,
+            "median": 0.071240098703197,
+            "maximum": 0.11672131275901022
+          },
+          "1.0": {
+            "minimum": 0.01668803333924912,
+            "median": 0.037032860965949425,
+            "maximum": 0.08874020640480064
+          },
+          "2.0": {
+            "minimum": 0.0033063523079572546,
+            "median": 0.012833698090659118,
+            "maximum": 0.05150979498183193
+          },
+          "4.0": {
+            "minimum": 9.744198699027729e-05,
+            "median": 0.0013661722156796219,
+            "maximum": 0.01751763515917945
+          },
+          "7.0": {
+            "minimum": 3.67034645285885e-07,
+            "median": 5.850637801858885e-05,
+            "maximum": 0.0035338407529462907
+          },
+          "8.0": {
+            "minimum": 5.81765524867197e-08,
+            "median": 2.1094866093535006e-05,
+            "maximum": 0.0020822605532508057
+          },
+          "12.0": {
+            "minimum": 2.5734552738503826e-10,
+            "median": 4.0761379831358006e-07,
+            "maximum": 0.00025772954591831045
+          }
+        }
+      },
+      "150": {
+        "instantaneous_depth_mm": {
+          "minimum": 0.08372893117195634,
+          "median": 0.12758479247773724,
+          "maximum": 0.19340755325838888
+        },
+        "one_second_loaded_depth_mm": {
+          "minimum": 0.17005422478858645,
+          "median": 0.3094522625481455,
+          "maximum": 0.474255837918493
+        },
+        "equilibrium_depth_mm": {
+          "minimum": 0.2478049538633664,
+          "median": 0.4243817981510475,
+          "maximum": 0.7171616430495981
+        },
+        "unloaded_residual_depth_mm": {
+          "0+": {
+            "minimum": 0.08598206053798979,
+            "median": 0.17717024812776935,
+            "maximum": 0.318463575567485
+          },
+          "0.5": {
+            "minimum": 0.05681102530649295,
+            "median": 0.10642272193968763,
+            "maximum": 0.18454712910738613
+          },
+          "1.0": {
+            "minimum": 0.024795752499435327,
+            "median": 0.05625140366797485,
+            "maximum": 0.13972296579337207
+          },
+          "2.0": {
+            "minimum": 0.004912551654011167,
+            "median": 0.01921228177895979,
+            "maximum": 0.08079996825415159
+          },
+          "4.0": {
+            "minimum": 0.00014415885700660815,
+            "median": 0.0020452321856248316,
+            "maximum": 0.027436338767243443
+          },
+          "7.0": {
+            "minimum": 5.431767994118938e-07,
+            "median": 8.771188868333543e-05,
+            "maximum": 0.005535910324565932
+          },
+          "8.0": {
+            "minimum": 8.61068614610186e-08,
+            "median": 3.163800914532817e-05,
+            "maximum": 0.003262486103236413
+          },
+          "12.0": {
+            "minimum": 3.8105538538024127e-10,
+            "median": 6.120927225049193e-07,
+            "maximum": 0.00040412079881454213
+          }
+        }
+      }
+    }
+  },
+  "material_source_sha256": {
+    "src/tm02/s1_material.py": "6a6f0dfb28a1249210ee076e0703ac7f834a42c54f50793d88302d408c60fc52",
+    "src/tm02/reference.py": "3102068a86e4e75c3831a297fb8ba5c7c3df355c5b62e64beec400a0a07179ce"
+  }
+}

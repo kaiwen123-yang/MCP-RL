@@ -156,8 +156,7 @@ def snapshot():
 def describe(idx):
     at=idx['sampled'];day=at[:10];t=idx['counts'];d=idx['shanghai_close_dates'].get(day,{})
     title=f'#### {day} {at[11:16]} 上海 · W63 仿真'
-    fingerprint=hashlib.sha256(json.dumps([day,idx['counts'],idx['gpu_release_assets'],idx['release_registration'],idx.get('archive_receipts')],sort_keys=True).encode()).hexdigest()[:12]
-    event=f'{day.replace("-","")}/w63/{fingerprint}'
+    event=f'{day.replace("-","")}/w63/daily-auto-v1'
     n=lambda k:t.get(k,0)
     res=idx['resource']['resources'];cl=idx['latest_native_clocks']
     log=['',title,'',f'事件 ID `{event}`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../{REL.as_posix()}/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。','',
@@ -185,6 +184,20 @@ def describe(idx):
     log+=['','视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。','']
     return event,'\n'.join(log)
 
+def upsert_daily_summary(body, date, block):
+    """Update only this day's marked summary; preserve historical/manual entries."""
+    begin=f'<!-- W63 daily auto begin {date} -->'
+    end=f'<!-- W63 daily auto end {date} -->'
+    rendered=begin+'\n'+block.strip()+'\n'+end
+    left,right=body.count(begin),body.count(end)
+    if left==right==0:
+        anchor='<!-- W62 Shanghai events begin -->'
+        return body.replace(anchor,rendered+'\n\n'+anchor,1) if anchor in body else body+'\n\n'+rendered+'\n'
+    if left!=1 or right!=1 or body.index(begin)>=body.index(end):
+        raise ValueError('Ambiguous W63 daily summary markers; existing journal preserved')
+    start=body.index(begin);stop=body.index(end)+len(end)
+    return body[:start]+rendered+body[stop:]
+
 def commit_record():
     idx=snapshot(); event,block=describe(idx);date=idx['sampled'][:10]
     last=WORK/'journal-last.json';prev=read(last) if last.exists() else {}
@@ -193,6 +206,7 @@ def commit_record():
     mark.extend([n//24,idx['counts'].get('B_sealed_physical_queries',0)//8,'sealed-fork-v1',
                  [v for v in ('d2-original-matrix-numerics','E-reward-development-A','F-scope-development-A','video-first-registered-source') if v in idx['jobs']]])
     mark.append((idx.get('source_stance_generation') or {}).get('registration_sha256'))
+    mark.append('w63-daily-auto-v1')
     archive=idx.get('archive_receipts')
     if archive:mark.extend([archive['scoped_cumulative'].get('allocated_bytes_freed',0)//(32*1024**3),bool(archive['previous_independent_0239']),archive['archive_aggregate_complete']])
     if prev.get('mark')==mark:return
@@ -201,11 +215,8 @@ def commit_record():
         git(J,'fetch','--no-tags','origin','refs/heads/main')
     git(J,'rebase',remote)
     doc=J/'docs/S1_DAILY_WORKLOG.md'
-    body=doc.read_text()
-    if event not in body:
-        marker='<!-- W62 Shanghai events begin -->'
-        body=body.replace(marker,block+'\n'+marker,1) if marker in body else body+'\n'+block
-        doc.write_text(body)
+    body=upsert_daily_summary(doc.read_text(),date,block)
+    doc.write_text(body)
     save(J/REL/'index.json',idx)
     reg=ROOT/'experiments/terrain_memory/w63/registration.json'
     if reg.exists():
