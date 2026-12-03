@@ -9,6 +9,7 @@ import numpy as np
 from scipy.stats import t
 
 from w63.reorient_oracle import CONFIG, NAMES, STORE, read
+from w63.reorient_task import MaterialWeights, fixed_decision
 
 JOB = 'rv3-paired-physical-endpoint-v1'
 HISTORIES = ('loaded', 'fresh')
@@ -40,7 +41,9 @@ def panel(parent, history, split, rows):
     if branch.is_file():
         state = read(branch)
         inputs['residual_m'] = state['post']['residual_m']
-    return dict(parent=parent['job'], material=parent['material'], seed=parent['seed'],
+    fixed={v:fixed_decision(estimate['candidate_probes'], MaterialWeights(),p['target'] is not None)[0]
+           for v,estimate in split['pre_action_causal_estimates'].items()}
+    return dict(parent=parent['job'], material=parent['material'], seed=parent['seed'],fixed=fixed,
                 history=history, inputs=inputs, branches=rows)
 
 def rank(rows):
@@ -81,17 +84,17 @@ def interval(values):
                 lower_bound_planning_alternative=.10,lower_bound_margin=.05,
                 interpretation='Exploratory interval on paired material means; bootstrap holds fold predictions fixed.')
 
-def comparison(parents, decisions, comparator):
+def comparison(parents, decisions, comparator, target="oracle"):
     pairrows=[]
     for parent in parents:
         deltas=[];joules=[];cells=[]
         for h in HISTORIES:
             d=decisions.get((parent['job'],h),{})
-            base=d.get(comparator,{});oracle=d.get('oracle',{})
+            base=d.get(comparator,{});oracle=d.get(target,{})
             a,b=base.get('work_J'),oracle.get('work_J')
             if a is None or b is None or a<=0:continue
             deltas.append((a-b)/a);joules.append(a-b)
-            cells.append(dict(history=h,comparator_J=a,oracle_J=b,relative=(a-b)/a))
+            cells.append(dict(history=h,comparator_J=a,target_J=b,relative=(a-b)/a))
         pairrows.append(dict(parent=parent['job'],material=parent['material'],seed=parent['seed'],matched=cells,
                              relative=float(np.mean(deltas)) if len(deltas)==2 else None,
                              difference_J=float(np.mean(joules)) if len(joules)==2 else None))
@@ -106,7 +109,7 @@ def comparison(parents, decisions, comparator):
     elif ci['ci95'][0]>.05:decision='above_5pct_for_this_candidate_family'
     elif ci['ci95'][1]<.05:decision='below_5pct_for_this_candidate_family'
     else:decision='interval_spans_5pct'
-    return dict(comparator=comparator,assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
+    return dict(comparator=comparator,target=target,assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
                 material_relative=materials,interval=ci,decision=decision)
 
 def main():
@@ -145,6 +148,9 @@ def main():
             for key,rule in rules.items():
                 m=select(rule,p);row=p['branches'][m]
                 d[key]=dict(option=NAMES[m],mode=m,completed=success(row),work_J=endpoint(row),reason=row['reason'])
+            for visibility,m in p['fixed'].items():
+                row=p['branches'][m]
+                d['fixed_'+visibility]=dict(option=NAMES[m],mode=m,completed=success(row),work_J=endpoint(row),reason=row['reason'])
             decisions[(p['parent'],p['history'])]=d
     score={key:dict(assigned=2*len(parents),evaluated=len(decisions),completed=sum(d[key]['completed'] for d in decisions.values()))
            for key in FEATURES}
@@ -155,6 +161,10 @@ def main():
              parent_disposition=reasons,full_crossfittable_parents=sorted(complete),selection_by_held_out_material=policies,
              out_of_material_choices=[dict(parent=n,history=h,policies=d) for (n,h),d in decisions.items()],
              policy_completion=score,paired={k:comparison(parents,decisions,k) for k in ('public','age_only')},
+             fixed_first_option_weights=vars(MaterialWeights()),
+             fixed_causal_planner={k:comparison(parents,decisions,k,'fixed_shared') for k in
+                                   ('public','age_only','fixed_private_per_foot','fixed_reset','fixed_age_only')},
+             fixed_scope='planner only, same frozen execution port; single committed action and shared continuation; no artificial treatment label supplied',
              formal_learning_released=False,formal_used=0,physics_steps=0)
     target=STORE/JOB;target.mkdir(parents=True,exist_ok=True)
     (target/'receipt.json').write_text(json.dumps(out,indent=2,allow_nan=False)+'\n')
