@@ -80,7 +80,8 @@ def interval(values):
     samples=[np.mean(draw) for draw in itertools.product(v,repeat=len(v))]
     return dict(material_clusters=len(v),mean=float(avg),sd=float(sd),ci95=[float(avg-d),float(avg+d)],
                 empirical_material_percentile95=np.quantile(samples,[.025,.975]).tolist(),
-                approximate_independent_materials_80pct_for_5pct=max(2,math.ceil((2.8*sd/.05)**2)),
+                approximate_independent_materials_80pct_for_5pct=max(2,math.ceil((2.8*sd/.05)**2)) if sd>0 else None,
+                zero_observed_variance=bool(sd==0),
                 lower_bound_planning_alternative=.10,lower_bound_margin=.05,
                 interpretation='Exploratory interval on paired material means; bootstrap holds fold predictions fixed.')
 
@@ -109,7 +110,9 @@ def comparison(parents, decisions, comparator, target="oracle", metric="work_J")
     elif ci['ci95'][0]>.05:decision='above_5pct_for_this_registered_selector_and_panel'
     elif ci['ci95'][1]<.05:decision='below_5pct_for_this_registered_selector_and_panel'
     else:decision='interval_spans_5pct'
-    return dict(comparator=comparator,target=target,metric=metric,assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
+    same=sum(v[comparator]['mode']==v[target]['mode'] for v in decisions.values())
+    return dict(comparator=comparator,target=target,metric=metric,identical_selected_actions=same,
+                evaluated_action_pairs=len(decisions),assigned_parents=len(parents),matched_parents=matched,pairs=pairrows,
                 material_relative=materials,interval=ci,decision=decision)
 
 def four_option_reference(parents,matrix):
@@ -128,7 +131,8 @@ def four_option_reference(parents,matrix):
             ideal=sum(costs[h][best[h]] for h in HISTORIES)/2.
             row.update(best_same_action=common[blind],best_by_history={h:common[best[h]] for h in HISTORIES},
                        rank_changes=best['loaded']!=best['fresh'],blind_J=float(avg[blind]),reference_J=float(ideal),
-                       difference_J=float(avg[blind]-ideal),relative=float(1.-ideal/avg[blind]))
+                       difference_J=float(avg[blind]-ideal),relative=float(1.-ideal/avg[blind]),
+                       gap_to_second_J={h:float(np.sort(costs[h])[1]-min(costs[h])) if len(common)>1 else None for h in HISTORIES})
         rows.append(row)
     material=[np.mean([r['relative'] for r in rows if r['material']==m and 'relative' in r])
               for m in sorted({r['material'] for r in rows if 'relative' in r})]
@@ -172,6 +176,9 @@ def main():
             matrix.append(dict(parent=parent['job'],material=parent['material'],seed=parent['seed'],history=h,
                 worked=[bool(r and r['query_steps']>0) for r in rows],successful=[success(r) for r in rows],
                 recorded_J=[r.get('work_J') if r else None for r in rows],
+                home_error_m=[r.get('home_error_m') if r else None for r in rows],
+                furthest_progress_m=[r.get('progress_m') if r else None for r in rows],
+                split_clock=split['fork_s'] if split else None,age_at_choice_s=split['goal_gap_age_s'] if split else None,
                 best_of_recorded_successes=min(costs)[1] if costs else None,
                 full_action_panel=all(r and r['query_steps']>0 for r in rows)))
             if split and all(r and r['query_steps']>0 for r in rows):
