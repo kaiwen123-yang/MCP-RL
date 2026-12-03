@@ -1,0 +1,496 @@
+{
+  "job": "perf-reorient-e30-queue-nominal-a-profile",
+  "status": "completed",
+  "passed": true,
+  "stage_status": "passed",
+  "reason": "stage_passed",
+  "error": null,
+  "physics_steps": 150000,
+  "physical_s": 29.99999999995676,
+  "case": "A",
+  "method": "queue",
+  "disturbance": "nominal",
+  "stage": "E30",
+  "case_key": "04ede9e180a35de145a657800abfe011093e6811efef6d1e8b3f95f99274f526",
+  "build": "S5-w63-queue-nominal-8ce86d5a5837",
+  "native_result": "/root/autodl-tmp/MCP-RL-w63/work/w63/sources/d8f63c50ea88/work/w63/d-original/S5-w63-queue-nominal-8ce86d5a5837-a/episodes/w63-queue-nominal-a-8ce86d5a5837-e30.json",
+  "native_sha256": "33faedfb8c43b81f024d3f2128ae959294afbd9ae0c17bd34ff07974eae83807",
+  "raw": "/root/autodl-tmp/MCP-RL-w63/work/w63/sources/d8f63c50ea88/work/w63/d-original/S5-w63-queue-nominal-8ce86d5a5837-a/raw/w63-queue-nominal-a-8ce86d5a5837-e30",
+  "contract_sha256": "425cef92866afa147842d310ee79dbf05b475e283b53baa0e377fde6eaedaa5b",
+  "measured_profile": {
+    "stages": {
+      "child.waitpid": {
+        "samples": 2,
+        "wall_percentiles_ms": [
+          0.043517,
+          0.044094799999999996,
+          0.04414616
+        ],
+        "wall_seconds": 8.7034e-05,
+        "seconds_per_sim_s": 2.901133333337515e-06,
+        "cpu_seconds": 8.690000000000001e-05
+      },
+      "controller.model": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.650351,
+          0.7228319999999999,
+          0.808479
+        ],
+        "wall_seconds": 9.930632152,
+        "seconds_per_sim_s": 0.3310210717338104,
+        "cpu_seconds": 9.943699077
+      },
+      "controller.model_323_point_motion": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.16425499999999998,
+          0.203171,
+          0.235537
+        ],
+        "wall_seconds": 2.558177785,
+        "seconds_per_sim_s": 0.08527259283345623,
+        "cpu_seconds": 2.562833687
+      },
+      "dynamics_and_jacobians": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.8307009999999999,
+          0.9463969999999999,
+          1.063598
+        ],
+        "wall_seconds": 12.742884239999999,
+        "seconds_per_sim_s": 0.42476280800061217,
+        "cpu_seconds": 12.749367572999999
+      },
+      "mpc.stage_dynamics": {
+        "samples": 21056,
+        "wall_percentiles_ms": [
+          0.10782399999999999,
+          0.14492875,
+          0.15466105000000002
+        ],
+        "wall_seconds": 2.3707810219999996,
+        "seconds_per_sim_s": 0.07902603406678056,
+        "cpu_seconds": 2.373414753
+      },
+      "mpc.horizon_assembly": {
+        "samples": 1504,
+        "wall_percentiles_ms": [
+          28.518766,
+          31.042773099999998,
+          33.12683656
+        ],
+        "wall_seconds": 44.188607342999994,
+        "seconds_per_sim_s": 1.4729535781021228,
+        "cpu_seconds": 44.191410793
+      },
+      "mpc.osqp_setup": {
+        "samples": 1504,
+        "wall_percentiles_ms": [
+          0.976604,
+          1.02498695,
+          1.1602811400000002
+        ],
+        "wall_seconds": 1.473974557,
+        "seconds_per_sim_s": 0.049132485233404154,
+        "cpu_seconds": 1.474849358
+      },
+      "mpc.osqp_solve": {
+        "samples": 1504,
+        "wall_percentiles_ms": [
+          6.7605295,
+          8.53841915,
+          10.57739577
+        ],
+        "wall_seconds": 10.245358661000001,
+        "seconds_per_sim_s": 0.34151195536715895,
+        "cpu_seconds": 10.247441706999998
+      },
+      "mpc.original_full_qp_call": {
+        "samples": 1504,
+        "wall_percentiles_ms": [
+          8.308695,
+          10.086528799999996,
+          12.114672120000002
+        ],
+        "wall_seconds": 12.542138436000002,
+        "seconds_per_sim_s": 0.41807128120060266,
+        "cpu_seconds": 12.544683986
+      },
+      "mpc.replan_inclusive": {
+        "samples": 1504,
+        "wall_percentiles_ms": [
+          41.228256,
+          80.01359045,
+          86.15855055
+        ],
+        "wall_seconds": 77.509620008,
+        "seconds_per_sim_s": 2.5836540002703905,
+        "cpu_seconds": 77.520727115
+      },
+      "allocation.least_squares": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.055535999999999995,
+          0.063003,
+          0.06784899999999999
+        ],
+        "wall_seconds": 0.8504532819999999,
+        "seconds_per_sim_s": 0.02834844273337419,
+        "cpu_seconds": 0.8520914820000001
+      },
+      "allocation.redistribute_inclusive": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.22602799999999998,
+          1.393125,
+          1.52854
+        ],
+        "wall_seconds": 4.921945077999999,
+        "seconds_per_sim_s": 0.1640648359335698,
+        "cpu_seconds": 4.9229924259999995
+      },
+      "other.least_squares": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.04285,
+          0.055045,
+          0.059316999999999995
+        ],
+        "wall_seconds": 0.671952162,
+        "seconds_per_sim_s": 0.02239840540003228,
+        "cpu_seconds": 0.670970315
+      },
+      "controller.wbc_assembly": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          1.025572,
+          5.09954,
+          6.967568
+        ],
+        "wall_seconds": 30.220743658999996,
+        "seconds_per_sim_s": 1.0073581219681185,
+        "cpu_seconds": 30.241099509
+      },
+      "wbc.dense_svd": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.062455,
+          0.068217,
+          0.073264
+        ],
+        "wall_seconds": 0.886385703,
+        "seconds_per_sim_s": 0.029546190100042585,
+        "cpu_seconds": 0.8886127509999999
+      },
+      "wbc.osqp_setup": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.548407,
+          0.720428,
+          0.784364
+        ],
+        "wall_seconds": 8.686614901999999,
+        "seconds_per_sim_s": 0.28955383006708396,
+        "cpu_seconds": 8.692313622
+      },
+      "wbc.osqp_solve": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.47063499999999997,
+          1.930759,
+          4.0496609999999995
+        ],
+        "wall_seconds": 10.099504598,
+        "seconds_per_sim_s": 0.33665015326715186,
+        "cpu_seconds": 10.047970862999998
+      },
+      "wbc.least_squares": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.069075,
+          0.075043,
+          0.08438
+        ],
+        "wall_seconds": 1.024844831,
+        "seconds_per_sim_s": 0.03416149436671591,
+        "cpu_seconds": 1.025887351
+      },
+      "wbc.reduced_inclusive": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          2.218508,
+          3.827032,
+          5.836704
+        ],
+        "wall_seconds": 36.469812956999995,
+        "seconds_per_sim_s": 1.215660431901752,
+        "cpu_seconds": 36.426471125
+      },
+      "wbc.native_equality_transform_s": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.16936199999999998,
+          0.187793,
+          0.219579
+        ],
+        "wall_seconds": 2.547080811,
+        "seconds_per_sim_s": 0.08490269370012236,
+        "cpu_seconds": null
+      },
+      "wbc.native_setup_time_s": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          1.3653149999999998,
+          1.6013899999999999,
+          1.728354
+        ],
+        "wall_seconds": 20.826218848999996,
+        "seconds_per_sim_s": 0.6942072949676671,
+        "cpu_seconds": null
+      },
+      "wbc.native_solve_time_s": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.47487199999999996,
+          1.9350029999999998,
+          4.0542419999999995
+        ],
+        "wall_seconds": 10.162990765999998,
+        "seconds_per_sim_s": 0.3387663588671549,
+        "cpu_seconds": null
+      },
+      "wbc.native_map_verify_s": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          0.15361,
+          0.166743,
+          0.19791699999999998
+        ],
+        "wall_seconds": 2.332155394,
+        "seconds_per_sim_s": 0.07773851313344537,
+        "cpu_seconds": null
+      },
+      "profile.matrix_capture": {
+        "samples": 241,
+        "wall_percentiles_ms": [
+          1.633357,
+          1.772076,
+          2.138827399999998
+        ],
+        "wall_seconds": 0.42546516399999995,
+        "seconds_per_sim_s": 0.014182172133353772,
+        "cpu_seconds": 0.39605959699999993
+      },
+      "wbc.original_full_qp_call": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          2.347971,
+          4.13739,
+          6.084270999999999
+        ],
+        "wall_seconds": 38.999185411,
+        "seconds_per_sim_s": 1.299972847035207,
+        "cpu_seconds": 38.924936901
+      },
+      "controller.wbc_solve": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          2.357585,
+          4.150524,
+          6.094802
+        ],
+        "wall_seconds": 39.14378798199999,
+        "seconds_per_sim_s": 1.3047929327352137,
+        "cpu_seconds": 39.074697848
+      },
+      "wbc.total_inclusive": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          3.8974119999999997,
+          9.161203,
+          12.252877999999999
+        ],
+        "wall_seconds": 80.82072707299999,
+        "seconds_per_sim_s": 2.694024235770549,
+        "cpu_seconds": 80.693557631
+      },
+      "control.update_inclusive": {
+        "samples": 15001,
+        "wall_percentiles_ms": [
+          5.4537629999999995,
+          47.735034,
+          90.089073
+        ],
+        "wall_seconds": 189.52026167799997,
+        "seconds_per_sim_s": 6.317342055942437,
+        "cpu_seconds": 189.4127047
+      },
+      "material.plant_step": {
+        "samples": 150000,
+        "wall_percentiles_ms": [
+          0.716069,
+          1.7621611999999998,
+          1.9580393900000002
+        ],
+        "wall_seconds": 132.285518861,
+        "seconds_per_sim_s": 4.409517295373023,
+        "cpu_seconds": 132.38926970799997
+      },
+      "physics.before_substep_inclusive": {
+        "samples": 150000,
+        "wall_percentiles_ms": [
+          0.9200959999999999,
+          2.009207999999999,
+          2.2117626700000006
+        ],
+        "wall_seconds": 164.437358316,
+        "seconds_per_sim_s": 5.481245277207901,
+        "cpu_seconds": 164.481339645
+      },
+      "physics.mj_step": {
+        "samples": 150000,
+        "wall_percentiles_ms": [
+          0.052279,
+          0.063,
+          0.07456701
+        ],
+        "wall_seconds": 7.652149338,
+        "seconds_per_sim_s": 0.25507164460036763,
+        "cpu_seconds": 7.661382787999998
+      },
+      "physics.after_substep_inclusive": {
+        "samples": 150000,
+        "wall_percentiles_ms": [
+          0.026785999999999997,
+          0.19703014999999996,
+          0.23433810000000008
+        ],
+        "wall_seconds": 14.829881601999999,
+        "seconds_per_sim_s": 0.4943293867340458,
+        "cpu_seconds": 14.837832696999996
+      },
+      "observer.completed": {
+        "samples": 150000,
+        "wall_percentiles_ms": [
+          0.006562999999999999,
+          0.007509999999999999,
+          0.008877020000000018
+        ],
+        "wall_seconds": 0.965433501,
+        "seconds_per_sim_s": 0.032181116700046385,
+        "cpu_seconds": 0.9725049469999999
+      },
+      "observer.observe": {
+        "samples": 15000,
+        "wall_percentiles_ms": [
+          19.3869225,
+          34.806253,
+          36.87109442
+        ],
+        "wall_seconds": 273.565159988,
+        "seconds_per_sim_s": 9.11883866627981,
+        "cpu_seconds": 273.67953810399996
+      },
+      "consecutive_controller_tick_interval": {
+        "samples": 15000,
+        "wall_percentiles_ms": [
+          41.3061165,
+          84.34353674999998,
+          139.12062283000003
+        ],
+        "wall_seconds": 685.366731171,
+        "seconds_per_sim_s": 22.845557705732926,
+        "cpu_seconds": 685.420052466
+      },
+      "wbc.osqp_warm_start": {
+        "samples": 15000,
+        "wall_percentiles_ms": [
+          0.006704,
+          0.007845,
+          0.008587
+        ],
+        "wall_seconds": 0.102275798,
+        "seconds_per_sim_s": 0.0034091932666715807,
+        "cpu_seconds": 0.102063199
+      },
+      "record.savez_compressed": {
+        "samples": 160,
+        "wall_percentiles_ms": [
+          30.006998499999998,
+          344.07868879999995,
+          570.6320314399992
+        ],
+        "wall_seconds": 16.909928964,
+        "seconds_per_sim_s": 0.5636642988008124,
+        "cpu_seconds": 16.906998966
+      },
+      "controller.record_serialization_io": {
+        "samples": 62,
+        "wall_percentiles_ms": [
+          40.713524,
+          165.2238208,
+          177.27696362
+        ],
+        "wall_seconds": 5.931974348999998,
+        "seconds_per_sim_s": 0.19773247830028493,
+        "cpu_seconds": 5.926727293999999
+      },
+      "record.controller_flush_inclusive": {
+        "samples": 31,
+        "wall_percentiles_ms": [
+          216.633331,
+          233.91463499999998,
+          259.3608809
+        ],
+        "wall_seconds": 6.568036451999999,
+        "seconds_per_sim_s": 0.21893454840031554,
+        "cpu_seconds": 6.499931112999999
+      },
+      "allocation.osqp_setup": {
+        "samples": 1176,
+        "wall_percentiles_ms": [
+          0.2502135,
+          0.2834235,
+          0.33350674999999996
+        ],
+        "wall_seconds": 0.29984839,
+        "seconds_per_sim_s": 0.00999494633334774,
+        "cpu_seconds": 0.300068563
+      },
+      "allocation.osqp_solve": {
+        "samples": 1176,
+        "wall_percentiles_ms": [
+          0.1073065,
+          0.14537075,
+          0.15959825
+        ],
+        "wall_seconds": 0.11980860599999998,
+        "seconds_per_sim_s": 0.003993620200005756,
+        "cpu_seconds": 0.11998706099999998
+      }
+    },
+    "interval_columns": [
+      "control_tick",
+      "wall_ns",
+      "process_cpu_ns"
+    ],
+    "percentiles": [
+      50,
+      95,
+      99
+    ],
+    "elapsed_task_wall_s": 694.4982299190015,
+    "elapsed_process_cpu_s": 694.9940215429999,
+    "task_wall_s_per_sim_s": 23.149940997333417,
+    "saved_wbc_input_count": 241,
+    "native_npz_bytes_emitted": 296704175,
+    "candidate_fork_count": 0,
+    "candidate_wait_count": 2,
+    "instrumentation": "Nested stage timings, raw call/tick clock retained; never sum inclusive stages. Baseline and matched candidate use identical timer and matrix-capture schedule."
+  },
+  "profile_role": "new frozen representative 30s qualification",
+  "formal_learning_used": 0,
+  "source_commit": "d8f63c50ea881c5bc9d63802f9cdeee3fe02027a"
+}

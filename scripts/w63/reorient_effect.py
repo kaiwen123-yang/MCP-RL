@@ -22,7 +22,7 @@ FEATURES = {
 def jobs(root):
     parents = [x['job'] for x in read(CONFIG)['parents']]
     return [dict(id=JOB, lane='restricted-material-value', slots=1, cores=.3,
-                 ram_gib=.8, scratch_gib=.012, deps=[], after_terminal=parents,
+                 ram_gib=.8, scratch_gib=.012, deps=[], after_terminal=parents+[n.replace('rv3-value-','rv3-ports-',1) for n in parents],
                  argv=[sys.executable, '-m', 'w63.reorient_effect'])]
 
 def success(row):
@@ -136,6 +136,29 @@ def four_option_reference(parents,matrix):
                 scope='descriptive best of physically measured complete common options for these parents, with equally weighted artificial histories; selection uses realized outcomes and is not an implementable online oracle',
                 any_task_or_authority_limitation=any(len(r['common_feasible_modes'])<4 for r in rows))
 
+def native_authority(parents):
+    result={}
+    for row in parents:
+        name=row['job'];p=STORE/name.replace('rv3-value-','rv3-ports-',1)/'receipt.json'
+        contrasts=read(p).get('same_material_different_options',{}) if p.is_file() else {}
+        measured={}
+        for key,d in contrasts.items():
+            control=d['issued_position_command_difference_rad']
+            torque=d['applied_torque_difference_Nm']
+            measured[key]=dict(command_max_rad=control['common_max'],torque_max_Nm=torque['common_max'],
+                distinguishable=control['common_max']>1e-5 and torque['common_max']>1e-3,
+                first_350ms_command_max_rad=control['first_350ms_max'],first_350ms_torque_max_Nm=torque['first_350ms_max'])
+        result[name]=dict(pairs=measured,all_modes_verified=len(measured)==12 and all(x['distinguishable'] for x in measured.values()))
+    return result
+
+def same_macro(a,b):
+    if not a or not b:return None
+    a=a.get('first_commit');b=b.get('first_commit')
+    if not a or not b:return None
+    return dict(same_option=a['option']==b['option'],same_gait_mode=a['b0_mode']==b['b0_mode'],
+                same_pair=a['pair']==b['pair'],same_macro_command=bool(np.allclose(a['action'],b['action'],atol=1e-9,rtol=0)),
+                loaded_commit_time_s=a['t'],fresh_commit_time_s=b['t'])
+
 def main():
     parents=read(CONFIG)['parents'];panels=[];matrix=[];mech=[];reasons={}
     for parent in parents:
@@ -155,7 +178,7 @@ def main():
                 pp=panel(parent,h,split,rows)
                 if all(k in pp['inputs'] and math.isfinite(pp['inputs'][k]) for k in FEATURES['oracle']):panels.append(pp)
         loaded,fresh=(observed.get((h,0)) for h in HISTORIES)
-        mech.append(dict(parent=parent['job'],loaded_J=endpoint(loaded),fresh_J=endpoint(fresh),
+        mech.append(dict(parent=parent['job'],macro_comparison=same_macro(loaded,fresh),loaded_J=endpoint(loaded),fresh_J=endpoint(fresh),
             loaded_minus_fresh_J=loaded['work_J']-fresh['work_J'] if success(loaded) and success(fresh) else None,
             loaded_reason=loaded['reason'] if loaded else None,fresh_reason=fresh['reason'] if fresh else None))
     # Both interventions must be available to fit or evaluate a parent.
@@ -182,6 +205,14 @@ def main():
     for m in sorted({p['material'] for p in parents}):
         subset=[v for v,p in zip(mech,parents) if p['material']==m and v['fresh_J'] and v['loaded_J'] is not None]
         if subset:materials.append(float(np.mean([1.-v['loaded_J']/v['fresh_J'] for v in subset])))
+    port=native_authority(parents)
+    policy_comparisons={k:comparison(parents,decisions,k) for k in ('public','age_only')}
+    fixed_comparisons={k:comparison(parents,decisions,k,'fixed_shared') for k in
+                       ('public','age_only','fixed_private_per_foot','fixed_reset','fixed_age_only')}
+    if not all(x['all_modes_verified'] for x in port.values()):
+        for item in [*policy_comparisons.values(),*fixed_comparisons.values()]:
+            item['endpoint_only_decision']=item['decision']
+            item['decision']='repair_unmeasured_or_collapsed_execution_before_a_four_action_claim'
     out=dict(id=JOB,status='measured' if decisions else 'insufficient_executable_matched_panels',
              endpoint='5 kHz absolute joint mechanical work on comparable completed routes',practical_margin=.05,
              parents=len(parents),assigned_parent_history_options=8*len(parents),
@@ -189,10 +220,9 @@ def main():
              measured_four_option_reference=four_option_reference(parents,matrix),
              parent_disposition=reasons,full_crossfittable_parents=sorted(complete),selection_by_held_out_material=policies,
              out_of_material_choices=[dict(parent=n,history=h,policies=d) for (n,h),d in decisions.items()],
-             policy_completion=score,paired={k:comparison(parents,decisions,k) for k in ('public','age_only')},
+             policy_completion=score,paired=policy_comparisons,execution_authority=port,
              fixed_first_option_weights=vars(MaterialWeights()),
-             fixed_causal_planner={k:comparison(parents,decisions,k,'fixed_shared') for k in
-                                   ('public','age_only','fixed_private_per_foot','fixed_reset','fixed_age_only')},
+             fixed_causal_planner=fixed_comparisons,
              fixed_scope='planner only, same frozen execution port; single committed action and shared continuation; no artificial treatment label supplied',
              formal_learning_released=False,formal_used=0,physics_steps=0)
     target=STORE/JOB;target.mkdir(parents=True,exist_ok=True)

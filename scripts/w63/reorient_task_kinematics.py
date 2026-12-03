@@ -92,4 +92,38 @@ def main():
           source_centroid_IK_model_domain=sum(r['source_centroid_IK_on_observed_td_base']['within_0p1mm'] for r in used))
     save(out/'receipt.json',dict(id=ID,assigned=16,rows=rows,summary=summary,physics_steps=0,optimizer_training_steps=0,
         evidence='Each sealed A0C0 first outbound pass. Choose swing with greatest witnessed target overlap, then nearest nominal and earliest event. Model FK/IK evaluated on both actual liftoff and subsequent touchdown-time base pose, the latter only in offline diagnosis. Model-joint feasibility alone does not prove dynamic tracking; compare commanded versus actual geometry and recorded 500Hz touchdown independently.'))
-if __name__=='__main__':main()
+def observed_touchdown():
+    # Keep the previously recorded scheduled-touchdown kinematic witness. This
+    # second measurement uses the first loaded 500 Hz frame after confirmed RR flight.
+    original=read(STORE/ID/'receipt.json')
+    rows=[]
+    for case in 'AB':
+        ref=f'w59-b3-{case.lower()}-original-e30-a01'
+        xml=RAW/ref/'model/G1-project-go2.xml'
+        meta=read(RESULTS/'w59/episodes'/(ref+'-resolved.json'))
+        m=mujoco.MjModel.from_xml_path(str(xml))
+        fk=endpoint_solver(m,m.geom(meta['model']['foot_geom_names'][3]).id,
+                           np.array([m.joint('RR_'+n+'_joint').id for n in ('hip','thigh','calf')]))
+        for r in original['rows']:
+            if r['case']!=case:continue
+            row=dict(case=case,job=r['job'],reason=r['reason']);rows.append(row)
+            touch=r.get('measured_post_clearance_RR_load_500Hz')
+            if not touch:row['actual_touch_available']=False;continue
+            with np.load(STORE/r['job']/'A0C0/trajectory.npz') as z:track=z['control']
+            idx=int(np.argmin(abs(track[:,0].astype(float)-touch['t'])))
+            realq=track[idx,1:20].astype(float)
+            result=fk(realq,r['chart_witness_IK_on_observed_td_base']['goal_xyz_m'])
+            centr=fk(realq,r['source_centroid_IK_on_observed_td_base']['goal_xyz_m'])
+            row.update(actual_touch_available=True,actual_touch_s=touch['t'],scheduled_touch_s=r['planned_td_s'],
+                       chart_fraction_lower=r['chart_fraction_lower'],chart_fit=result,centroid_fit=centr)
+    summary={c:dict(assigned=8,actual_td_frames=sum(r.get('actual_touch_available',False) and r['case']==c for r in rows),
+              chart_ge20pct_and_joint_range_witness=sum(r.get('actual_touch_available',False) and r['case']==c
+                    and r['chart_fraction_lower']>=.2 and r['chart_fit']['within_0p1mm'] for r in rows),
+              centroid_joint_range_witness=sum(r.get('actual_touch_available',False) and r['case']==c
+                    and r['centroid_fit']['within_0p1mm'] for r in rows)) for c in 'AB'}
+    save(STORE/ID/'observed-touchdown.json',dict(summary=summary,rows=rows,physics_steps=0,
+        original_fields='on_observed_td_base in receipt.json is the observed robot pose at scheduled touchdown, not the first measured later >=1 N contact. This file uses the post-flight measured touchdown frame.'))
+
+if __name__=='__main__':
+    import sys
+    observed_touchdown() if sys.argv[1:]==['--observed-touchdown'] else main()
