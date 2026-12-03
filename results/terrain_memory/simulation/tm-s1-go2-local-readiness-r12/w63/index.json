@@ -1,7 +1,7 @@
 {
   "window": "W63",
   "status": "in_progress",
-  "sampled": "2026-12-03T19:36:17+08:00",
+  "sampled": "2026-12-03T19:37:29+08:00",
   "reorientation_hold": {
     "request": "2026-12-03T15:10:26.211018+08:00",
     "verified_at": "2026-12-03T15:12:43.281041+08:00",
@@ -226,7 +226,7 @@
   "counts": {
     "B_closed_new_robot_steps": 13784965,
     "B_physical_queries_closed": 112,
-    "settled_tickets": 13130,
+    "settled_tickets": 13133,
     "material_column_integration_steps": 2880000,
     "historical_5kHz_rows_replayed": 1920000,
     "technical_interrupted_tickets": 22,
@@ -248,7 +248,7 @@
     "E3_greedy_closed_physical": 0,
     "E3_stochastic_closed_physical": 0,
     "E3_qualify_closed_physical": 0,
-    "unrun_predecessor": 23,
+    "unrun_predecessor": 25,
     "F3_final_unique_physical_queries": 0,
     "F3_autonomous_unique_physical_queries": 0,
     "reorientation_E30_physical_steps": 300000,
@@ -265,7 +265,7 @@
     "2026-12-03": {
       "B_closed_new_robot_steps": 13784965,
       "B_physical_queries_closed": 112,
-      "settled_tickets": 13130,
+      "settled_tickets": 13133,
       "material_column_integration_steps": 2880000,
       "historical_5kHz_rows_replayed": 1920000,
       "technical_interrupted_tickets": 22,
@@ -287,7 +287,7 @@
       "E3_greedy_closed_physical": 0,
       "E3_stochastic_closed_physical": 0,
       "E3_qualify_closed_physical": 0,
-      "unrun_predecessor": 23,
+      "unrun_predecessor": 25,
       "F3_final_unique_physical_queries": 0,
       "F3_autonomous_unique_physical_queries": 0,
       "reorientation_E30_physical_steps": 300000,
@@ -403,6 +403,8 @@
     "d2-base-bias-only-b-e300": 1,
     "d2-transient-bias-only-a-e30": 1,
     "d2-transient-bias-only-b-e30": 1,
+    "d2-queue-delay-bias-a-e30": 1,
+    "d2-queue-delay-bias-b-e30": 1,
     "d2-queue-delay-only-b-e30": 1,
     "d2-queue-delay-only-b-e60": 1,
     "d2-queue-delay-only-b-e300": 1,
@@ -423,18 +425,18 @@
   "gpu_release_assets": 966,
   "release_bytes": 172971427840,
   "resource": {
-    "at": "2026-12-03T19:35:53+08:00",
+    "at": "2026-12-03T19:37:24+08:00",
     "width": 24,
-    "lease_source_at": "2026-12-03T19:35:36+08:00",
+    "lease_source_at": "2026-12-03T19:37:11+08:00",
     "resources": {
-      "total_cpu_cores": 19.084429454380075,
+      "total_cpu_cores": 20.346227439164405,
       "quota_cores": 25.0,
-      "available_ram_gib": 57.774627685546875,
+      "available_ram_gib": 57.08728790283203,
       "free_gpu_mib": 89419,
       "gpu_util_percent": 0,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 589.940357208252,
-      "scratch_free_inodes": 1472724730
+      "scratch_free_gib": 589.5676803588867,
+      "scratch_free_inodes": 1472722653
     },
     "shared_locked_slots": {
       "0": "w63-d2-base-delay-only-b-e300",
@@ -445,6 +447,7 @@
       "5": "w63-rv3-value-m630803-s63091-A",
       "6": "w63-p2-ac-m630804-s63091-A",
       "7": "w63-d2-transient-delay-only-b-e60",
+      "8": "w63-d2-transient-delay-bias-a-e30",
       "9": "w63-d2-queue-bias-only-b-e30",
       "10": "w63-d2-both-bias-only-b-e30",
       "12": "w63-d2-both-friction-a-e600",
@@ -458,83 +461,89 @@
     },
     "total_registered": 13335,
     "states": {
-      "closed": 561,
+      "closed": 566,
       "technical_interruption": 22,
       "unrun_predecessor": 12545,
       "submitted": 24
     },
-    "dependency_pending": 165,
-    "eligible": 18,
+    "dependency_pending": 157,
+    "eligible": 21,
     "deadline": null,
     "wall_deadline_enabled": false,
     "kill_on_conversation_end": false
   },
   "latest_native_clocks": [
     {
-      "path": "d-original/S5-w63-transient-friction-ce28636b1365-b/raw/w63-transient-friction-b-ce28636b1365-e600/live.json",
-      "sim_clock_s": 294.5020000075294,
-      "pid": 579589,
-      "updated": 1796297777.397858
-    },
-    {
-      "path": "d-original/S5-w63-both-friction-ce28636b1365-a/raw/w63-both-friction-a-ce28636b1365-e600/live.json",
-      "sim_clock_s": 181.50200000377816,
-      "pid": 613987,
-      "updated": 1796297776.3537986
-    },
-    {
       "path": "d-original/S5-w63-queue-bias-only-ce28636b1365-b/raw/w63-queue-bias-only-b-ce28636b1365-e30/live.json",
-      "sim_clock_s": 19.501999999981226,
+      "sim_clock_s": 23.00199999997307,
       "pid": 677540,
-      "updated": 1796297775.641758
-    },
-    {
-      "path": "d-original/S5-w63-base-delay-only-ce28636b1365-b/raw/w63-base-delay-only-b-ce28636b1365-e300/live.json",
-      "sim_clock_s": 84.50200000055811,
-      "pid": 650582,
-      "updated": 1796297773.769651
-    },
-    {
-      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-a/raw/w63-both-bias-only-a-ce28636b1365-e30/live.json",
-      "sim_clock_s": 12.50199999999754,
-      "pid": 680541,
-      "updated": 1796297773.6896465
+      "updated": 1796297849.2297244
     },
     {
       "path": "d-original/S5-w63-base-delay-only-ce28636b1365-a/raw/w63-base-delay-only-a-ce28636b1365-e300/live.json",
-      "sim_clock_s": 133.50200000218473,
+      "sim_clock_s": 137.00200000230092,
       "pid": 633223,
-      "updated": 1796297772.1295571
+      "updated": 1796297846.3655777
     },
     {
-      "path": "d-original/S5-w63-queue-bias-only-ce28636b1365-a/raw/w63-queue-bias-only-a-ce28636b1365-e30/live.json",
-      "sim_clock_s": 26.501999999964912,
-      "pid": 675235,
-      "updated": 1796297769.965433
-    },
-    {
-      "path": "d-original/S5-w63-transient-delay-only-ce28636b1365-a/raw/w63-transient-delay-only-a-ce28636b1365-e300/live.json",
-      "sim_clock_s": 7.502000000006983,
-      "pid": 683413,
-      "updated": 1796297768.1533284
+      "path": "d-original/S5-w63-transient-delay-bias-ce28636b1365-a/raw/w63-transient-delay-bias-a-ce28636b1365-e30/live.json",
+      "sim_clock_s": 1.5019999999998672,
+      "pid": 685625,
+      "updated": 1796297845.901554
     },
     {
       "path": "d-original/S5-w63-both-bias-only-ce28636b1365-b/raw/w63-both-bias-only-b-ce28636b1365-e30/live.json",
-      "sim_clock_s": 11.501999999999871,
+      "sim_clock_s": 13.50199999999521,
       "pid": 681222,
-      "updated": 1796297767.2932787
+      "updated": 1796297845.6535413
+    },
+    {
+      "path": "d-original/S5-w63-transient-friction-ce28636b1365-b/raw/w63-transient-friction-b-ce28636b1365-e600/live.json",
+      "sim_clock_s": 297.00200000761237,
+      "pid": 579589,
+      "updated": 1796297845.04551
+    },
+    {
+      "path": "d-original/S5-w63-transient-delay-only-ce28636b1365-a/raw/w63-transient-delay-only-a-ce28636b1365-e300/live.json",
+      "sim_clock_s": 10.002000000003367,
+      "pid": 683413,
+      "updated": 1796297844.9815068
+    },
+    {
+      "path": "d-original/S5-w63-queue-bias-only-ce28636b1365-a/raw/w63-queue-bias-only-a-ce28636b1365-e30/live.json",
+      "sim_clock_s": 29.001999999959086,
+      "pid": 675235,
+      "updated": 1796297843.6534386
+    },
+    {
+      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-a/raw/w63-both-bias-only-a-ce28636b1365-e30/live.json",
+      "sim_clock_s": 14.50199999999288,
+      "pid": 680541,
+      "updated": 1796297842.421375
     },
     {
       "path": "d-original/S5-w63-both-friction-ce28636b1365-b/raw/w63-both-friction-b-ce28636b1365-e600/live.json",
-      "sim_clock_s": 110.00200000140462,
+      "sim_clock_s": 112.50200000148762,
       "pid": 636868,
-      "updated": 1796297767.1132681
+      "updated": 1796297840.9132972
+    },
+    {
+      "path": "d-original/S5-w63-base-delay-only-ce28636b1365-b/raw/w63-base-delay-only-b-ce28636b1365-e300/live.json",
+      "sim_clock_s": 87.0020000006411,
+      "pid": 650582,
+      "updated": 1796297839.1852078
     },
     {
       "path": "d-original/S5-w63-transient-delay-only-ce28636b1365-b/raw/w63-transient-delay-only-b-ce28636b1365-e60/live.json",
-      "sim_clock_s": 29.50199999995792,
+      "sim_clock_s": 31.50199999995326,
       "pid": 674228,
-      "updated": 1796297765.0331478
+      "updated": 1796297836.277057
+    },
+    {
+      "path": "d-original/S5-w63-both-friction-ce28636b1365-a/raw/w63-both-friction-a-ce28636b1365-e600/live.json",
+      "sim_clock_s": 183.50200000384456,
+      "pid": 613987,
+      "updated": 1796297835.9930422
     },
     {
       "path": "d-original/S5-w63-queue-delay-bias-ce28636b1365-b/raw/w63-queue-delay-bias-b-ce28636b1365-e30/live.json",
@@ -613,12 +622,6 @@
       "sim_clock_s": 29.50199999995792,
       "pid": 647783,
       "updated": 1796296207.8073385
-    },
-    {
-      "path": "d-original/S5-w63-queue-load-ce28636b1365-a/raw/w63-queue-load-a-ce28636b1365-e600/live.json",
-      "sim_clock_s": 599.5019999927847,
-      "pid": 440557,
-      "updated": 1796296022.2614927
     }
   ],
   "distinct_runtime_commits": [
@@ -2883,6 +2886,18 @@
         "bias-only",
         "A",
         "E60"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-transient-bias-only-a-e300": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "transient",
+        "bias-only",
+        "A",
+        "E300"
       ],
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "slots": 1
@@ -5194,12 +5209,32 @@
       "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
       "slots": 1
     },
+    "video-d2-queue-delay-bias-a-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-queue-delay-bias-a-e60"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
     "video-d2-queue-delay-bias-b-e30": {
       "argv": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
         "-m",
         "w63.media",
         "d2-queue-delay-bias-b-e30"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-queue-delay-bias-b-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-queue-delay-bias-b-e60"
       ],
       "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
       "slots": 1
@@ -156814,6 +156849,45 @@
       },
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-transient-bias-only-b-e60/receipt.json",
       "reason": "d2-transient-bias-only-b-e30",
+      "passed": false
+    },
+    "video-d2-queue-delay-bias-b-e30": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:36:36+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-queue-delay-bias-b-e30/receipt.json",
+      "used": 0
+    },
+    "d2-queue-delay-bias-a-e60": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:36:42+08:00",
+      "outcome": "blocked_own_prior_stage",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "unrun_predecessor": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-queue-delay-bias-a-e60/receipt.json",
+      "reason": "d2-queue-delay-bias-a-e30",
+      "passed": false
+    },
+    "d2-queue-delay-bias-b-e60": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:36:54+08:00",
+      "outcome": "blocked_own_prior_stage",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "unrun_predecessor": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-queue-delay-bias-b-e60/receipt.json",
+      "reason": "d2-queue-delay-bias-b-e30",
       "passed": false
     },
     "F3-autonomous-simultaneous-6385-B-630803": {
