@@ -62,6 +62,16 @@ def counts():
             c['E3_'+category+'_closed_physical']=int(r.get('query_steps',r.get('robot_physics_steps',0))>0)
         if job.startswith(('F3-final-','F3-autonomous-')) and not job.endswith('statistics'):
             c['F3_'+job.split('-')[1]+'_unique_physical_queries']=r.get('real_queries',0)
+        if job.startswith('rv3-value-'):
+            c['reorientation_robot_steps']=r.get('physics_steps',0)
+            c['reorientation_material_intervention_queries']=r.get('real_queries',0)
+        if job.startswith(('reorient-C-directed-shuttle-','reorient-B-interior-source-')):
+            c['reorientation_robot_steps']=r.get('physical_steps',r.get('physics_steps',0))
+            c['reorientation_other_task_queries']=r.get('real_queries',int(r.get('query_steps',0)>0))
+            c['reorientation_prediction_steps']=r.get('prediction_steps',0)
+        if job.startswith('perf-reorient-') and r.get('measured_profile'):
+            c['reorientation_E30_physical_steps']=r.get('physics_steps',0)
+            c['reorientation_robot_steps']=r.get('physics_steps',0)
         if r.get('generation') and r.get('source_missing') is True:
             c['new_epoch_source_missing_receipts']=1
         if typ in ('blocked_own_prior_stage','unrun_preceding_identity'):c['unrun_predecessor']=1
@@ -187,6 +197,8 @@ def describe(idx):
         log+=['',f'现场纠偏于 {hold["request"]} 执行，科学调度器 PID {hold["scheduler_pid"]}。未派 E3/F3 已分别结算 {hold["superseded"]["E3"]}/{hold["superseded"]["F3"]} 张；保留申请时已提交的 {len(hold["protected_EF"])} 张及缓存尾部 {len(hold["tail"])} 张。原预算为历史分母。后续只登记具备科学依据的开发工作。[现场回执](../{REL.as_posix()}/reorientation/hold-effective.json)。']
     elif current:
         log+=['',f'正式 E3/F3 沿原有 25/20 头预算，源足卸载和连续离地确认分别记录。新代源码 `{current["source_commit"][:12]}`，登记 SHA-256 `{current["registration_sha256"]}`。首版事件评分和未运行票据继续保留，额外响应物理单独计数。']
+    if hold:
+        log+=['',f'纠偏新身份已闭合原生机器人 {n("reorientation_robot_steps"):,} 子步，fresh/loaded 与四候选共 {n("reorientation_material_intervention_queries")} 条查询，另有 {n("reorientation_prediction_steps"):,} 模型预测步。E30 记录以完整原路线为单位，累计 {n("reorientation_E30_physical_steps"):,} 物理步。此前的 12 材料、36 条力控柱均复用；新的物理结果、未运行分支、归约和程序见[纠偏原件记录](../{REL.as_posix()}/reorientation)。']
     archives=idx.get('archive_receipts')
     if archives:
         h=archives['scoped_cumulative'];d=archives['new_on_shanghai_date']
@@ -221,6 +233,9 @@ def commit_record():
     archive=idx.get('archive_receipts')
     if archive:mark.extend([archive['scoped_cumulative'].get('allocated_bytes_freed',0)//(32*1024**3),bool(archive['previous_independent_0239']),archive['archive_aggregate_complete']])
     mark.append((idx.get('reorientation_hold') or {}).get('sha256'))
+    mark.extend([idx['counts'].get('reorientation_material_intervention_queries',0),
+                 idx['counts'].get('reorientation_other_task_queries',0),idx['counts'].get('reorientation_E30_physical_steps',0),
+                 'rv3-paired-physical-endpoint-v1' in idx['jobs']])
     if prev.get('mark')==mark:return
     remote=git(J,'ls-remote','origin','refs/heads/main').split()[0]
     if subprocess.run(['git','-C',str(J),'cat-file','-e',remote+'^{commit}'],capture_output=True).returncode:
