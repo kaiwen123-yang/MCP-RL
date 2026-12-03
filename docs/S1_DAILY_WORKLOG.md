@@ -2935,7 +2935,7 @@ H 归档按双端最终回执计数。新组本上海日释放 193,202 个路径
 
 技术中断/准入前撤回的票据累计 22，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。
 
-原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 2315 项、495012372480 字节。[D57 直传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w63-simulation-originals-001)。
+原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 2327 项、495121510400 字节。[D57 直传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/w63-simulation-originals-001)。
 
 逐分支读取不可变 result.json，累计已封口 B 物理查询 112 条、13129735 新子步，源缺失 44 条，任务成功 0 条。共享同一前序的其他分支可仍在运行。
 
