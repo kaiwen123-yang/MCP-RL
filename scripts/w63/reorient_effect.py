@@ -14,8 +14,8 @@ JOB = 'rv3-paired-physical-endpoint-v1'
 HISTORIES = ('loaded', 'fresh')
 FEATURES = {
     'age_only': ('age_s',),
-    'public': ('age_s', 'body_speed', 'target_distance', 'current_force'),
-    'oracle': ('age_s', 'body_speed', 'target_distance', 'current_force', 'residual_m')
+    'public': ('age_s', 'sole_speed_l2', 'target_distance', 'current_force'),
+    'oracle': ('age_s', 'sole_speed_l2', 'target_distance', 'current_force', 'residual_m')
 }
 
 def jobs(root):
@@ -33,7 +33,7 @@ def endpoint(row):
 def panel(parent, history, split, rows):
     p = split['pre_action_public']
     # No source-force curve, material ID or intervention label is included in a public selector.
-    inputs = {'age_s': split['goal_gap_age_s'], 'body_speed': float(np.linalg.norm(p['velocity'])),
+    inputs = {'age_s': split['goal_gap_age_s'], 'sole_speed_l2': float(np.linalg.norm(p['velocity'])),
               'target_distance': float(np.linalg.norm(np.array(p['target']['xy'])-p['body_xy'])),
               'current_force': float(np.sum(p['fz']))}
     branch = STORE/parent['job']/f'{history}-0/intervention.json'
