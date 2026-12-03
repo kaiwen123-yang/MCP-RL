@@ -100,7 +100,7 @@ def material_observation(belief, ctx, *, max_wait_s=.5):
     rows=material_options(belief,ctx,max_wait_s=max_wait_s)
     values=np.array([[0. if row[k] is None else float(row[k]) for k in FEATURES] for row in rows])
     original=public_observation(ctx).detach().numpy()
-    return np.r_[original,(values/FEATURE_SCALES).ravel()].astype(np.float32),rows
+    return np.r_[original[:-4],(values/FEATURE_SCALES).ravel(),original[-4:]].astype(np.float32),rows
 
 
 @dataclass(frozen=True)
@@ -113,9 +113,28 @@ class MaterialWeights:
     max_wait_s: float = .5
 
 
+def fixed_decision(rows, weights, source_visible):
+    w=weights
+    scores={}
+    for r in rows:
+        if not r['mask'] or not r['in_force_domain']:continue
+        # Identical uncalibrated priors for reset/age-only; mark unknown uncertainty in
+        # the feature vector. No information from deleted support is used to fill it.
+        band = r['uncertainty_N']
+        margin = 0. if band is None else band/max(r['tangent_N_m'],1e-9)
+        scores[r['option']]=float(r['depth_at_100N_m']+w.risk_weight*margin+
+                                  w.time_price_m_s*(r['forecast_delay_s']-.20))
+    mode=0
+    if source_visible and 0 in scores:
+        best=min(scores,key=lambda k:(scores[k],k))
+        if scores[0]-scores[best]>w.min_gain_m:mode=best
+    return mode,scores
+
+
 class MaterialPolicy:
     """Four fixed physical coefficients; no policy fitting or parameters adapted from query outcomes."""
     def __init__(self, visibility='shared', scope='planner_only', weights=MaterialWeights()):
+        if scope not in ('planner_only','whole_belief_and_provider'):raise ValueError(scope)
         self.visibility,self.scope,self.weights=visibility,scope,weights
         self.log=[]
 
@@ -145,19 +164,7 @@ class MaterialPolicy:
         self.observe(c)
         feature,rows=material_observation(self.bank,c,max_wait_s=self.weights.max_wait_s)
         w=self.weights
-        scores={}
-        for r in rows:
-            if not r['mask'] or not r['in_force_domain']:continue
-            # Identical uncalibrated priors for reset/age-only; mark unknown uncertainty in
-            # the feature vector. No information from deleted support is used to fill it.
-            band = r['uncertainty_N']
-            margin = 0. if band is None else band/max(r['tangent_N_m'],1e-9)
-            scores[r['option']]=float(r['depth_at_100N_m']+w.risk_weight*margin+
-                                      w.time_price_m_s*(r['forecast_delay_s']-.20))
-        mode=0
-        if c['target'] is not None and 0 in scores:
-            best=min(scores,key=lambda k:(scores[k],k))
-            if scores[0]-scores[best]>w.min_gain_m:mode=best
+        mode,scores=fixed_decision(rows,w,c['target'] is not None)
         self.log.append(dict(t=c['t'],public_release_s=c['target']['release_s'] if c['target'] else None,
             scores_m=scores,features=feature.tolist(),probes=rows,chosen=mode,
             visibility=self.visibility,scope=self.scope,provider_version=self.provider.version))
