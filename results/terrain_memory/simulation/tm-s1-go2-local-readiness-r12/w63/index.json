@@ -1,7 +1,7 @@
 {
   "window": "W63",
   "status": "in_progress",
-  "sampled": "2026-12-03T19:41:35+08:00",
+  "sampled": "2026-12-03T19:45:58+08:00",
   "reorientation_hold": {
     "request": "2026-12-03T15:10:26.211018+08:00",
     "verified_at": "2026-12-03T15:12:43.281041+08:00",
@@ -226,13 +226,13 @@
   "counts": {
     "B_closed_new_robot_steps": 13784965,
     "B_physical_queries_closed": 112,
-    "settled_tickets": 13155,
+    "settled_tickets": 13177,
     "material_column_integration_steps": 2880000,
     "historical_5kHz_rows_replayed": 1920000,
     "technical_interrupted_tickets": 22,
-    "D_closed_new_robot_steps": 77252870,
+    "D_closed_new_robot_steps": 77614680,
     "D_exact_old_comparators": 10,
-    "D_original_new_episodes": 86,
+    "D_original_new_episodes": 92,
     "C_real_350ms_branches": 96,
     "C_robot_steps": 1050390,
     "C_predictor_steps_separate": 1848000,
@@ -248,7 +248,7 @@
     "E3_greedy_closed_physical": 0,
     "E3_stochastic_closed_physical": 0,
     "E3_qualify_closed_physical": 0,
-    "unrun_predecessor": 33,
+    "unrun_predecessor": 37,
     "F3_final_unique_physical_queries": 0,
     "F3_autonomous_unique_physical_queries": 0,
     "reorientation_E30_physical_steps": 300000,
@@ -265,13 +265,13 @@
     "2026-12-03": {
       "B_closed_new_robot_steps": 13784965,
       "B_physical_queries_closed": 112,
-      "settled_tickets": 13155,
+      "settled_tickets": 13177,
       "material_column_integration_steps": 2880000,
       "historical_5kHz_rows_replayed": 1920000,
       "technical_interrupted_tickets": 22,
-      "D_closed_new_robot_steps": 77252870,
+      "D_closed_new_robot_steps": 77614680,
       "D_exact_old_comparators": 10,
-      "D_original_new_episodes": 86,
+      "D_original_new_episodes": 92,
       "C_real_350ms_branches": 96,
       "C_robot_steps": 1050390,
       "C_predictor_steps_separate": 1848000,
@@ -287,7 +287,7 @@
       "E3_greedy_closed_physical": 0,
       "E3_stochastic_closed_physical": 0,
       "E3_qualify_closed_physical": 0,
-      "unrun_predecessor": 33,
+      "unrun_predecessor": 37,
       "F3_final_unique_physical_queries": 0,
       "F3_autonomous_unique_physical_queries": 0,
       "reorientation_E30_physical_steps": 300000,
@@ -392,12 +392,14 @@
     }
   },
   "terminations": {
-    "stage_passed": 81,
-    "execution_error": 14,
+    "stage_passed": 83,
+    "execution_error": 18,
     "invalid_contact:[[0, 13, 0, 1]]": 3,
     "d2-queue-load-b-e30": 1,
     "d2-queue-load-b-e60": 1,
     "d2-queue-load-b-e300": 1,
+    "d2-transient-delay-bias-b-e30": 1,
+    "d2-transient-delay-bias-a-e300": 1,
     "d2-base-bias-only-b-e30": 1,
     "d2-queue-delay-bias-b-e60": 1,
     "d2-base-bias-only-b-e60": 1,
@@ -408,11 +410,13 @@
     "d2-queue-delay-bias-a-e60": 1,
     "d2-transient-bias-only-a-e300": 1,
     "d2-transient-bias-only-a-e30": 1,
+    "d2-queue-delay-bias-b-e300": 1,
     "d2-transient-bias-only-b-e30": 1,
     "d2-transient-bias-only-b-e300": 1,
     "d2-queue-delay-bias-a-e30": 1,
     "d2-queue-delay-bias-b-e30": 1,
     "d2-queue-delay-bias-a-e300": 1,
+    "d2-transient-delay-bias-a-e60": 1,
     "d2-queue-delay-only-b-e30": 1,
     "d2-queue-delay-only-b-e60": 1,
     "d2-queue-delay-only-b-e300": 1,
@@ -433,18 +437,18 @@
   "gpu_release_assets": 966,
   "release_bytes": 172971427840,
   "resource": {
-    "at": "2026-12-03T19:41:26+08:00",
+    "at": "2026-12-03T19:45:28+08:00",
     "width": 24,
-    "lease_source_at": "2026-12-03T19:41:20+08:00",
+    "lease_source_at": "2026-12-03T19:45:27+08:00",
     "resources": {
-      "total_cpu_cores": 20.21650565126062,
+      "total_cpu_cores": 18.055223033386962,
       "quota_cores": 25.0,
-      "available_ram_gib": 58.629634857177734,
-      "free_gpu_mib": 89573,
+      "available_ram_gib": 59.63544845581055,
+      "free_gpu_mib": 90130,
       "gpu_util_percent": 0,
       "io_pressure_pct": 0.0,
-      "scratch_free_gib": 587.3760375976562,
-      "scratch_free_inodes": 1472717824
+      "scratch_free_gib": 585.0844192504883,
+      "scratch_free_inodes": 1472713127
     },
     "shared_locked_slots": {
       "0": "w63-d2-base-delay-only-b-e300",
@@ -455,11 +459,10 @@
       "5": "w63-rv3-value-m630803-s63091-A",
       "6": "w63-p2-ac-m630804-s63091-A",
       "7": "w63-d2-transient-delay-only-b-e60",
-      "8": "w63-d2-transient-delay-bias-b-e30",
-      "10": "w63-d2-both-bias-only-b-e30",
+      "9": "w63-d2-queue-bias-only-b-e60",
+      "10": "w63-d2-both-bias-only-a-e60",
       "12": "w63-d2-both-friction-a-e600",
       "13": "w63-rv3-value-m630802-s63092-A",
-      "14": "w63-d2-both-bias-only-a-e30",
       "15": "w63-p2-ac-m630804-s63092-A",
       "16": "w63-p2-ac-m630804-s63092-B",
       "17": "w63-rv3-value-m630803-s63092-A",
@@ -468,83 +471,119 @@
     },
     "total_registered": 13335,
     "states": {
-      "closed": 588,
+      "closed": 608,
       "technical_interruption": 22,
       "unrun_predecessor": 12545,
       "submitted": 24
     },
-    "dependency_pending": 138,
-    "eligible": 18,
+    "dependency_pending": 117,
+    "eligible": 19,
     "deadline": null,
     "wall_deadline_enabled": false,
     "kill_on_conversation_end": false
   },
   "latest_native_clocks": [
     {
-      "path": "d-original/S5-w63-transient-delay-bias-ce28636b1365-b/raw/w63-transient-delay-bias-b-ce28636b1365-e30/live.json",
-      "sim_clock_s": 2.0019999999998124,
-      "pid": 689585,
-      "updated": 1796298095.148709
-    },
-    {
-      "path": "d-original/S5-w63-base-delay-only-ce28636b1365-b/raw/w63-base-delay-only-b-ce28636b1365-e300/live.json",
-      "sim_clock_s": 99.00200000103946,
-      "pid": 650582,
-      "updated": 1796298094.2046714
-    },
-    {
-      "path": "d-original/S5-w63-both-friction-ce28636b1365-b/raw/w63-both-friction-b-ce28636b1365-e600/live.json",
-      "sim_clock_s": 123.00200000183618,
-      "pid": 636868,
-      "updated": 1796298094.120668
+      "path": "d-original/S5-w63-transient-delay-only-ce28636b1365-b/raw/w63-transient-delay-only-b-ce28636b1365-e60/live.json",
+      "sim_clock_s": 59.50199999988801,
+      "pid": 674228,
+      "updated": 1796298357.176111
     },
     {
       "path": "d-original/S5-w63-transient-delay-only-ce28636b1365-a/raw/w63-transient-delay-only-a-ce28636b1365-e300/live.json",
-      "sim_clock_s": 19.501999999981226,
+      "sim_clock_s": 32.0019999999521,
       "pid": 683413,
-      "updated": 1796298092.9366205
+      "updated": 1796298355.7401545
     },
     {
-      "path": "d-original/S5-w63-transient-friction-ce28636b1365-b/raw/w63-transient-friction-b-ce28636b1365-e600/live.json",
-      "sim_clock_s": 303.50200000782814,
-      "pid": 579589,
-      "updated": 1796298090.3965187
+      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-b/raw/w63-both-bias-only-b-ce28636b1365-e60/live.json",
+      "sim_clock_s": 1.0019999999999223,
+      "pid": 694088,
+      "updated": 1796298355.4761624
     },
     {
       "path": "d-original/S5-w63-base-delay-only-ce28636b1365-a/raw/w63-base-delay-only-a-ce28636b1365-e300/live.json",
-      "sim_clock_s": 148.50200000268268,
+      "sim_clock_s": 157.00200000296485,
       "pid": 633223,
-      "updated": 1796298086.1563482
+      "updated": 1796298354.1202037
     },
     {
-      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-a/raw/w63-both-bias-only-a-ce28636b1365-e30/live.json",
-      "sim_clock_s": 25.001999999968408,
-      "pid": 680541,
-      "updated": 1796298086.028343
+      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-a/raw/w63-both-bias-only-a-ce28636b1365-e60/live.json",
+      "sim_clock_s": 6.002000000003817,
+      "pid": 693508,
+      "updated": 1796298352.6562483
     },
     {
-      "path": "d-original/S5-w63-both-friction-ce28636b1365-a/raw/w63-both-friction-a-ce28636b1365-e600/live.json",
-      "sim_clock_s": 194.00200000419312,
-      "pid": 613987,
-      "updated": 1796298085.95634
+      "path": "d-original/S5-w63-transient-friction-ce28636b1365-b/raw/w63-transient-friction-b-ce28636b1365-e600/live.json",
+      "sim_clock_s": 314.5020000081933,
+      "pid": 579589,
+      "updated": 1796298350.456316
     },
     {
-      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-b/raw/w63-both-bias-only-b-ce28636b1365-e30/live.json",
-      "sim_clock_s": 23.00199999997307,
-      "pid": 681222,
-      "updated": 1796298084.9603
-    },
-    {
-      "path": "d-original/S5-w63-transient-delay-only-ce28636b1365-b/raw/w63-transient-delay-only-b-ce28636b1365-e60/live.json",
-      "sim_clock_s": 41.50199999992996,
-      "pid": 674228,
-      "updated": 1796298084.9242985
+      "path": "d-original/S5-w63-both-friction-ce28636b1365-b/raw/w63-both-friction-b-ce28636b1365-e600/live.json",
+      "sim_clock_s": 132.00200000213493,
+      "pid": 636868,
+      "updated": 1796298348.584374
     },
     {
       "path": "d-original/S5-w63-queue-bias-only-ce28636b1365-a/raw/w63-queue-bias-only-a-ce28636b1365-e60/live.json",
-      "sim_clock_s": 9.002000000005697,
+      "sim_clock_s": 18.001999999984722,
       "pid": 687578,
-      "updated": 1796298078.796051
+      "updated": 1796298348.4363787
+    },
+    {
+      "path": "d-original/S5-w63-base-delay-only-ce28636b1365-b/raw/w63-base-delay-only-b-ce28636b1365-e300/live.json",
+      "sim_clock_s": 107.00200000130503,
+      "pid": 650582,
+      "updated": 1796298343.3085394
+    },
+    {
+      "path": "d-original/S5-w63-queue-bias-only-ce28636b1365-b/raw/w63-queue-bias-only-b-ce28636b1365-e60/live.json",
+      "sim_clock_s": 11.002000000001036,
+      "pid": 690779,
+      "updated": 1796298341.960582
+    },
+    {
+      "path": "d-original/S5-w63-both-friction-ce28636b1365-a/raw/w63-both-friction-a-ce28636b1365-e600/live.json",
+      "sim_clock_s": 203.0020000044919,
+      "pid": 613987,
+      "updated": 1796298340.7766197
+    },
+    {
+      "path": "d-original/S5-w63-queue-combined-ce28636b1365-a/raw/w63-queue-combined-a-ce28636b1365-e30/live.json",
+      "sim_clock_s": 3.501999999999647,
+      "pid": 692330,
+      "updated": 1796298286.5185134
+    },
+    {
+      "path": "d-original/S5-w63-both-delay-bias-ce28636b1365-b/raw/w63-both-delay-bias-b-ce28636b1365-e30/live.json",
+      "sim_clock_s": 2.5019999999997573,
+      "pid": 692089,
+      "updated": 1796298266.3233058
+    },
+    {
+      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-b/raw/w63-both-bias-only-b-ce28636b1365-e30/live.json",
+      "sim_clock_s": 29.50199999995792,
+      "pid": 681222,
+      "updated": 1796298240.5843892
+    },
+    {
+      "path": "d-original/S5-w63-both-delay-bias-ce28636b1365-a/raw/w63-both-delay-bias-a-ce28636b1365-e30/live.json",
+      "sim_clock_s": 2.5019999999997573,
+      "pid": 691422,
+      "updated": 1796298219.153357
+    },
+    {
+      "path": "d-original/S5-w63-both-bias-only-ce28636b1365-a/raw/w63-both-bias-only-a-ce28636b1365-e30/live.json",
+      "sim_clock_s": 29.50199999995792,
+      "pid": 680541,
+      "updated": 1796298202.1501691
+    },
+    {
+      "path": "d-original/S5-w63-transient-delay-bias-ce28636b1365-b/raw/w63-transient-delay-bias-b-ce28636b1365-e30/live.json",
+      "sim_clock_s": 3.0019999999997022,
+      "pid": 689585,
+      "updated": 1796298102.3969986
     },
     {
       "path": "d-original/S5-w63-queue-bias-only-ce28636b1365-b/raw/w63-queue-bias-only-b-ce28636b1365-e30/live.json",
@@ -593,42 +632,6 @@
       "sim_clock_s": 3.0019999999997022,
       "pid": 680440,
       "updated": 1796297539.0126202
-    },
-    {
-      "path": "d-original/S5-w63-base-bias-only-ce28636b1365-b/raw/w63-base-bias-only-b-ce28636b1365-e30/live.json",
-      "sim_clock_s": 3.0019999999997022,
-      "pid": 673349,
-      "updated": 1796297104.3099232
-    },
-    {
-      "path": "d-original/S5-w63-transient-delay-only-ce28636b1365-b/raw/w63-transient-delay-only-b-ce28636b1365-e30/live.json",
-      "sim_clock_s": 29.50199999995792,
-      "pid": 661250,
-      "updated": 1796297033.6990006
-    },
-    {
-      "path": "d-original/S5-w63-base-bias-only-ce28636b1365-a/raw/w63-base-bias-only-a-ce28636b1365-e30/live.json",
-      "sim_clock_s": 3.0019999999997022,
-      "pid": 667367,
-      "updated": 1796296760.025357
-    },
-    {
-      "path": "d-original/S5-w63-both-delay-only-ce28636b1365-b/raw/w63-both-delay-only-b-ce28636b1365-e30/live.json",
-      "sim_clock_s": 2.5019999999997573,
-      "pid": 664296,
-      "updated": 1796296608.1677785
-    },
-    {
-      "path": "d-original/S5-w63-both-delay-only-ce28636b1365-a/raw/w63-both-delay-only-a-ce28636b1365-e30/live.json",
-      "sim_clock_s": 2.5019999999997573,
-      "pid": 662170,
-      "updated": 1796296477.6765985
-    },
-    {
-      "path": "d-original/S5-w63-both-load-ce28636b1365-b/raw/w63-both-load-b-ce28636b1365-e600/live.json",
-      "sim_clock_s": 599.5019999927847,
-      "pid": 443870,
-      "updated": 1796296407.6632988
     }
   ],
   "distinct_runtime_commits": [
@@ -3005,6 +3008,18 @@
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "slots": 1
     },
+    "d2-both-bias-only-a-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "both",
+        "bias-only",
+        "A",
+        "E60"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
     "d2-both-bias-only-b-e30": {
       "argv": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -3013,6 +3028,18 @@
         "bias-only",
         "B",
         "E30"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-both-bias-only-b-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "both",
+        "bias-only",
+        "B",
+        "E60"
       ],
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "slots": 1
@@ -3137,6 +3164,30 @@
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "slots": 1
     },
+    "d2-transient-delay-bias-a-e300": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "transient",
+        "delay-bias",
+        "A",
+        "E300"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-transient-delay-bias-a-e600": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "transient",
+        "delay-bias",
+        "A",
+        "E600"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
     "d2-transient-delay-bias-b-e30": {
       "argv": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -3145,6 +3196,102 @@
         "delay-bias",
         "B",
         "E30"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-transient-delay-bias-b-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "transient",
+        "delay-bias",
+        "B",
+        "E60"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-transient-delay-bias-b-e300": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "transient",
+        "delay-bias",
+        "B",
+        "E300"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-both-delay-bias-a-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "both",
+        "delay-bias",
+        "A",
+        "E30"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-both-delay-bias-a-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "both",
+        "delay-bias",
+        "A",
+        "E60"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-both-delay-bias-b-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "both",
+        "delay-bias",
+        "B",
+        "E30"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-both-delay-bias-b-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "both",
+        "delay-bias",
+        "B",
+        "E60"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-queue-combined-a-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "queue",
+        "combined",
+        "A",
+        "E30"
+      ],
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "slots": 1
+    },
+    "d2-queue-combined-a-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "scripts/w63/cd_qualify.py",
+        "queue",
+        "combined",
+        "A",
+        "E60"
       ],
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "slots": 1
@@ -5398,6 +5545,26 @@
       "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
       "slots": 1
     },
+    "video-d2-both-bias-only-a-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-both-bias-only-a-e30"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-both-bias-only-b-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-both-bias-only-b-e30"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
     "video-d2-queue-delay-bias-a-e30": {
       "argv": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -5468,6 +5635,16 @@
       "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
       "slots": 1
     },
+    "video-d2-queue-delay-bias-b-e600": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-queue-delay-bias-b-e600"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
     "video-d2-transient-delay-bias-a-e30": {
       "argv": [
         "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
@@ -5484,6 +5661,76 @@
         "-m",
         "w63.media",
         "d2-transient-delay-bias-a-e60"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-transient-delay-bias-a-e300": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-transient-delay-bias-a-e300"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-transient-delay-bias-a-e600": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-transient-delay-bias-a-e600"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-transient-delay-bias-b-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-transient-delay-bias-b-e30"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-transient-delay-bias-b-e60": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-transient-delay-bias-b-e60"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-both-delay-bias-a-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-both-delay-bias-a-e30"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-both-delay-bias-b-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-both-delay-bias-b-e30"
+      ],
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "slots": 1
+    },
+    "video-d2-queue-combined-a-e30": {
+      "argv": [
+        "/root/autodl-tmp/MCP-RL/work/envs/d57/bin/python",
+        "-m",
+        "w63.media",
+        "d2-queue-combined-a-e30"
       ],
       "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
       "slots": 1
@@ -156692,6 +156939,159 @@
       },
       "native_receipt": null
     },
+    "d2-transient-delay-bias-b-e60": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:43:09+08:00",
+      "outcome": "blocked_own_prior_stage",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "unrun_predecessor": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-transient-delay-bias-b-e60/receipt.json",
+      "reason": "d2-transient-delay-bias-b-e30",
+      "passed": false
+    },
+    "d2-both-delay-bias-a-e30": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:43:45+08:00",
+      "outcome": "completed",
+      "counts": {
+        "D_closed_new_robot_steps": 14190,
+        "D_original_new_episodes": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-both-delay-bias-a-e30/receipt.json",
+      "reason": "execution_error",
+      "stage_status": "technical_interruption",
+      "passed": false,
+      "physical_s": 2.8379999999997203
+    },
+    "video-d2-queue-delay-bias-b-e600": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:43:54+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-queue-delay-bias-b-e600/receipt.json",
+      "used": 0
+    },
+    "d2-both-delay-bias-b-e30": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:44:30+08:00",
+      "outcome": "completed",
+      "counts": {
+        "D_closed_new_robot_steps": 13970,
+        "D_original_new_episodes": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-both-delay-bias-b-e30/receipt.json",
+      "reason": "execution_error",
+      "stage_status": "technical_interruption",
+      "passed": false,
+      "physical_s": 2.793999999999725
+    },
+    "d2-queue-combined-a-e30": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:44:48+08:00",
+      "outcome": "completed",
+      "counts": {
+        "D_closed_new_robot_steps": 17530,
+        "D_original_new_episodes": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-queue-combined-a-e30/receipt.json",
+      "reason": "execution_error",
+      "stage_status": "technical_interruption",
+      "passed": false,
+      "physical_s": 3.5059999999996467
+    },
+    "video-d2-transient-delay-bias-a-e300": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:44:36+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-transient-delay-bias-a-e300/receipt.json",
+      "used": 0
+    },
+    "video-d2-transient-delay-bias-b-e60": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:44:42+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-transient-delay-bias-b-e60/receipt.json",
+      "used": 0
+    },
+    "video-d2-both-bias-only-a-e30": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:45:03+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-both-bias-only-a-e30/receipt.json",
+      "used": 0
+    },
+    "video-d2-both-delay-bias-a-e30": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:44:57+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-both-delay-bias-a-e30/receipt.json",
+      "used": 0
+    },
+    "video-d2-both-bias-only-b-e30": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:45:28+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-both-bias-only-b-e30/receipt.json",
+      "used": 0
+    },
+    "video-d2-both-delay-bias-b-e30": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:45:40+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-both-delay-bias-b-e30/receipt.json",
+      "used": 0
+    },
+    "d2-transient-delay-bias-a-e600": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:45:52+08:00",
+      "outcome": "blocked_own_prior_stage",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "unrun_predecessor": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-transient-delay-bias-a-e600/receipt.json",
+      "reason": "d2-transient-delay-bias-a-e300",
+      "passed": false
+    },
     "video-F3-final-simultaneous-6385-B-630910": {
       "source_commit": "dda7a1ee99f732d988dc837c58c171fa5d478d18",
       "state": "unrun_predecessor",
@@ -157100,6 +157500,65 @@
       "reason": "d2-transient-delay-bias-a-e30",
       "passed": false
     },
+    "d2-both-bias-only-a-e30": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:43:45+08:00",
+      "outcome": "completed",
+      "counts": {
+        "D_closed_new_robot_steps": 150000,
+        "D_original_new_episodes": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-both-bias-only-a-e30/receipt.json",
+      "reason": "stage_passed",
+      "stage_status": "passed",
+      "passed": true,
+      "physical_s": 29.99999999995676
+    },
+    "d2-transient-delay-bias-b-e30": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:41:47+08:00",
+      "outcome": "completed",
+      "counts": {
+        "D_closed_new_robot_steps": 16120,
+        "D_original_new_episodes": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-transient-delay-bias-b-e30/receipt.json",
+      "reason": "execution_error",
+      "stage_status": "technical_interruption",
+      "passed": false,
+      "physical_s": 3.223999999999678
+    },
+    "d2-both-bias-only-b-e30": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:44:21+08:00",
+      "outcome": "completed",
+      "counts": {
+        "D_closed_new_robot_steps": 150000,
+        "D_original_new_episodes": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-both-bias-only-b-e30/receipt.json",
+      "reason": "stage_passed",
+      "stage_status": "passed",
+      "passed": true,
+      "physical_s": 29.99999999995676
+    },
+    "video-d2-queue-delay-bias-a-e600": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:41:53+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-queue-delay-bias-a-e600/receipt.json",
+      "used": 0
+    },
     "d2-queue-delay-bias-a-e30": {
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "state": "closed",
@@ -157141,6 +157600,17 @@
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-base-bias-only-b-e300/receipt.json",
       "used": 0
     },
+    "video-d2-queue-delay-bias-b-e300": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:41:59+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-queue-delay-bias-b-e300/receipt.json",
+      "used": 0
+    },
     "d2-base-bias-only-b-e600": {
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "state": "closed",
@@ -157154,6 +157624,17 @@
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-base-bias-only-b-e600/receipt.json",
       "reason": "d2-base-bias-only-b-e300",
       "passed": false
+    },
+    "video-d2-queue-bias-only-b-e30": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:42:23+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-queue-bias-only-b-e30/receipt.json",
+      "used": 0
     },
     "d2-queue-delay-bias-b-e30": {
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
@@ -157301,6 +157782,20 @@
       "reason": "d2-transient-bias-only-a-e30",
       "passed": false
     },
+    "d2-queue-delay-bias-b-e600": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:42:32+08:00",
+      "outcome": "blocked_own_prior_stage",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "unrun_predecessor": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-queue-delay-bias-b-e600/receipt.json",
+      "reason": "d2-queue-delay-bias-b-e300",
+      "passed": false
+    },
     "d2-transient-bias-only-b-e60": {
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "state": "closed",
@@ -157340,6 +157835,17 @@
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-queue-delay-bias-b-e30/receipt.json",
       "used": 0
     },
+    "video-d2-transient-delay-bias-a-e60": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:42:44+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-transient-delay-bias-a-e60/receipt.json",
+      "used": 0
+    },
     "d2-queue-delay-bias-a-e60": {
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
       "state": "closed",
@@ -157353,6 +157859,17 @@
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-queue-delay-bias-a-e60/receipt.json",
       "reason": "d2-queue-delay-bias-a-e30",
       "passed": false
+    },
+    "video-d2-transient-delay-bias-b-e30": {
+      "source_commit": "6cd8ebb5c87f8e4da84c1e54c0be1473d510c501",
+      "state": "closed",
+      "closed": "2026-12-03T19:42:57+08:00",
+      "outcome": "closed",
+      "counts": {
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-transient-delay-bias-b-e30/receipt.json",
+      "used": 0
     },
     "d2-queue-delay-bias-b-e60": {
       "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
@@ -157419,6 +157936,20 @@
       },
       "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/video-d2-transient-bias-only-a-e60/receipt.json",
       "used": 0
+    },
+    "d2-transient-delay-bias-a-e300": {
+      "source_commit": "2c553dbc97ff9cb7edcd2debcd7199d41dbb1b7d",
+      "state": "closed",
+      "closed": "2026-12-03T19:43:03+08:00",
+      "outcome": "blocked_own_prior_stage",
+      "counts": {
+        "D_closed_new_robot_steps": 0,
+        "unrun_predecessor": 1,
+        "settled_tickets": 1
+      },
+      "native_receipt": "/root/autodl-tmp/MCP-RL-w63/work/w63/jobs/d2-transient-delay-bias-a-e300/receipt.json",
+      "reason": "d2-transient-delay-bias-a-e60",
+      "passed": false
     },
     "F3-autonomous-simultaneous-6385-B-630803": {
       "source_commit": "dda7a1ee99f732d988dc837c58c171fa5d478d18",
