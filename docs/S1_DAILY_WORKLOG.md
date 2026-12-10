@@ -1,5 +1,9 @@
 # S1 每日工作日志
 
+### 2026-12-10 北京时间 · B+ next-bplus-bias-delay-bias-a-e60
+
+事件 ID `20261210/next-bplus-bias-delay-bias-a-e60/result`。19:12:16，同版 9db1ea32923c，前驱 next-b2-bias-delay-bias-a-e30。阶段 passed，终止项 stage_passed，物理秒 59.999999999886846，子步 300000。新增训练 0。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/bplus-bias-delay-bias-a-e60.json)。
+
 ### 2026-12-10 北京时间 · 三个 E30 通过，同版 E60 已发
 
 事件 ID `20261210/s1/next-v2-onsite`。截至 19:00:24，执行版本 `9db1ea32923c`，后继登记 `31427f9f1` 和 `a2dcd4b9a`。参见[运行记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/index.json)、[实验原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-next-b2-20261210)及[补传原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-next-recovery-20261210)。
