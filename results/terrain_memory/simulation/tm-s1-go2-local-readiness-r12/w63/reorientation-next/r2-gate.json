@@ -1,0 +1,180 @@
+{
+  "at": "2026-12-10T18:30:00+08:00",
+  "candidate": "bias only, stop on unrepresentable issue. No prediction, no braking, no transient.",
+  "conditional": {
+    "combined-A": "same case delay-bias passed and fixed input original bounds passed"
+  },
+  "controller_hashes": {
+    "execution_bias.py": "c7373b3bf6cc3229fe9df63bc2b10d684d9c318f562a36ac0f0ad09a9d2e7043",
+    "execution_limited.py": "14866bbcbb3f8876af4a149442492d22bf07c68a89349d6c34c1a71920177569"
+  },
+  "eligible_first_pair": [
+    "delay-bias-A",
+    "delay-bias-B"
+  ],
+  "independent_delay_only_carrier": {
+    "A": {
+      "combined": {
+        "applied_slack_rad": 0.5142367132086075,
+        "difference_ticks": [
+          2.0019999999998124,
+          2.003999999999812
+        ],
+        "first_perturbed_s": 2.0019999999998124,
+        "issued_slack_rad": 0.5142367132086075,
+        "max_after_two_ticks_rad": 2.220446049250313e-16,
+        "physical_input_rows": 150000,
+        "ticks": 15001,
+        "unclipped_PD_slack_Nm": 9.775675364376772
+      },
+      "delay-bias": {
+        "applied_slack_rad": 0.5142367132086075,
+        "difference_ticks": [
+          2.0019999999998124,
+          2.003999999999812
+        ],
+        "first_perturbed_s": 2.0019999999998124,
+        "issued_slack_rad": 0.5142367132086075,
+        "max_after_two_ticks_rad": 2.7755575615628914e-17,
+        "physical_input_rows": 150000,
+        "ticks": 15001,
+        "unclipped_PD_slack_Nm": 9.775675364376772
+      }
+    },
+    "B": {
+      "combined": {
+        "applied_slack_rad": 0.4863528698776257,
+        "difference_ticks": [
+          2.0019999999998124,
+          2.003999999999812
+        ],
+        "first_perturbed_s": 2.0019999999998124,
+        "issued_slack_rad": 0.4863528698776257,
+        "max_after_two_ticks_rad": 2.220446049250313e-16,
+        "physical_input_rows": 150000,
+        "ticks": 15001,
+        "unclipped_PD_slack_Nm": 9.772476542010045
+      },
+      "delay-bias": {
+        "applied_slack_rad": 0.4863528698776257,
+        "difference_ticks": [
+          2.0019999999998124,
+          2.003999999999812
+        ],
+        "first_perturbed_s": 2.0019999999998124,
+        "issued_slack_rad": 0.4863528698776257,
+        "max_after_two_ticks_rad": 2.7755575615628914e-17,
+        "physical_input_rows": 150000,
+        "ticks": 15001,
+        "unclipped_PD_slack_Nm": 9.772476542010045
+      }
+    }
+  },
+  "limitation": "Only fixed-input command perturbation. The first two delayed ticks have uncompensated bias. Input is not a new physical qualification. A new closed loop may diverge immediately.",
+  "new_QP": 0,
+  "new_physics_steps": 0,
+  "new_robot_branches": 0,
+  "not_admitted": [
+    "combined-B",
+    "E60",
+    "E300",
+    "E600"
+  ],
+  "old_base_load_B": {
+    "disposition": "No delay or bias, base method, same dynamics and WBC. No new treatment. Retain failure and block combined B.",
+    "passed": false,
+    "physical_s": 9.614000000004271,
+    "reason": "execution_error",
+    "source": "d-base-load-b-e30",
+    "source_sha256": "c8d88056660092cac4d88ef05a7041d54381bb6316fa2e8f06ef5e7994505e57"
+  },
+  "original_rows": "Each native signed WBC solution is checked against 190 original rows, including 10 held torque boundaries, friction pyramid, inactive force rows, preload, material caps and both reach constraints. Same original solver tolerance and accepted statuses.",
+  "ports_sha256": "ceb2233f485c64d43c3449d1a6928adb69d065c3b1f13931a89acfd65a0cf1d1",
+  "protocol": "s1-w63-next-evidence-v2",
+  "rejected_off_policy_queue_tail": {
+    "d2-queue-delay-bias-a-e30": {
+      "first_s": 6.806000000005514,
+      "maximum_excess_rad": 0.008000000000000007,
+      "outside_original_box": 119
+    },
+    "d2-queue-delay-bias-b-e30": {
+      "first_s": 7.026000000005978,
+      "maximum_excess_rad": 0.008000117924185757,
+      "outside_original_box": 46
+    }
+  },
+  "reused_E30": {
+    "d2-base-delay-only-a-e30": {
+      "bad_ticks": 0,
+      "first_bad_s": null,
+      "max_native_tolerance_fraction": 0.5147706171022962,
+      "passed": true,
+      "rows": 2850190,
+      "samples": 15001,
+      "source_sha256": "e15e4b4ef774f025d99ac96319ffba598adca262a01f384199cfe1e1061fe121",
+      "worst_row": 139
+    },
+    "d2-base-delay-only-b-e30": {
+      "bad_ticks": 0,
+      "first_bad_s": null,
+      "max_native_tolerance_fraction": 0.5093003157954594,
+      "passed": true,
+      "rows": 2850190,
+      "samples": 15001,
+      "source_sha256": "55228bf2691236b9b0fd6c44d7febde546f5f72a74ae274cf090060b80291fc3",
+      "worst_row": 156
+    },
+    "d2-queue-bias-only-a-e30": {
+      "bad_ticks": 0,
+      "first_bad_s": null,
+      "max_native_tolerance_fraction": 0.5417466916042196,
+      "passed": true,
+      "rows": 2850190,
+      "samples": 15001,
+      "source_sha256": "ec08fe6a4d9c99000ab9473e6691031d3c572bcd39ca67c7ee995f818dacf968",
+      "worst_row": 150
+    },
+    "d2-queue-bias-only-b-e30": {
+      "bad_ticks": 0,
+      "first_bad_s": null,
+      "max_native_tolerance_fraction": 0.5039138789908123,
+      "passed": true,
+      "rows": 2850190,
+      "samples": 15001,
+      "source_sha256": "d13832432cf83001492b5eb1f9b619612380bd3c08598c049e2c3aa459d713da",
+      "worst_row": 143
+    },
+    "d2-queue-friction-b-e30": {
+      "bad_ticks": 0,
+      "first_bad_s": null,
+      "max_native_tolerance_fraction": 0.5104540534521078,
+      "passed": true,
+      "rows": 2850190,
+      "samples": 15001,
+      "source_sha256": "47c1797261c89cc59a13f9119d3fb9a477ba525fbd3bff9d2fd38a7953182724",
+      "worst_row": 153
+    },
+    "d2-queue-nominal-a-e30": {
+      "bad_ticks": 0,
+      "first_bad_s": null,
+      "max_native_tolerance_fraction": 0.5413786416539935,
+      "passed": true,
+      "rows": 2850190,
+      "samples": 15001,
+      "source_sha256": "1ba54cffd98cb37c742aeb00d582032c19e56ce44a3c9ab04d28e992d72cea34",
+      "worst_row": 150
+    },
+    "d2-queue-nominal-b-e30": {
+      "bad_ticks": 0,
+      "first_bad_s": null,
+      "max_native_tolerance_fraction": 0.4885681787125536,
+      "passed": true,
+      "rows": 2850190,
+      "samples": 15001,
+      "source_sha256": "3979dafa349a3a9335d86c24db933a39d7fa7b6c7d2713a9640b0ecfbc18c005",
+      "worst_row": 153
+    }
+  },
+  "source": "631a7ea2d8510926c748c2aac168bbe263e1ef3f",
+  "stage": "A"
+}

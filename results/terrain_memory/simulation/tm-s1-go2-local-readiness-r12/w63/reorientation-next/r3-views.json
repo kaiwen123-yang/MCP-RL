@@ -1,0 +1,6207 @@
+{
+ "scope": "Fixed 38 prior observations; route, plant, commands and policy queries are never re-executed.",
+ "source_sha256": "8702129b73eea7c0a1c156b09e4adbe5477c7afad75222ea9bcd85b3b20bffec",
+ "script_sha256": "5f4175660a873507b7a641e99f7fb666d28e072eb2c7af5d1c0a34d0fffebbf4",
+ "weights_sha256": "40638329834d37dd12df21a4711424c209d37f8e138c83082841b44f99b749d9",
+ "comparison": "One fit per source. Separate provider. Each update uses only completed measurement packets. Shared vs private, reset and age_only share c, tau, uncertainty and mask. Decision decoder and 50 um margin frozen. No sampling.",
+ "public": "First available post-release protect then quick on the sampled decision sequence; a pre-specified comparator, not an independently selected winner.",
+ "exclusion": [
+  {
+   "job": "E-reward-development-A",
+   "reason": "non_native_or_no_pre_release_fork"
+  }
+ ],
+ "limitations": "Causal linear 8ms XYZ uses measured tip velocity. Same-position oracle only diagnoses geometry errors. Outside-domain or non-soft queries are missing. Flight/force transitions are endpoint labels; a reload label is not a certified same-site hit. The original 0.2s probe is retained only for decoder comparability.",
+ "summary": {
+  "observations": 38,
+  "post_release": 35,
+  "missing_common_band": 0,
+  "choices_differ_from_shared": {
+   "shared": 0,
+   "private_per_foot": 0,
+   "reset": 0,
+   "age_only": 7,
+   "frozen_strong_public": 3
+  },
+  "forecast": {
+   "all": {
+    "foot_observations": 61,
+    "future_soft": 61,
+    "causal_linear": {
+     "shared": {
+      "n": 61,
+      "mae_N": 56.28640391648482,
+      "common_n": 61,
+      "common_mae_N": 56.28640391648482
+     },
+     "private_per_foot": {
+      "n": 61,
+      "mae_N": 56.18598120513989,
+      "common_n": 61,
+      "common_mae_N": 56.18598120513989
+     },
+     "reset": {
+      "n": 61,
+      "mae_N": 93.26909744133232,
+      "common_n": 61,
+      "common_mae_N": 93.26909744133232
+     },
+     "age_only": {
+      "n": 61,
+      "mae_N": 93.24502210863514,
+      "common_n": 61,
+      "common_mae_N": 93.24502210863514
+     },
+     "fixed_spectrum": {
+      "n": 61,
+      "mae_N": 57.407565819765,
+      "common_n": 61,
+      "common_mae_N": 57.407565819765
+     },
+     "frozen_PANN": {
+      "n": 61,
+      "mae_N": 62.695788872775125,
+      "common_n": 61,
+      "common_mae_N": 62.695788872775125
+     },
+     "hold_last": {
+      "n": 61,
+      "mae_N": 9.110907548763713,
+      "common_n": 61,
+      "common_mae_N": 9.110907548763713
+     }
+    },
+    "measured_future_decomposition_only": {
+     "shared": {
+      "n": 61,
+      "mae_N": 2.5707772129301527,
+      "common_n": 61,
+      "common_mae_N": 2.5707772129301527
+     },
+     "private_per_foot": {
+      "n": 61,
+      "mae_N": 2.191017433350765,
+      "common_n": 61,
+      "common_mae_N": 2.191017433350765
+     },
+     "reset": {
+      "n": 61,
+      "mae_N": 43.46900292538853,
+      "common_n": 61,
+      "common_mae_N": 43.46900292538853
+     },
+     "age_only": {
+      "n": 61,
+      "mae_N": 43.419580254526394,
+      "common_n": 61,
+      "common_mae_N": 43.419580254526394
+     },
+     "fixed_spectrum": {
+      "n": 61,
+      "mae_N": 7.172434687910514,
+      "common_n": 61,
+      "common_mae_N": 7.172434687910514
+     },
+     "frozen_PANN": {
+      "n": 61,
+      "mae_N": 6.602273199141283,
+      "common_n": 61,
+      "common_mae_N": 6.602273199141283
+     },
+     "hold_last": {
+      "n": 61,
+      "mae_N": 9.110907548763713,
+      "common_n": 61,
+      "common_mae_N": 9.110907548763713
+     }
+    }
+   },
+   "loading": {
+    "foot_observations": 0,
+    "future_soft": 0,
+    "causal_linear": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    },
+    "measured_future_decomposition_only": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    }
+   },
+   "bearing": {
+    "foot_observations": 61,
+    "future_soft": 61,
+    "causal_linear": {
+     "shared": {
+      "n": 61,
+      "mae_N": 56.28640391648482,
+      "common_n": 61,
+      "common_mae_N": 56.28640391648482
+     },
+     "private_per_foot": {
+      "n": 61,
+      "mae_N": 56.18598120513989,
+      "common_n": 61,
+      "common_mae_N": 56.18598120513989
+     },
+     "reset": {
+      "n": 61,
+      "mae_N": 93.26909744133232,
+      "common_n": 61,
+      "common_mae_N": 93.26909744133232
+     },
+     "age_only": {
+      "n": 61,
+      "mae_N": 93.24502210863514,
+      "common_n": 61,
+      "common_mae_N": 93.24502210863514
+     },
+     "fixed_spectrum": {
+      "n": 61,
+      "mae_N": 57.407565819765,
+      "common_n": 61,
+      "common_mae_N": 57.407565819765
+     },
+     "frozen_PANN": {
+      "n": 61,
+      "mae_N": 62.695788872775125,
+      "common_n": 61,
+      "common_mae_N": 62.695788872775125
+     },
+     "hold_last": {
+      "n": 61,
+      "mae_N": 9.110907548763713,
+      "common_n": 61,
+      "common_mae_N": 9.110907548763713
+     }
+    },
+    "measured_future_decomposition_only": {
+     "shared": {
+      "n": 61,
+      "mae_N": 2.5707772129301527,
+      "common_n": 61,
+      "common_mae_N": 2.5707772129301527
+     },
+     "private_per_foot": {
+      "n": 61,
+      "mae_N": 2.191017433350765,
+      "common_n": 61,
+      "common_mae_N": 2.191017433350765
+     },
+     "reset": {
+      "n": 61,
+      "mae_N": 43.46900292538853,
+      "common_n": 61,
+      "common_mae_N": 43.46900292538853
+     },
+     "age_only": {
+      "n": 61,
+      "mae_N": 43.419580254526394,
+      "common_n": 61,
+      "common_mae_N": 43.419580254526394
+     },
+     "fixed_spectrum": {
+      "n": 61,
+      "mae_N": 7.172434687910514,
+      "common_n": 61,
+      "common_mae_N": 7.172434687910514
+     },
+     "frozen_PANN": {
+      "n": 61,
+      "mae_N": 6.602273199141283,
+      "common_n": 61,
+      "common_mae_N": 6.602273199141283
+     },
+     "hold_last": {
+      "n": 61,
+      "mae_N": 9.110907548763713,
+      "common_n": 61,
+      "common_mae_N": 9.110907548763713
+     }
+    }
+   },
+   "unloading": {
+    "foot_observations": 0,
+    "future_soft": 0,
+    "causal_linear": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    },
+    "measured_future_decomposition_only": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    }
+   },
+   "reload": {
+    "foot_observations": 0,
+    "future_soft": 0,
+    "causal_linear": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    },
+    "measured_future_decomposition_only": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    }
+   },
+   "flight": {
+    "foot_observations": 0,
+    "future_soft": 0,
+    "causal_linear": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    },
+    "measured_future_decomposition_only": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    }
+   },
+   "boundary": {
+    "foot_observations": 0,
+    "future_soft": 0,
+    "causal_linear": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    },
+    "measured_future_decomposition_only": {
+     "shared": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "private_per_foot": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "reset": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "age_only": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "fixed_spectrum": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "frozen_PANN": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     },
+     "hold_last": {
+      "n": 0,
+      "mae_N": null,
+      "common_n": 0,
+      "common_mae_N": null
+     }
+    }
+   }
+  },
+  "max_difference_original_shared_residual_um": 1.0815526252372365e-10
+ },
+ "sources": [
+  {
+   "job": "p2-ac-m630801-s63091-A",
+   "source_arm": "A0C0",
+   "support_sha256": "4296bff6cfcdc8cf125b881c1ca914030558c1656c7111f44171dd86c8bd2da0",
+   "fit_c_tau_band_sha256": "3978b597ad4b47b90dce3a2aec45d698f7cd93c201eed72c610c31405f115109",
+   "common_band_N": 0.8932884076427902,
+   "query_pann_advance_calls": 1410,
+   "support_pann_advance_calls": 717,
+   "records": [
+    {
+     "t": 5.736000000003256,
+     "release": null,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        92.27475556446869,
+        92.59387470891659,
+        101.16609804122548,
+        91.1416688433747
+       ],
+       "depth_um": [
+        91.48653367614986,
+        91.40565282059777,
+        90.37787615290667,
+        90.35344695505587
+       ],
+       "residual_um": [
+        3.2483027112159637,
+        3.167421855663904,
+        2.139645187972792,
+        2.1152159901220156
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.0264528532527
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.0264528532527
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.0264528532527
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "5c32a70059115accd3bf939bdd30f0ee32e4363b4529b7b8659543330dbc6fd8",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 12.338249206542969,
+       "future_soft": true,
+       "xy_error_mm": 0.1594028029578652,
+       "z_error_um": 2.2940391892656313,
+       "measured_future_decomposition_only": {
+        "shared": 0.5070947596928104,
+        "private_per_foot": 0.5070947596928104,
+        "reset": 55.84147655641924,
+        "age_only": 55.84147655641924,
+        "fixed_spectrum": -5.544224493937806,
+        "frozen_PANN": 7.759252093539082,
+        "hold_last": 14.514989852905273
+       },
+       "causal_linear": {
+        "shared": -2.0368180516464154,
+        "private_per_foot": -2.0368180516464154,
+        "reset": 53.297563745080026,
+        "age_only": 53.297563745080026,
+        "fixed_spectrum": -8.389217114360058,
+        "frozen_PANN": 5.013574283237368,
+        "hold_last": 14.514989852905273
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 61.215553283691406,
+       "future_soft": true,
+       "xy_error_mm": 0.13035137869113442,
+       "z_error_um": 22.29908542533099,
+       "measured_future_decomposition_only": {
+        "shared": 0.5060079913794908,
+        "private_per_foot": 0.5060079913794908,
+        "reset": 5.926347602107285,
+        "age_only": 5.926347602107285,
+        "fixed_spectrum": 0.586914698626309,
+        "frozen_PANN": 6.60936842701625,
+        "hold_last": -16.63275146484375
+       },
+       "causal_linear": {
+        "shared": -24.221960632733953,
+        "private_per_foot": -24.221960632733953,
+        "reset": -18.801621022006145,
+        "age_only": -18.801621022006145,
+        "fixed_spectrum": -27.06768413041135,
+        "frozen_PANN": -20.023337447991132,
+        "hold_last": -16.63275146484375
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 3.2483027112296905
+    },
+    {
+     "t": 6.360000000004573,
+     "release": 6.1364,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        120.76930149872162,
+        120.77388343150568,
+        123.2820222285422,
+        109.69663040582553
+       ],
+       "depth_um": [
+        119.98107961040279,
+        119.58566154318686,
+        112.49380034022337,
+        108.9084085175067
+       ],
+       "residual_um": [
+        31.742848645468904,
+        31.347430578252993,
+        24.255569375289504,
+        20.670177552572856
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.02645285325269
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493386
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.02645285325269
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493386
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 3,
+       "score_um": [
+        379.04391456618674,
+        377.555062608856,
+        348.8797263551194,
+        250.15623031184654
+       ],
+       "depth_um": [
+        378.25569267786796,
+        376.3668407205372,
+        338.09150446680053,
+        247.941398540933
+       ],
+       "residual_um": [
+        290.01746171293405,
+        288.12860975560324,
+        249.85327350186662,
+        188.72408968536908
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 1
+      }
+     },
+     "provider_sha256": "bd1389bc877dc1cbf649c49b41fe1f386b4556059855cb349a1c2c829389ccfd",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 35.96222686767578,
+       "future_soft": true,
+       "xy_error_mm": 0.21676233753329394,
+       "z_error_um": -143.3152070440761,
+       "measured_future_decomposition_only": {
+        "shared": 0.36399534182659465,
+        "private_per_foot": 0.36399534182659465,
+        "reset": 64.23963552787052,
+        "age_only": 64.23963552787052,
+        "fixed_spectrum": -7.197143502133162,
+        "frozen_PANN": 9.763534109377993,
+        "hold_last": 4.919139862060547
+       },
+       "causal_linear": {
+        "shared": 159.28952414932158,
+        "private_per_foot": 159.28952414932158,
+        "reset": 223.16516433536555,
+        "age_only": 223.16516433536555,
+        "fixed_spectrum": 170.53770442136923,
+        "frozen_PANN": 180.26645148354123,
+        "hold_last": 4.919139862060547
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 37.15541076660156,
+       "future_soft": true,
+       "xy_error_mm": 0.2169993823958073,
+       "z_error_um": -35.18716021085111,
+       "measured_future_decomposition_only": {
+        "shared": 0.5257061750501251,
+        "private_per_foot": 0.5257061750501251,
+        "reset": 1.9188557781874565,
+        "age_only": 1.9188557781874565,
+        "fixed_spectrum": 3.095241921895173,
+        "frozen_PANN": 3.567698711372543,
+        "hold_last": -16.764596939086914
+       },
+       "causal_linear": {
+        "shared": 39.54555730657535,
+        "private_per_foot": 39.54555730657535,
+        "reset": 40.93870690971268,
+        "age_only": 40.93870690971268,
+        "fixed_spectrum": 46.73321096876785,
+        "frozen_PANN": 45.5739819443052,
+        "hold_last": -16.764596939086914
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 31.74284864536075
+    },
+    {
+     "t": 6.64800000000518,
+     "release": 6.1364,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        115.96823649318215,
+        116.09062379909025,
+        120.3435125998578,
+        106.57028008471039
+       ],
+       "depth_um": [
+        115.18001460486332,
+        114.90240191077143,
+        109.55529071153897,
+        105.78205819639156
+       ],
+       "residual_um": [
+        26.94178363992944,
+        26.664170945837572,
+        21.3170597466051,
+        17.543827231457687
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.02645285325269
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493386
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.02645285325269
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493386
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 3,
+       "score_um": [
+        354.370802205164,
+        353.22702738151787,
+        330.428583637804,
+        250.5089201830212
+       ],
+       "depth_um": [
+        353.5825803168452,
+        352.03880549319905,
+        319.64036174948524,
+        248.29096576858606
+       ],
+       "residual_um": [
+        265.34434935191126,
+        263.80057452826514,
+        231.4021307845514,
+        172.80278340883038
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "e28bc7061003b4a85a3c47b0435a45fa45bb415df157dfc0956010cb957c2114",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 51.934539794921875,
+       "future_soft": true,
+       "xy_error_mm": 0.1259121364533018,
+       "z_error_um": 34.85203662865588,
+       "measured_future_decomposition_only": {
+        "shared": 0.23052096836209302,
+        "private_per_foot": 0.23052096836209302,
+        "reset": 2.1644802584032163,
+        "age_only": 2.1644802584032163,
+        "fixed_spectrum": 2.779231785806182,
+        "frozen_PANN": 5.027211363888149,
+        "hold_last": -1.5561561584472656
+       },
+       "causal_linear": {
+        "shared": -38.41770391627183,
+        "private_per_foot": -38.41770391627183,
+        "reset": -36.48374462623071,
+        "age_only": -36.48374462623071,
+        "fixed_spectrum": -40.44312791893485,
+        "frozen_PANN": -36.629034322136945,
+        "hold_last": -1.5561561584472656
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 28.39144515991211,
+       "future_soft": true,
+       "xy_error_mm": 0.21367190094731472,
+       "z_error_um": -121.9924240101108,
+       "measured_future_decomposition_only": {
+        "shared": -0.12269816711311421,
+        "private_per_foot": -0.12269816711311421,
+        "reset": 58.52547462935071,
+        "age_only": 58.52547462935071,
+        "fixed_spectrum": -13.912876996942304,
+        "frozen_PANN": 11.508839639325181,
+        "hold_last": -5.186468124389648
+       },
+       "causal_linear": {
+        "shared": 134.9674915405834,
+        "private_per_foot": 134.9674915405834,
+        "reset": 193.80567898583888,
+        "age_only": 193.80567898583888,
+        "fixed_spectrum": 137.19139412430815,
+        "frozen_PANN": 156.65485432305132,
+        "hold_last": -5.186468124389648
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 26.94178363984057
+    },
+    {
+     "t": 17.013999999987025,
+     "release": 6.1364,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        94.39903941592291,
+        94.78036708883101,
+        103.95228414650244,
+        92.43568686996998
+       ],
+       "depth_um": [
+        93.6108175276041,
+        93.59214520051218,
+        93.1640622581836,
+        91.64746498165115
+       ],
+       "residual_um": [
+        5.372586562670221,
+        5.353914235578307,
+        4.925831293249727,
+        3.409234016717226
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        92.82743871027476,
+        93.21413085798534,
+        102.509337652864,
+        91.10739573521788
+       ],
+       "depth_um": [
+        92.03921682195593,
+        92.02590896966652,
+        91.72111576454517,
+        90.31917384689905
+       ],
+       "residual_um": [
+        3.800985857022071,
+        3.7876780047326357,
+        3.4828847996113232,
+        2.0809428819651417
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        89.0264528532527,
+        89.42645285325271,
+        99.0264528532527,
+        89.02645285325272
+       ],
+       "depth_um": [
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493388,
+        88.23823096493389
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        125.68021328818432,
+        125.9555193577902,
+        132.68841715205696,
+        109.09345250635974
+       ],
+       "depth_um": [
+        124.89199139986549,
+        124.76729746947136,
+        121.90019526373813,
+        108.30523061804091
+       ],
+       "residual_um": [
+        36.65376043493161,
+        36.52906650453748,
+        33.66196429880425,
+        20.06699965310699
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "443183a37b631064274d29e15550c91c8a8d63eefd4527bcfd9cfbe6a4a95405",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 29.20878791809082,
+       "future_soft": true,
+       "xy_error_mm": 0.06669199724922896,
+       "z_error_um": -39.0688822084903,
+       "measured_future_decomposition_only": {
+        "shared": -1.3482557072543422,
+        "private_per_foot": -0.07088149411541877,
+        "reset": 49.319443912501356,
+        "age_only": 49.319443912501356,
+        "fixed_spectrum": -10.694376975216123,
+        "frozen_PANN": 9.17166626866458,
+        "hold_last": -0.6494846343994141
+       },
+       "causal_linear": {
+        "shared": 41.975865031371995,
+        "private_per_foot": 43.25350042574945,
+        "reset": 92.64382583236625,
+        "age_only": 92.64382583236625,
+        "fixed_spectrum": 37.75747598226772,
+        "frozen_PANN": 55.85644920006352,
+        "hold_last": -0.6494846343994141
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 44.65480041503906,
+       "future_soft": true,
+       "xy_error_mm": 0.0980011626637152,
+       "z_error_um": 23.729552973361933,
+       "measured_future_decomposition_only": {
+        "shared": -10.938437689935824,
+        "private_per_foot": 2.835803577586688,
+        "reset": 4.188133823828565,
+        "age_only": 4.188133823828565,
+        "fixed_spectrum": -0.9660614570388688,
+        "frozen_PANN": 2.560916771224136,
+        "hold_last": -0.08839035034179688
+       },
+       "causal_linear": {
+        "shared": -37.264133246413806,
+        "private_per_foot": -23.47844340596743,
+        "reset": -22.12611315972557,
+        "age_only": -22.12611315972557,
+        "fixed_spectrum": -30.399052122366932,
+        "frozen_PANN": -25.806447103101988,
+        "hold_last": -0.08839035034179688
+       }
+      },
+      {
+       "leg": 2,
+       "phase": "bearing",
+       "Fz_N": 48.04512405395508,
+       "future_soft": true,
+       "xy_error_mm": 0.026002918098229615,
+       "z_error_um": 81.61868254302637,
+       "measured_future_decomposition_only": {
+        "shared": -11.212389122797212,
+        "private_per_foot": 3.045497788837338,
+        "reset": 4.222871519526926,
+        "age_only": 4.222871519526926,
+        "fixed_spectrum": -0.4319950041890195,
+        "frozen_PANN": 3.1250721745474337,
+        "hold_last": -27.180206298828125
+       },
+       "causal_linear": {
+        "shared": -48.04512405395508,
+        "private_per_foot": -48.04512405395508,
+        "reset": -48.04512405395508,
+        "age_only": -48.04512405395508,
+        "fixed_spectrum": -48.04512405395508,
+        "frozen_PANN": -48.04512405395508,
+        "hold_last": -27.180206298828125
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 5.372586562640444
+    }
+   ]
+  },
+  {
+   "job": "E-reward-development-B",
+   "source_arm": "query",
+   "support_sha256": "e4067cde7335b9babdde1200d02199dfd57ea2aa60281fc44a850e45d612ac59",
+   "fit_c_tau_band_sha256": "5174808f51c364f217f015ebab6c006502c9583e63dc607176dce5167a2f205a",
+   "common_band_N": 2.0186040093090467,
+   "query_pann_advance_calls": 3013,
+   "support_pann_advance_calls": 649,
+   "records": [
+    {
+     "t": 5.192000000002108,
+     "release": null,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        88.08291748611579,
+        88.3647344755578,
+        96.8265892267691,
+        88.05350175033536
+       ],
+       "depth_um": [
+        86.3885522389162,
+        86.27036922835823,
+        85.13222397956952,
+        86.35913650313579
+       ],
+       "residual_um": [
+        2.451076667392319,
+        2.332893656834344,
+        1.1947484080456419,
+        2.4216609316118194
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "555f3ef99de43f21d4df67ac2a7e3912aaf72eb1e07880102cc4b2b7861482ed",
+     "errors_8ms": [
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 59.08134460449219,
+       "future_soft": true,
+       "xy_error_mm": 0.12309583966552134,
+       "z_error_um": -3.7855150655261647,
+       "measured_future_decomposition_only": {
+        "shared": -1.4377682901763933,
+        "private_per_foot": -1.4377682901763933,
+        "reset": 7.093582214551617,
+        "age_only": 7.093582214551617,
+        "fixed_spectrum": 0.7122761812533938,
+        "frozen_PANN": 6.28850463895715,
+        "hold_last": -12.724868774414062
+       },
+       "causal_linear": {
+        "shared": 2.8653927079077874,
+        "private_per_foot": 2.8653927079077874,
+        "reset": 11.396743212635812,
+        "age_only": 11.396743212635812,
+        "fixed_spectrum": 5.406948563623118,
+        "frozen_PANN": 10.806661749923748,
+        "hold_last": -12.724868774414062
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 2.4510766674056654
+    },
+    {
+     "t": 5.746000000003277,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        103.89167510200392,
+        103.89917669132315,
+        107.28471672883566,
+        103.67968644021028
+       ],
+       "depth_um": [
+        102.19730985480435,
+        101.80481144412359,
+        95.59035148163609,
+        101.9853211930107
+       ],
+       "residual_um": [
+        18.25983428328047,
+        17.867335872599682,
+        11.652875910112169,
+        18.047845621486722
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 3,
+       "score_um": [
+        222.10016400802797,
+        220.87784414171614,
+        201.3534180963844,
+        132.955258298558
+       ],
+       "depth_um": [
+        220.4057987608284,
+        218.78347889451652,
+        189.6590528491848,
+        130.324522266964
+       ],
+       "residual_um": [
+        136.46832318930447,
+        134.84600332299266,
+        105.72157727766094,
+        76.80198439936525
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 1
+      }
+     },
+     "provider_sha256": "a66e4c1ed305c81d0eee01e61ad0d951722e9676bf29619c3addfc2d3f33386e",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 33.434967041015625,
+       "future_soft": true,
+       "xy_error_mm": 0.13932860465843896,
+       "z_error_um": -31.59498454119958,
+       "measured_future_decomposition_only": {
+        "shared": -0.8154780943549724,
+        "private_per_foot": -0.8154780943549724,
+        "reset": 56.46758208181873,
+        "age_only": 56.46758208181873,
+        "fixed_spectrum": -9.293058268309505,
+        "frozen_PANN": 9.782097478391513,
+        "hold_last": 2.389129638671875
+       },
+       "causal_linear": {
+        "shared": 35.09992650960636,
+        "private_per_foot": 35.09992650960636,
+        "reset": 92.38298668578005,
+        "age_only": 92.38298668578005,
+        "fixed_spectrum": 29.89001161239394,
+        "frozen_PANN": 47.53962210571831,
+        "hold_last": 2.389129638671875
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 40.241485595703125,
+       "future_soft": true,
+       "xy_error_mm": 0.10852070755527304,
+       "z_error_um": 84.15017019556225,
+       "measured_future_decomposition_only": {
+        "shared": -0.49305286490739064,
+        "private_per_foot": -0.49305286490739064,
+        "reset": 3.3495961872204703,
+        "age_only": 3.3495961872204703,
+        "fixed_spectrum": 1.5963621827971437,
+        "frozen_PANN": 3.033985773208542,
+        "hold_last": -4.573539733886719
+       },
+       "causal_linear": {
+        "shared": -40.241485595703125,
+        "private_per_foot": -40.241485595703125,
+        "reset": -40.241485595703125,
+        "age_only": -40.241485595703125,
+        "fixed_spectrum": -40.241485595703125,
+        "frozen_PANN": -40.241485595703125,
+        "hold_last": -4.573539733886719
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 18.259834283233207
+    },
+    {
+     "t": 6.0500000000039185,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        99.27438152334794,
+        99.4452266789393,
+        105.03350687649993,
+        99.1174797287339
+       ],
+       "depth_um": [
+        97.58001627614837,
+        97.35086143173973,
+        93.33914162930036,
+        97.42311448153433
+       ],
+       "residual_um": [
+        13.642540704624476,
+        13.413385860215849,
+        9.401666057776433,
+        13.485638910010344
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 3,
+       "score_um": [
+        201.47679638551887,
+        200.75440434874332,
+        188.67500758155433,
+        132.97768863245247
+       ],
+       "depth_um": [
+        199.78243113831925,
+        198.66003910154373,
+        176.98064233435474,
+        130.34650878022035
+       ],
+       "residual_um": [
+        115.84495556679535,
+        114.72256353001983,
+        93.04316676283086,
+        65.2154130835382
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "6a9458ce8bba336f6f077c79260042709c7b4aa7bfb9137ef9839a286ebb52ad",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 55.21568298339844,
+       "future_soft": true,
+       "xy_error_mm": 0.10491683019049082,
+       "z_error_um": 132.8604577629048,
+       "measured_future_decomposition_only": {
+        "shared": -0.3685086009370053,
+        "private_per_foot": -0.3685086009370053,
+        "reset": 3.8608507532355816,
+        "age_only": 3.8608507532355816,
+        "fixed_spectrum": 2.8916598822642072,
+        "frozen_PANN": 4.468631689358823,
+        "hold_last": -18.023780822753906
+       },
+       "causal_linear": {
+        "shared": -55.21568298339844,
+        "private_per_foot": -55.21568298339844,
+        "reset": -55.21568298339844,
+        "age_only": -55.21568298339844,
+        "fixed_spectrum": -55.21568298339844,
+        "frozen_PANN": -55.21568298339844,
+        "hold_last": -18.023780822753906
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 25.338376998901367,
+       "future_soft": true,
+       "xy_error_mm": 0.13002208050041883,
+       "z_error_um": -13.217062293982112,
+       "measured_future_decomposition_only": {
+        "shared": -2.0590955066269707,
+        "private_per_foot": -2.0590955066269707,
+        "reset": 57.72811070942139,
+        "age_only": 57.72811070942139,
+        "fixed_spectrum": -12.188800272797646,
+        "frozen_PANN": 9.51481698423784,
+        "hold_last": 6.804895401000977
+       },
+       "causal_linear": {
+        "shared": 12.965318869810822,
+        "private_per_foot": 12.965318869810822,
+        "reset": 72.75252508585918,
+        "age_only": 72.75252508585918,
+        "fixed_spectrum": 4.202569528551486,
+        "frozen_PANN": 25.322314373502998,
+        "hold_last": 6.804895401000977
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 13.642540704592047
+    },
+    {
+     "t": 6.394000000004644,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        96.08705553490398,
+        96.34112260028472,
+        103.25422890151769,
+        95.96160683755086
+       ],
+       "depth_um": [
+        94.3926902877044,
+        94.24675735308514,
+        91.55986365431812,
+        94.26724159035128
+       ],
+       "residual_um": [
+        10.4552147161805,
+        10.309281781561243,
+        7.622388082794221,
+        10.329766018827295
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 3,
+       "score_um": [
+        184.79602345235432,
+        184.3693488719527,
+        177.36859637875853,
+        132.87498198566033
+       ],
+       "depth_um": [
+        183.10165820515473,
+        182.27498362475308,
+        165.67423113155894,
+        130.24583435148298
+       ],
+       "residual_um": [
+        99.16418263363086,
+        98.33750805322919,
+        81.73675556003505,
+        55.74685714635844
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "1ea6db46a263e1b24d9f946f5afcea4dcf30406a363c2dbf77b479a1320add02",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 30.67978858947754,
+       "future_soft": true,
+       "xy_error_mm": 0.13823662897582925,
+       "z_error_um": -107.12346659896909,
+       "measured_future_decomposition_only": {
+        "shared": 0.8579745599656441,
+        "private_per_foot": 0.8579745599656441,
+        "reset": 63.08866066412094,
+        "age_only": 63.08866066412094,
+        "fixed_spectrum": -7.916741015319609,
+        "frozen_PANN": 10.131674539864292,
+        "hold_last": 9.341291427612305
+       },
+       "causal_linear": {
+        "shared": 122.6299172068735,
+        "private_per_foot": 122.6299172068735,
+        "reset": 184.86060331102857,
+        "age_only": 184.86060331102857,
+        "fixed_spectrum": 124.93429020253663,
+        "frozen_PANN": 137.843667756765,
+        "hold_last": 9.341291427612305
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 37.58757400512695,
+       "future_soft": true,
+       "xy_error_mm": 0.08788688416920028,
+       "z_error_um": -19.72357317604501,
+       "measured_future_decomposition_only": {
+        "shared": 0.3265095866114365,
+        "private_per_foot": 0.3265095866114365,
+        "reset": 2.3473181339176037,
+        "age_only": 2.3473181339176037,
+        "fixed_spectrum": 2.9504422898497396,
+        "frozen_PANN": 3.9668564130618833,
+        "hold_last": -8.159090042114258
+       },
+       "causal_linear": {
+        "shared": 22.747160241773976,
+        "private_per_foot": 22.747160241773976,
+        "reset": 24.76796878908013,
+        "age_only": 24.76796878908013,
+        "fixed_spectrum": 27.410974785011334,
+        "frozen_PANN": 27.522866945180752,
+        "hold_last": -8.159090042114258
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 10.455214716157837
+    },
+    {
+     "t": 12.833999999996767,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        86.76825205181179,
+        87.16275279398326,
+        null,
+        86.75461578690624
+       ],
+       "depth_um": [
+        85.07388680461221,
+        85.06838754678368,
+        84.94485449127143,
+        85.06025053970666
+       ],
+       "residual_um": [
+        1.1364112330883127,
+        1.1309119752597834,
+        1.0073789197475203,
+        1.1227749681826908
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        null,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        null,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        102.77398232417673,
+        103.09407677955244,
+        null,
+        95.26857158888149
+       ],
+       "depth_um": [
+        101.07961707697714,
+        100.99971153235286,
+        99.1940534132487,
+        93.57420634168191
+       ],
+       "residual_um": [
+        17.142141505453235,
+        17.06223596082897,
+        15.256577841724782,
+        9.636730770157916
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "3cb843ecf4c9d7da06af8ef9e7bee3fb069cd9fa65cb12b1f3af5ff90b23eba3",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 47.10044479370117,
+       "future_soft": true,
+       "xy_error_mm": 0.03216047711662651,
+       "z_error_um": 0.7319168454579701,
+       "measured_future_decomposition_only": {
+        "shared": -7.705177325913411,
+        "private_per_foot": -7.705177325913411,
+        "reset": 115.12830859820735,
+        "age_only": 115.12830859820735,
+        "fixed_spectrum": -13.533777142965128,
+        "frozen_PANN": 5.9996683589099575,
+        "hold_last": 1.2034111022949219
+       },
+       "causal_linear": {
+        "shared": -8.537188116580182,
+        "private_per_foot": -8.537188116580182,
+        "reset": 114.29630661995722,
+        "age_only": 114.29630661995722,
+        "fixed_spectrum": -14.44148361850587,
+        "frozen_PANN": 5.123730413251209,
+        "hold_last": 1.2034111022949219
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 47.41425323486328,
+       "future_soft": true,
+       "xy_error_mm": 0.040407167723556674,
+       "z_error_um": 1.9152169622128012,
+       "measured_future_decomposition_only": {
+        "shared": -7.04814504609508,
+        "private_per_foot": -7.04814504609508,
+        "reset": 113.51724666131014,
+        "age_only": 113.51724666131014,
+        "fixed_spectrum": -12.44641784828925,
+        "frozen_PANN": 5.816402702121643,
+        "hold_last": -0.2971458435058594
+       },
+       "causal_linear": {
+        "shared": -9.225256163606375,
+        "private_per_foot": -9.225256163606375,
+        "reset": 111.34013554379885,
+        "age_only": 111.34013554379885,
+        "fixed_spectrum": -14.821607491735229,
+        "frozen_PANN": 3.524331041454438,
+        "hold_last": -0.2971458435058594
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 1.1364112330821687
+    },
+    {
+     "t": 13.135999999996063,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        86.68827653434252,
+        87.08320412386549,
+        96.56911881969032,
+        86.67597384151752
+       ],
+       "depth_um": [
+        84.99391128714295,
+        84.98883887666591,
+        84.87475357249075,
+        84.98160859431795
+       ],
+       "residual_um": [
+        1.0564357156190478,
+        1.0513633051419993,
+        0.9372780009668299,
+        1.0441330227939842
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        101.60788427430533,
+        101.93363731564847,
+        109.85503580777218,
+        94.6219714020602
+       ],
+       "depth_um": [
+        99.91351902710575,
+        99.83927206844889,
+        98.1606705605726,
+        92.92760615486061
+       ],
+       "residual_um": [
+        15.976043455581847,
+        15.901796496925,
+        14.223194989048702,
+        8.990130583336645
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "cad4cc6436350f972694788fd4cbe9c5f0c4ba189645610004b58b424b65efdb",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 44.963844299316406,
+       "future_soft": true,
+       "xy_error_mm": 0.05152805662489715,
+       "z_error_um": 80.10049952144982,
+       "measured_future_decomposition_only": {
+        "shared": 0.3173871382676907,
+        "private_per_foot": 0.3173871382676907,
+        "reset": 2.5978954391936,
+        "age_only": 2.5978954391936,
+        "fixed_spectrum": 3.4891203474889494,
+        "frozen_PANN": 4.086679794469589,
+        "hold_last": -24.586013793945312
+       },
+       "causal_linear": {
+        "shared": -44.963844299316406,
+        "private_per_foot": -44.963844299316406,
+        "reset": -44.963844299316406,
+        "age_only": -44.963844299316406,
+        "fixed_spectrum": -44.963844299316406,
+        "frozen_PANN": -44.963844299316406,
+        "hold_last": -24.586013793945312
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 34.41763687133789,
+       "future_soft": true,
+       "xy_error_mm": 0.06761968007491412,
+       "z_error_um": -90.29120057247714,
+       "measured_future_decomposition_only": {
+        "shared": -8.298857051518254,
+        "private_per_foot": -8.298857051518254,
+        "reset": 134.72448731955356,
+        "age_only": 134.72448731955356,
+        "fixed_spectrum": -19.48135923095152,
+        "frozen_PANN": 7.932868653946265,
+        "hold_last": -0.41477203369140625
+       },
+       "causal_linear": {
+        "shared": 94.33911058253145,
+        "private_per_foot": 94.33911058253145,
+        "reset": 237.36245495360328,
+        "age_only": 237.36245495360328,
+        "fixed_spectrum": 92.49484436650908,
+        "frozen_PANN": 115.84030413599473,
+        "hold_last": -0.41477203369140625
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 1.0564357156131672
+    },
+    {
+     "t": 13.53199999999514,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        86.59264212437903,
+        86.98806918571516,
+        96.48507472269019,
+        86.58160203964293
+       ],
+       "depth_um": [
+        84.89827687717944,
+        84.89370393851559,
+        84.79070947549062,
+        84.88723679244335
+       ],
+       "residual_um": [
+        0.9608013056555373,
+        0.9562283669916749,
+        0.8532339039667102,
+        0.9497612209193774
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        100.20247870893162,
+        100.53498857621867,
+        108.6083256136248,
+        93.83468388717529
+       ],
+       "depth_um": [
+        98.50811346173205,
+        98.44062332901909,
+        96.91396036642521,
+        92.14031863997572
+       ],
+       "residual_um": [
+        14.570637890208124,
+        14.503147757495192,
+        12.976484794901312,
+        8.202843068451738
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "25b7c397f39495b1378b8c6eb328c45bf5eb5909e00b62638b786887af7a957b",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 33.48082733154297,
+       "future_soft": true,
+       "xy_error_mm": 0.21994964860574975,
+       "z_error_um": -115.02233979310161,
+       "measured_future_decomposition_only": {
+        "shared": 2.154926832434107,
+        "private_per_foot": 2.154926832434107,
+        "reset": 69.84357094324778,
+        "age_only": 69.84357094324778,
+        "fixed_spectrum": -6.676734424280742,
+        "frozen_PANN": 10.42589195134395,
+        "hold_last": -2.8202991485595703
+       },
+       "causal_linear": {
+        "shared": 132.90586506368047,
+        "private_per_foot": 132.90586506368047,
+        "reset": 200.59450917449408,
+        "age_only": 200.59450917449408,
+        "fixed_spectrum": 135.97022183797435,
+        "frozen_PANN": 147.50524925414769,
+        "hold_last": -2.8202991485595703
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 27.09576416015625,
+       "future_soft": true,
+       "xy_error_mm": 0.2431178100914193,
+       "z_error_um": 29.71832213565917,
+       "measured_future_decomposition_only": {
+        "shared": 0.3038613875305387,
+        "private_per_foot": 0.3038613875305387,
+        "reset": 2.4485861664484396,
+        "age_only": 2.4485861664484396,
+        "fixed_spectrum": 1.9171560110217136,
+        "frozen_PANN": 2.7202815643557408,
+        "hold_last": -25.393272042274475
+       },
+       "causal_linear": {
+        "shared": -27.09576416015625,
+        "private_per_foot": -27.09576416015625,
+        "reset": -27.09576416015625,
+        "age_only": -27.09576416015625,
+        "fixed_spectrum": -27.09576416015625,
+        "frozen_PANN": -27.09576416015625,
+        "hold_last": -25.393272042274475
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.9608013056499891
+    },
+    {
+     "t": 17.811999999985165,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.98665779238561,
+        86.38503124368258,
+        null,
+        85.982581655669
+       ],
+       "depth_um": [
+        84.29229254518603,
+        84.290665996483,
+        84.25381078443871,
+        84.28821640846942
+       ],
+       "residual_um": [
+        0.3548169736621357,
+        0.3531904249590924,
+        0.3163352129148331,
+        0.35074083694544106
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        null,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        null,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        91.07595879391688,
+        91.45109006962707,
+        null,
+        88.69674155821079
+       ],
+       "depth_um": [
+        89.3815935467173,
+        89.3567248224275,
+        88.79291164249139,
+        87.0023763110112
+       ],
+       "residual_um": [
+        5.444117975193385,
+        5.4192492509035874,
+        4.855436070967502,
+        3.0649007394872236
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "49a845be5723d2d7f2c3b3a7882fa137e624eb7d18f787700aeddc18c1c50c49",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 44.21816635131836,
+       "future_soft": true,
+       "xy_error_mm": 0.0137064726308384,
+       "z_error_um": 2.163207321184484,
+       "measured_future_decomposition_only": {
+        "shared": -4.645836467262761,
+        "private_per_foot": -4.645836467262761,
+        "reset": 104.33281854241827,
+        "age_only": 104.33281854241827,
+        "fixed_spectrum": -9.861543006745201,
+        "frozen_PANN": 5.677555373300699,
+        "hold_last": -0.289886474609375
+       },
+       "causal_linear": {
+        "shared": -7.104849102046046,
+        "private_per_foot": -7.104849102046046,
+        "reset": 101.87380590763499,
+        "age_only": 101.87380590763499,
+        "fixed_spectrum": -12.544282209288369,
+        "frozen_PANN": 3.088777618183073,
+        "hold_last": -0.289886474609375
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 51.910099029541016,
+       "future_soft": true,
+       "xy_error_mm": 0.01599095097715634,
+       "z_error_um": 5.928413948625637,
+       "measured_future_decomposition_only": {
+        "shared": -5.868482491712022,
+        "private_per_foot": -5.868482491712022,
+        "reset": 124.45978771361845,
+        "age_only": 124.45978771361845,
+        "fixed_spectrum": -11.89033074067109,
+        "frozen_PANN": 6.170333848152232,
+        "hold_last": -0.832061767578125
+       },
+       "causal_linear": {
+        "shared": -12.607570632331637,
+        "private_per_foot": -12.607570632331637,
+        "reset": 117.7206995729988,
+        "age_only": 117.7206995729988,
+        "fixed_spectrum": -19.24255646269438,
+        "frozen_PANN": -0.9251381006437214,
+        "hold_last": -0.832061767578125
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.3548169736592941
+    },
+    {
+     "t": 18.10599999998448,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.96349186183382,
+        86.36197262829351,
+        95.92754490696989,
+        85.95967366279442
+       ],
+       "depth_um": [
+        84.26912661463425,
+        84.26760738109394,
+        84.2331796597703,
+        84.26530841559484
+       ],
+       "residual_um": [
+        0.33165104311033394,
+        0.3301318095700257,
+        0.2957040882464192,
+        0.32783284407086083
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        90.72165294358972,
+        91.09840887980077,
+        100.17140645437235,
+        88.49707752943357
+       ],
+       "depth_um": [
+        89.02728769639013,
+        89.0040436326012,
+        88.47704120717276,
+        86.802712282234
+       ],
+       "residual_um": [
+        5.08981212486622,
+        5.066568061077294,
+        4.539565635648869,
+        2.865236710710017
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "f66dcf6455a520ea25037b33c15c37a28e19e5d57f4e14988e95ba6917ee8fe1",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 61.16694259643555,
+       "future_soft": true,
+       "xy_error_mm": 0.041035520982071784,
+       "z_error_um": 40.79897743668641,
+       "measured_future_decomposition_only": {
+        "shared": -0.3266131496021316,
+        "private_per_foot": -0.3266131496021316,
+        "reset": 3.6732887385512214,
+        "age_only": 3.6732887385512214,
+        "fixed_spectrum": 3.5811895932625646,
+        "frozen_PANN": 5.333086220949653,
+        "hold_last": 1.4174995422363281
+       },
+       "causal_linear": {
+        "shared": -46.70460014167452,
+        "private_per_foot": -46.70460014167452,
+        "reset": -42.70469825352113,
+        "age_only": -42.70469825352113,
+        "fixed_spectrum": -47.016372240588915,
+        "frozen_PANN": -43.418397431127396,
+        "hold_last": 1.4174995422363281
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 36.664974212646484,
+       "future_soft": true,
+       "xy_error_mm": 0.03277706319082596,
+       "z_error_um": -85.93417961212332,
+       "measured_future_decomposition_only": {
+        "shared": -7.3305082733282845,
+        "private_per_foot": -7.3305082733282845,
+        "reset": 143.89737897282492,
+        "age_only": 143.89737897282492,
+        "fixed_spectrum": -18.908388217696746,
+        "frozen_PANN": 7.140238392996842,
+        "hold_last": 5.087150573730469
+       },
+       "causal_linear": {
+        "shared": 90.35464254718596,
+        "private_per_foot": 90.35464254718596,
+        "reset": 241.58252979333918,
+        "age_only": 241.58252979333918,
+        "fixed_spectrum": 87.6643800168311,
+        "frozen_PANN": 109.86762262451569,
+        "hold_last": 5.087150573730469
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.3316510431076268
+    },
+    {
+     "t": 18.417999999983753,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.9405753060897,
+        86.33916200281757,
+        95.90713128195218,
+        85.93687635765309
+       ],
+       "depth_um": [
+        84.24621005889011,
+        84.244796755618,
+        84.2127660347526,
+        84.24251111045352
+       ],
+       "residual_um": [
+        0.3087344873662216,
+        0.3073211840941007,
+        0.27529046322868783,
+        0.30503553892954544
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        90.37092703798338,
+        90.74928994305839,
+        99.85870211673335,
+        88.29613235768723
+       ],
+       "depth_um": [
+        88.67656179078381,
+        88.65492469585881,
+        88.16433686953378,
+        86.60176711048764
+       ],
+       "residual_um": [
+        4.739086219259905,
+        4.717449124334905,
+        4.2268612980098865,
+        2.6642915389636603
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "a5245f9d99ea38ea0dc4b1ff27b7bebfb35608ce4e68e5fa90a839ae6f10a5d4",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 22.5322265625,
+       "future_soft": true,
+       "xy_error_mm": 0.06630222507821096,
+       "z_error_um": -60.25627194066862,
+       "measured_future_decomposition_only": {
+        "shared": 0.5271402425861211,
+        "private_per_foot": 0.5271402425861211,
+        "reset": 60.03149445728896,
+        "age_only": 60.03149445728896,
+        "fixed_spectrum": -8.659488760800167,
+        "frozen_PANN": 11.021329480962713,
+        "hold_last": 4.049953460693359
+       },
+       "causal_linear": {
+        "shared": 69.02308724497924,
+        "private_per_foot": 69.02308724497924,
+        "reset": 128.52744145968205,
+        "age_only": 128.52744145968205,
+        "fixed_spectrum": 66.06837543939059,
+        "frozen_PANN": 83.00461905770092,
+        "hold_last": 4.049953460693359
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 37.06279754638672,
+       "future_soft": true,
+       "xy_error_mm": 0.11858122132265791,
+       "z_error_um": 138.61182835122634,
+       "measured_future_decomposition_only": {
+        "shared": 0.2663242946391975,
+        "private_per_foot": 0.2663242946391975,
+        "reset": 10.265238138917155,
+        "age_only": 10.265238138917155,
+        "fixed_spectrum": 2.7762434440212402,
+        "frozen_PANN": 3.4058086363816784,
+        "hold_last": -23.026687622070312
+       },
+       "causal_linear": {
+        "shared": -37.06279754638672,
+        "private_per_foot": -37.06279754638672,
+        "reset": -37.06279754638672,
+        "age_only": -37.06279754638672,
+        "fixed_spectrum": -37.06279754638672,
+        "frozen_PANN": -37.06279754638672,
+        "hold_last": -23.026687622070312
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.308734487363651
+    },
+    {
+     "t": 18.6979999999831,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.92137180771456,
+        86.32004710793744,
+        95.8900219118976,
+        85.91790301885354
+       ],
+       "depth_um": [
+        84.22700656051498,
+        84.22568186073786,
+        84.19565666469803,
+        84.22353777165397
+       ],
+       "residual_um": [
+        0.2895309889910881,
+        0.2882062892139758,
+        0.25818109317413435,
+        0.2860622001299701
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        90.07686099958538,
+        90.45657036006659,
+        99.59649712625,
+        88.13081184242552
+       ],
+       "depth_um": [
+        88.3824957523858,
+        88.36220511286702,
+        87.90213187905042,
+        86.43644659522595
+       ],
+       "residual_um": [
+        4.445020180861874,
+        4.424729541343109,
+        3.964656307526517,
+        2.498971023701972
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "84ea4d9ecde74dd1ea7aaeb4f6646aebc21c222f1f586bad9b6e4e7bc04245b3",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 36.94913864135742,
+       "future_soft": true,
+       "xy_error_mm": 0.14724540448555468,
+       "z_error_um": 28.829905667699276,
+       "measured_future_decomposition_only": {
+        "shared": -7.416450966496964,
+        "private_per_foot": -7.416450966496964,
+        "reset": 2.842822891167067,
+        "age_only": 2.842822891167067,
+        "fixed_spectrum": -6.96959146403951,
+        "frozen_PANN": 3.2445848831930064,
+        "hold_last": 10.253677368164062
+       },
+       "causal_linear": {
+        "shared": -35.12746603619379,
+        "private_per_foot": -35.12746603619379,
+        "reset": -29.929395287932085,
+        "age_only": -29.929395287932085,
+        "fixed_spectrum": -35.63351271622615,
+        "frozen_PANN": -31.230901392473193,
+        "hold_last": 10.253677368164062
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 36.69045639038086,
+       "future_soft": true,
+       "xy_error_mm": 0.13858437145690428,
+       "z_error_um": 47.392703570736224,
+       "measured_future_decomposition_only": {
+        "shared": -1.3643067056738758,
+        "private_per_foot": -1.3643067056738758,
+        "reset": 56.75252836972764,
+        "age_only": 56.75252836972764,
+        "fixed_spectrum": -9.272702519392915,
+        "frozen_PANN": 9.13922837732433,
+        "hold_last": 9.874065399169922
+       },
+       "causal_linear": {
+        "shared": -36.69045639038086,
+        "private_per_foot": -36.69045639038086,
+        "reset": 2.8791636969569865,
+        "age_only": 2.8791636969569865,
+        "fixed_spectrum": -36.69045639038086,
+        "frozen_PANN": -36.69045639038086,
+        "hold_last": 9.874065399169922
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.2895309889886346
+    },
+    {
+     "t": 23.73999999997135,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      false,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.72319849108229,
+        86.12278187361653,
+        null,
+        85.72210369112517
+       ],
+       "depth_um": [
+        84.0288332438827,
+        84.02841662641696,
+        84.01896865171749,
+        84.0277384439256
+       ],
+       "residual_um": [
+        0.09135767235880428,
+        0.09094105489306714,
+        0.08149308019359065,
+        0.09026287240164346
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        null,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        null,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        87.035808556917,
+        87.42940732622264,
+        null,
+        86.42113882897199
+       ],
+       "depth_um": [
+        85.34144330971742,
+        85.33504207902307,
+        85.18987144680243,
+        84.7267735817724
+       ],
+       "residual_um": [
+        1.403967738193513,
+        1.3975665074991812,
+        1.2523958752785382,
+        0.7892980102484327
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "a281885a080a347d9d8e74dcaee4d8808c6580bc19e0475d9600bb843e2c7923",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 31.191110610961914,
+       "future_soft": true,
+       "xy_error_mm": 0.004962740687918437,
+       "z_error_um": 0.3578420948149505,
+       "measured_future_decomposition_only": {
+        "shared": -4.000876893872693,
+        "private_per_foot": -4.000876893872693,
+        "reset": 76.89453420417753,
+        "age_only": 76.89453420417753,
+        "fixed_spectrum": -7.7995386154808415,
+        "frozen_PANN": 3.9234398638308576,
+        "hold_last": 0.05068016052246094
+       },
+       "causal_linear": {
+        "shared": -4.407693841872042,
+        "private_per_foot": -4.407693841872042,
+        "reset": 76.48775940095364,
+        "age_only": 76.48775940095364,
+        "fixed_spectrum": -8.243365031162082,
+        "frozen_PANN": 3.495189864607603,
+        "hold_last": 0.05068016052246094
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 28.872739791870117,
+       "future_soft": true,
+       "xy_error_mm": 0.0034222706879128385,
+       "z_error_um": 0.5844477935188109,
+       "measured_future_decomposition_only": {
+        "shared": -3.750682075136339,
+        "private_per_foot": -3.750682075136339,
+        "reset": 67.54370532279626,
+        "age_only": 67.54370532279626,
+        "fixed_spectrum": -6.979776948046762,
+        "frozen_PANN": 3.577865176493418,
+        "hold_last": -0.4720478057861328
+       },
+       "causal_linear": {
+        "shared": -4.415049116154311,
+        "private_per_foot": -4.415049116154311,
+        "reset": 66.87933788350384,
+        "age_only": 66.87933788350384,
+        "fixed_spectrum": -7.704589572768441,
+        "frozen_PANN": 2.8784541774847483,
+        "hold_last": -0.4720478057861328
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.091357672357786
+    },
+    {
+     "t": 24.027999999970678,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.71737920005513,
+        86.11698913605547,
+        95.70814327753078,
+        85.71635199121008
+       ],
+       "depth_um": [
+        84.02301395285556,
+        84.02262388885589,
+        84.0137780303312,
+        84.02198674401049
+       ],
+       "residual_um": [
+        0.08553838133164346,
+        0.08514831733197589,
+        0.07630245880728896,
+        0.08451117248652053
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.94639488994905,
+        87.34040141809668,
+        96.804477841904,
+        86.37081914177155
+       ],
+       "depth_um": [
+        85.25202964274946,
+        85.2460361708971,
+        85.11011259470442,
+        84.67645389457196
+       ],
+       "residual_um": [
+        1.3145540712255688,
+        1.3085605993732294,
+        1.1726370231805114,
+        0.7389783230480081
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "584a232fde2b70601f156e3b6abf0da78e9cf4b7411a579c7df480e4cbd161de",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 25.16827392578125,
+       "future_soft": true,
+       "xy_error_mm": 0.01204978756685529,
+       "z_error_um": -104.09898094715112,
+       "measured_future_decomposition_only": {
+        "shared": -5.752738822790473,
+        "private_per_foot": -5.752738822790473,
+        "reset": 103.65606317511362,
+        "age_only": 103.65606317511362,
+        "fixed_spectrum": -16.157669609604877,
+        "frozen_PANN": 7.378089709290968,
+        "hold_last": 10.74252700805664
+       },
+       "causal_linear": {
+        "shared": 112.58117326929408,
+        "private_per_foot": 112.58117326929408,
+        "reset": 221.98994033532207,
+        "age_only": 221.98994033532207,
+        "fixed_spectrum": 112.942528864667,
+        "frozen_PANN": 131.70234221312003,
+        "hold_last": 10.74252700805664
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 28.42224884033203,
+       "future_soft": true,
+       "xy_error_mm": 0.024449413436895263,
+       "z_error_um": 9.536442704132536,
+       "measured_future_decomposition_only": {
+        "shared": -1.8441904167510934,
+        "private_per_foot": -1.8441904167510934,
+        "reset": 1.888064191301119,
+        "age_only": 1.888064191301119,
+        "fixed_spectrum": -0.5699384137459944,
+        "frozen_PANN": 2.385601836174022,
+        "hold_last": -7.804862976074219
+       },
+       "causal_linear": {
+        "shared": -12.686928685164691,
+        "private_per_foot": -12.686928685164691,
+        "reset": -8.952428474703954,
+        "age_only": -8.952428474703954,
+        "fixed_spectrum": -12.399615552231978,
+        "frozen_PANN": -9.017834050776909,
+        "hold_last": -7.804862976074219
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.08553838133067701
+    },
+    {
+     "t": 24.355999999969914,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.71120204094422,
+        86.11084015982208,
+        95.70263337847268,
+        85.71027526969429
+       ],
+       "depth_um": [
+        84.01683679374463,
+        84.0164749126225,
+        84.00826813127311,
+        84.01591002249471
+       ],
+       "residual_um": [
+        0.07936122222075245,
+        0.0789993410985633,
+        0.07079255974920749,
+        0.07843445097073264
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.8514789525013,
+        87.24591831225075,
+        96.71981045850558,
+        86.31810006190965
+       ],
+       "depth_um": [
+        85.15711370530173,
+        85.15155306505117,
+        85.02544521130599,
+        84.62373481471006
+       ],
+       "residual_um": [
+        1.2196381337778044,
+        1.2140774935272847,
+        1.0879696397820813,
+        0.6862592431861035
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "d8b89f2ac4cf7d387a2ce8c684864d794f41dbdc4ea0d303efe379dd2d4521c5",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 41.429893493652344,
+       "future_soft": true,
+       "xy_error_mm": 0.16908828435711898,
+       "z_error_um": -28.714992413728773,
+       "measured_future_decomposition_only": {
+        "shared": 0.27922486881738706,
+        "private_per_foot": 0.27922486881738706,
+        "reset": 2.4568850206821367,
+        "age_only": 2.4568850206821367,
+        "fixed_spectrum": 3.1850400688570986,
+        "frozen_PANN": 3.7834167560196335,
+        "hold_last": -27.86432647705078
+       },
+       "causal_linear": {
+        "shared": 32.92069853702455,
+        "private_per_foot": 32.92069853702455,
+        "reset": 35.09847626418892,
+        "age_only": 35.09847626418892,
+        "fixed_spectrum": 38.796268363706574,
+        "frozen_PANN": 38.06214507709721,
+        "hold_last": -27.86432647705078
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 46.36288833618164,
+       "future_soft": true,
+       "xy_error_mm": 0.08063140958864178,
+       "z_error_um": -43.49626389216622,
+       "measured_future_decomposition_only": {
+        "shared": 0.03962903226140213,
+        "private_per_foot": 0.03962903226140213,
+        "reset": 56.378286151629,
+        "age_only": 56.378286151629,
+        "fixed_spectrum": -6.320062248679136,
+        "frozen_PANN": 11.250734972194707,
+        "hold_last": 5.761749267578125
+       },
+       "causal_linear": {
+        "shared": 49.38590790307538,
+        "private_per_foot": 49.38590790307538,
+        "reset": 105.82239695379548,
+        "age_only": 105.82239695379548,
+        "fixed_spectrum": 47.50602212024452,
+        "frozen_PANN": 63.0705526190488,
+        "hold_last": 5.761749267578125
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.07936122221984195
+    },
+    {
+     "t": 24.69599999996912,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.70526954328948,
+        86.10493472562855,
+        95.69734164918007,
+        85.70438980690957
+       ],
+       "depth_um": [
+        84.01090429608989,
+        84.01056947842898,
+        84.00297640198049,
+        84.01002455970999
+       ],
+       "residual_um": [
+        0.07342872456599225,
+        0.07309390690505894,
+        0.06550083045658993,
+        0.07254898818603348
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.7603191668089,
+        87.15517421201696,
+        96.63849330649347,
+        86.26626625582387
+       ],
+       "depth_um": [
+        85.06595391960931,
+        85.0608089648174,
+        84.9441280592939,
+        84.5719010086243
+       ],
+       "residual_um": [
+        1.128478348085406,
+        1.1233333932935043,
+        1.0066524877699954,
+        0.634425437100316
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "902e3f51c9c4531613a32187de6d5028ff3c9374d0d346d732fa8f054ad28200",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 18.179122924804688,
+       "future_soft": true,
+       "xy_error_mm": 0.014592565454339632,
+       "z_error_um": -122.74025068417205,
+       "measured_future_decomposition_only": {
+        "shared": 1.1564177695676143,
+        "private_per_foot": 1.1564177695676143,
+        "reset": 59.769335417175824,
+        "age_only": 59.769335417175824,
+        "fixed_spectrum": -7.8987021261788115,
+        "frozen_PANN": 9.571986167631671,
+        "hold_last": 12.686603546142578
+       },
+       "causal_linear": {
+        "shared": 140.68064379871285,
+        "private_per_foot": 140.68064379871285,
+        "reset": 199.29356144632104,
+        "age_only": 199.29356144632104,
+        "fixed_spectrum": 144.31975563130595,
+        "frozen_PANN": 155.90494886889715,
+        "hold_last": 12.686603546142578
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 43.65507125854492,
+       "future_soft": true,
+       "xy_error_mm": 0.05989476640060016,
+       "z_error_um": 50.83499170560463,
+       "measured_future_decomposition_only": {
+        "shared": 0.3462548007004571,
+        "private_per_foot": 0.3462548007004571,
+        "reset": 2.6247325665715735,
+        "age_only": 2.6247325665715735,
+        "fixed_spectrum": 3.4109577313894235,
+        "frozen_PANN": 4.786814037584861,
+        "hold_last": -32.66050910949707
+       },
+       "causal_linear": {
+        "shared": -43.65507125854492,
+        "private_per_foot": -43.65507125854492,
+        "reset": -43.65507125854492,
+        "age_only": -43.65507125854492,
+        "fixed_spectrum": -43.65507125854492,
+        "frozen_PANN": -43.65507125854492,
+        "hold_last": -32.66050910949707
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.07342872456513648
+    },
+    {
+     "t": 24.993999999968427,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.7004358571597,
+        86.1001230881827,
+        95.6930300067738,
+        85.69961269369786
+       ],
+       "depth_um": [
+        84.00607060996012,
+        84.00575784098314,
+        83.99866475957421,
+        84.00524744649827
+       ],
+       "residual_um": [
+        0.06859503843623183,
+        0.06828226945923453,
+        0.061189188050290715,
+        0.06777187497429972
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.68604175961175,
+        87.08123549555609,
+        96.5722354888854,
+        86.22447530476705
+       ],
+       "depth_um": [
+        84.99167651241217,
+        84.98687024835651,
+        84.87787024168583,
+        84.53011005756747
+       ],
+       "residual_um": [
+        1.0542009408882662,
+        1.0493946768326108,
+        0.9403946701619272,
+        0.5926344860434897
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "1cca5919f9e4b34b36285065bd1dd9fa73296d2d3e2c07716b77e3a86ae25178",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 50.300960540771484,
+       "future_soft": true,
+       "xy_error_mm": 0.06535681639556076,
+       "z_error_um": 13.268095302530647,
+       "measured_future_decomposition_only": {
+        "shared": 0.03000172848042837,
+        "private_per_foot": 0.03000172848042837,
+        "reset": 2.7980311721380104,
+        "age_only": 2.7980311721380104,
+        "fixed_spectrum": 3.456521537463594,
+        "frozen_PANN": 4.235072439927876,
+        "hold_last": 5.268756866455078
+       },
+       "causal_linear": {
+        "shared": -15.052424106952962,
+        "private_per_foot": -15.052424106952962,
+        "reset": -12.284394663295387,
+        "age_only": -12.284394663295387,
+        "fixed_spectrum": -12.99813773749085,
+        "frozen_PANN": -11.616529328922766,
+        "hold_last": 5.268756866455078
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 37.83700180053711,
+       "future_soft": true,
+       "xy_error_mm": 0.05994662153828196,
+       "z_error_um": -94.23168325978921,
+       "measured_future_decomposition_only": {
+        "shared": -1.9450893546623718,
+        "private_per_foot": -1.9450893546623718,
+        "reset": 54.33871726333355,
+        "age_only": 54.33871726333355,
+        "fixed_spectrum": -10.441481051917329,
+        "frozen_PANN": 11.46492873873268,
+        "hold_last": 1.9991874694824219
+       },
+       "causal_linear": {
+        "shared": 105.1721651963133,
+        "private_per_foot": 105.1721651963133,
+        "reset": 161.45600438763887,
+        "age_only": 161.45600438763887,
+        "fixed_spectrum": 106.42154051829601,
+        "frozen_PANN": 123.77787112515603,
+        "hold_last": 1.9991874694824219
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.06859503843542156
+    },
+    {
+     "t": 25.27599999996777,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.6961551742888,
+        86.0958619300313,
+        95.68921161345787,
+        85.69541796249399
+       ],
+       "depth_um": [
+        84.00178992708923,
+        84.00149668283173,
+        83.9948463662583,
+        84.0010527152944
+       ],
+       "residual_um": [
+        0.06431435556533774,
+        0.06402111130783525,
+        0.057370794734417224,
+        0.06357714377041854
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.62026065388848,
+        87.01575433098914,
+        96.51355648201121,
+        86.18833583175041
+       ],
+       "depth_um": [
+        84.92589540668891,
+        84.92138908378956,
+        84.81919123481164,
+        84.49397058455084
+       ],
+       "residual_um": [
+        0.9884198351649963,
+        0.9839135122656559,
+        0.8817156632877414,
+        0.556495013026846
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "e10e7468ac6d3a6d0efa7ffda3269dcbc57f0b1a5f38c01def3bd6c98f08db66",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 15.58422565460205,
+       "future_soft": true,
+       "xy_error_mm": 0.15993045226237146,
+       "z_error_um": -75.8557423124264,
+       "measured_future_decomposition_only": {
+        "shared": -2.188444255572799,
+        "private_per_foot": -2.188444255572799,
+        "reset": 50.57416717449463,
+        "age_only": 50.57416717449463,
+        "fixed_spectrum": -12.133050693996356,
+        "frozen_PANN": 8.841712936738158,
+        "hold_last": -3.4462318420410156
+       },
+       "causal_linear": {
+        "shared": 84.04010487164847,
+        "private_per_foot": 84.04010487164847,
+        "reset": 136.8027163017159,
+        "age_only": 136.8027163017159,
+        "fixed_spectrum": 81.94076814280784,
+        "frozen_PANN": 99.43904063427644,
+        "hold_last": -3.4462318420410156
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 38.13899612426758,
+       "future_soft": true,
+       "xy_error_mm": 0.04510888960840928,
+       "z_error_um": 64.93905485210871,
+       "measured_future_decomposition_only": {
+        "shared": -0.1946082534472211,
+        "private_per_foot": -0.1946082534472211,
+        "reset": 2.6240900676390524,
+        "age_only": 2.6240900676390524,
+        "fixed_spectrum": 2.0901010786290115,
+        "frozen_PANN": 2.8619072390799403,
+        "hold_last": 0.24025726318359375
+       },
+       "causal_linear": {
+        "shared": -38.13899612426758,
+        "private_per_foot": -38.13899612426758,
+        "reset": -38.13899612426758,
+        "age_only": -38.13899612426758,
+        "fixed_spectrum": -38.13899612426758,
+        "frozen_PANN": -38.13899612426758,
+        "hold_last": 0.24025726318359375
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.06431435556456841
+    },
+    {
+     "t": 25.577999999967066,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        85.69186676743527,
+        86.09159308185268,
+        95.68538630483872,
+        85.69114605079348
+       ],
+       "depth_um": [
+        83.99750152023569,
+        83.99722783465312,
+        83.99102105763914,
+        83.9967808035939
+       ],
+       "residual_um": [
+        0.0600259487118046,
+        0.059752263129190714,
+        0.05354548611525361,
+        0.059305232069915954
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.55435955482567,
+        86.9501537131663,
+        96.45477029613195,
+        86.15043886766001
+       ],
+       "depth_um": [
+        84.85999430762608,
+        84.85578846596673,
+        84.76040504893238,
+        84.45607362046044
+       ],
+       "residual_um": [
+        0.9225187361021718,
+        0.9183128944428199,
+        0.8229294774084684,
+        0.5185980489364744
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "56e7143d42564d5c591fff51ad64268537f12bf8cdca51059df3de8d84e97089",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 40.44935989379883,
+       "future_soft": true,
+       "xy_error_mm": 0.04740668724739224,
+       "z_error_um": 22.238420860824007,
+       "measured_future_decomposition_only": {
+        "shared": 2.1422870151983275,
+        "private_per_foot": 2.1422870151983275,
+        "reset": 14.80652256712792,
+        "age_only": 14.80652256712792,
+        "fixed_spectrum": 3.239490532400694,
+        "frozen_PANN": 4.057458238671593,
+        "hold_last": 10.861316680908203
+       },
+       "causal_linear": {
+        "shared": -23.150093854150207,
+        "private_per_foot": -23.150093854150207,
+        "reset": -10.472865746171259,
+        "age_only": -10.472865746171259,
+        "fixed_spectrum": -23.768850078125162,
+        "frozen_PANN": -20.56622128543048,
+        "hold_last": 10.861316680908203
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 32.21647262573242,
+       "future_soft": true,
+       "xy_error_mm": 0.06310593644917584,
+       "z_error_um": -41.41449499753567,
+       "measured_future_decomposition_only": {
+        "shared": -0.27181064394337184,
+        "private_per_foot": -0.27181064394337184,
+        "reset": 55.2581914877907,
+        "age_only": 55.2581914877907,
+        "fixed_spectrum": -8.240262677870206,
+        "frozen_PANN": 9.637662836407507,
+        "hold_last": -2.639974594116211
+       },
+       "causal_linear": {
+        "shared": 46.80586215458726,
+        "private_per_foot": 46.80586215458726,
+        "reset": 102.33586428632131,
+        "age_only": 102.33586428632131,
+        "fixed_spectrum": 43.12064397003263,
+        "frozen_PANN": 59.11815396933716,
+        "hold_last": -2.639974594116211
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.06002594871107686
+    },
+    {
+     "t": 25.857999999966413,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        86.42206415768649,
+        86.78372748337058,
+        96.02976272720835,
+        86.41266466136888
+       ],
+       "depth_um": [
+        84.72769891048692,
+        84.68936223617101,
+        84.33539748000877,
+        84.71829941416931
+       ],
+       "residual_um": [
+        0.790223338963017,
+        0.7518866646471039,
+        0.397921908484889,
+        0.7808238426453201
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.49719140535123,
+        86.893246221058,
+        96.40377411408303,
+        86.11845480254229
+       ],
+       "depth_um": [
+        84.80282615815165,
+        84.79888097385843,
+        84.70940886688345,
+        84.4240895553427
+       ],
+       "residual_um": [
+        0.8653505866277307,
+        0.8614054023345229,
+        0.7719332953595559,
+        0.4866139838187406
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "a93a13180deb2befdbce620c50f3cdbfcdc94d1a01fb9c5eb4f22636291222eb",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 19.958454132080078,
+       "future_soft": true,
+       "xy_error_mm": 0.12878375603172532,
+       "z_error_um": -123.44353119778096,
+       "measured_future_decomposition_only": {
+        "shared": -1.5602259104583105,
+        "private_per_foot": -1.5602259104583105,
+        "reset": 57.644020383328126,
+        "age_only": 57.644020383328126,
+        "fixed_spectrum": -11.686635806969523,
+        "frozen_PANN": 9.06742244216446,
+        "hold_last": 13.97958755493164
+       },
+       "causal_linear": {
+        "shared": 138.76721139757936,
+        "private_per_foot": 138.76721139757936,
+        "reset": 197.96769621639476,
+        "age_only": 197.96769621639476,
+        "fixed_spectrum": 141.40970085168348,
+        "frozen_PANN": 156.21307753510297,
+        "hold_last": 13.97958755493164
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 39.746700286865234,
+       "future_soft": true,
+       "xy_error_mm": 0.05327745306572325,
+       "z_error_um": 167.8055427834044,
+       "measured_future_decomposition_only": {
+        "shared": 3.8903533965943495,
+        "private_per_foot": 3.8903533965943495,
+        "reset": 16.139661662520098,
+        "age_only": 15.4835514709725,
+        "fixed_spectrum": 5.659698048199502,
+        "frozen_PANN": 3.6441893542673895,
+        "hold_last": -5.637454986572266
+       },
+       "causal_linear": {
+        "shared": -39.746700286865234,
+        "private_per_foot": -39.746700286865234,
+        "reset": -39.746700286865234,
+        "age_only": -39.746700286865234,
+        "fixed_spectrum": -39.746700286865234,
+        "frozen_PANN": -39.746700286865234,
+        "hold_last": -5.637454986572266
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.7902233389639652
+    },
+    {
+     "t": 26.139999999965756,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        112.19399408513901,
+        111.64286372500773,
+        110.12001629072412,
+        111.88306122041394
+       ],
+       "depth_um": [
+        110.49962883793943,
+        109.54849847780815,
+        98.42565104352454,
+        110.18869597321437
+       ],
+       "residual_um": [
+        26.562153266415528,
+        25.61102290628428,
+        14.488175472000632,
+        26.25122040169038
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.44319539894151,
+        86.83949640447358,
+        96.35560752141055,
+        86.08833344032398
+       ],
+       "depth_um": [
+        84.74883015174193,
+        84.745131157274,
+        84.66124227421096,
+        84.39396819312441
+       ],
+       "residual_um": [
+        0.8113545802180228,
+        0.8076555857501173,
+        0.7237667026870581,
+        0.45649262160043663
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "0a7ce67396c9100c38edac7f1a4c11192f4e337f27c4c87b03ea0a218433d890",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 50.589149475097656,
+       "future_soft": true,
+       "xy_error_mm": 0.03796414021122109,
+       "z_error_um": 173.82576874392788,
+       "measured_future_decomposition_only": {
+        "shared": 3.7299142450486187,
+        "private_per_foot": 3.7299142450486187,
+        "reset": 14.390132074753666,
+        "age_only": 14.390132074753666,
+        "fixed_spectrum": 6.141743853630636,
+        "frozen_PANN": 5.176997813334523,
+        "hold_last": -14.814979553222656
+       },
+       "causal_linear": {
+        "shared": -50.589149475097656,
+        "private_per_foot": -50.589149475097656,
+        "reset": -50.589149475097656,
+        "age_only": -50.589149475097656,
+        "fixed_spectrum": -50.589149475097656,
+        "frozen_PANN": -50.589149475097656,
+        "hold_last": -14.814979553222656
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 21.398534774780273,
+       "future_soft": true,
+       "xy_error_mm": 0.08140390414479748,
+       "z_error_um": -118.19596877995521,
+       "measured_future_decomposition_only": {
+        "shared": -1.4644348894615469,
+        "private_per_foot": -1.4644348894615469,
+        "reset": 59.96952719016798,
+        "age_only": 59.33234985536183,
+        "fixed_spectrum": -11.655603159070758,
+        "frozen_PANN": 7.927421923376677,
+        "hold_last": 6.664592742919922
+       },
+       "causal_linear": {
+        "shared": 132.90792912283945,
+        "private_per_foot": 132.90792912283945,
+        "reset": 194.32806867809865,
+        "age_only": 193.6901448573745,
+        "fixed_spectrum": 134.9409523704163,
+        "frozen_PANN": 148.88421296777412,
+        "hold_last": 6.664592742919922
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 26.562153266450256
+    },
+    {
+     "t": 26.48599999996495,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        106.0242439576283,
+        105.97588338647174,
+        108.66114886585854,
+        105.78455472311161
+       ],
+       "depth_um": [
+        104.32987871042872,
+        103.88151813927216,
+        96.96678361865895,
+        104.09018947591203
+       ],
+       "residual_um": [
+        20.392403138904815,
+        19.94404256774827,
+        13.029308047135048,
+        20.152713904388033
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.38152627324153,
+        86.7781084488642,
+        96.30059610786451,
+        86.05357964163797
+       ],
+       "depth_um": [
+        84.68716102604196,
+        84.68374320166463,
+        84.60623086066494,
+        84.35921439443838
+       ],
+       "residual_um": [
+        0.7496854545180583,
+        0.7462676301407279,
+        0.6687552891410302,
+        0.4217388229143949
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "8e20b4b1094e0a7b9d85dea1f89cadb36658707cdea104902da52809dae671df",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 11.221240997314453,
+       "future_soft": true,
+       "xy_error_mm": 0.06960833044444273,
+       "z_error_um": -89.71299708066752,
+       "measured_future_decomposition_only": {
+        "shared": 1.6943985439606735,
+        "private_per_foot": 1.6943985439606735,
+        "reset": 66.08302165149541,
+        "age_only": 66.08302165149541,
+        "fixed_spectrum": -8.393841723371242,
+        "frozen_PANN": 8.924469505075951,
+        "hold_last": 9.798980712890625
+       },
+       "causal_linear": {
+        "shared": 103.68337243543925,
+        "private_per_foot": 103.68337243543925,
+        "reset": 168.0637200178648,
+        "age_only": 168.0637200178648,
+        "fixed_spectrum": 102.87357167705729,
+        "frozen_PANN": 116.09422030304931,
+        "hold_last": 9.798980712890625
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 32.198638916015625,
+       "future_soft": true,
+       "xy_error_mm": 0.02677794311816935,
+       "z_error_um": 87.19783605244456,
+       "measured_future_decomposition_only": {
+        "shared": 11.342219977601026,
+        "private_per_foot": 11.342219977601026,
+        "reset": 42.77609943769778,
+        "age_only": 41.885275515264226,
+        "fixed_spectrum": 10.94756809140565,
+        "frozen_PANN": 4.779657296215312,
+        "hold_last": -15.495742797851562
+       },
+       "causal_linear": {
+        "shared": -32.198638916015625,
+        "private_per_foot": -32.198638916015625,
+        "reset": -32.198638916015625,
+        "age_only": -32.198638916015625,
+        "fixed_spectrum": -32.198638916015625,
+        "frozen_PANN": -32.198638916015625,
+        "hold_last": -15.495742797851562
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 20.3924031389183
+    },
+    {
+     "t": 26.791999999964236,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        128.94637383844523,
+        128.10097673051047,
+        121.55422428953331,
+        128.43497563760437
+       ],
+       "depth_um": [
+        127.25200859124564,
+        126.00661148331086,
+        109.85985904233374,
+        126.74061039040477
+       ],
+       "residual_um": [
+        43.31453301972173,
+        42.06913591178696,
+        25.922383470809837,
+        42.80313481888081
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.330904263011,
+        86.72771723784955,
+        96.25543911089922,
+        86.02504368148206
+       ],
+       "depth_um": [
+        84.63653901581144,
+        84.63335199064997,
+        84.56107386369965,
+        84.33067843428248
+       ],
+       "residual_um": [
+        0.6990634442875474,
+        0.6958764191260539,
+        0.6235982921757421,
+        0.39320286275851424
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "eed0cd2fd618ddf6792529ae501748839db93d0d5f0e827232e814e4ac0f109b",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 40.307960510253906,
+       "future_soft": true,
+       "xy_error_mm": 0.01643254457125828,
+       "z_error_um": 45.581631779150854,
+       "measured_future_decomposition_only": {
+        "shared": 11.051936291719905,
+        "private_per_foot": 11.051936291719905,
+        "reset": 47.58695145900499,
+        "age_only": 47.58695145900499,
+        "fixed_spectrum": 11.115877829849808,
+        "frozen_PANN": 5.266366642389492,
+        "hold_last": -5.822608947753906
+       },
+       "causal_linear": {
+        "shared": -38.3232487732949,
+        "private_per_foot": -38.3232487732949,
+        "reset": -4.227688479250062,
+        "age_only": -4.227688479250062,
+        "fixed_spectrum": -38.51913794695406,
+        "frozen_PANN": -38.34283491754488,
+        "hold_last": -5.822608947753906
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 25.29591178894043,
+       "future_soft": true,
+       "xy_error_mm": 0.01930607441144112,
+       "z_error_um": -82.09574732191813,
+       "measured_future_decomposition_only": {
+        "shared": 1.0338662522185516,
+        "private_per_foot": 1.0338662522185516,
+        "reset": 82.52242708930676,
+        "age_only": 81.69175561550377,
+        "fixed_spectrum": -9.780216128316441,
+        "frozen_PANN": 8.80064205039541,
+        "hold_last": 9.083494186401367
+       },
+       "causal_linear": {
+        "shared": 94.35570274454051,
+        "private_per_foot": 94.35570274454051,
+        "reset": 175.84426358162872,
+        "age_only": 175.0135921078257,
+        "fixed_spectrum": 92.03225350681387,
+        "frozen_PANN": 106.85830334049481,
+        "hold_last": 9.083494186401367
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 43.3145330197611
+    },
+    {
+     "t": 27.07399999996358,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        118.6733648985014,
+        118.44644220136566,
+        117.73724305596039,
+        118.2950866856426
+       ],
+       "depth_um": [
+        116.97899965130183,
+        116.35207695416608,
+        106.04287780876082,
+        116.60072143844302
+       ],
+       "residual_um": [
+        33.04152407977792,
+        32.41460138264216,
+        22.10540223723691,
+        32.66324586691903
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.28728479167324,
+        86.68429663702531,
+        96.21652863271599,
+        86.00088006032055
+       ],
+       "depth_um": [
+        84.59291954447366,
+        84.58993138982574,
+        84.52216338551641,
+        84.30651481312098
+       ],
+       "residual_um": [
+        0.6554439729497639,
+        0.6524558183018453,
+        0.5846878139925017,
+        0.36903924159701196
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "377774109a4ab253295536ab1838b4727ed9fbe1bad1b30671017dd5b9d01212",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 18.680227279663086,
+       "future_soft": true,
+       "xy_error_mm": 0.05537940580507123,
+       "z_error_um": -98.08814982864263,
+       "measured_future_decomposition_only": {
+        "shared": 0.3258920703575754,
+        "private_per_foot": 0.3258920703575754,
+        "reset": 80.78965424539034,
+        "age_only": 80.78965424539034,
+        "fixed_spectrum": -10.59066131662191,
+        "frozen_PANN": 8.911467581723176,
+        "hold_last": 8.487150192260742
+       },
+       "causal_linear": {
+        "shared": 111.82937840818576,
+        "private_per_foot": 111.82937840818576,
+        "reset": 192.29075605336544,
+        "age_only": 192.29075605336544,
+        "fixed_spectrum": 111.05749743319723,
+        "frozen_PANN": 126.04073371670509,
+        "hold_last": 8.487150192260742
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 33.04152407979144
+    },
+    {
+     "t": 27.353999999962927,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        111.59238975244587,
+        111.59407545462396,
+        114.08884594362357,
+        111.28069665480717
+       ],
+       "depth_um": [
+        109.89802450524628,
+        109.49971020742439,
+        102.39448069642398,
+        109.58633140760759
+       ],
+       "residual_um": [
+        25.960548933722393,
+        25.562234635900488,
+        18.457005124900075,
+        25.648855836083623
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.24666803987218,
+        86.64386506394814,
+        96.18029667689775,
+        85.97746902920393
+       ],
+       "depth_um": [
+        84.55230279267259,
+        84.54949981674856,
+        84.48593142969818,
+        84.28310378200435
+       ],
+       "residual_um": [
+        0.614827221148691,
+        0.6120242452246618,
+        0.5484558581742938,
+        0.3456282104803604
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "12998d64e3b5a7c61431fb2529a9c72cd85332035cf8bc520fff071acb868494",
+     "errors_8ms": [],
+     "old_0p2s_shared_residual_um": 25.96054893372483
+    },
+    {
+     "t": 27.633999999962274,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        106.85579072673326,
+        106.97538502436369,
+        111.3684171662698,
+        106.6009523041515
+       ],
+       "depth_um": [
+        105.16142547953368,
+        104.88101977716411,
+        99.67405191907022,
+        104.90658705695192
+       ],
+       "residual_um": [
+        21.223949908009796,
+        20.943544205640226,
+        15.736576347546322,
+        20.96911148542794
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.20856833655485,
+        86.60593906227486,
+        96.14631001222273,
+        85.95605044971215
+       ],
+       "depth_um": [
+        84.51420308935526,
+        84.51157381507528,
+        84.45194476502316,
+        84.26168520251257
+       ],
+       "residual_um": [
+        0.5767275178313611,
+        0.574098243551387,
+        0.5144691934992514,
+        0.3242096309885926
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "ece9091c12ce1e24daaf62a9692c0dfea422151dc11275acd250ca81b4d4ae45",
+     "errors_8ms": [],
+     "old_0p2s_shared_residual_um": 21.223949908006723
+    },
+    {
+     "t": 27.915999999961617,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        103.41947948874416,
+        103.61244047208741,
+        109.26190548675987,
+        103.20619284142973
+       ],
+       "depth_um": [
+        101.72511424154457,
+        101.51807522488784,
+        97.56754023956029,
+        101.51182759423016
+       ],
+       "residual_um": [
+        17.787638670020662,
+        17.580599653363944,
+        13.630064668036395,
+        17.57435202270617
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.17258253953946,
+        86.57011732814395,
+        96.11420902438185,
+        85.93583490871404
+       ],
+       "depth_um": [
+        84.47821729233988,
+        84.47575208094437,
+        84.41984377718227,
+        84.24146966151447
+       ],
+       "residual_um": [
+        0.5407417208159799,
+        0.5382765094204796,
+        0.4823682056583783,
+        0.30399408999049404
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "a415327fec1b65d0389ad60835da5347a92747dd2ec021cbda9353f96f6245c3",
+     "errors_8ms": [],
+     "old_0p2s_shared_residual_um": 17.787638670014772
+    },
+    {
+     "t": 28.215999999960918,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        100.70038694857935,
+        100.9448844696727,
+        107.5061100356138,
+        100.52794742016995
+       ],
+       "depth_um": [
+        99.00602170137977,
+        98.85051922247312,
+        95.81174478841422,
+        98.83358217297038
+       ],
+       "residual_um": [
+        15.06854612985589,
+        14.913043650949234,
+        11.8742692168903,
+        14.896106601446403
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.13676147433968,
+        86.5344595737445,
+        96.08225496382283,
+        85.9161337646884
+       ],
+       "depth_um": [
+        84.44239622714011,
+        84.44009432654492,
+        84.38788971662325,
+        84.22176851748881
+       ],
+       "residual_um": [
+        0.5049206556162087,
+        0.5026187550210061,
+        0.4504141450993498,
+        0.2842929459648421
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "746ff438d85c963b17e7524b2981d41f73b9eb1cd2fcea5a358b0d7841128162",
+     "errors_8ms": [],
+     "old_0p2s_shared_residual_um": 15.068546129848636
+    },
+    {
+     "t": 28.5239999999602,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        98.58091971952706,
+        98.8612540632514,
+        106.07161580978291,
+        98.4267533115202
+       ],
+       "depth_um": [
+        96.88655447232748,
+        96.76688881605182,
+        94.37725056258333,
+        96.73238806432062
+       ],
+       "residual_um": [
+        12.94907890080359,
+        12.829413244527904,
+        10.439774991059434,
+        12.794912492796632
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.10245246853312,
+        86.50030698423696,
+        96.05164971248625,
+        85.89647254571481
+       ],
+       "depth_um": [
+        84.40808722133353,
+        84.40594173703738,
+        84.35728446528667,
+        84.20210729851524
+       ],
+       "residual_um": [
+        0.4706116498096149,
+        0.4684661655134673,
+        0.4198088937627529,
+        0.2646317269912575
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "fd97ac0a3ad207164f9635df45cf0858ce77b9c0f7c3bec06ea287dd8ecda757",
+     "errors_8ms": [],
+     "old_0p2s_shared_residual_um": 12.949078900795785
+    },
+    {
+     "t": 28.807999999959538,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        97.04409337630554,
+        97.34770342691544,
+        104.98844886877733,
+        96.90706918117559
+       ],
+       "depth_um": [
+        95.34972812910596,
+        95.25333817971587,
+        93.29408362157776,
+        95.212703933976
+       ],
+       "residual_um": [
+        11.41225255758206,
+        11.315862608191958,
+        9.356608050053854,
+        11.27522836245203
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.07288651590784,
+        86.47087582345384,
+        96.02527547501583,
+        85.87977663027458
+       ],
+       "depth_um": [
+        84.37852126870827,
+        84.37651057625426,
+        84.33091022781626,
+        84.18541138307499
+       ],
+       "residual_um": [
+        0.44104569718436015,
+        0.43903500473033447,
+        0.3934346562923564,
+        0.24793581155101896
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "a612ca516320dbc803f3a0f9b4cb31a1ff9c54fc3d1d291eddb0ffdf9db14495",
+     "errors_8ms": [],
+     "old_0p2s_shared_residual_um": 11.412252557574096
+    },
+    {
+     "t": 29.109999999958834,
+     "release": 5.570200000000001,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        95.72253884051067,
+        96.04413768004008,
+        104.02412416730377,
+        95.60184236709884
+       ],
+       "depth_um": [
+        94.02817359331108,
+        93.9497724328405,
+        92.32975892010418,
+        93.90747711989926
+       ],
+       "residual_um": [
+        10.090698021787192,
+        10.012296861316623,
+        8.392283348580294,
+        9.970001548375281
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        86.04348174565995,
+        86.44160510964923,
+        95.99904500861763,
+        85.86327628615237
+       ],
+       "depth_um": [
+        84.34911649846036,
+        84.34723986244965,
+        84.30467976141806,
+        84.16891103895279
+       ],
+       "residual_um": [
+        0.4116409269364329,
+        0.40976429092574346,
+        0.36720418989415926,
+        0.2314354674287985
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "5554291eb747433270fb8b4a7eb293ef788d9179d837cdd1b1755026c771be70",
+     "errors_8ms": [],
+     "old_0p2s_shared_residual_um": 10.090698021779195
+    }
+   ]
+  },
+  {
+   "job": "p2-ac-m630801-s63091-B",
+   "source_arm": "A0C0",
+   "support_sha256": "e4067cde7335b9babdde1200d02199dfd57ea2aa60281fc44a850e45d612ac59",
+   "fit_c_tau_band_sha256": "5174808f51c364f217f015ebab6c006502c9583e63dc607176dce5167a2f205a",
+   "common_band_N": 2.0186040093090467,
+   "query_pann_advance_calls": 1392,
+   "support_pann_advance_calls": 649,
+   "records": [
+    {
+     "t": 5.192000000002108,
+     "release": null,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        88.08291748611579,
+        88.3647344755578,
+        96.8265892267691,
+        88.05350175033536
+       ],
+       "depth_um": [
+        86.3885522389162,
+        86.27036922835823,
+        85.13222397956952,
+        86.35913650313579
+       ],
+       "residual_um": [
+        2.451076667392319,
+        2.332893656834344,
+        1.1947484080456419,
+        2.4216609316118194
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "555f3ef99de43f21d4df67ac2a7e3912aaf72eb1e07880102cc4b2b7861482ed",
+     "errors_8ms": [
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 59.08134460449219,
+       "future_soft": true,
+       "xy_error_mm": 0.12309583966552134,
+       "z_error_um": -3.7855150655261647,
+       "measured_future_decomposition_only": {
+        "shared": -1.4377682901763933,
+        "private_per_foot": -1.4377682901763933,
+        "reset": 7.093582214551617,
+        "age_only": 7.093582214551617,
+        "fixed_spectrum": 0.7122761812533938,
+        "frozen_PANN": 6.28850463895715,
+        "hold_last": -12.724868774414062
+       },
+       "causal_linear": {
+        "shared": 2.8653927079077874,
+        "private_per_foot": 2.8653927079077874,
+        "reset": 11.396743212635812,
+        "age_only": 11.396743212635812,
+        "fixed_spectrum": 5.406948563623118,
+        "frozen_PANN": 10.806661749923748,
+        "hold_last": -12.724868774414062
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 2.4510766674056654
+    },
+    {
+     "t": 5.772000000003332,
+     "release": 5.5722000000000005,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        103.5533617927428,
+        103.57798240929962,
+        107.16183134290522,
+        103.33814839427625
+       ],
+       "depth_um": [
+        101.85899654554323,
+        101.48361716210005,
+        95.46746609570563,
+        101.64378314707666
+       ],
+       "residual_um": [
+        17.921520974019334,
+        17.54614159057614,
+        11.529990524181725,
+        17.706307575552675
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872357
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152399
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 3,
+       "score_um": [
+        220.15920667047519,
+        218.99368649194355,
+        200.2336688341585,
+        132.87292339058467
+       ],
+       "depth_um": [
+        218.4648414232756,
+        216.89932124474393,
+        188.5393035869589,
+        130.2438164890592
+       ],
+       "residual_um": [
+        134.52736585175174,
+        132.96184567322004,
+        104.60182801543499,
+        75.62475730140804
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 1
+      }
+     },
+     "provider_sha256": "36f78e48b005202273cc291a812e39990078aff2953940f02d4392ec3e6a0d4e",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 25.024856567382812,
+       "future_soft": true,
+       "xy_error_mm": 0.2026211082125849,
+       "z_error_um": -116.0767834953006,
+       "measured_future_decomposition_only": {
+        "shared": 0.4039989625007898,
+        "private_per_foot": 0.4039989625007898,
+        "reset": 59.75314861814684,
+        "age_only": 59.75314861814684,
+        "fixed_spectrum": -8.589918675949516,
+        "frozen_PANN": 9.492607574577079,
+        "hold_last": 3.913860321044922
+       },
+       "causal_linear": {
+        "shared": 132.24699167526262,
+        "private_per_foot": 132.24699167526262,
+        "reset": 191.70271925091217,
+        "age_only": 191.70271925091217,
+        "fixed_spectrum": 135.22814391959847,
+        "frozen_PANN": 147.76864660955567,
+        "hold_last": 3.913860321044922
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 27.671112060546875,
+       "future_soft": true,
+       "xy_error_mm": 0.337828542643844,
+       "z_error_um": -97.29601455441195,
+       "measured_future_decomposition_only": {
+        "shared": -0.09062972123862068,
+        "private_per_foot": -0.09062972123862068,
+        "reset": 2.2017771076507877,
+        "age_only": 2.2017771076507877,
+        "fixed_spectrum": 1.4802212438381694,
+        "frozen_PANN": 2.62798020066257,
+        "hold_last": -14.939801216125488
+       },
+       "causal_linear": {
+        "shared": 110.51001717947179,
+        "private_per_foot": 110.51001717947179,
+        "reset": 112.80242400836121,
+        "age_only": 112.80242400836121,
+        "fixed_spectrum": 122.14356679566737,
+        "frozen_PANN": 118.56285167291074,
+        "hold_last": -14.939801216125488
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 17.921520973973873
+    },
+    {
+     "t": 6.076000000003973,
+     "release": 5.5722000000000005,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        99.10053721169692,
+        99.27775177906894,
+        104.95814516249669,
+        98.93879411487161
+       ],
+       "depth_um": [
+        97.40617196449733,
+        97.18338653186936,
+        93.26377991529712,
+        97.24442886767203
+       ],
+       "residual_um": [
+        13.468696392973435,
+        13.245910960345428,
+        9.326304343773197,
+        13.306953296148054
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872355
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152396
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 3,
+       "score_um": [
+        200.13262013852014,
+        199.4368037946929,
+        187.79551094989404,
+        132.8728906093486
+       ],
+       "depth_um": [
+        198.43825489132053,
+        197.34243854749332,
+        176.10114570269445,
+        130.24378435645315
+       ],
+       "residual_um": [
+        114.50077931979664,
+        113.40496297596943,
+        92.16367013117053,
+        64.36675333444435
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "1c87247b83f9ab3c2875554ed3bf97a0f3b1af947b191c831a69d2e6fb05290f",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 53.245399475097656,
+       "future_soft": true,
+       "xy_error_mm": 0.2705997528000027,
+       "z_error_um": -52.68954929315628,
+       "measured_future_decomposition_only": {
+        "shared": 0.532812900161602,
+        "private_per_foot": 0.532812900161602,
+        "reset": 2.7657533131150487,
+        "age_only": 2.7657533131150487,
+        "fixed_spectrum": 4.5033451475187505,
+        "frozen_PANN": 4.6526485074339945,
+        "hold_last": -34.84664726257324
+       },
+       "causal_linear": {
+        "shared": 60.42733441184156,
+        "private_per_foot": 60.42733441184156,
+        "reset": 62.660274824795025,
+        "age_only": 62.660274824795025,
+        "fixed_spectrum": 69.84720658363919,
+        "frozen_PANN": 67.44571757013419,
+        "hold_last": -34.84664726257324
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 43.803470611572266,
+       "future_soft": true,
+       "xy_error_mm": 0.18003079351257092,
+       "z_error_um": -104.436316413418,
+       "measured_future_decomposition_only": {
+        "shared": -0.11120647409119044,
+        "private_per_foot": -0.11120647409119044,
+        "reset": 60.29427747238287,
+        "age_only": 60.29427747238287,
+        "fixed_spectrum": -8.03594248601707,
+        "frozen_PANN": 12.438776336796927,
+        "hold_last": -4.534233093261719
+       },
+       "causal_linear": {
+        "shared": 118.31481353735933,
+        "private_per_foot": 118.31481353735933,
+        "reset": 179.01161865177548,
+        "age_only": 179.01161865177548,
+        "fixed_spectrum": 121.10919199604334,
+        "frozen_PANN": 136.5603772976937,
+        "hold_last": -4.534233093261719
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 13.468696392942121
+    },
+    {
+     "t": 16.305999999988675,
+     "release": 5.5722000000000005,
+     "mask": [
+      true,
+      true,
+      true,
+      true
+     ],
+     "choices": {
+      "shared": {
+       "choice": 0,
+       "score_um": [
+        86.13805104686051,
+        86.53571666003012,
+        96.08287373975824,
+        86.05499128672425
+       ],
+       "depth_um": [
+        84.44368579966094,
+        84.44135141283054,
+        84.38850849255867,
+        84.36062603952466
+       ],
+       "residual_um": [
+        0.5062102281370499,
+        0.5038758413066319,
+        0.4510329210347841,
+        0.42315046800106054
+       ]
+      },
+      "private_per_foot": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872318
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.9374755715236
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "reset": {
+       "choice": 0,
+       "score_um": [
+        85.63184081872346,
+        86.03184081872347,
+        95.63184081872346,
+        85.63184081872318
+       ],
+       "depth_um": [
+        83.93747557152389,
+        83.93747557152389,
+        83.93747557152389,
+        83.9374755715236
+       ],
+       "residual_um": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+       ]
+      },
+      "age_only": {
+       "choice": 0,
+       "score_um": [
+        93.3231098348659,
+        93.68790013573913,
+        102.48992135028968,
+        91.14403578728347
+       ],
+       "depth_um": [
+        91.62874458766633,
+        91.59353488853955,
+        90.7955561030901,
+        89.4496705400839
+       ],
+       "residual_um": [
+        7.691269016142441,
+        7.65605931701564,
+        6.858080531566197,
+        5.512194968560295
+       ]
+      },
+      "frozen_strong_public": {
+       "choice": 0
+      }
+     },
+     "provider_sha256": "b20b48e49bfd627d820d19329dee4e0afd49f0601677b7f3cb5bf8cfd4519792",
+     "errors_8ms": [
+      {
+       "leg": 0,
+       "phase": "bearing",
+       "Fz_N": 40.943302154541016,
+       "future_soft": true,
+       "xy_error_mm": 0.049890598855520725,
+       "z_error_um": -9.836814178820099,
+       "measured_future_decomposition_only": {
+        "shared": -3.1909900063898604,
+        "private_per_foot": 0.3782769202408076,
+        "reset": 3.3013347621214564,
+        "age_only": 3.3013347621214564,
+        "fixed_spectrum": -1.5189874222829545,
+        "frozen_PANN": 3.0393916224717827,
+        "hold_last": 7.479496002197266
+       },
+       "causal_linear": {
+        "shared": 7.991042920098096,
+        "private_per_foot": 11.560215015055057,
+        "reset": 14.483272856935699,
+        "age_only": 14.483272856935699,
+        "fixed_spectrum": 10.680427072581317,
+        "frozen_PANN": 14.790216711899873,
+        "hold_last": 7.479496002197266
+       }
+      },
+      {
+       "leg": 1,
+       "phase": "bearing",
+       "Fz_N": 35.50191116333008,
+       "future_soft": true,
+       "xy_error_mm": 0.0640413485751422,
+       "z_error_um": -28.877580561062874,
+       "measured_future_decomposition_only": {
+        "shared": -3.241639440029573,
+        "private_per_foot": -1.463158525892574,
+        "reset": 56.03969454486155,
+        "age_only": 56.03969454486155,
+        "fixed_spectrum": -12.117664629544493,
+        "frozen_PANN": 9.475953052923991,
+        "hold_last": -0.9477806091308594
+       },
+       "causal_linear": {
+        "shared": 29.580306957202808,
+        "private_per_foot": 31.36325379539305,
+        "reset": 88.86610686614719,
+        "age_only": 88.86610686614719,
+        "fixed_spectrum": 23.690693770921357,
+        "frozen_PANN": 43.98369379349539,
+        "hold_last": -0.9477806091308594
+       }
+      },
+      {
+       "leg": 2,
+       "phase": "bearing",
+       "Fz_N": 36.32289123535156,
+       "future_soft": true,
+       "xy_error_mm": 0.03919725421185371,
+       "z_error_um": -42.980032800393694,
+       "measured_future_decomposition_only": {
+        "shared": -2.0853558854768792,
+        "private_per_foot": -1.0581029908682211,
+        "reset": 55.84891613527813,
+        "age_only": 55.84891613527813,
+        "fixed_spectrum": -10.444271204438447,
+        "frozen_PANN": 10.073392341630822,
+        "hold_last": 5.040374755859375
+       },
+       "causal_linear": {
+        "shared": 46.76903516781185,
+        "private_per_foot": 47.79918528869308,
+        "reset": 104.70620441483948,
+        "age_only": 104.70620441483948,
+        "fixed_spectrum": 42.85512796989511,
+        "frozen_PANN": 61.41024464074347,
+        "hold_last": 5.040374755859375
+       }
+      }
+     ],
+     "old_0p2s_shared_residual_um": 0.5062102281334142
+    }
+   ]
+  }
+ ],
+ "wall_s": 40.32269910350442,
+ "physical_steps": 0,
+ "new_rollouts": 0,
+ "optimizer_updates": 0,
+ "new_QP": 0
+}
