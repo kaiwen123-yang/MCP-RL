@@ -1,0 +1,641 @@
+{
+ "schema": "w63-repair-route-clock-v2",
+ "prior_sha256": "583cd6707f6c7a520bd1be769680e2884ba7658616555aa0c708a91038a6a394",
+ "frozen_source": "60f305f6ac67fc4b48385e779f6b97b5cc23cca7",
+ "source_hashes": {
+  "w63/cd_response.py": "eacccb7980796e8bd065a333f3a3dde5edaaa6b3c48d2d4defe7562e0b487646",
+  "w63/ab_physics.py": "04d5f6b2d4a70b92209a4b18cee2ff7ec00b1665ceccccbd13f91202fa7357d2",
+  "w62/motion/world.py": "e879f1a9e2a3a9f4cf6625463d01b6200ee321f4c4643515367ad768b415d751",
+  "w63/ab_factorial.py": "79adf2f68b275956faf2da083363be1771420486756567652d46e49f36e86ef0"
+ },
+ "correction": "Frozen P2 compact_trajectory stores pose, yaw and GRF at 348 ms under the 0.35 key. Read exact terminal radius at 350 ms from the same candidate result. The yaw and stable span still use the last recorded step-start. Outbound terminal XY is not derivable from radius. Preserve its 348 ms label.",
+ "comparison": "Unchanged original candidates, weights, fit, controller and reference. Exact prior prefix uses only rows through the search. Joins are checked afterward at the same 348 ms, with float32 qpos/qvel equality necessary and insufficient. An actual plant observation cannot replace model state.",
+ "timestamp_counts_ms": {
+  "348": 7863
+ },
+ "catalogs": {
+  "A": {
+   "files": 49984,
+   "types": {
+    "actuation-N.npz": 2950,
+    "b0-decisions.json": 2109,
+    "b0-swings.json": 2109,
+    "c-decisions.json": 4,
+    "c-projections.json": 4,
+    "contact-events.jsonl": 1829,
+    "control-N.npz": 2950,
+    "decision.json": 272,
+    "drift-N.npz": 2950,
+    "handover-requests.jsonl": 1549,
+    "identity.json": 2109,
+    "learning.jsonl": 2109,
+    "live.json": 745,
+    "manifest.json": 2109,
+    "material-N.npz": 2176,
+    "material-events.jsonl": 2109,
+    "material-failures.jsonl": 2109,
+    "model-prediction.json": 2104,
+    "r60-call-format.json": 2109,
+    "r60-current-call.bin": 2109,
+    "r60-python-stacks.log": 2109,
+    "receipt.json": 1,
+    "registration.json": 1,
+    "result.json": 2108,
+    "runner.log": 1,
+    "running.json": 1,
+    "support-end.npz": 1,
+    "support-result.json": 1,
+    "support.npz": 1,
+    "trajectory.npz": 2109,
+    "transitions.jsonl": 2109,
+    "w62-horizons-N.npz": 2920,
+    "w63-first-application-QP.npz": 2108
+   },
+   "support_end_fields": {
+    "state": [
+     207
+    ],
+    "keys": [
+     26,
+     2
+    ],
+    "e": [
+     26,
+     2
+    ],
+    "q": [
+     26,
+     2
+    ],
+    "stress": [
+     26,
+     2
+    ],
+    "loaded": [
+     26
+    ],
+    "owner": [
+     26
+    ],
+    "qpos": [
+     19
+    ],
+    "qvel": [
+     18
+    ]
+   },
+   "initial_support_sha256": "6a451affca8c764f261f351f0b8ba0f0107f8ce05144e1a9593514db7a07fcec",
+   "saved_decision_native_images": 0,
+   "first_application_QP_is_not_controller_state": true,
+   "absent": [
+    "pre-decision mjSTATE_INTEGRATION",
+    "W44 full history, pending transition and RNG",
+    "control solver numerical state",
+    "M1 observer state and partial packet",
+    "committed swing polynomials, transfer gate and pending option together",
+    "causal PANN field and unpublished planner state"
+   ]
+  },
+  "B": {
+   "files": 49708,
+   "types": {
+    "actuation-N.npz": 2892,
+    "b0-decisions.json": 2113,
+    "b0-swings.json": 2113,
+    "c-decisions.json": 4,
+    "c-projections.json": 4,
+    "contact-events.jsonl": 1801,
+    "control-N.npz": 2892,
+    "decision.json": 272,
+    "drift-N.npz": 2892,
+    "handover-requests.jsonl": 1535,
+    "identity.json": 2113,
+    "learning.jsonl": 2113,
+    "live.json": 683,
+    "manifest.json": 2113,
+    "material-N.npz": 2180,
+    "material-events.jsonl": 2113,
+    "material-failures.jsonl": 2113,
+    "model-prediction.json": 2108,
+    "r60-call-format.json": 2113,
+    "r60-current-call.bin": 2113,
+    "r60-python-stacks.log": 2113,
+    "receipt.json": 1,
+    "registration.json": 1,
+    "result.json": 2112,
+    "runner.log": 1,
+    "running.json": 1,
+    "support-end.npz": 1,
+    "support-result.json": 1,
+    "support.npz": 1,
+    "trajectory.npz": 2113,
+    "transitions.jsonl": 2113,
+    "w62-horizons-N.npz": 2858,
+    "w63-first-application-QP.npz": 2112
+   },
+   "support_end_fields": {
+    "state": [
+     207
+    ],
+    "keys": [
+     6,
+     2
+    ],
+    "e": [
+     6,
+     2
+    ],
+    "q": [
+     6,
+     2
+    ],
+    "stress": [
+     6,
+     2
+    ],
+    "loaded": [
+     6
+    ],
+    "owner": [
+     6
+    ],
+    "qpos": [
+     19
+    ],
+    "qvel": [
+     18
+    ]
+   },
+   "initial_support_sha256": "82af4663bc5a3c6a53523ddd51e1d268f56b49c94bb245ff7417a7f159159c83",
+   "saved_decision_native_images": 0,
+   "first_application_QP_is_not_controller_state": true,
+   "absent": [
+    "pre-decision mjSTATE_INTEGRATION",
+    "W44 full history, pending transition and RNG",
+    "control solver numerical state",
+    "M1 observer state and partial packet",
+    "committed swing polynomials, transfer gate and pending option together",
+    "causal PANN field and unpublished planner state"
+   ]
+  }
+ },
+ "allowed_starts": [
+  {
+   "phase": "return",
+   "case": "A",
+   "decision": {
+    "key": "p2-ac-m630801-s63091-A-A0C1",
+    "event": 33,
+    "elapsed": 11.2,
+    "at": 16.935999999987207,
+    "modes": 4,
+    "old": 1,
+    "rank348": 3,
+    "rank350": 3,
+    "old_end_m": 1.2513093743539114,
+    "rank348_end_m": 1.243629408517372,
+    "new_end_m": 1.243629408517372,
+    "effective_count": 0,
+    "endpoint_equal": 0,
+    "selected_equal": false,
+    "selected_error_mm": 3.939135852861899,
+    "preceding_active": true,
+    "selected_first_difference_ms": 2,
+    "next_real_commit_ms": 204,
+    "old_would_issue_at_search": false
+   },
+   "prior": {
+    "last_mode": 3,
+    "pending": false,
+    "prior_transfer_not_yet_lifted": false,
+    "previous_commit_s": 16.80199999998752,
+    "unexpired_command_ms": 0.0,
+    "open_swing_ids": {
+     "A0C1/leg-1/swing-21": 17.071999999987355,
+     "A0C1/leg-2/swing-21": 17.071999999987355
+    },
+    "active": true
+   },
+   "means": [
+    {
+     "mode": 0,
+     "option": [
+      0,
+      0.05,
+      [
+       -0.00012195281678126311,
+       -3.015819960009949e-06
+      ]
+     ],
+     "old": -1.7688886731446958,
+     "score348": 0.011829415424719677,
+     "return_score350": 0.011386244062997274,
+     "home348_m": 1.2462556334048907,
+     "home350_m": 1.245945413451685,
+     "first_commit_ms": 190,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 4.210449386710884,
+     "first_control_record_difference_ms": 2,
+     "hash": "261d3106390228ff3d3e73bf386c46e33262c2793b71a5e261a4d4ba0867e649",
+     "result_sha256": "03984cbf63edb54d83af3a729b0cc98a4c15a00a7aa7c6cc3e0892a63adccc05"
+    },
+    {
+     "mode": 1,
+     "option": [
+      1,
+      0.05,
+      [
+       4.920611800605999e-06,
+       -4.042326129251534e-05
+      ]
+     ],
+     "old": -1.7731084129812449,
+     "score348": 0.015145166317299967,
+     "return_score350": 0.01482757798784133,
+     "home348_m": 1.2515316861845325,
+     "home350_m": 1.2513093743539114,
+     "first_commit_ms": 190,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 3.939135852861899,
+     "first_control_record_difference_ms": 2,
+     "hash": "ec9fa7822caf79dd7954ec34ed3c46253a12a523f17ee6bd4655420982e7a834",
+     "result_sha256": "695adba8167acee900789dc2fb59e6f3e8e3ed5cf2d2a64befc01d1006fdd221"
+    },
+    {
+     "mode": 2,
+     "option": [
+      2,
+      0.5955726708984573,
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "old": -1.7676862441592034,
+     "score348": 0.036940223167349164,
+     "return_score350": 0.03692859796155338,
+     "home348_m": 1.2629756574309088,
+     "home350_m": 1.2629675197868517,
+     "first_commit_ms": 202,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 13.332540907706285,
+     "first_control_record_difference_ms": 2,
+     "hash": "1b9ff831c893c01203e0e1b0dfcd7caa6ec81536f7cbca7fff1fda61a28f9fba",
+     "result_sha256": "e4fab99ea797253f775fed3dc018dd4470fff70279f1df6160694b17dae272fb"
+    },
+    {
+     "mode": 3,
+     "option": [
+      3,
+      0.05,
+      [
+       -6.794413841272303e-06,
+       1.6892078935767875e-06
+      ]
+     ],
+     "old": -1.7660663790129312,
+     "score348": 0.011378739438409747,
+     "return_score350": 0.010911959438088988,
+     "home348_m": 1.2439561545175966,
+     "home350_m": 1.243629408517372,
+     "first_commit_ms": 186,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 6.709468784869002,
+     "first_control_record_difference_ms": 2,
+     "hash": "98504ef5da4af579b76aedc82052b269aa555eb26c5fe42b71fc5ed7c6428796",
+     "result_sha256": "fe2520003db5128eceda86b6fbf1bb84e97217d70607ab7494eaf8be8163e77b"
+    }
+   ],
+   "disposition": "no_complete_native_continuation"
+  },
+  {
+   "phase": "outbound",
+   "case": "B",
+   "decision": {
+    "key": "p2-ac-m630801-s63091-B-A0C1",
+    "event": 11,
+    "elapsed": 3.5,
+    "at": 8.69200000000642,
+    "modes": 4,
+    "old": 3,
+    "rank348": 0,
+    "rank350": null,
+    "old_end_m": 0.6899904596110653,
+    "rank348_end_m": 0.6888038253256505,
+    "new_end_m": null,
+    "effective_count": 0,
+    "endpoint_equal": 0,
+    "selected_equal": false,
+    "selected_error_mm": 10.250865880113805,
+    "preceding_active": true,
+    "selected_first_difference_ms": 2,
+    "next_real_commit_ms": 282,
+    "old_would_issue_at_search": false
+   },
+   "prior": {
+    "last_mode": 1,
+    "pending": false,
+    "prior_transfer_not_yet_lifted": true,
+    "previous_commit_s": 8.60200000000663,
+    "unexpired_command_ms": 2.0961010704922955e-10,
+    "open_swing_ids": {},
+    "active": true
+   },
+   "means": [
+    {
+     "mode": 0,
+     "option": [
+      0,
+      0.05000000000000001,
+      [
+       2.3722961305441825e-08,
+       2.347883582259208e-08
+      ]
+     ],
+     "old": -0.8904507134744412,
+     "score348": 0.011644764511434744,
+     "return_score350": null,
+     "home348_m": 0.6882815898370057,
+     "home350_m": 0.6888038253256505,
+     "first_commit_ms": 334,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 9.422703856040709,
+     "first_control_record_difference_ms": 2,
+     "hash": "0d15a06de4a313feb64d2acaeea1ddadc1862eb4835dd8eda0158519653d3e67",
+     "result_sha256": "8c4d54e1905a1baf1f797a1bb1a2443446db66f435d5c481480698f928e872fd"
+    },
+    {
+     "mode": 1,
+     "option": [
+      1,
+      0.05,
+      [
+       -2.8775019125489368e-08,
+       1.8486441198152515e-07
+      ]
+     ],
+     "old": -0.8631122529918145,
+     "score348": 0.03896087061263471,
+     "return_score350": null,
+     "home348_m": 0.679266229057875,
+     "home350_m": 0.6796212207086084,
+     "first_commit_ms": 282,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 0.5021740695445526,
+     "first_control_record_difference_ms": 2,
+     "hash": "3750476f69da8e79c81fbea7904848d44f253bcb23188204fe9f2d43a7141664",
+     "result_sha256": "a3b0363159f2cafb065c6a4d43fd62e5acee0923dc412e7dbaced9e7bd2bc1f3"
+    },
+    {
+     "mode": 2,
+     "option": [
+      2,
+      0.6851824194209686,
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "old": -0.8803012662723094,
+     "score348": 0.021488859582026894,
+     "return_score350": null,
+     "home348_m": 0.6706345843389815,
+     "home350_m": 0.6708333458606968,
+     "first_commit_ms": 242,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 8.893966916573849,
+     "first_control_record_difference_ms": 2,
+     "hash": "9f4eed751d1bef9835829f3ed83f0e2959784adcdcc0d5419a9b532b276a1994",
+     "result_sha256": "452bbe4be856b84a18fbb3263db5a685b7ff803dd6f1391c02f471ba04e4bdd3"
+    },
+    {
+     "mode": 3,
+     "option": [
+      3,
+      0.05,
+      [
+       1.6129366533362832e-08,
+       -7.812040039596041e-09
+      ]
+     ],
+     "old": -0.8905535636233005,
+     "score348": 0.011647501360378643,
+     "return_score350": null,
+     "home348_m": 0.6894380536152711,
+     "home350_m": 0.6899904596110653,
+     "first_commit_ms": 334,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 10.250865880113805,
+     "first_control_record_difference_ms": 2,
+     "hash": "a267dc4ac1b93d9eea426a4cea31f9a693e8fd8b77e948506f8143fa03354eea",
+     "result_sha256": "f6e5a8f2e5e4cee3461072c02468b17f4aa2cde9bcce7a6857ef65f6301cafbc"
+    }
+   ],
+   "disposition": "no_complete_native_continuation"
+  },
+  {
+   "phase": "return",
+   "case": "B",
+   "decision": {
+    "key": "p2-ac-m630801-s63091-B-A0C1",
+    "event": 33,
+    "elapsed": 11.2,
+    "at": 16.391999999988474,
+    "modes": 4,
+    "old": 2,
+    "rank348": 0,
+    "rank350": 0,
+    "old_end_m": 1.3762848317361231,
+    "rank348_end_m": 1.357847629902436,
+    "new_end_m": 1.357847629902436,
+    "effective_count": 0,
+    "endpoint_equal": 0,
+    "selected_equal": false,
+    "selected_error_mm": 9.410038110706465,
+    "preceding_active": true,
+    "selected_first_difference_ms": 2,
+    "next_real_commit_ms": 144,
+    "old_would_issue_at_search": false
+   },
+   "prior": {
+    "last_mode": 1,
+    "pending": false,
+    "prior_transfer_not_yet_lifted": false,
+    "previous_commit_s": 16.2099999999889,
+    "unexpired_command_ms": 0.0,
+    "open_swing_ids": {
+     "A0C1/leg-1/swing-20": 16.499999999988688,
+     "A0C1/leg-2/swing-20": 16.499999999988688
+    },
+    "active": true
+   },
+   "means": [
+    {
+     "mode": 0,
+     "option": [
+      0,
+      0.05,
+      [
+       -0.00027056081753561693,
+       -6.690806620596983e-06
+      ]
+     ],
+     "old": -1.9184131789383012,
+     "score348": 0.022210917006263983,
+     "return_score350": 0.021806350185648263,
+     "home348_m": 1.358130826676867,
+     "home350_m": 1.357847629902436,
+     "first_commit_ms": 138,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 9.148003192302552,
+     "first_control_record_difference_ms": 2,
+     "hash": "9c91979300f6d791e310ca844d1482c8b56cf10922ff50e33b65882f597fd418",
+     "result_sha256": "740f3bdc19a3b924d109afe5688542d8e44ec0194096b9acc3002cd916530008"
+    },
+    {
+     "mode": 1,
+     "option": [
+      1,
+      0.05,
+      [
+       -1.1933440453298504e-06,
+       9.80342691335543e-06
+      ]
+     ],
+     "old": -1.923194936921944,
+     "score348": 0.024827426323973015,
+     "return_score350": 0.02454154747622048,
+     "home348_m": 1.3633164200716597,
+     "home350_m": 1.3631163048782329,
+     "first_commit_ms": 138,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 3.8565625086907613,
+     "first_control_record_difference_ms": 2,
+     "hash": "7072fb077693feb0dcb2d8feae2ff4d605cefba26a5834f9cd35fd732ebd496e",
+     "result_sha256": "a5193c828f4c223dc36d59636b1d18fd2333dffb5852543c8f8a8cc600dbfc37"
+    },
+    {
+     "mode": 2,
+     "option": [
+      2,
+      0.5955726708984573,
+      [
+       0.0,
+       0.0
+      ]
+     ],
+     "old": -1.9232315109035472,
+     "score348": 0.043272519872675864,
+     "return_score350": 0.043270590492319114,
+     "home348_m": 1.3762861823023729,
+     "home350_m": 1.3762848317361231,
+     "first_commit_ms": 140,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 9.410038110706465,
+     "first_control_record_difference_ms": 2,
+     "hash": "3789cb6c4ee3ab04a63288383169f3c58011936a832c3b8d22bea855b810b019",
+     "result_sha256": "5bcb8f6143a4f0cc958da52984555a17e1a919d5b4fb675dd3f5fa62cc581df8"
+    },
+    {
+     "mode": 3,
+     "option": [
+      3,
+      0.05000000000000001,
+      [
+       8.138979082543537e-06,
+       -2.0234898893521517e-06
+      ]
+     ],
+     "old": -1.9181807457194788,
+     "score348": 0.022602190824576256,
+     "return_score350": 0.022198748923253173,
+     "home348_m": 1.358237511668745,
+     "home350_m": 1.357955102337819,
+     "first_commit_ms": 138,
+     "effective_event_s": null,
+     "simultaneous_qpos_qvel_at_348": false,
+     "same_clock_body_error_mm": 9.21993583767288,
+     "first_control_record_difference_ms": 2,
+     "hash": "2b3e3fdc77a38bfd36a865a51413282d0dedd17a2c4ca38f1f23512d85fcca0d",
+     "result_sha256": "9ca3523bbbbfc4481dcfec8277539e081bc74863afa88de5272b50e3314c8eed"
+    }
+   ],
+   "disposition": "no_complete_native_continuation"
+  },
+  {
+   "case": "A",
+   "phase": "outbound",
+   "decision": null,
+   "disposition": "no_first_disagreement"
+  }
+ ],
+ "all": {
+  "n": 2176,
+  "means": 7863,
+  "open_prior": 2123,
+  "all_mean_commits_at_search": 15,
+  "fully_covered_mean_supports": 0,
+  "qpos_qvel_joins_348": 0,
+  "selected_qpos_qvel_joins_348": 0,
+  "selected_pose_median_error_mm": 5.953601421439703,
+  "recorded_next_commit_delay_ms": 178
+ },
+ "return_phase": {
+  "n": 1152,
+  "means": 4050,
+  "open_prior": 1141,
+  "all_mean_commits_at_search": 8,
+  "fully_covered_mean_supports": 0,
+  "qpos_qvel_joins_348": 0,
+  "selected_qpos_qvel_joins_348": 0,
+  "selected_pose_median_error_mm": 8.561486254415763,
+  "recorded_next_commit_delay_ms": 178,
+  "changed_relative_to_348": 7,
+  "changed_relative_to_old": 558,
+  "wait_old": 375,
+  "wait_350": 94,
+  "mean_extra_home_gain_mm": 6.719664811241898
+ },
+ "return_first3": {
+  "n": 256,
+  "means": 901,
+  "open_prior": 254,
+  "all_mean_commits_at_search": 2,
+  "fully_covered_mean_supports": 0,
+  "qpos_qvel_joins_348": 0,
+  "selected_qpos_qvel_joins_348": 0,
+  "selected_pose_median_error_mm": 8.658835171351146,
+  "recorded_next_commit_delay_ms": 186.0,
+  "changed_relative_to_348": 1,
+  "changed_relative_to_old": 117,
+  "wait_old": 96,
+  "wait_350": 29,
+  "mean_extra_home_gain_mm": 6.672468977954418
+ },
+ "counterfactual_clock": {
+  "old_350ms": "observed",
+  "directed_return_350ms": "reranked terminal radius",
+  "old_event": null,
+  "directed_event": null,
+  "eligible": false,
+  "reason": "No same-input continuation through a subsequent action and effective support. No saved decision-time native image."
+ },
+ "issued_extensions": 0,
+ "extension_steps": 0,
+ "qp_solves": 0,
+ "policy_updates": 0,
+ "robot_branches": 0,
+ "B3_admitted": false,
+ "raw_comparison_sha256": "9cef6b8500e138dcbf79d21a885ba5266b36fe9c88467ab234cf640b2f93c9c6"
+}

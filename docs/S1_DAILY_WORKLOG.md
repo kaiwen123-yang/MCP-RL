@@ -1,5 +1,14 @@
 # S1 每日工作日志
 
+### 2026-12-10 北京时间 · B1 三对新分支、机械功交互和返程时钟
+
+事件 ID `20261210/s1/repair-fork-and-contrast`。执行提交 `10f0b28c1144008154b5f36e9c8786f4a17181f7`。20:10:19 起在 D57 的独立运行树申请三组双槽租约，六个子分支已发，材料和机器人状态均取对应同父原分叉。累计 20 个新分支或阶段、7 次共享前缀。protect 两个位置只在 630804/63091 同版本 quick 双历史均通过路线、原硬行和目标足事件后开启。数据与视频从 D57 直传。没有创建定时任务。
+
+- [新接触原始窗口](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-first-contact.json)覆盖分叉后至绝对 9 s 的原生记录。两 wait 父的目标摆动计划触地较同父 timed quick 分别晚 480 和 478 ms，相对请求早 66.2 和 38.2 ms。四条实际受载交叠为零。落点较旧 wait 前移 28.26 和 36.87 mm，但仍距旧印中心 68.78 和 64.50 mm。起摆时机身参考较不等待对照落后 34.68 和 35.37 mm，名义落点估计过于乐观。以已承诺中心为基准，即使再给整个偏移半径、取任意朝向，足底仍差至少 10.26 和 6.01 mm 才能触到登记区域。实际没有追改摆腿。630804/63091 的 loaded、fresh 在 7.3020、7.3016 s 开始合格承载，首段连续 449.6 和 450.4 ms。整程另计。
+- [机械功交互](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-work-interaction.json)从原四父的 16 条轨迹复算 192 万个 5 kHz 样本。比较每种真实地面下 timed 相对 quick 的整程功差，loaded 为 +7.557 J、fresh 为 −8.059 J。四父平均交互 +15.616 J，材料等权 +15.925 J。四父均为正。两种执行版本的每个同父历史对，在首次 RR 法向力分离前，关节速度、力矩和四足 GRF 均逐值一致。首次分离后 350 ms 交互仅 −0.099 J。目标 RR 在 loaded 中反而减少 1.146 J，另外三腿合计增加 8.703 J。全窗交互中 RR 占 0.927 J。
+- [返程分解](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-work-return.json)显示进入 12 cm 家位半径之后仍有 +9.725 J 交互，四父同号。先匹配返程 0.70 m 平面，再截到首次稳停，交互为 +15.424 J，拆成时长 +10.728 J 和均功率 +4.696 J。按另一种完整分解，转角行程项 +9.454 J，单位转角对应的力矩项 +6.162 J，不能跨分解相加。早期同一物理历史干预之后的接触、相位和行程共同变化，无法由这些轨迹单独识别本构耗散。事后按真实历史在两个版本中择优，材料等权机会仅 0.464%，没有规划器独有的读权限对照，不发 C。
+- [返程纠时](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-route-identification.json)核实旧 7,863 条候选姿态都在 348 ms。返程改用 350 ms 精确距家值，姿态和稳定性仍按 348 ms 标注。1,152 次返程搜索中 558 次换选项，等待从 375 降到 94；前三秒 256 次里 117 次变更，等待从 96 降至 29，模型平均多向家移动 6.67 mm。[事件回放](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-route-application.json)核实 2,123/2,176 次搜索有未完成承诺、待提交或摆动。1,876 次后继交接可见，中位 1,149 ms，99 次右删失。已实现进程内写时复制和事件承诺控制。旧候选与同时刻实际状态完整匹配 0/7,863，未用后段真值续接。B3 不发，新增模型延伸 0。旧执行容器未改动。
+
 ### 2026-12-10 北京时间 · 原 50 个未放行位置的执行修正
 
 事件 ID `20261210/s1/repair-admission`。基点 `b5bdfcf56b36`。新增执行沿用同一 v2 预算，旧 14 次实跑、10 个历史参照、4 次旧共享前缀不动。新[资格记录](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-admission.json)只包含两个 wait 父与 630804/63091 的 quick 对。后者两历史实际过门才在同一活父状态上继续原先锁定的 protect。每父只取一次前缀，最长 12 s。未发 630804/63092，既有模型在 21.128 s 已偏离，不能替代 21.242 s 首坏分配矩阵。
