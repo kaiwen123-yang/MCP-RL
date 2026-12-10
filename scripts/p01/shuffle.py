@@ -7,7 +7,7 @@ from p01.model import load, LABELS, AGES
 from p01.protocol import DATA
 
 
-def compute(cuda, repeats):
+def compute(cuda, repeats, *, scores=False):
     start = time.monotonic()
     beds = load(DATA/'beds')
     geo, y, h, s, b = [], [], [], [], []
@@ -56,16 +56,26 @@ def compute(cuda, repeats):
     stats = dict(geometry_MAE_Ns=float(base),geometry_history_MAE_Ns=obs,
                  blocked_shuffle_p05_p50_p95_Ns=np.quantile(vals[1:],[.05,.50,.95]).tolist(),
                  shuffled_at_least_as_good=sum(v<=obs for v in vals[1:]))
-    return dict(ok=True,device='cuda' if cuda else 'cpu',repeats=repeats,packings=8,
+    result = dict(ok=True,device='cuda' if cuda else 'cpu',repeats=repeats,packings=8,
                 scope='Descriptive sensitivity only. Summary geometry and nominal park duration, penalty 10.',
                 peak_allocated_MiB=torch.cuda.max_memory_allocated()/2**20 if cuda else 0,
                 wall_s=time.monotonic()-start,**stats)
+    return (result, np.asarray(vals)) if scores else result
 
 
 if __name__=='__main__':
     cuda = '--cuda' in sys.argv
-    result = compute(cuda,4096 if cuda else 1024)
-    if cuda:
+    if not cuda:
+        result = compute(False,1024)
+    else:
+        result, actual = compute(True,4096,scores=True)
+        cpu, expected = compute(False,4096,scores=True)
+        np.testing.assert_allclose(actual,expected,atol=1e-8,rtol=1e-8)
+        require_count = cpu['shuffled_at_least_as_good']==result['shuffled_at_least_as_good']
+        if not require_count:
+            raise ValueError('CPU/CUDA permutation count mismatch')
+        result.update(cpu_verified_permutations=len(expected)-1,cpu_wall_s=cpu['wall_s'],
+                      cpu_max_abs_delta_Ns=float(np.max(np.abs(expected-actual))))
         ref = json.loads((DATA/'shuffle.json').read_text())
         for k in ('geometry_MAE_Ns','geometry_history_MAE_Ns'):
             np.testing.assert_allclose(ref[k],result[k],atol=1e-8,rtol=1e-8)

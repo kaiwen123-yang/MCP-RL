@@ -19,7 +19,7 @@ BJ = dt.timezone(dt.timedelta(hours=8))
 BOOK = "docs/S1_DAILY_WORKLOG.md"
 REF = "refs/heads/main"
 REPO = "kaiwen123-yang/MCP-RL"
-RESULTS = ("value", "views", "boundary", "panel", "model", "aggregate", "gpu")
+RESULTS = ("site", "value", "views", "boundary", "panel", "model", "aggregate", "gpu")
 CASES = {"p01-v1-" + k: modes for k, modes in (
     ("m630801-s63091-A", (0, 1, 3)), ("m630801-s63092-A", (0, 1)),
     ("m630802-s63091-A", (0, 1, 3)), ("m630803-s63092-A", (0, 1, 3)))}
@@ -29,7 +29,14 @@ LABELS = dict(done="已完成", blocked="条件不满足", issue="已登记待�
               running="正在执行", pending="等待执行")
 # Explicit positive list. Do not pass through free-form strings, logs or diagnostics.
 FIELDS = set("""
-gait moving_s duty_FL_FR_RL_RR_pct support_0_1_2_3_4_pct diagonal_within_two_pct intervals stride_median_s grf_peak_N loaded_center_speed_mm_s_p50_p95
+matched_inputs archive_branches m1_sha256 protocol_sha256 gh_cli counts registered technical physical_results unresolved unissued complete_pairs valid_pairs descriptive_valid_action_gain_pct
+cpu_verified_permutations cpu_wall_s cpu_max_abs_delta_Ns common_hard_rows hard_rows bad_ticks worst_row first_bad_s
+max_native_tolerance_fraction hard_pass native_samples progress_m RR_peak_Fz_N target_impulse_Ns max_overlap_fraction
+observed_partial_or_full_J actual_end_s registered_start_s onset_s interference_s first_grid_load_s terminal_stability
+gait control_samples path_m body_z_min_m roll_pitch_abs_p95_p99_rad omega_norm_p95_p99_rad_s first_home_relative_s
+post_entry_J first_stable_relative_s through_first_stable_J impulse_Ns peak_by_leg_N extra_lifts_after_stable
+touchdowns relative_s precontact_vz_m_s first20ms_Ns first20ms_peak_N diagonal_phase pairs phase_cycles drift_cycles
+moving_s duty_FL_FR_RL_RR_pct support_0_1_2_3_4_pct diagonal_within_two_pct intervals stride_median_s grf_peak_N loaded_center_speed_mm_s_p50_p95
 repeats peak_allocated_MiB wall_s geometry_MAE_Ns geometry_history_MAE_Ns blocked_shuffle_p05_p50_p95_Ns shuffled_at_least_as_good
 ok n cap old_tickets cases parent arms rows by_material parents material_mean material work_J loaded fresh
 delta_loaded_J delta_fresh_J interaction_J switch switches two three cheapest_fixed fixed_J hindsight_J
@@ -127,6 +134,12 @@ def receipt(job, source, row, h):
         v["exit_status"] = public(v["exit_status"]) if isinstance(v["exit_status"], str) else None
         if isinstance(branch.get("gait"), dict):
             v["gait"] = public(branch["gait"])
+        v.update(public({k:branch[k] for k in (
+            "hard_rows","common_hard_rows","hard_pass","native_samples","progress_m","RR_peak_Fz_N",
+            "target_impulse_Ns","max_overlap_fraction","observed_partial_or_full_J","actual_end_s",
+            "registered_start_s","onset_s","interference_s","first_grid_load_s","terminal_stability","wall_s")
+            if k in branch}))
+        v["gait_error"] = bool(branch.get("gait_error"))
         branches.append(v)
     steps = row["physics_steps"]
     check(type(row["issued"]) is int and row["issued"] == len(branches)
@@ -148,11 +161,26 @@ def delivery(job, source, row, h, rec):
         media[k] = {z: m[z] for z in ("frames", "sha256", "pts_sha256")}
     check(isinstance(missing, list) and set(missing) == keys - media.keys() and
           len(missing) == len(set(missing)), "unaccounted video")
+    assets = []
+    for a in row["assets"]:
+        name = a["name"]
+        check(re.fullmatch(r"(video-)?"+re.escape(job)+"-"+source[:12]+r"-p[0-9]{4}\.tar",name)
+              and a["source_commit"]==source and digest(a["digest"].removeprefix("sha256:"))
+              and a["browser_download_url"]==url.replace("/tag/","/download/")+"/"+name,
+              "unexpected asset identity")
+        assets.append({k:a[k] for k in ("id","name","size","digest","browser_download_url")})
+    check(sum(a["size"] for a in assets)==row["bytes"],"volume bytes")
+    restored = row["reconstruction"]
+    check(restored["volumes"]==len(assets) and type(restored["files"]) is int and restored["files"]>0,
+          "missing recovery proof")
     return dict(job=job, source_commit=source, receipt_sha256=rec["receipt_sha256"], delivery_sha256=h,
+                assets=assets, reconstruction=dict(files=restored["files"],volumes=len(assets)),
                 ok=True, release=url, bytes=row["bytes"], media=media, missing=sorted(missing))
 
 
 def metrics(name, x):
+    if name == "site":
+        return f"核对 {x['matched_inputs']} 个冻结输入、{x['parents']} 个源父状态和 {x['archive_branches']} 条 90 ms 历史分支。"
     if name == "boundary" and x.get("verified_files"):
         a = x["summary"]["all"]
         gap = a["min_median_max"]["apparent_progress_removed_m"][1]*1000
@@ -164,6 +192,11 @@ def metrics(name, x):
         return f"复核 {x['observations']} 个观测与 {x['common_8ms_n']} 个足样本，8 ms 共享预测 MAE {a['shared']:.3f} N，保持上一帧 {a['hold_last']:.3f} N。"
     if name == "gpu" and "repeats" in x:
         return f"GPU 复核 {x['repeats']} 组换标，几何误差 {x['geometry_MAE_Ns']:.5f} N·s，加入历史后 {x['geometry_history_MAE_Ns']:.5f} N·s。"
+    if name == "aggregate" and "counts" in x:
+        c=x["counts"]
+        return (f"登记 {c['registered']}，发出 {c['issued']}，未发 {c['unissued']}，待核 {c['unresolved']}，"
+                f"技术中断 {c['technical']}，物理结果 {c['physical_results']}，路线完成 {c['route_complete']}，"
+                f"局部通过 {c['local_pass']}，联合通过 {c['accepted']}，两历史均通过 {c['valid_pairs']}/11 对。")
     if name == "aggregate" and "all_observed" in x:
         return f"四组开发父状态已汇总，完整观测 {sum(bool(v.get('complete')) for v in x['parents'])}/4。"
     if name == "model" and "packings" in x:

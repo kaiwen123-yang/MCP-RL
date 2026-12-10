@@ -11,6 +11,8 @@ import shutil
 import subprocess as sp
 import sys
 import uuid
+import tarfile
+import time
 
 from w63 import delivery as volumes
 from w63.next import reconcile as remote
@@ -181,6 +183,57 @@ def release(tag, src):
     return rel
 
 
+def recoverable(job, source, assets):
+    """Bind the actual uploaded TAR hashes to complete source extents, without downloading originals."""
+    indices = {a["name"]:a for a in assets}
+    folder = JOBS/job
+    members = [(p,"job/"+p.relative_to(folder).as_posix()) for p in sorted(folder.rglob("*"))
+               if p.is_file() and p.suffix.lower() in PUBLIC]
+    members.sort(key=lambda item:item[1])
+    covered = {}
+    for i,part in enumerate(volumes.volumes(members),1):
+        name = f"{job}-{source[:12]}-p{i:04d}.tar"
+        asset = indices.pop(name)
+        check(asset["source_commit"]==source, "different release source")
+        # Re-stream the deterministic archive to the data disk. Only one scratch volume exists at a time.
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=OUT) as tmp:
+            path = Path(tmp)/name
+            volumes.tarball(path,part,source,job)
+            check(path.stat().st_size==asset["size"] and "sha256:"+sha(path)==asset["digest"],"restoration hash")
+            with tarfile.open(path) as tar:
+                manifest = json.load(tar.extractfile("W63-members.json"))
+                check(manifest["source_commit"]==source and manifest["job"]==job,"manifest source")
+                for (local,arc,start,n,total), m in zip(part,manifest["members"],strict=True):
+                    check(m["source"]==arc and m["offset"]==start==covered.get(arc,0)
+                          and m["original_bytes"]==total and m["bytes"]==tar.getmember(m["member"]).size==n,
+                          "noncontiguous original")
+                    with local.open("rb") as src, tar.extractfile(m["member"]) as body:
+                        src.seek(start)
+                        while block := body.read(2**20):
+                            check(block==src.read(len(block)),"restored bytes differ")
+                    covered[arc]=start+n
+    check(not indices and covered=={name:p.stat().st_size for p,name in members},"incomplete archive")
+    return len(covered)
+
+
+def publish_verified(tree, tag, src, job):
+    assets = []
+    with (OUT / "publish.lock").open("a") as gate:
+        fcntl.flock(gate, fcntl.LOCK_EX)
+        check(all(inventory(JOBS / k, scan=False) == v for k, v in tree.items()), "input changed before upload")
+        live = release(tag, src)
+        for k in tree:
+            dest = ROOT / "work/w63/published" / k
+            for part in dest.glob("*.release.json"):
+                check(read(part) == dict(id=live["id"], tag_name=tag), "stale volume plan")
+            assets.extend(remote.upload(ROOT, k, src, live))
+        verified = remote.api("releases/tags/" + tag)
+        remote.prove(assets, verified)
+        check(all(inventory(JOBS / k, scan=False) == v for k, v in tree.items()), "input changed during upload")
+    return assets, verified
+
+
 def deliver(job, offline=False):
     folder, video = JOBS / job, JOBS / ("video-" + job)
     tree = {job: inventory(folder)}
@@ -193,7 +246,9 @@ def deliver(job, offline=False):
     if offline:
         return dict(ok=True, job=job, offline=True, renderable=list(good), missing=missing, inputs=tree)
     check(__debug__ and shutil.which("gh") and os.getenv("GH_HOST", "github.com") == "github.com", "gh or Python flags")
-    volumes.GH = shutil.which("gh")
+    # The W62 virtualenv wrapper writes its own ledger. Use the official CLI directly on the same egress.
+    check(os.environ.get("W62_EFFECTIVE_EGRESS")=="autodl-academic","official egress")
+    volumes.GH = "/usr/local/bin/gh"
     proof = {}
     if good:
         check(not video.is_symlink(), "linked video root")
@@ -209,22 +264,25 @@ def deliver(job, offline=False):
     else:
         check(not any((ROOT / "work/w63/published" / k).exists() for k in tree), "unbound previous publication")
         save(seal, tree)
-    assets = []
-    with (OUT / "publish.lock").open("a") as gate:
-        fcntl.flock(gate, fcntl.LOCK_EX)
-        check(all(inventory(JOBS / k, scan=False) == v for k, v in tree.items()), "input changed before upload")
-        live = release(tag, src)
-        for k in tree:
-            dest = ROOT / "work/w63/published" / k
-            for part in dest.glob("*.release.json"):
-                check(read(part) == dict(id=live["id"], tag_name=tag), "stale volume plan")
-            assets.extend(remote.upload(ROOT, k, src, live))
-        verified = remote.api("releases/tags/" + tag)
-        remote.prove(assets, verified)
-        check(all(inventory(JOBS / k, scan=False) == v for k, v in tree.items()), "input changed during upload")
+    # A lost upload response is reconciled by name and digest by the original publisher.
+    # Retry only observed network failures. Never repeat physics, rendering or a conflicting POST.
+    def get_api(path):
+        return json.loads(volumes.gh("api","repos/"+remote.REPO+"/"+path))
+    remote.api = get_api
+    for attempt in range(3):
+        try:
+            assets,verified = publish_verified(tree,tag,src,job)
+            break
+        except RuntimeError as exc:
+            transient = ("tls handshake timeout","connection reset by peer","unexpected eof",
+                         "http 502","http 503","http 504","i/o timeout","connection timed out")
+            if attempt==2 or not any(t in str(exc).lower() for t in transient):
+                raise
+            time.sleep(5*(attempt+1))
+    restored = sum(recoverable(k,src,[a for a in assets if a["name"].startswith(k+"-")]) for k in tree)
     result = dict(ok=True, job=job, source_commit=src, release=verified["html_url"], verified_at=remote.stamp(),
                   bytes=sum(a["size"] for a in assets), assets=assets, receipt_sha256=digest, inputs=tree,
-                  media=proof, missing=missing, new_physics_steps=0, new_training_updates=0)
+                  reconstruction=dict(files=restored,volumes=len(assets)),media=proof, missing=missing, new_physics_steps=0, new_training_updates=0)
     save(OUT / (job + ".remote.json"), result)
     return result
 

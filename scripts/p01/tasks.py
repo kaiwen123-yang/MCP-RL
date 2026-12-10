@@ -23,16 +23,28 @@ def site():
     resolved['A/physics'] = ROOT/read(resolved['A/original_contract'])['reuse']['runtime_physics_ppo_and_task_settings']
     for k,p in resolved.items():
         require(sha(p)==digests[k],k)
+    # W59 B3 uses W57MaterialObserver M1 in addition to the CPU columns kernel.
+    m1 = ROOT/'work/w57-m/material.so'
+    m1_sha = sha(m1)
+    require(m1_sha == '5024afc3a4226faa112994b0d81582660132e5a33062e4dc51178d690822f8c6', 'W57 M1')
     keys = check()['cases']
     for j,a in keys.items():
         k = a['parent']
+        timed = read(R/(k.replace('rv3-value','b1-timed')+'.json'))
+        arc = ROOT.parent/'MCP-RL-w63-auto-runtime/work/w63/jobs'/timed['job']
+        require(sha(arc/'receipt.json')==timed['receipt_sha256'], '90 ms receipt '+k)
+        for b in timed['branches']:
+            q = arc/(b['history']+'-0')
+            require(sha(q/'result.json')==b['result_sha256'] and
+                    read(q/'intervention.json')['robot_control_observation_digest']==b['source_public'],
+                    '90 ms result '+k)
         orig = J/k
         require(sha(orig/'receipt.json')==read(R/'b1-timing-admission.json')['evidence'][k]['prior_sha256'],k)
         old = read(orig/'receipt.json')
         require(sha(orig/'split.json')==old['split_sha256'],k)
         p = old['parent']
         require(sha(J/p['registered_job']/'support/registration.json')==p['original_registration_sha256'],k)
-    return dict(ok=True,matched_inputs=len(resolved),parents=len(keys),protocol_sha256=sha(CFG),
+    return dict(ok=True,matched_inputs=len(resolved)+1,m1_sha256=m1_sha,archive_branches=2*len(keys),parents=len(keys),protocol_sha256=sha(CFG),
                 source=head(),gh_cli=bool(shutil.which('gh')))
 
 
@@ -58,17 +70,33 @@ def receipt(j):
 
 def aggregate():
     totals = []
+    counts = dict(registered=22, issued=0, technical=0, physical_results=0,
+                  route_complete=0, local_pass=0, accepted=0, unresolved=0,
+                  unissued=0, complete_pairs=0, valid_pairs=0)
+    material = {}
     for j,c in check()['cases'].items():
         try:
             m = receipt(j)
         except (FileNotFoundError, ValueError, KeyError, TypeError) as exc:
-            totals.append(dict(job=j,complete=False,error=type(exc).__name__))
+            issued = len(list((JOBS/j).glob('*-issued.json')))
+            counts['issued'] += issued
+            counts['unresolved'] += issued
+            counts['unissued'] += 2*len(c['arms'])-issued
+            totals.append(dict(job=j,complete=False,issued=issued,error=type(exc).__name__))
             continue
         branches = read(JOBS/j/'receipt.json')['branches']
+        counts['issued'] += len(branches)
+        counts['unissued'] += len(c['arms'])*2-len(branches)
+        for b in branches:
+            counts['technical' if b['exit_status']=='technical_interruption' else 'physical_results'] += 1
+            for field in ('route_complete','local_pass','accepted'):
+                counts[field] += int(b.get(field) is True)
         scores = {}
         for mode in c['arms']:
             pair = [b for b in branches if b['mode']==mode]
+            counts['complete_pairs'] += int(len(pair)==2 and all(b['exit_status']=='physical_result' for b in pair))
             if len(pair)==2 and all(b['accepted'] for b in pair):
+                counts['valid_pairs'] += 1
                 scores[str(mode)] = [b['work_J'] for b in pair]
         q = [b for b in branches if b['mode']==0]
         if '0' in scores and all(b['matched_public'] for b in q):
@@ -79,10 +107,15 @@ def aggregate():
             fixed = min(sum(v) for v in scores.values())
             upper = sum(min(a) for a in zip(*scores.values()))
             m['within_valid_actions_hindsight_pct'] = 100*(1-upper/fixed) if fixed>0 else None
+        if 'within_valid_actions_hindsight_pct' in m:
+            material.setdefault(c['parent'].split('-')[2],[]).append(m['within_valid_actions_hindsight_pct'])
         m['valid_pairs_J'] = scores
         m['failed_or_absent'] = len(c['arms'])*2-m['accepted']
         totals.append(m)
-    return dict(ok=True,all_observed=all(m['complete'] for m in totals),parents=totals,cap=22,
+    avg = {k:sum(v)/len(v) for k,v in material.items()}
+    return dict(ok=True,counts=counts,by_material=avg,
+                descriptive_valid_action_gain_pct=sum(avg.values())/len(avg) if avg else None,
+                all_observed=all(m['complete'] for m in totals),parents=totals,cap=22,
                 scope='Report failures first. Hindsight on paired valid actions only. Archive is a separate version.',
                 launched_training=0)
 

@@ -1,5 +1,5 @@
 """One live acquisition per registered development parent, two COW histories at a time.
-Run only through p01.queue and the shared D57 lease. A closed negative is still evidence.
+Run only through p01.runner and the shared D57 lease. A closed negative is still evidence.
 """
 import os, sys, json, traceback, math
 import numpy as np
@@ -15,8 +15,10 @@ from w63.reorient_oracle_physics import common_prefix, public_state, digest_arra
 from w62.motion.world import save
 
 
-def native(paths):
+def native(paths, registered_start=None):
     n, total, last = 0, 0., None
+    if registered_start is not None:
+        last = round(registered_start*5000)
     for path in paths:
         for f in sorted(path.glob('actuation-*.npz')):
             with np.load(f) as a:
@@ -29,7 +31,7 @@ def native(paths):
     return n,total
 
 
-def one(w, root, mode, h, ix, area, margin, left, reference):
+def one(w, root, mode, h, ix, area, margin, left, reference, common_cert):
     label = f'{h}-{mode}'
     path = root/label
     out = root/(label+'-exit.json')
@@ -59,11 +61,20 @@ def one(w, root, mode, h, ix, area, margin, left, reference):
         cert = hard_rows(path,w.model) if list((path/'w55-f').glob('control-*.npz')) else None
         safe = bool(cert and cert['samples']>0 and not cert['bad_ticks'] and
                     math.isfinite(cert['max_native_tolerance_fraction']))
-        n, work = native((root/'common',path))
+        split = read(root/'split.json')
+        n, work = native((root/'common',path),split['registered_fork_s'])
+        safe = safe and common_cert['bad_ticks']==0 and math.isfinite(common_cert['max_native_tolerance_fraction'])
+        safe = safe and (not r['success'] or cert['samples']+common_cert['samples']==12000)
         metered = bool(n>0 and abs(work-lead-r['absolute_work_J'])<.0005 and
                        (not r['success'] or n==120000))
         good = bool(r['success'] and same and local and metered and safe)
-        record = dict(mode=mode,history=h,exit_status='physical_result',accepted=good,
+        technical = r['reason']=='technical_interruption'
+        record = dict(mode=mode,history=h,exit_status='technical_interruption' if technical else 'physical_result',accepted=good,
+            public_digest=read(path/'intervention.json')['robot_control_observation_digest'],
+            common_hard_rows=common_cert,hard_pass=bool(safe),wall_s=r['wall_s'],progress_m=r['progress_m'],
+            first_rr=tx['actual_first'],RR_peak_Fz_N=tx['RR_peak_Fz_N'],
+            target_impulse_Ns=hist['target_whole_sole_impulse_Ns'],max_overlap_fraction=hist['max_overlap_fraction'],
+            actual_end_s=r['query_end_s'],registered_start_s=split['registered_fork_s'],
             route_complete=r['success'],local_pass=local,commit_pass=signal,sustained_reload=takes,
             matched_public=same,stop=r['reason'],query_steps=r['query_steps'],native_samples=n,
             hard_rows=cert,metered=metered,work_J=work if metered and r['success'] else None,
@@ -73,14 +84,13 @@ def one(w, root, mode, h, ix, area, margin, left, reference):
             slip_m=r['slip_m'],peak_N=r['max_vertical_force_N'],outcome=tx['outcome'],
             target=tx['target_id'],chosen=tx['chosen'],first_grid_load_s=tx['first_grid_load_s'],
             split_sha256=sha(root/'split.json'),result_sha256=sha(path/'result.json'))
-        if r['success']:
-            try:
-                from p01.gait import report
-                with np.load(path/'trajectory.npz') as d:
-                    c = d['control'].astype(float)
-                record['gait'] = report(c[:,0],c[:,1:3],c[:,62:74].reshape(-1,4,3),c[:,76:86:3])
-            except Exception as e:
-                record['gait_error'] = type(e).__name__
+        from p01.gait import full_query
+        try:
+            record['gait'] = full_query(root/'common',path,r)
+        except Exception as exc:
+            # An analysis exception must not erase the sealed physical trajectory.
+            record['gait_error'] = type(exc).__name__
+            (root/(label+'-gait-error.txt')).write_text(traceback.format_exc())
         save(out,record)
         return 0
     except BaseException as e:
@@ -143,6 +153,8 @@ def run(key):
         treated_cell_keys=cells,pre_action_public=public_state(w),compatibility=proof,common_work_J=w.work_j))
     rec.update(split_sha256=sha(root/'split.json'),fork_s=fork)
     m = Margin(**read(R/'r1-contact.json')['calibration']['frozen'])
+    common_cert = hard_rows(root/'common',w.model)
+    rec['common_hard_rows'] = common_cert
     for mode in panel['arms']:
         children = {}
         for h,cpus in zip(H,groups):
@@ -154,7 +166,7 @@ def run(key):
             if pid==0:
                 try:
                     os.sched_setaffinity(0,cpus)
-                    os._exit(one(w,root,mode,h,ix,area,m,at+24.-fork,refrow))
+                    os._exit(one(w,root,mode,h,ix,area,m,at+24.-fork,refrow,common_cert))
                 except BaseException:
                     traceback.print_exc()
                     os._exit(2)
