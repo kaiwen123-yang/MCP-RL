@@ -179,7 +179,7 @@ def delivery(job, source, row, h, rec):
 
 
 def metrics(name, x):
-    if name == "site":
+    if name == "site" and "matched_inputs" in x:
         return f"核对 {x['matched_inputs']} 个冻结输入、{x['parents']} 个源父状态和 {x['archive_branches']} 条 90 ms 历史分支。"
     if name == "boundary" and x.get("verified_files"):
         a = x["summary"]["all"]
