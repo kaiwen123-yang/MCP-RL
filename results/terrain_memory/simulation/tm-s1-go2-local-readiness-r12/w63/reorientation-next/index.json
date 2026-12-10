@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-10T19:00:24+08:00",
-  "scope": "Timestamped issue snapshot. Individual job receipts supersede in-flight clocks.",
+  "at": "2026-12-10T19:26:26+08:00",
+  "scope": "D57 event snapshot. Native per-job receipts own the final times. Previous denominators preserved.",
   "review": "631a7ea2d8510926c748c2aac168bbe263e1ef3f",
   "runtime": "9db1ea32923c390385465524b73e2a00ace13ee8",
   "registration": "r6-registration.json",
@@ -85,45 +85,105 @@
       "release_assets": 3,
       "release_B": 341237760,
       "receipt_sha256": "af0e29cf085dfb6f3f59916339241e8711187b5ab5b1099e723a26153fb6e546"
+    },
+    {
+      "job": "next-bplus-bias-combined-a-e60",
+      "passed": true,
+      "physical_s": 59.999999999886846,
+      "steps": 300000,
+      "receipt": "bplus-bias-combined-a-e60.json",
+      "release_assets": 4,
+      "release_B": 745646080
+    },
+    {
+      "job": "next-bplus-bias-delay-bias-a-e60",
+      "passed": true,
+      "physical_s": 59.999999999886846,
+      "steps": 300000,
+      "receipt": "bplus-bias-delay-bias-a-e60.json",
+      "release_assets": 4,
+      "release_B": 684451840
+    },
+    {
+      "job": "next-bplus-bias-delay-bias-b-e60",
+      "passed": true,
+      "physical_s": 59.999999999886846,
+      "steps": 300000,
+      "receipt": "bplus-bias-delay-bias-b-e60.json",
+      "release_assets": 4,
+      "release_B": 704348160
     }
   ],
   "in_flight": [
     {
-      "job": "next-bplus-bias-combined-a-e60",
-      "physical_s": 8.502000000006863,
-      "phase": "outbound",
-      "latest_written_wall_s": 1796900408.81809,
-      "source_commit": "9db1ea32923c390385465524b73e2a00ace13ee8",
-      "build": "S5-w63-bias-port-v2-combined-31d26eb38efe"
+      "job": "next-b1-timed-m630801-s63091-A",
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 18.999999999982396,
+        "fresh-0": 18.999999999982396
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
     },
     {
-      "job": "next-bplus-bias-delay-bias-a-e60",
-      "physical_s": 28.50199999996025,
-      "phase": "return",
-      "latest_written_wall_s": 1796900421.4208832,
-      "source_commit": "9db1ea32923c390385465524b73e2a00ace13ee8",
-      "build": "S5-w63-bias-port-v2-delay-bias-31d26eb38efe"
+      "job": "next-b1-timed-m630801-s63092-A",
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 15.999999999989388,
+        "fresh-0": 15.999999999989388
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
     },
     {
-      "job": "next-bplus-bias-delay-bias-b-e60",
-      "physical_s": 28.001999999961416,
-      "phase": "return",
-      "latest_written_wall_s": 1796900410.650573,
-      "source_commit": "9db1ea32923c390385465524b73e2a00ace13ee8",
-      "build": "S5-w63-bias-port-v2-delay-bias-31d26eb38efe"
+      "job": "next-b1-timed-m630802-s63091-A",
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 14.999999999991719,
+        "fresh-0": 15.999999999989388
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
+    },
+    {
+      "job": "next-b1-timed-m630803-s63092-A",
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 15.999999999989388,
+        "fresh-0": 15.999999999989388
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
     }
   ],
   "issued": {
-    "B1": 0,
+    "B1": 8,
     "B2": 3,
     "B3": 0,
     "B4": 0,
     "Bplus": 3,
     "C": 0,
-    "total": 6,
-    "cap": 74
+    "total": 14,
+    "cap": 74,
+    "unique_prefixes": 4
   },
-  "source_prefixes_acquired": 0,
+  "source_prefixes_acquired": 4,
   "new_training_updates": 0,
   "new_policy_queries_EF": 0,
   "new_diagnostic_LP": 3,
@@ -148,5 +208,75 @@
     "storage-H.json": "3f8234229759c1fb3f3aff9b31a4978b4bf4ef27ad3778ed2b82599890eb27ab",
     "storage-d57.json": "4fcfdc0a917ebbdc5b884bb6d975c2f0e6d6e87f7911e9bf9c7bfb2b47392340"
   },
-  "removed_allocated_B": 13487353856
+  "removed_allocated_B": 13487353856,
+  "b1_source": "2382c9b4ddb93426fb54451b183c1a11d13a2d3e",
+  "b1_jobs": {
+    "next-b1-timed-m630801-s63091-A": {
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 18.999999999982396,
+        "fresh-0": 18.999999999982396
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
+    },
+    "next-b1-timed-m630801-s63092-A": {
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 15.999999999989388,
+        "fresh-0": 15.999999999989388
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
+    },
+    "next-b1-timed-m630802-s63091-A": {
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 14.999999999991719,
+        "fresh-0": 15.999999999989388
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
+    },
+    "next-b1-timed-m630803-s63092-A": {
+      "lease": "running",
+      "exit": null,
+      "written_clocks": {
+        "support": 5.000000000001703,
+        "common": 6.000000000003813,
+        "loaded-0": 15.999999999989388,
+        "fresh-0": 15.999999999989388
+      },
+      "sealed": false,
+      "remote": false,
+      "admitted": true
+    }
+  },
+  "stopped_by_evidence": {
+    "B1 failed parents": "No new R2 witness for two wait failures, or the two 630804 first faults. Protect locked to 630804 only.",
+    "B2 combined B": "Own load-B failed. Delay-bias A does not waive a B prerequisite.",
+    "B+ nominal": "Existing A/B nominal E60 receipts pass. No treatment change at zero bias, no repeat or new-version credit.",
+    "B3": "Missing decision snapshots for original and event-time cross. No online reranking without offline identification.",
+    "B4": "No same-load complete replay meeting 1.2x.",
+    "C": "No unique matched planner-only spatial benefit. Physical loaded/fresh manipulations are not visibility experiments.",
+    "E3/F3, E300, E600, hardware": "Remain outside the registration."
+  },
+  "phase": "B1 active or awaiting verified publication",
+  "paired_history_comparison": "b1-paired.json",
+  "b1_local_evidence": "b1-native.json",
+  "e60_analysis": "e60-native.json",
+  "b1_evidence": [],
+  "b1_release": null
 }

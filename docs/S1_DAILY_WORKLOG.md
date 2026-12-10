@@ -1,5 +1,23 @@
 # S1 每日工作日志
 
+### 2026-12-10 北京时间 · E60 结果、原件核验与 B1 自动接续
+
+事件 ID `20261210/s1/e60-b1-autonomous-v1`。冻结执行 `9db1ea32923c`，B1 `2382c9b4ddb9`。截至 19:28:34，[E60 原生时序](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/e60-native.json)与[接触实测](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/b1-native.json)分开计量。
+
+| 工况 | 实际结束时间 | 首次完成往返 s | 末端距家 mm | 60 s 关节绝对功 J | 首次完成前 J/m |
+|---|---|---:|---:|---:|---:|
+| delay-bias A | 19:10:32 | 39.732 | 7.01 | 629.47 | 102.55 |
+| delay-bias B | 19:11:48 | 40.490 | 6.73 | 624.65 | 101.76 |
+| combined A | 19:20:04 | 38.328 | 8.35 | 654.27 | 105.09 |
+
+三条均通过各自 300,000 子步，均有一次合规去程和返程。每条 30,001 拍，共核对 17,100,570 条原 WBC 硬约束，超差 0。利用每个 2 ms 指令、5 kHz 未限幅 PD 请求和半隐式欧拉关系复原步后关节速度，逐拍位置对齐最大偏差小于 1.2×10⁻¹⁶ rad。逐关节取绝对功，不折算电池能耗。combined A 相对 delay-bias A 提前 1.404 s 完成，全窗多用 24.81 J，绝对滚转峰值由 1.67° 增到 2.85°。不同扰动下的描述性比较不能推出材料记忆收益。反馈计算 p95 为 63.6–65.5 ms，未验证 NX 实时。
+
+三片各 1,801 帧，解码至末帧，检查第 90、480、840、1150、1800 帧，对应物理 3、16、28、38.332、60 s。503、TLS 超时和未确认的 POST 使原发布者中断。按已完成回执、分卷与远端实际状态恢复，未重跑机器人。现已逐件核实[本批 12 件原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-next-b2-20261210)共 2,134,446,080 B，含 9 个数据卷和 3 个视频卷，早先的 9 个 E30 卷另计。
+
+B1 首父在 6.138 s 从同一机器人和材料状态分叉，前一 RR 起摆从 6.430 延到 6.450 s，loaded 与 fresh 首次合格受载分别始于 7.2796 和 7.2910 s。确认后共享池再发其余三对。四父八条全部通过局部时钟与连续 201 点判据。各自起始 40 ms 的平均交叠由 64.71% 变为 73.95%，6/8 增加。630803/63092 两条从约 94% 降到 84%，为反例。尚未据此判定整程与能耗。累计 14/74，另有 4 次共享前缀。未新增正式更新、E300、E600 或实机。
+
+后台核对真实派发标记、租约、原件和远端状态，独立接续统计、视频、原件和推送。任何同身份的失败均不补抽。仍未解除 630804、旧 wait、combined B 的专属阻断。B3 无完整决策快照，B4 缺整程加速，C 没有独有的历史可见性收益。见[运行索引](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/index.json)。
+
 ### 2026-12-10 北京时间 · B+ next-bplus-bias-combined-a-e60
 
 事件 ID `20261210/next-bplus-bias-combined-a-e60/result`。19:20:06，同版 9db1ea32923c，前驱 next-b2-bias-combined-a-e30。阶段 passed，终止项 stage_passed，物理秒 59.999999999886846，子步 300000。新增训练 0。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/bplus-bias-combined-a-e60.json)。
