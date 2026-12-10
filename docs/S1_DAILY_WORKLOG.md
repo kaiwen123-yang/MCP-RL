@@ -2,6 +2,10 @@
 
 ### 2026-12-10 北京时间 · B1 修正执行
 
+事件 ID `20261210/w63-repair/settled`。20:32:18，修正队列已结算，累计已发 20/74。完成、失败和未发逐项保留，未重发历史任务。 [分支明细](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-results.json)。
+
+### 2026-12-10 北京时间 · B1 修正执行
+
 事件 ID `20261210/w63-repair/next-b1-reach-m630804-s63091-A/delivery`。20:31:42，next-b1-reach-m630804-s63091-A 已核实 3 件原件，共 551,086,080 B。 [分支明细](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-results.json)。
 
 ### 2026-12-10 北京时间 · B1 修正执行
