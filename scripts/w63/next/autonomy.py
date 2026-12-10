@@ -5,6 +5,7 @@ from collections import Counter
 from w63.next.admit import dispatch,name,POOL,SOURCE,RUN,RT
 from w63.next.registry import ROOT,OUT,CFG,read,write,now,sha
 from w63.next.paired_evidence import short_result,stats
+from w63.next.evidence_queue import account
 from w63.next.reconcile import TMP,prove,api
 REL=OUT.relative_to(ROOT)
 HISTORY=ROOT/'docs/S1_DAILY_WORKLOG.md'
@@ -37,17 +38,10 @@ def log(event,body):
     if code in text:return
     tm=now();entry=f"### {tm[:10]} 北京时间 · B1 自动执行\n\n事件 ID `{tm[:10].replace('-','')}/{code}`。{tm[11:19]}，{body}\n\n"
     HISTORY.write_text(text.replace('\n\n','\n\n'+entry,1))
-def counts():
-    # Current and earlier v2 versions share these exact physical tickets.
-    cap=read(CFG/'next-evidence-v2.json')['budget_caps_not_quotas']
-    assert cap==read(OUT/'r6-registration.json')['cumulative_budget']
-    base=Counter(read(f)['stage'] for f in DROOT.glob('next-*/dispatch.json'))
-    assert base=={'B2':3,'B+':3}
-    issued=[p for p in RUN.glob('next-*/*-issued.json')]
-    assert all(p.parent.name in ALL and read(p)['source']==SOURCE for p in issued)
-    assert len(issued)<=cap['B1_repaired_task_24s'] and len(issued)+sum(base.values())<=cap['total_branch_or_stage_max_excluding_source_prefix']
-    return dict(B1=len(issued),B2=base['B2'],B3=0,B4=0,Bplus=base['B+'],C=0,total=len(issued)+sum(base.values()),cap=74,
-        unique_prefixes=len(list(RUN.glob('next-*/acquisition.json'))))
+def counts(ledger=None):
+    x=ledger if ledger is not None else account()
+    actual={k:v.get('new',0) for k,v in x['by_stage'].items()}
+    return dict(**actual,total=sum(actual.values()),cap=sum(x['caps'].values()),unique_prefixes=x['prefix_acquisitions'])
 def current():
     jobs={}
     for j in ALL:
@@ -57,34 +51,38 @@ def current():
         jobs[j]=dict(lease=p.get('state'),exit=p.get('exit_code'),written_clocks=clocks,sealed=(folder/'receipt.json').exists(),
                     remote=(TMP/(j+'.remote.json')).exists(),admitted=(folder/'acquisition.json').exists())
     return jobs
-def eligible_followup():
-    route=read(OUT/'r4-clock.json');perf=read(OUT/'r5-gate.json');value=read(OUT/'r3-views.json')['summary']
-    required={'B1 failed parents':'No new R2 witness for two wait failures, or the two 630804 first faults. Protect locked to 630804 only.',
-      'B2 combined B':'Own load-B failed. Delay-bias A does not waive a B prerequisite.',
-      'B+ nominal':'Existing A/B nominal E60 receipts pass. No treatment change at zero bias, no repeat or new-version credit.',
-      'B3':'Missing decision snapshots for original and event-time cross. '+'No online reranking without offline identification.',
-      'B4':'No same-load complete replay meeting 1.2x.',
-      'C':'No unique matched planner-only spatial benefit. Physical loaded/fresh manipulations are not visibility experiments.',
-      'E3/F3, E300, E600, hardware':'Remain outside the registration.'}
-    assert not route['B3_eligible'] and perf['measured_end_to_end_speedup'] is None
-    assert value['choices_differ_from_shared']['private_per_foot']==value['choices_differ_from_shared']['reset']==0
-    return required
+def eligible_followup(ledger=None):
+    x=ledger if ledger is not None else account()
+    return {r['stage']+' '+r['design']:r['reason'] for r in x['entries'] if r['status'] in ('held','review')}
 def update_index(jobs,complete=False):
     p=OUT/'index.json';doc=read(p)
+    ledger=account()
+    write(OUT/'v2-disposition.json',ledger)
+    doc.update(disposition='v2-disposition.json',current_evidence_counts=ledger['counts'],
+        enabled_pending=ledger['runnable_timed_parents'],review_needed=ledger['changes_requiring_new_implementation'])
     doc.update(at=now(),scope='D57 event snapshot. Native per-job receipts own the final times. Previous denominators preserved.',
-        issued=counts(),b1_source=SOURCE,source_prefixes_acquired=counts()['unique_prefixes'],
-        b1_jobs=jobs,stopped_by_evidence=eligible_followup(),phase='settled' if complete else 'B1 active or awaiting verified publication',
-        in_flight=[dict(job=j,**s) for j,s in jobs.items() if not s['sealed'] and s.get('lease')!='ended'],
+        issued=counts(ledger),b1_source=SOURCE,source_prefixes_acquired=ledger['prefix_acquisitions'],
+        b1_jobs=jobs,stopped_by_evidence=eligible_followup(ledger),phase=('settled' if not doc['review_needed'] else 'published; new executable qualification needed') if complete else 'B1 active or awaiting verified publication',
+        in_flight=[dict(job=j,**s) for j,s in jobs.items() if not s.get('not_issued') and not s['sealed'] and s.get('lease')!='ended'],
         paired_history_comparison='b1-paired.json',b1_local_evidence='b1-native.json',e60_analysis='e60-native.json',**FLAGS)
-    doc['closed']=[r for r in doc['closed'] if not r['job'].startswith('next-bplus-')]
+    doc['closed']=[r for r in doc['closed'] if not r['job'].startswith(('next-bplus-','next-b1-'))]
     for r in read(OUT/'e60-native.json')['jobs']:
         doc['closed'].append(dict(job=r['job'],passed=r['passed'],physical_s=r['simulation_s'],steps=r['steps'],
           receipt=r['job'].replace('next-','')+'.json',release_assets=r['asset_count'],release_B=r['released_bytes']))
     doc['b1_evidence']=[f.name for f in sorted(OUT.glob('b1-timed-*.json'))]
+    for j in sorted(jobs):
+        path=OUT/(j.removeprefix('next-')+'.json')
+        if not path.is_file() or not jobs[j]['sealed']:continue
+        result=read(path)
+        for b in result['branches']:
+            doc['closed'].append(dict(job=j+'/' + b['history'],stage='B1',passed=b.get('route_complete'),
+                accepted=b.get('accepted'),steps=b.get('physics_steps'),receipt=path.name,
+                evidence='same-parent shared prefix reported separately',release_confirmed=jobs[j]['remote']))
+    doc['tmux']=['w63-autonomous-chain'] if not complete else []
     doc['b1_release']='https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-next-b1-20261210' if any(x['remote'] for x in jobs.values()) else None
     write(p,doc)
 def export(jobs,finished):
-    files=[OUT/'index.json',OUT/'b1-paired.json',HISTORY];rows=[];changes=[]
+    files=[OUT/'index.json',OUT/'v2-disposition.json',OUT/'b1-paired.json',HISTORY];rows=[];changes=[]
     for j,s in jobs.items():
         p=RUN/j;remote=TMP/(j+'.remote.json');out=OUT/(j.removeprefix('next-')+'.json')
         if not s['sealed'] and s['lease']!='ended':continue
@@ -112,12 +110,18 @@ def export(jobs,finished):
             log(j+'/'+state,f"任务 {j}，冻结版本 {SOURCE[:12]}。状态 {r['status']}，完整路线 {count}/{r['issued']}，查询物理子步 {r.get('query_steps')}。{assets} [逐项回执](../{REL.as_posix()}/{out.name})。")
             changes.append(j+'/'+state)
         files.append(out)
-    summary=stats(rows);summary['unsealed_or_not_issued']=8-sum(len(x['branches']) for x in rows)
+    summary=stats(rows);summary['unsealed_or_not_issued']=2*len(ALL)-sum(len(x['branches']) for x in rows)
     summary['review_scope']='Four development parents, three material clusters. Unrun cases retain their original eligibility status.'
     write(OUT/'b1-paired.json',summary)
     update_index(jobs,finished)
     if finished:
         log('settled',f"四个父的 B1 状态均已结算。与原 quick 比较，双成功 {summary['route_pairs']['both_pass']}，仅新版本成功 {summary['route_pairs']['new_only']}，仅旧版本成功 {summary['route_pairs']['old_only']}，双败 {summary['route_pairs']['both_fail']}，未观测 {summary['route_pairs']['not_observed']}。机械功只在整程共同成功对上比较。阶段 C 仍缺正确地址独有的决策收益，旧 E3/F3 保持暂停。[配对结果](../{REL.as_posix()}/b1-paired.json)。")
+    if finished and len(rows)==len(ALL) and all(x.get('status')=='pair_verified' for x in rows):
+        from w63.next.b1_outcomes import compare
+        analysis=OUT/'b1-outcomes.json'
+        if not analysis.exists() or read(analysis)['all_results_by']!=max(read(RUN/j/'receipt.json')['finished'] for j in jobs):
+            write(analysis,compare())
+        files.append(analysis)
     publish(files,'S1 W63: '+(', '.join(changes) or ('settle bounded queue' if finished else 'checkpoint registered parents')))
 def loop():
     tracked=TMP/'supervisor.json'
@@ -127,11 +131,17 @@ def loop():
         try:
             jobs=current()
             if any(not row['admitted'] and row['lease'] is None for row in jobs.values()):
-                dispatch();jobs=current()
+                decision=dispatch();jobs=current()
+                if decision in ('pilot_stopped','local_gate_failed'):
+                    for state in jobs.values():
+                        if state['lease'] is None and not state['admitted']:state['not_issued']=decision
             for j,child in list(active.items()):
                 if child.poll() is None:continue
                 del active[j]
-                if child.returncode!=0:
+                if child.returncode==0:
+                    backoff.pop(j,None)
+                    next_try.pop(j,None)
+                else:
                     backoff[j]=backoff.get(j,0)+1
                     next_try[j]=time.monotonic()+min(600,20*2**min(backoff[j],5))
                     print(now(),j,'publication incomplete, recheck remote before continuing',child.returncode,flush=True)
@@ -140,18 +150,19 @@ def loop():
                     with (TMP/(j+'.delivery.log')).open('ab') as stream:
                         active[j]=sp.Popen([sys.executable,'-B','-u','-m','w63.next.reconcile',j],cwd=ROOT,stdout=stream,stderr=sp.STDOUT)
                     print(now(),'queued evidence',j,flush=True)
-            state=dict(at=now(),jobs=jobs,issued=counts(),retrying=backoff,postprocess_pids={j:p.pid for j,p in active.items()},**FLAGS)
+            state=dict(at=now(),jobs=jobs,issued=counts(),retrying={k:v for k,v in backoff.items() if not jobs[k]['remote']},postprocess_pids={j:p.pid for j,p in active.items()},**FLAGS)
             write(tracked,state)
             fingerprint=tuple((j,x['sealed'],x['lease'],x['remote']) for j,x in jobs.items())
-            finished=all(x['lease']=='ended' and (x['remote'] if x['sealed'] else x['exit'] not in (None,0)) for x in jobs.values()) and not active
-            if last!=fingerprint or finished:
-                export(jobs,finished);last=fingerprint
-                print(now(),'issue and delivery state',fingerprint,flush=True)
+            finished=all(x.get('not_issued') or (x['lease']=='ended' and (x['remote'] if x['sealed'] else x['exit'] not in (None,0))) for x in jobs.values()) and not active
             if finished:
                 all_uploads=[read(TMP/(n+'.remote.json')) for n in ALL if (TMP/(n+'.remote.json')).exists()]
                 if all_uploads:
                     live=api('releases/tags/s1-w63-next-b1-20261210')
                     for item in all_uploads:prove(item['assets'],live)
+            if last!=fingerprint or finished:
+                export(jobs,finished);last=fingerprint
+                print(now(),'issue and delivery state',fingerprint,flush=True)
+            if finished:
                 state.update(state='settled',final_commit=git('rev-parse','HEAD'));write(tracked,state);break
         except (sp.CalledProcessError,OSError) as e:
             print(now(),'control-plane operation pending',str(e)[:280],flush=True)

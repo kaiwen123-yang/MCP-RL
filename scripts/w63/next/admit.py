@@ -64,22 +64,29 @@ def dispatch():
     keys=[k for k,v in reg['evidence'].items() if v['eligible']]
     assert 2*len(keys)<=caps['B1_repaired_task_24s']
     old=sorted((ROOT.parent/'MCP-RL-w63-next-runtime/work/w63/jobs').glob('next-*/dispatch.json'))
-    assert len(old)==6 and len(old)+2*len(keys)<=caps['total_branch_or_stage_max_excluding_source_prefix']
-    pilot=landing(PILOT,RUN/name(PILOT))
-    if not pilot:return 'waiting'
-    if not (TMP/'pilot-native.json').exists():write(TMP/'pilot-native.json',pilot)
-    if not pilot['qualified']:return 'local_gate_failed'
+    assert len(old)+2*len(keys)<=caps['total_branch_or_stage_max_excluding_source_prefix']
+    assert PILOT in keys
+    def issue(k):
+        job=name(k);folder=RUN/job;lease=POOL/('w63-'+job+'.json')
+        if any((folder/n).exists() for n in ['acquisition.json','receipt.json','loaded-issued.json','fresh-issued.json']) or lease.exists():
+            return False
+        tag='w63-auto-'+job.removeprefix('next-b1-')
+        if not sp.run(['tmux','has-session','-t','='+tag],stderr=sp.DEVNULL).returncode:return False
+        assert k in [a['parent'] for a in read(OUT/'r6-registration.json')['B1']['assignments'] if a['option']=='quick_reload']
+        sp.run(['tmux','new-session','-d','-s',tag,'-c',str(RT),'bash',str(ROOT/'scripts/w63/next/launch_pair.sh'),k],check=True)
+        print(now(),'requested',job,flush=True)
+        return True
     with (TMP/'admission.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        if issue(PILOT):return 'pilot_requested'
+        first=RUN/name(PILOT)
+        lease=POOL/('w63-'+name(PILOT)+'.json')
+        ended=lease.exists() and read(lease)['state']=='ended'
+        pilot=landing(PILOT,first) if (first/'split.json').exists() else None
+        if not pilot:return 'pilot_stopped' if ended else 'waiting'
+        if not (TMP/'pilot-native.json').exists():write(TMP/'pilot-native.json',pilot)
+        if not pilot['qualified']:return 'local_gate_failed'
         for k in keys:
-            if k==PILOT:continue
-            job=name(k);folder=RUN/job;lease=POOL/('w63-'+job+'.json')
-            # Both records and existing leases survive scheduler restarts. A failed attempt never gets a replacement.
-            if (folder/'acquisition.json').exists() or lease.exists() or (folder/'receipt.json').exists():continue
-            tag='w63-auto-'+job.removeprefix('next-b1-')
-            if not sp.run(['tmux','has-session','-t','='+tag],stderr=sp.DEVNULL).returncode:continue
-            assert k in [a['parent'] for a in read(OUT/'r6-registration.json')['B1']['assignments'] if a['option']=='quick_reload']
-            sp.run(['tmux','new-session','-d','-s',tag,'-c',str(RT),'bash',str(ROOT/'scripts/w63/next/launch_pair.sh'),k],check=True)
-            print(now(),'requested',job,flush=True)
-    return 'released_four_eligible_pairs'
+            if k!=PILOT:issue(k)
+    return 'released_eligible_pairs'
 if __name__=='__main__':print(dispatch())

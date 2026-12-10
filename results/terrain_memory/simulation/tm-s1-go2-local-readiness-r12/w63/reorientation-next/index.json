@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-10T19:46:58+08:00",
+  "at": "2026-12-10T19:51:00+08:00",
   "scope": "D57 event snapshot. Native per-job receipts own the final times. Previous denominators preserved.",
   "review": "631a7ea2d8510926c748c2aac168bbe263e1ef3f",
   "runtime": "9db1ea32923c390385465524b73e2a00ace13ee8",
@@ -112,6 +112,86 @@
       "receipt": "bplus-bias-delay-bias-b-e60.json",
       "release_assets": 4,
       "release_B": 704348160
+    },
+    {
+      "job": "next-b1-timed-m630801-s63091-A/loaded",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 117990,
+      "receipt": "b1-timed-m630801-s63091-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
+    },
+    {
+      "job": "next-b1-timed-m630801-s63091-A/fresh",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 117990,
+      "receipt": "b1-timed-m630801-s63091-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
+    },
+    {
+      "job": "next-b1-timed-m630801-s63092-A/loaded",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 118030,
+      "receipt": "b1-timed-m630801-s63092-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
+    },
+    {
+      "job": "next-b1-timed-m630801-s63092-A/fresh",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 118030,
+      "receipt": "b1-timed-m630801-s63092-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
+    },
+    {
+      "job": "next-b1-timed-m630802-s63091-A/loaded",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 117990,
+      "receipt": "b1-timed-m630802-s63091-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
+    },
+    {
+      "job": "next-b1-timed-m630802-s63091-A/fresh",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 117990,
+      "receipt": "b1-timed-m630802-s63091-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
+    },
+    {
+      "job": "next-b1-timed-m630803-s63092-A/loaded",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 117990,
+      "receipt": "b1-timed-m630803-s63092-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
+    },
+    {
+      "job": "next-b1-timed-m630803-s63092-A/fresh",
+      "stage": "B1",
+      "passed": true,
+      "accepted": true,
+      "steps": 117990,
+      "receipt": "b1-timed-m630803-s63092-A.json",
+      "evidence": "same-parent shared prefix reported separately",
+      "release_confirmed": true
     }
   ],
   "in_flight": [],
@@ -137,11 +217,7 @@
     "F3"
   ],
   "hardware": false,
-  "tmux": [
-    "w63-next-bplus-pair",
-    "w63-next-bplus-combined",
-    "w63-next-bplus-delivery"
-  ],
+  "tmux": [],
   "deadline": null,
   "wall_deadline_enabled": false,
   "kill_on_conversation_end": false,
@@ -208,13 +284,17 @@
     }
   },
   "stopped_by_evidence": {
-    "B1 failed parents": "No new R2 witness for two wait failures, or the two 630804 first faults. Protect locked to 630804 only.",
-    "B2 combined B": "Own load-B failed. Delay-bias A does not waive a B prerequisite.",
-    "B+ nominal": "Existing A/B nominal E60 receipts pass. No treatment change at zero bias, no repeat or new-version credit.",
-    "B3": "Missing decision snapshots for original and event-time cross. No online reranking without offline identification.",
-    "B4": "No same-load complete replay meeting 1.2x.",
-    "C": "No unique matched planner-only spatial benefit. Physical loaded/fresh manipulations are not visibility experiments.",
-    "E3/F3, E300, E600, hardware": "Remain outside the registration."
+    "B1 rv3-value-m630802-s63091-A/wait": "No qualified new wait controller for the original failed support window",
+    "B1 rv3-value-m630803-s63092-A/wait": "No qualified new wait controller for the original failed support window",
+    "B1 rv3-value-m630804-s63091-A/quick_reload": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
+    "B1 rv3-value-m630804-s63091-A/protect": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
+    "B1 rv3-value-m630804-s63092-A/quick_reload": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
+    "B1 rv3-value-m630804-s63092-A/protect": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
+    "B2 combined-B": "own predecessor not passed",
+    "Bplus combined-B": "own predecessor not passed",
+    "B3 630801/63091 A+B, fixed and event planner": "event-clock pair not identified or not admitted",
+    "B4 matched E30": "whole-route acceleration and isolation gate not passed",
+    "C up to six qualified parents, five views": "no unique shared-address action vs private and reset"
   },
   "phase": "settled",
   "paired_history_comparison": "b1-paired.json",
@@ -226,5 +306,13 @@
     "b1-timed-m630802-s63091-A.json",
     "b1-timed-m630803-s63092-A.json"
   ],
-  "b1_release": "https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-next-b1-20261210"
+  "b1_release": "https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-next-b1-20261210",
+  "disposition": "v2-disposition.json",
+  "current_evidence_counts": {
+    "new": 14,
+    "held": 50,
+    "prior": 10
+  },
+  "enabled_pending": [],
+  "review_needed": []
 }
