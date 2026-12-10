@@ -1,10 +1,10 @@
-## S1 当前入口 · 2026-12-10
+## S1 当前执行入口 · 2026-12-10 逐轨复核版
 
-先读[完整复核](docs/S1_W63_REVIEW_20261210.md)、[下轮有限计划](docs/S1_W63_NEXT_PLAN_20261210.md)、[最新预印本与对照](docs/research/20261210-s1-review/literature.md)、[Codex 启动词](docs/S1_W63_START_PROMPT.md)、[机器边界](experiments/terrain_memory/w63/reorientation/next-evidence-v1.json)和[唯一每日日志](docs/S1_DAILY_WORKLOG.md)。
+先读[原生轨迹与视频复核](docs/S1_W63_NATIVE_REVIEW_20261210.md)、[下一轮执行计划](docs/S1_W63_NEXT_V2_20261210.md)、[机器登记](experiments/terrain_memory/w63/reorientation/next-evidence-v2.json)、[文献方法](docs/research/20261210-s1-native/METHODS.md)、[Codex 启动词](docs/S1_W63_START_PROMPT.md)和[唯一每日工作日志](docs/S1_DAILY_WORKLOG.md)。
 
-证据基点 bbad48a3。W62 C0 与 reduced 仅在原 A/B 通过 E600。补齐 P2 后 fixed 各 15/16，MPPI 各 0/16。rv3 中 wait 0/12、detour 12/12 出现目标受载交叠。先核实际动作、事件时钟、返程与硬界，独立推进新介质证据和并行回放。维护已生效的 E3/F3 hold，旧分母、身份和有效任务保留。按证据分阶段开发，上限 38+6+30，不自动派单，不启动旧大训练。物理时钟和真实故障门保留，后台无整轮墙钟完成时限，不随对话结束退出。
+复核基点 397c1ed。W62 原双案长程有效，W63 仍需修复目标足执行、组合扰动和返程。12 条绕行全部在第二次 RR 摆动被重新引导并命中，MPPI 在返程前三秒 32 对全落后。D2 both combined B 触发高度界。保留旧回执与 E3/F3 暂停。六项开发共享同一份有条件的 38+6+30 上限，版本不叠加。无整轮墙钟时限，不随对话结束退出。先查现场实际版本和已有成果。只在隔离树做新开发。
 
-GitHub 直交。停止新增 H 盘和用户电脑归档，旧归档保持停用。按计划第 6 节先查依赖和远端逐文件可恢复性，再处理无用副本。保留项目持续训练、测试与复现输入。原件地址、负结果、资源和清理情况按北京时间如实写当日日志。以下均为旧执行史，过期的 H、放行或调度指令不再适用。
+GitHub 直交。停止新增 H 盘和个人电脑归档，不重启旧传输。按新计划第 4 节核 D57、显存和 H 盘，补传可公开的有用缺件，验证逐件可恢复且无依赖后清理无用副本，按北京时间记实账。以下为历史内容，过期的派发、回档与资格指令不再适用。
 
 ---
 

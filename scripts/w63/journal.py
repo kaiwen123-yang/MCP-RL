@@ -199,11 +199,14 @@ def describe(idx):
     log=['',title,'',f'事件 ID `{event}`。D57 从 `de6eb624` 整合，逐任务冻结源码见[W63 运行索引](../{REL.as_posix()}/index.json)。检验源足受载后、释放前的决策能否改变异足执行及物理代价。','',
       f'按原件闭合归日，本上海日截至本次记录的新增量为 {json.dumps(d,ensure_ascii=False,sort_keys=True)}。累计 B 已闭合真实查询 {n("B_physical_queries_closed")}；D 新原路线回合 {n("D_original_new_episodes")}，独立复用 W62 原对照 {n("D_exact_old_comparators")}。E 优化器正式使用 {n("E_formal_used")}/204800；F 正式 {n("F_formal_pair")}/480 对，实际查询 {n("F_formal_query")}/960。进行中的物理时钟、开发回放和技术中断另列。','',
       f'材料柱原生积分累计 {n("material_column_integration_steps")} 步；GPU 同信息前瞻输出 {n("gpu_coupon_forecasts")} 个。对 24 条已有 5 kHz 轨迹的新半马尔可夫奖励核算共 {n("historical_5kHz_rows_replayed")} 行。这些量单列。','',
-      '容量按原件实测估算：仅 F 查询和 E 的 950 条曲线/评价分别约 543、193 GiB，未计前序、正式训练、原资格和视频；现有 D57 单卷不能容纳全轮原件。经 H 盘原件回读、D57 身份和依赖复核的已封口过程文件逐批释放。训练、复现、未发布和在途任务所需输入继续占用原位置，准入按实有空间和在途承诺量核算。','',
+      '本项目由运行端直交 GitHub，停止 H 盘及个人电脑二次归档。保留活动、测试、续训、复现和待核输入。按实际剩余空间和在途承诺准入，旧回执只作历史记录，不能代替当前逐文件回读与依赖核查。','',
       f'现场共享池占用 {len(idx["resource"]["shared_locked_slots"])} 槽，W63 准入宽度 {idx["resource"]["width"]}，CPU {res["total_cpu_cores"]:.1f}/{res["quota_cores"]:.0f} 核，可用 RAM {res["available_ram_gib"]:.1f} GiB，GPU {res["gpu_util_percent"]}%、空闲显存 {res["free_gpu_mib"]} MiB，scratch {res["scratch_free_gib"]:.1f} GiB。已提交 {idx["resource"]["states"].get("submitted",0)} 张票据；其余依租约、原件或开发证据接续。','',
       f'技术中断/准入前撤回的票据累计 {len(idx["technical_issues"])}，按身份和最后物理时刻保留。D 第一版在约 2.05 s 原生检查点中断。固定格与动态足印前序的几何差异保留在原分母。同信息条件、硬界或执行通路不齐的任务保留未运行。','',
       f'原日志由 `work/w63/jobs/<id>/` 和 D 的 `work/w63/d-original/` 定位。逐项 size、SHA-256 和下载地址见索引，整组已核验资产 {idx["gpu_release_assets"]} 项、{idx["release_bytes"]} 字节。[D57 直传原件]({BASE}/releases/tag/w63-simulation-originals-001)。']
     log+=['',f'逐分支读取不可变 result.json，累计已封口 B 物理查询 {n("B_sealed_physical_queries")} 条、{n("B_sealed_query_steps")} 新子步，源缺失 {n("B_sealed_missing_source")} 条，任务成功 {n("B_sealed_success")} 条。共享同一前序的其他分支可仍在运行。']
+    states=Counter(j['state'] for j in idx['jobs'].values())
+    today=Counter(j['state'] for j in idx['jobs'].values() if str(j.get('closed',''))[:10]==day)
+    log+=['',f'按任务状态独立计数，今日结算 {dict(sorted(today.items()))}，索引累计 {dict(sorted(states.items()))}。未运行票据不计物理失败，closed 也含诊断和媒体。今日具体解决项、未解项、代码与资源清理回执由当班人员在自动区外追加。']
     if n('D_original_new_episodes') and 'd2-queue-nominal-a-e30' in idx['jobs']:
         log+=['','队列预测控制器 A/nominal 的原路线 E30 已通过，30.000 s、150,000 子步。首版在保存原生派生对象时退出，修正版保持队列和偏置并移除不可序列化的派生缓存。其他扰动、B 案和更长资格以各自原回执为准。']
     if 'd2-original-matrix-numerics' in idx['jobs']:
@@ -221,7 +224,7 @@ def describe(idx):
     archives=idx.get('archive_receipts')
     if archives:
         h=archives['scoped_cumulative'];d=archives['new_on_shanghai_date']
-        log+=['',f'H 归档按双端最终回执计数。新组本上海日释放 {d.get("removed_paths",0):,} 个路径、{d.get("allocated_bytes_freed",0):,} 分配字节，累计 {h.get("removed_paths",0):,} 个路径、{h.get("allocated_bytes_freed",0):,} 字节。双签 {h.get("signed_cohorts",0)}/{h.get("registered_cohorts",0)} 批。独立旧 0239 的最终回执单列，已取得为 {bool(archives["previous_independent_0239"])}。']
+        log+=['',f'历史 H 归档按双端最终回执计数，不恢复传输。旧批次回执在本上海日记录释放 {d.get("removed_paths",0):,} 个路径、{d.get("allocated_bytes_freed",0):,} 分配字节，累计 {h.get("removed_paths",0):,} 个路径、{h.get("allocated_bytes_freed",0):,} 字节。双签 {h.get("signed_cohorts",0)}/{h.get("registered_cohorts",0)} 批。独立旧 0239 的最终回执单列，已取得为 {bool(archives["previous_independent_0239"])}。']
     if cl:log+=['',f'最近写入的原物理时钟 `{cl[0]["path"]}`，仿真 {cl[0]["sim_clock_s"]:.4f} s。']
     log+=['','视频 PTS 以各成片实测时间轴和原事件对齐，未成片条目标为待核。文献中采用了接触时机权限、同矩阵投影和耗散谱约束，GPU 批处理仅用于该批量工作负载。后继从冻结的同名任务回执恢复，已提交的 worker 继续使用其各自源码。','']
     return event,'\n'.join(log)
@@ -248,7 +251,7 @@ def commit_record():
     mark.extend([n//24,idx['counts'].get('B_sealed_physical_queries',0)//8,'sealed-fork-v1',
                  [v for v in ('d2-original-matrix-numerics','E-reward-development-A','F-scope-development-A','video-first-registered-source') if v in idx['jobs']]])
     mark.append((idx.get('source_stance_generation') or {}).get('registration_sha256'))
-    mark.append('w63-daily-auto-v1')
+    mark.append('w63-daily-direct-v2')
     archive=idx.get('archive_receipts')
     if archive:mark.extend([archive['scoped_cumulative'].get('allocated_bytes_freed',0)//(32*1024**3),bool(archive['previous_independent_0239']),archive['archive_aggregate_complete']])
     mark.append((idx.get('reorientation_hold') or {}).get('sha256'))
