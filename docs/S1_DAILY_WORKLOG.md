@@ -1,5 +1,16 @@
 # S1 每日工作日志
 
+### 2026-12-10 北京时间 · 原生复判与暂停
+
+事件 ID `20261210/s1/causal-review-pause`。原执行 `10f0b28c1144`，结算 `fbf8bf975686`。六条任务在 20:28:47 前完成。20:32:27 核实原发布提交。用户要求先暂停后续实验。没有启动 protect、重跑已完成的分支或重取前缀，累计仍是 20/74。此次只复核现存数据和修改代码，新增物理、模型延伸、QP、训练更新均为 0。
+
+- [原件核验](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/causal-release.json)从 1,101 个源文件逐卷重建，9 件资产的总长 1,641,656,320 B。GitHub 上传状态、ID、URL、长度和 SHA-256 全部匹配。6 部视频共 5,360 帧解码至末尾，每片检查 6 个帧位，含第 184、219、233、630、750 和末帧，具体物理时刻见时钟表。
+- [WBC 与局部事件复判](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/causal-regrade.json)检查 70,792 个分叉后反馈拍，按原关节速度和剩余行程重算 50 ms 预见条件。制动触发 0 次，实际力矩编辑 0 次，最小预测行程余量 0.014964 rad。13,450,480 条硬行没有超差。六条都完成 24 s 计分路线，原同场景同动作完成 1/6。控制时序变化使新轨迹避开旧故障，未观测到制动产生的因果收益。
+- 旧资格代码把终局任意其他足接触都算成干扰。630804/63091 两条 quick 的原生确认时刻分别为 7.3420 和 7.3416 s，其他脚到 21.1222 和 23.7278 s 才接触。修正为只否决确认拍及之前的干扰，原始结果不改，复判 quick 2/2。原 protect 没有自动启动。当前两条都按用户要求暂停，已退出的活父进程不能直接复用。四条 wait 的持续同址加载均为 0。
+- 六条的平均整程绝对关节功 494.45 J。旧同动作仅一条完整可比，630804/63091 loaded 的 quick 从 490.16 降到 488.74 J。四条 wait 对同父同历史 timed quick 从 488.00 增至 497.83 J，loaded 平均多 0.21 J，fresh 多 19.43 J。失败短轨迹不计节省。5 kHz 独立积分最大偏差小于 5×10⁻⁸ J。
+- [wait 进度补偿](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/causal-wait.json)回查到支撑恢复后两个 RR 起摆之间比 timed quick 少走 71.6–72.1 mm。用另一开发材料的已知名义落点偏差确定保留速度参考，保持 0.50 s 不起摆。仅按位移代数修正，4 条中心可达，含原跟踪误差盒仅 2 条通过。没有在新地面或新整机验证该参考。
+- [返程代价](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/causal-return.json)加入剩余运动时间对应的进度欠账，已承诺等待只对超出评价窗的部分计时。原 1,152 次返程搜索固定旧候选及权重，等待选择依次为 375、94、56、27 次，分别对应原始、方向修正、加入进度项、再计未结束等待。末种在 350 ms 模型内平均比方向修正多接近家位 1.10 mm。方位与稳停仍为 348 ms，214 次所选候选在短窗内未提交。没有据此判定实际返程改善，B3 未放行。
+
 ### 2026-12-10 北京时间 · B1 修正执行
 
 事件 ID `20261210/w63-repair/settled`。20:32:18，修正队列已结算，累计已发 20/74。完成、失败和未发逐项保留，未重发历史任务。 [分支明细](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-results.json)。

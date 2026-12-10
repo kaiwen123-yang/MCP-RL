@@ -60,7 +60,7 @@ def prepare():
             name=k.replace('rv3-value-','next-b1-reach-'))
     budget=read(CFG/'next-evidence-v2.json')['budget_caps_not_quotas']
     assert d['by_stage']['B1']['new']+sum(2*len(a['modes']) for a in jobs.values())<=budget['B1_repaired_task_24s']
-    script_digests={f.name:sha(f) for f in [R/'wbc.py',R/'wait.py',R/'branch.py',R/'register.py',ROOT/'scripts/w63/next/target_timing.py',ROOT/'scripts/w63/next/contact.py']}
+    script_digests={f.name:sha(f) for f in [R/'wbc.py',R/'wait.py',R/'branch.py',R/'register.py',ROOT/'scripts/w63/causal/confirmation.py',ROOT/'scripts/w63/next/target_timing.py',ROOT/'scripts/w63/next/contact.py']}
     receipt=dict(schema='w63-v2-remaining-B1',created=now(),base='b5bdfcf56b361b2661f47e962679386276d13de5',
         v2_sha256=sha(CFG/'next-evidence-v2.json'),gates={n:sha(OUT/n) for n in ('repair-wbc-admission.json','repair-wait-screen.json','b1-timing-admission.json','r6-registration.json')},
         source_digests=script_digests,previous=d['counts'],previous_prefixes=d['prefix_acquisitions'],prior_B1=8,

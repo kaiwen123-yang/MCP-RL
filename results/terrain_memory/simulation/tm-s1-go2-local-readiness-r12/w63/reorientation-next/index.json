@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-10T20:32:18+08:00",
+  "at": "2026-12-10T21:02:12+08:00",
   "scope": "D57 event snapshot. Native per-job receipts own the final times. Previous denominators preserved.",
   "review": "631a7ea2d8510926c748c2aac168bbe263e1ef3f",
   "runtime": "9db1ea32923c390385465524b73e2a00ace13ee8",
@@ -201,7 +201,9 @@
       "qualified": false,
       "steps": 117990,
       "receipt": "repair-results.json",
-      "release_confirmed": true
+      "release_confirmed": true,
+      "original_local_pass": false,
+      "correction": "causal-regrade.json"
     },
     {
       "job": "next-b1-reach-m630802-s63091-A/fresh-2",
@@ -211,7 +213,9 @@
       "qualified": false,
       "steps": 117990,
       "receipt": "repair-results.json",
-      "release_confirmed": true
+      "release_confirmed": true,
+      "original_local_pass": false,
+      "correction": "causal-regrade.json"
     },
     {
       "job": "next-b1-reach-m630803-s63092-A/loaded-2",
@@ -221,7 +225,9 @@
       "qualified": false,
       "steps": 117990,
       "receipt": "repair-results.json",
-      "release_confirmed": true
+      "release_confirmed": true,
+      "original_local_pass": false,
+      "correction": "causal-regrade.json"
     },
     {
       "job": "next-b1-reach-m630803-s63092-A/fresh-2",
@@ -231,27 +237,33 @@
       "qualified": false,
       "steps": 117990,
       "receipt": "repair-results.json",
-      "release_confirmed": true
+      "release_confirmed": true,
+      "original_local_pass": false,
+      "correction": "causal-regrade.json"
     },
     {
       "job": "next-b1-reach-m630804-s63091-A/loaded-0",
       "stage": "B1",
       "passed": true,
-      "local_pass": false,
-      "qualified": false,
+      "local_pass": true,
+      "qualified": true,
       "steps": 117980,
       "receipt": "repair-results.json",
-      "release_confirmed": true
+      "release_confirmed": true,
+      "original_local_pass": false,
+      "correction": "causal-regrade.json"
     },
     {
       "job": "next-b1-reach-m630804-s63091-A/fresh-0",
       "stage": "B1",
       "passed": true,
-      "local_pass": false,
-      "qualified": false,
+      "local_pass": true,
+      "qualified": true,
       "steps": 117980,
       "receipt": "repair-results.json",
-      "release_confirmed": true
+      "release_confirmed": true,
+      "original_local_pass": false,
+      "correction": "causal-regrade.json"
     }
   ],
   "in_flight": [],
@@ -344,8 +356,8 @@
     }
   },
   "stopped_by_evidence": {
-    "B1 rv3-value-m630804-s63091-A/protect/loaded": "protect_blocked_by_same_parent_quick",
-    "B1 rv3-value-m630804-s63091-A/protect/fresh": "protect_blocked_by_same_parent_quick",
+    "B1 rv3-value-m630804-s63091-A/protect/loaded": "User pause after causal regrade. Both quick histories passed. The former live split is no longer resident. No protect was issued.",
+    "B1 rv3-value-m630804-s63091-A/protect/fresh": "User pause after causal regrade. Both quick histories passed. The former live split is no longer resident. No protect was issued.",
     "B1 rv3-value-m630804-s63092-A/quick_reload": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
     "B1 rv3-value-m630804-s63092-A/protect": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
     "B2 combined-B": "own predecessor not passed",
@@ -379,5 +391,18 @@
     "first_window": "repair-first-contact.json",
     "results": "repair-results.json",
     "publication": "https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-reach-wait-20261210"
+  },
+  "followup_status": "paused_by_user",
+  "current_scope": "No new physics, source acquisition, solver calls, training or model continuations. Corrections apply to the two previously misclassified quick outcomes. Preserve the frozen runtime receipts.",
+  "causal_review": {
+    "source": "10f0b28c1144008154b5f36e9c8786f4a17181f7",
+    "regrade": "causal-regrade.json",
+    "release": "causal-release.json",
+    "wait": "causal-wait.json",
+    "mppi": "causal-return.json",
+    "protect_not_issued": [
+      "rv3-value-m630804-s63091-A/protect/loaded",
+      "rv3-value-m630804-s63091-A/protect/fresh"
+    ]
   }
 }

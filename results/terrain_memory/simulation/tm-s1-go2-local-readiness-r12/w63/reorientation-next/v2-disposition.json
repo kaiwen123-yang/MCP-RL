@@ -203,18 +203,24 @@
       "design": "rv3-value-m630804-s63091-A/protect/loaded",
       "positions": 1,
       "status": "held",
-      "reason": "protect_blocked_by_same_parent_quick",
+      "reason": "User pause after causal regrade. Both quick histories passed. The former live split is no longer resident. No protect was issued.",
       "job": "next-b1-reach-m630804-s63091-A",
-      "branch": "loaded-1"
+      "branch": "loaded-1",
+      "original_reason": "protect_blocked_by_same_parent_quick",
+      "quick_gate_after_correction": true,
+      "dispatch": false
     },
     {
       "stage": "B1",
       "design": "rv3-value-m630804-s63091-A/protect/fresh",
       "positions": 1,
       "status": "held",
-      "reason": "protect_blocked_by_same_parent_quick",
+      "reason": "User pause after causal regrade. Both quick histories passed. The former live split is no longer resident. No protect was issued.",
       "job": "next-b1-reach-m630804-s63091-A",
-      "branch": "fresh-1"
+      "branch": "fresh-1",
+      "original_reason": "protect_blocked_by_same_parent_quick",
+      "quick_gate_after_correction": true,
+      "dispatch": false
     },
     {
       "stage": "B1",
@@ -440,5 +446,11 @@
   ],
   "scope": "The cap counts positions. Prior controls keep their original identity and do not consume new physical tickets. Held positions are not failures or a pending queue.",
   "repair_registration": "ad4def8ab0d731797b8037c4ed41be67c4780c7ddbb9f359d5363360754195cc",
-  "updated_scope": "Prior completed identities retained. Only recorded new issue files consume the remaining B1 positions."
+  "updated_scope": "Prior completed identities retained. Only recorded new issue files consume the remaining B1 positions.",
+  "followup_paused": true,
+  "regrade": "causal-regrade.json",
+  "held_at_user_request": [
+    "rv3-value-m630804-s63091-A/protect/loaded",
+    "rv3-value-m630804-s63091-A/protect/fresh"
+  ]
 }

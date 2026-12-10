@@ -7,6 +7,7 @@ from w63.next.target_timing import TimedTreatment,screen
 from w63.repair.register import ADMISSION,R
 from w63.repair.wait import DelayedTreatment,wait_plan,DELAY_RANGE
 from w63.repair.wbc import ReachableSupport
+from w63.causal.confirmation import confirmed
 from w63.reorient_oracle_physics import common_prefix,public_state,digest_array,integration,Treatment
 from w63.ab_physics import acquire,run_one
 from w63.fr_causal_epoch import VERSION
@@ -33,7 +34,7 @@ def single(w,folder,mode,h,ix,area,m,off,window,lead,prior,split):
         gate=hard_rows(p,w.model) if list((p/'w55-f').glob('control-*.npz')) else None
         trigger=w.ctl.reach_summary
         commits=[x for x in r['events'] if x['event']=='support_commit']
-        took=bool(motion['chosen'] is not None and motion['outcome']=='sustained_reload' and hist['sustained'] and hist['interference_s'] is None)
+        took=confirmed(hist,motion)
         arrival=None;paired_delay=None;quick=None
         if mode==WAIT:
             base=next(x for x in prior['branches'] if x['history']==h)
@@ -73,6 +74,7 @@ def execute(key):
     assert all(sha(OUT/n)==v for n,v in a['gates'].items())
     for fn,h in a['source_digests'].items():
         file=(R/fn) if fn in ('branch.py','register.py','wbc.py','wait.py') else ROOT/'scripts/w63/next'/fn
+        if fn=='confirmation.py':file=ROOT/'scripts/w63/causal/confirmation.py'
         assert sha(file)==h
     assert a['prior_B1']+sum(len(z['modes'])*2 for z in a['authorized'].values())<=20
     assert read(OUT/'repair-wbc-admission.json')['gate'][key]['admissible_R2']

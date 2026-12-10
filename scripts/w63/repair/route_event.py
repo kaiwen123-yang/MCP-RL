@@ -24,6 +24,7 @@ from w63.ab_physics import Options, stop_reason, yaw
 from w63.ab_material import soft_mask
 from w63.cd_response import PlannerPolicy, TEMP, RADIUS, STAMPS, compact_trajectory
 from w63.next.contact import translate, WAIT, QUICK, DETOUR, TARGET, project
+from w63.causal.return_cost import live_terms
 from w63.next.route import RouteState, directed, next_support, END, TURN, FAR, DWELL
 
 NEUTRAL = (QUICK,.05,[0.,0.])
@@ -242,11 +243,14 @@ def run_candidate(w,out,choice,stamp,belief,peak,stable_since):
     if final.elapsed >= END-1.e-8:
         terminal_ok=terminal_ok and final.terminal_success(w.mission.home)
     shared=w.work_j/400.+w.slip_m/.5+duration/END+penalty
-    score=directed(initial,final,w.mission.home,shared) if complete and terminal_ok else None
+    pace=live_terms(initial,final,w.mission.home,commits,float(w.data.time))
+    directed_only=directed(initial,final,w.mission.home,shared) if complete and terminal_ok else None
+    score=directed_only+pace['penalty'] if directed_only is not None else None
     return dict(option=choice,observation_time_s=at,application_time_s=driver.issued_at,
           start=asdict(initial),short_350ms=short,end=asdict(final),effective_support_s=end_event,
           next_change_s=None if len(commits)<2 else commits[1]['t'],predicted_modes=runner.events[begin_events:],
           commitments=commits,steps=w.joint.physics_steps-old_steps,score=score,
+          directed_only=directed_only,return_pace=pace,
           complete=complete,terminal_possible=terminal_ok,prior_pending_preserved=before_pending,
           reason=w.stop or ('event_observed' if complete else 'no_effective_support_within_horizon'),
           error=w.error,material_calls=calls,material_compatibility=penalty,samples=samples,
@@ -349,6 +353,8 @@ class EventPlanner(PlannerPolicy):
                  valid_means=len(valid),source=stamp,masked_or_censored=len(evaluated)-sum(r['score'] is not None for r in evaluated))
         if valid:
             winner=min(valid,key=lambda x:x['score'])
+            row['return_pace']=winner['return_pace']
+            row['directed_only']=winner['directed_only']
             self.proposal=tuple(winner['option'])
             row.update(selected=self.proposal,score=winner['score'],predicted_modes=winner['predicted_modes'],
                        expected_application_s=winner['application_time_s'],effective_support_s=winner['effective_support_s'],
@@ -411,4 +417,3 @@ class EventArm(Arm):
         self.belief=PlanningField(w,self.material)
         self.planner=EventPlanner(self.method,self.seed,self.belief)
         self.planner.bind(w)
-
