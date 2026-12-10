@@ -2,6 +2,10 @@
 
 ### 2026-12-10 北京时间 · B1 修正执行
 
+事件 ID `20261210/w63-repair/next-b1-reach-m630803-s63092-A/wait`。20:28:04，next-b1-reach-m630803-s63092-A 的 wait 已结束，路线完成 2/2，局部动作兑现 0/2，配对资格 False。两个历史实际查询子步为 [117990, 117990]，WBC 修改拍数为 [0, 0]。 [分支明细](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-results.json)。
+
+### 2026-12-10 北京时间 · B1 修正执行
+
 事件 ID `20261210/w63-repair/next-b1-reach-m630802-s63091-A/wait`。20:27:36，next-b1-reach-m630802-s63091-A 的 wait 已结束，路线完成 2/2，局部动作兑现 0/2，配对资格 False。两个历史实际查询子步为 [117990, 117990]，WBC 修改拍数为 [0, 0]。 [分支明细](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-results.json)。
 
 ### 2026-12-10 北京时间 · B1 三对新分支、机械功交互和返程时钟
