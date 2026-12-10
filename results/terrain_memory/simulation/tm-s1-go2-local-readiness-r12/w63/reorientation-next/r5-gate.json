@@ -1,0 +1,50 @@
+{
+ "stage": "A R5",
+ "profile_sha256": "8bee5f7311854687502fb9b004b58718ba980f2674d0d0a56515083d5cfaf976",
+ "profile_wall_s": 694.6144393254071,
+ "candidate_threshold": 1.2,
+ "measured_end_to_end_speedup": null,
+ "components": {
+  "observer.observe": {
+   "original_inclusive_s": 278.79205949299995,
+   "packets": 64,
+   "natural_CPU_over_GPU_by_width": {
+    "1": 0.3250854955645488,
+    "2": 0.5489343463447292,
+    "8": 1.4362168836064264,
+    "16": 1.9931527172434047,
+    "32": 2.4755671095325464,
+    "64": 2.8091026539717343
+   },
+   "minimum_component_speedup_for_1p2x_if_everything_else_identical": 1.710139569076922,
+   "illustrative_only_if_entire_component_matched_width1": 0.5454722384702907,
+   "exact_unreset_comparisons": 896
+  },
+  "material.plant_step": {
+   "original_inclusive_s": 129.434219872,
+   "packets": 64,
+   "natural_CPU_over_GPU_by_width": {
+    "1": 5.507823274811601,
+    "2": 13.33666510694197,
+    "8": 44.80257734310588,
+    "16": 73.09617942054825,
+    "32": 102.94945511526161,
+    "64": 114.43346879399601
+   },
+   "minimum_component_speedup_for_1p2x_if_everything_else_identical": 9.471850041330695,
+   "illustrative_only_if_entire_component_matched_width1": 1.1799519271774896,
+   "exact_unreset_comparisons": 896
+  }
+ },
+ "interpretation": "Profile times are inclusive and are considered one at a time. Ratios assume that all omitted work has zero extra cost. No extrapolation of batched throughput to a single live world.",
+ "wait_identical": 3921,
+ "candidate_count": 31452,
+ "qualification": "The original E30 has no candidate forks. A measured ten-boundary packet cannot supply ten future closed-loop contacts. M1 width 1 regressed. No matched whole-route speedup is established.",
+ "B4_admitted": false,
+ "new_E30": 0,
+ "input_hashes": {
+  "r5-wait.json": "0799e33e6fc720e36dbd80455711af81e0f0de4c959ffe825c31fc6d557cc18e",
+  "r5-gpu.json": "79c4c390859aaac0436fff3f69fabead741efe50f98df3bfa50667a76bb372cf",
+  "r5-tm02.json": "bf95d2b31e8ce9d51f90d1d2ce03f113b7a2484bebd5d8600e9238e3cdbb3338"
+ }
+}

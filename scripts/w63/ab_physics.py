@@ -217,7 +217,7 @@ def run_one(world,out,policy,task='choice',target='dynamic',gap=None,horizon=24.
     w.branch_outputs(path)
     fixed=target=='fixed'
     w.registry.geometry_type=target
-    runner=Options(w,policy,fixed)
+    runner=getattr(policy,'options_type',Options)(w,policy,fixed)
     w.ctl.w63_runner=runner
     wall=time.monotonic()
     contact_previous=measured(w)[2].copy()

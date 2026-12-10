@@ -36,6 +36,18 @@ def physical_cost(r):
                     incomplete=float(not window),terminal_failure=float(not r['success']))
     return components,sum(components.values())
 
+def target_candidate(mode, hold, bias, mask, target, leg, nominal, rotation, *, committed=False):
+    """Opt-in W63-next spatial forecast. Leave existing fitted heads and identities intact.
+
+    The old where+bias feature is not an executed destination. The new action chart
+    asks the support runner for its actual goal, including clipping and foot side.
+    A support hold has no XY destination until a later, distinct RR commitment.
+    """
+    from w63.next.contact import TargetOptions
+    return TargetOptions.destination(mode, hold, bias, mask, target, leg, nominal,
+                                     rotation, committed=committed)
+
+
 class Planner:
     def __init__(self,theta,scope,visibility,query_rng,reference_control=None):
         self.theta=np.asarray(theta);self.v=visibility;self.scope=scope;self.query_rng=query_rng
