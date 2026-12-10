@@ -1,5 +1,9 @@
 # S1 每日工作日志
 
+### 2026-12-10 北京时间 · B+ next-bplus-bias-delay-bias-b-e60
+
+事件 ID `20261210/next-bplus-bias-delay-bias-b-e60/result`。19:12:34，同版 9db1ea32923c，前驱 next-b2-bias-delay-bias-b-e30。阶段 passed，终止项 stage_passed，物理秒 59.999999999886846，子步 300000。新增训练 0。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/bplus-bias-delay-bias-b-e60.json)。
+
 ### 2026-12-10 北京时间 · B+ next-bplus-bias-delay-bias-a-e60
 
 事件 ID `20261210/next-bplus-bias-delay-bias-a-e60/result`。19:12:16，同版 9db1ea32923c，前驱 next-b2-bias-delay-bias-a-e30。阶段 passed，终止项 stage_passed，物理秒 59.999999999886846，子步 300000。新增训练 0。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/bplus-bias-delay-bias-a-e60.json)。
