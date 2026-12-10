@@ -1,3 +1,11 @@
+## 当前入口 · P 系列开发 · 2026-12-10
+
+研究主线为面向自扰动可变形地面的空间材料记忆与模型引导强化学习四足机器人运动控制方法。先看 [P01 复核与实测](docs/S1_P01_REVIEW_20261210.md)、[20 部影片与步态](docs/research/20261210-p01/VIDEO.md)、[执行计划](docs/S1_P01_PLAN.md)、[机器登记](experiments/terrain_memory/p01/dev.json)、[Codex 启动词](docs/S1_P01_START_PROMPT.md) 和 [每日工作日志](docs/S1_DAILY_WORKLOG.md)。
+
+W62 原版本保留。W63 在 48186e9d 已结算，用户暂停、旧 E3/F3 hold、全部历史结果及分母保留。仅在独立冻结工作树运行新 P 编号。[P01 调度器](scripts/p01/runner.py) 支持离线检查、并行试件、D57 开发三种模式。D57 最多 4 个父、11 对、22 个新仿真分支，不启动旧票据或正式训练。物理回执、动作、路线和交付单独记账。后台无墙钟完成期限。仅直接交 GitHub，不往个人电脑或 H 盘回档。以下为历史入口，旧派发、归档与清理指令不得覆盖当前计划。
+
+---
+
 ## S1 当前执行入口 · 2026-12-10 逐轨复核版
 
 先读[原生轨迹与视频复核](docs/S1_W63_NATIVE_REVIEW_20261210.md)、[下一轮执行计划](docs/S1_W63_NEXT_V2_20261210.md)、[机器登记](experiments/terrain_memory/w63/reorientation/next-evidence-v2.json)、[文献方法](docs/research/20261210-s1-native/METHODS.md)、[Codex 启动词](docs/S1_W63_START_PROMPT.md)和[唯一每日工作日志](docs/S1_DAILY_WORKLOG.md)。
