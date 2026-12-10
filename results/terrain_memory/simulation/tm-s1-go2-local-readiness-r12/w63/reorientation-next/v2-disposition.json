@@ -9,15 +9,17 @@
     "C": 30
   },
   "counts": {
-    "new": 14,
-    "held": 50,
+    "new": 20,
+    "pending": 2,
+    "held": 42,
     "prior": 10
   },
   "by_stage": {
     "B1": {
       "cap": 20,
-      "new": 8,
-      "held": 12
+      "new": 14,
+      "pending": 2,
+      "held": 4
     },
     "B2": {
       "cap": 12,
@@ -46,7 +48,7 @@
   },
   "runnable_timed_parents": [],
   "changes_requiring_new_implementation": [],
-  "prefix_acquisitions": 4,
+  "prefix_acquisitions": 7,
   "entries": [
     {
       "stage": "B1",
@@ -98,14 +100,21 @@
     },
     {
       "stage": "B1",
-      "design": "rv3-value-m630802-s63091-A/wait",
-      "positions": 2,
-      "status": "held",
-      "reason": "No qualified new wait controller for the original failed support window",
-      "prior_matrix_verdicts": [
-        "hard_infeasible"
-      ],
-      "prior_pair_passed": false
+      "design": "rv3-value-m630802-s63091-A/wait/loaded",
+      "positions": 1,
+      "status": "new",
+      "reason": "issued once on the frozen repair split",
+      "job": "next-b1-reach-m630802-s63091-A",
+      "branch": "loaded-2"
+    },
+    {
+      "stage": "B1",
+      "design": "rv3-value-m630802-s63091-A/wait/fresh",
+      "positions": 1,
+      "status": "new",
+      "reason": "issued once on the frozen repair split",
+      "job": "next-b1-reach-m630802-s63091-A",
+      "branch": "fresh-2"
     },
     {
       "stage": "B1",
@@ -133,14 +142,21 @@
     },
     {
       "stage": "B1",
-      "design": "rv3-value-m630803-s63092-A/wait",
-      "positions": 2,
-      "status": "held",
-      "reason": "No qualified new wait controller for the original failed support window",
-      "prior_matrix_verdicts": [
-        "hard_infeasible"
-      ],
-      "prior_pair_passed": false
+      "design": "rv3-value-m630803-s63092-A/wait/loaded",
+      "positions": 1,
+      "status": "new",
+      "reason": "issued once on the frozen repair split",
+      "job": "next-b1-reach-m630803-s63092-A",
+      "branch": "loaded-2"
+    },
+    {
+      "stage": "B1",
+      "design": "rv3-value-m630803-s63092-A/wait/fresh",
+      "positions": 1,
+      "status": "new",
+      "reason": "issued once on the frozen repair split",
+      "job": "next-b1-reach-m630803-s63092-A",
+      "branch": "fresh-2"
     },
     {
       "stage": "B1",
@@ -168,25 +184,39 @@
     },
     {
       "stage": "B1",
-      "design": "rv3-value-m630804-s63091-A/quick_reload",
-      "positions": 2,
-      "status": "held",
-      "reason": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
-      "prior_matrix_verdicts": [
-        "hard_infeasible"
-      ],
-      "prior_pair_passed": false
+      "design": "rv3-value-m630804-s63091-A/quick_reload/loaded",
+      "positions": 1,
+      "status": "new",
+      "reason": "issued once on the frozen repair split",
+      "job": "next-b1-reach-m630804-s63091-A",
+      "branch": "loaded-0"
     },
     {
       "stage": "B1",
-      "design": "rv3-value-m630804-s63091-A/protect",
-      "positions": 2,
-      "status": "held",
-      "reason": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
-      "prior_matrix_verdicts": [
-        "hard_infeasible"
-      ],
-      "prior_pair_passed": false
+      "design": "rv3-value-m630804-s63091-A/quick_reload/fresh",
+      "positions": 1,
+      "status": "new",
+      "reason": "issued once on the frozen repair split",
+      "job": "next-b1-reach-m630804-s63091-A",
+      "branch": "fresh-0"
+    },
+    {
+      "stage": "B1",
+      "design": "rv3-value-m630804-s63091-A/protect/loaded",
+      "positions": 1,
+      "status": "pending",
+      "reason": "same-parent quick pair must pass before protect",
+      "job": "next-b1-reach-m630804-s63091-A",
+      "branch": "loaded-1"
+    },
+    {
+      "stage": "B1",
+      "design": "rv3-value-m630804-s63091-A/protect/fresh",
+      "positions": 1,
+      "status": "pending",
+      "reason": "same-parent quick pair must pass before protect",
+      "job": "next-b1-reach-m630804-s63091-A",
+      "branch": "fresh-1"
     },
     {
       "stage": "B1",
@@ -410,5 +440,7 @@
       }
     }
   ],
-  "scope": "The cap counts positions. Prior controls keep their original identity and do not consume new physical tickets. Held positions are not failures or a pending queue."
+  "scope": "The cap counts positions. Prior controls keep their original identity and do not consume new physical tickets. Held positions are not failures or a pending queue.",
+  "repair_registration": "ad4def8ab0d731797b8037c4ed41be67c4780c7ddbb9f359d5363360754195cc",
+  "updated_scope": "Prior completed identities retained. Only recorded new issue files consume the remaining B1 positions."
 }

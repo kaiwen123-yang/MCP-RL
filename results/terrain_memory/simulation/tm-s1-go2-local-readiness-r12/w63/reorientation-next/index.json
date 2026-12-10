@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-10T19:51:00+08:00",
+  "at": "2026-12-10T20:19:48+08:00",
   "scope": "D57 event snapshot. Native per-job receipts own the final times. Previous denominators preserved.",
   "review": "631a7ea2d8510926c748c2aac168bbe263e1ef3f",
   "runtime": "9db1ea32923c390385465524b73e2a00ace13ee8",
@@ -194,19 +194,56 @@
       "release_confirmed": true
     }
   ],
-  "in_flight": [],
+  "in_flight": [
+    {
+      "job": "next-b1-reach-m630802-s63091-A",
+      "lease": "running",
+      "issued": [
+        "loaded-2",
+        "fresh-2"
+      ],
+      "written_s": {
+        "loaded-2": 19.999999999980066,
+        "fresh-2": 19.999999999980066
+      }
+    },
+    {
+      "job": "next-b1-reach-m630803-s63092-A",
+      "lease": "running",
+      "issued": [
+        "loaded-2",
+        "fresh-2"
+      ],
+      "written_s": {
+        "loaded-2": 18.999999999982396,
+        "fresh-2": 18.999999999982396
+      }
+    },
+    {
+      "job": "next-b1-reach-m630804-s63091-A",
+      "lease": "running",
+      "issued": [
+        "loaded-0",
+        "fresh-0"
+      ],
+      "written_s": {
+        "loaded-0": 18.999999999982396,
+        "fresh-0": 18.999999999982396
+      }
+    }
+  ],
   "issued": {
-    "B1": 8,
+    "B1": 14,
     "B2": 3,
     "B3": 0,
     "B4": 0,
     "Bplus": 3,
     "C": 0,
-    "total": 14,
+    "total": 20,
     "cap": 74,
-    "unique_prefixes": 4
+    "unique_prefixes": 7
   },
-  "source_prefixes_acquired": 4,
+  "source_prefixes_acquired": 7,
   "new_training_updates": 0,
   "new_policy_queries_EF": 0,
   "new_diagnostic_LP": 3,
@@ -217,7 +254,12 @@
     "F3"
   ],
   "hardware": false,
-  "tmux": [],
+  "tmux": [
+    "w63-repair-delivery",
+    "w63-repair-m630802-s63091-A",
+    "w63-repair-m630803-s63092-A",
+    "w63-repair-m630804-s63091-A"
+  ],
   "deadline": null,
   "wall_deadline_enabled": false,
   "kill_on_conversation_end": false,
@@ -284,10 +326,6 @@
     }
   },
   "stopped_by_evidence": {
-    "B1 rv3-value-m630802-s63091-A/wait": "No qualified new wait controller for the original failed support window",
-    "B1 rv3-value-m630803-s63092-A/wait": "No qualified new wait controller for the original failed support window",
-    "B1 rv3-value-m630804-s63091-A/quick_reload": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
-    "B1 rv3-value-m630804-s63091-A/protect": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
     "B1 rv3-value-m630804-s63092-A/quick_reload": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
     "B1 rv3-value-m630804-s63092-A/protect": "Prior first allocation or WBC failure unresolved, no route gate for this parent",
     "B2 combined-B": "own predecessor not passed",
@@ -296,7 +334,7 @@
     "B4 matched E30": "whole-route acceleration and isolation gate not passed",
     "C up to six qualified parents, five views": "no unique shared-address action vs private and reset"
   },
-  "phase": "settled",
+  "phase": "B1 repair in progress",
   "paired_history_comparison": "b1-paired.json",
   "b1_local_evidence": "b1-native.json",
   "e60_analysis": "e60-native.json",
@@ -309,10 +347,21 @@
   "b1_release": "https://github.com/kaiwen123-yang/MCP-RL/releases/tag/s1-w63-next-b1-20261210",
   "disposition": "v2-disposition.json",
   "current_evidence_counts": {
-    "new": 14,
-    "held": 50,
+    "new": 20,
+    "pending": 2,
+    "held": 42,
     "prior": 10
   },
-  "enabled_pending": [],
-  "review_needed": []
+  "enabled_pending": [
+    "rv3-value-m630804-s63091-A/protect/loaded",
+    "rv3-value-m630804-s63091-A/protect/fresh"
+  ],
+  "review_needed": [],
+  "repair": {
+    "source": "10f0b28c1144008154b5f36e9c8786f4a17181f7",
+    "admission": "repair-admission.json",
+    "first_window": "repair-first-contact.json",
+    "results": "repair-results.json",
+    "publication": null
+  }
 }
