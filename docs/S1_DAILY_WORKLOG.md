@@ -1,5 +1,11 @@
 # S1 每日工作日志
 
+### 2026-12-10 北京时间 · 复核 E60 并登记 B1 的首个有效动作差
+
+事件 ID `20261210/s1/b1-time-gate`。延迟与偏置 A、B 各通过 300,000 子步，首次完成原路线为 39.732 和 40.490 s，末距家 7.01 和 6.73 mm。A 的回执发布遇到 GitHub 503，保留仿真与录像，单独恢复上传。物理数据路径经解析指向同一 raw 目录。
+
+原 quick 的 16 个目标摆动和第一版新映射给出相同落点，不重复运行。独立 B 组固定 A0C0 取得 51 个连续承载 201 点的样本，足端前向偏差中位 1.063 mm。四个预登记父在触地前仍有纵向行程缺口。按公开的上一步计划、机身速度及落足偏差，使用 B0 原有 50–90 ms 范围，在到达目标前一次可调 RR 交接将转移时间从 70 调至 90 ms。作用一次，目标时机容差沿用 83.8 ms。原八条 quick 共 17,936,000 个 WBC 硬行实测无超差，预计受载覆盖增加约 0.136，尚待闭环验证。仅在原证据通过的四父各一次 acquisition、同父两历史配对，实测前缀与旧分叉不一致不补抽。先核 630801/63091 A 的真实兑现。630804 两父的首坏矩阵或可行性未解决，另两父原 wait 的后期硬不可行未消除，保留不派。无正式训练与实机。详见[逐父准入](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/b1-timing-admission.json)。
+
 ### 2026-12-10 北京时间 · B+ next-bplus-bias-delay-bias-b-e60
 
 事件 ID `20261210/next-bplus-bias-delay-bias-b-e60/result`。19:12:34，同版 9db1ea32923c，前驱 next-b2-bias-delay-bias-b-e30。阶段 passed，终止项 stage_passed，物理秒 59.999999999886846，子步 300000。新增训练 0。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/bplus-bias-delay-bias-b-e60.json)。
