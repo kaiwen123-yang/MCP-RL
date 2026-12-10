@@ -1,5 +1,9 @@
 # S1 每日工作日志
 
+### 2026-12-10 北京时间 · B+ next-bplus-bias-combined-a-e60
+
+事件 ID `20261210/next-bplus-bias-combined-a-e60/result`。19:20:06，同版 9db1ea32923c，前驱 next-b2-bias-combined-a-e30。阶段 passed，终止项 stage_passed，物理秒 59.999999999886846，子步 300000。新增训练 0。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/bplus-bias-combined-a-e60.json)。
+
 ### 2026-12-10 北京时间 · 复核 E60 并登记 B1 的首个有效动作差
 
 事件 ID `20261210/s1/b1-time-gate`。延迟与偏置 A、B 各通过 300,000 子步，首次完成原路线为 39.732 和 40.490 s，末距家 7.01 和 6.73 mm。A 的回执发布遇到 GitHub 503，保留仿真与录像，单独恢复上传。物理数据路径经解析指向同一 raw 目录。
