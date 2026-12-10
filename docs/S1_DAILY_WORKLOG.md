@@ -2,6 +2,10 @@
 
 ### 2026-12-10 北京时间 · B1 修正执行
 
+事件 ID `20261210/w63-repair/next-b1-reach-m630804-s63091-A/delivery`。20:31:42，next-b1-reach-m630804-s63091-A 已核实 3 件原件，共 551,086,080 B。 [分支明细](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-results.json)。
+
+### 2026-12-10 北京时间 · B1 修正执行
+
 事件 ID `20261210/w63-repair/next-b1-reach-m630803-s63092-A/delivery`。20:31:13，next-b1-reach-m630803-s63092-A 已核实 3 件原件，共 550,389,760 B。 [分支明细](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/repair-results.json)。
 
 ### 2026-12-10 北京时间 · B1 修正执行
