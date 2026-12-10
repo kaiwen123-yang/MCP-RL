@@ -86,7 +86,6 @@ def dispatch():
         if not pilot:return 'pilot_stopped' if ended else 'waiting'
         if not (TMP/'pilot-native.json').exists():write(TMP/'pilot-native.json',pilot)
         if not pilot['qualified']:return 'local_gate_failed'
-        for k in keys:
-            if k!=PILOT:issue(k)
-    return 'released_eligible_pairs'
+        requested=[k for k in keys if k!=PILOT and issue(k)]
+    return 'released_eligible_pairs' if requested else 'nothing_new_to_issue'
 if __name__=='__main__':print(dispatch())
