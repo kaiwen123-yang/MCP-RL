@@ -2,6 +2,10 @@
 
 ### 2026-12-10 北京时间 · B2 next-b2-bias-combined-a-e30
 
+事件 ID `20261210/next-b2-bias-combined-a-e30/delivery`。18:57:36，冻结执行 `9db1ea32923c`。原始回执状态 stage_passed，物理秒 29.99999999995676，实际子步 150000，训练更新 0。已核 GitHub 资产 3 件，合计 353064960 B。影片时钟 [{'frame_count': 901, 'first_pts_s': 0.0, 'last_pts_s': 30.0, 'first_real_s': 0.0, 'last_real_s': 29.99999999995676, 'sha256': 'e095d0e9e4d61924a2cd71bb4356b8a0c106cab9d287b19d71aada8d607c0a0b'}]。 [原件与回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/b2-combined-a-e30.json)。
+
+### 2026-12-10 北京时间 · B2 next-b2-bias-combined-a-e30
+
 事件 ID `20261210/next-b2-bias-combined-a-e30/result`。18:56:10，冻结执行 `9db1ea32923c`。原始回执状态 stage_passed，物理秒 29.99999999995676，实际子步 150000，训练更新 0。 [原件与回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/b2-combined-a-e30.json)。
 
 ### 2026-12-10 北京时间 · B2 next-b2-bias-delay-bias-b-e30
