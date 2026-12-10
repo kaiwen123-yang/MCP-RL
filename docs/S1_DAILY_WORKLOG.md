@@ -2,6 +2,14 @@
 
 ### 2026-12-10 北京时间 · B1 自动执行
 
+事件 ID `20261210/w63-v2/settled`。19:46:58，四个父的 B1 状态均已结算。与原 quick 比较，双成功 8，仅新版本成功 0，仅旧版本成功 0，双败 0，未观测 0。机械功只在整程共同成功对上比较。阶段 C 仍缺正确地址独有的决策收益，旧 E3/F3 保持暂停。[配对结果](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/b1-paired.json)。
+
+### 2026-12-10 北京时间 · B1 自动执行
+
+事件 ID `20261210/w63-v2/next-b1-timed-m630801-s63091-A/delivery`。19:46:57，任务 next-b1-timed-m630801-s63091-A，冻结版本 2382c9b4ddb9。状态 pair_verified，完整路线 2/2，查询物理子步 235980。原件 3 件、555,028,480 B 已按 ID、大小、摘要和 URL 核验。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/b1-timed-m630801-s63091-A.json)。
+
+### 2026-12-10 北京时间 · B1 自动执行
+
 事件 ID `20261210/w63-v2/next-b1-timed-m630802-s63091-A/delivery`。19:45:17，任务 next-b1-timed-m630802-s63091-A，冻结版本 2382c9b4ddb9。状态 pair_verified，完整路线 2/2，查询物理子步 235980。原件 4 件、561,469,440 B 已按 ID、大小、摘要和 URL 核验。 [逐项回执](../results/terrain_memory/simulation/tm-s1-go2-local-readiness-r12/w63/reorientation-next/b1-timed-m630802-s63091-A.json)。
 
 ### 2026-12-10 北京时间 · B1 自动执行
