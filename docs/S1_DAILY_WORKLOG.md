@@ -26792,3 +26792,30 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 8 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary wall --dt-scale 1.0，已结算。substeps=3000。租约 [6]，累计 200.89 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d8_w6_h2_t1_iw-437eb5a819ff.json)。
 
 
+
+<!-- P02 f77f69d5b5fc0a73e423aba42e47d06601eec4c7bbf746fc8ece877cbd12e66f -->
+<!-- P02 19fe02284c4bc02300bf7b545592d713fbc8839e0b09acce21f1756626899f53 -->
+
+### 2026-12-11 18:15:57 北京时间 · P02 L1Q_d8_w4_h2_t1_iw_blank
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 8 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum blank --contact cell_normal --remap increment --boundary wall --dt-scale 1.0，已结算。substeps=3000。租约 [0]，累计 125.23 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d8_w4_h2_t1_iw_blank-19fe02284c4b.json)。
+
+<!-- P02 5e33831a77c0dc7708a0415563208aabdcb0d31e468cb2522c4d3476327c0c9d -->
+
+### 2026-12-11 18:14:45 北京时间 · P02 L1Q_d8_w4_h2_t4_iw
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 8 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary wall --dt-scale 0.25，已结算。substeps=12000。租约 [15]，累计 237.39 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d8_w4_h2_t4_iw-5e33831a77c0.json)。
+
+<!-- P02 3d5f16358ca9e1e665416986d813018c0249a9225daae3ebb3230e56f68a09ac -->
+
+### 2026-12-11 18:15:16 北京时间 · P02 L1Q_d8_w4_h4_t1_iw
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 8 --width-d 4 --depth-d 4 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary wall --dt-scale 1.0，已结算。substeps=3000。租约 [0]，累计 207.25 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d8_w4_h4_t1_iw-3d5f16358ca9.json)。
+
+<!-- P02 7af7767389411d631ca865a2b87633a3af6a950493fdcbd2060c37df5c87f54d -->
+
+### 2026-12-11 18:15:59 北京时间 · P02 L1Q_layer_8_time
+
+源码 f8fec7bf70e8，执行 p02x.bed_series layer_8_time，已结算。passed=False。租约 [0]，累计 78.13 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_layer_8_time-7af776738941.json)。
+
+
