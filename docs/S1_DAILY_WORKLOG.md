@@ -25568,3 +25568,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 1，已结算。substeps=12000。租约 [7]，累计 5.72 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx2_depth1_ppc1_phi30-96fa79097b90.json)。
 
+
+<!-- P02 4a97ca8046ff79ec91fb2167e5d566fd32e31b4f9783c57c02f2cd59b811e290 -->
+
+### 2026-12-11 12:52:25 北京时间 · P02 L2_compaction
+
+源码 a6abc1fd87f6，执行 p02x.soil cycles，已结算。passed=True。租约 [6]，累计 52.60 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L2_compaction-4a97ca8046ff.json)。
+
