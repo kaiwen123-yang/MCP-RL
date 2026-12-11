@@ -71,6 +71,21 @@ class Deployment(unittest.TestCase):
         self.assertEqual(result['confirm_s'],t[370])
         self.assertEqual(result['common']['samples'],2000)
 
+    def test_left_censoring(self):
+        t=7+np.arange(3000)*.0002;v=np.zeros((len(t),3));f=v.copy();f[:,2]=10
+        x=clocks(t,v[:,:2],t*0,f,v,t*0,np.array([[-.02,-.02,.02,.02]]),7.10)
+        self.assertIsNone(x['first_force_s'])
+        self.assertFalse(x['sustained'])
+
+    def test_adoption(self):
+        from .follow import selected,HELD
+        q=selected(r.graph())
+        self.assertEqual(q['L6_rigid_baseline']['gate'],['L6_rigid_admission'])
+        self.assertIn('L7_closed_brake40',q)
+        self.assertNotIn('L7_brake40_E30',q)
+        self.assertNotIn('L4_rigid_loaded',q)
+        self.assertTrue(all(name in q for name in HELD))
+
     def test_material(self):
         self.assertTrue(soil.cycles()['passed'])
         self.assertFalse(soil.cycles()['m2'])

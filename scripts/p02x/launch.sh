@@ -2,7 +2,7 @@
 set -eo pipefail
 export CODEX_HOOK=0
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
-socket=s1-p2
+socket=s1-p2-stable
 if [[ "${1:-}" != --inside ]]; then
   [[ "$PWD" == /root/autodl-tmp/MCP-RL-p02x-* ]]
   [[ -z "$(git status --porcelain --untracked-files=no)" ]]
@@ -29,4 +29,5 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_TH
 export GIT_TERMINAL_PROMPT=0 GH_PROMPT_DISABLED=1
 unset PYTHONOPTIMIZE
 python -B -m unittest discover -s scripts/p02x -t scripts -p 'test_*.py'
+export P02_SERIES=follow
 exec python -B -u -m p02x.resident serve

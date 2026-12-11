@@ -21,6 +21,7 @@ export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 python -B -m unittest discover -s scripts/p02x -t scripts -p 'test_*.py' 2>&1 | tee work/p02x/test.log
 python -B -m p02x.material_fit | tee work/p02x/fit-self.json
 python -B -m p02x.ladder check >work/p02x/predecessors.json
+export P02_SERIES=follow
 python -B -m p02x.resident check >work/p02x/registration.json
 python -B - <<'PY'
 from p02x.resident import DATA,read,POOL,head,graph,digest,FLAGS

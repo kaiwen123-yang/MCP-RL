@@ -65,12 +65,20 @@ def files_for(k,x):
     folder=DATA/'artifacts'/k
     if folder.exists():
         paths.extend((p,'artifacts/'+str(p.relative_to(folder))) for p in folder.rglob('*') if p.is_file())
+    allowed=ROOT/'work'
+    if k=='L6_rigid_baseline':
+        run=DATA/'training/baseline'
+        for p in run.iterdir():
+            if p.is_file():paths.append((p,'training/'+p.name))
     if k.startswith('L7_') and x.get('job','').startswith('p02x-'):
-        delivery.WORK=ROOT/'work/w63'
+        if k.startswith('L7_closed_brake'):
+            from .follow import FIRST
+            allowed=FIRST/'work'
+        delivery.WORK=allowed/'w63'
         paths+=delivery.originals(x['job'])
     for p,n in sorted(paths,key=lambda x:x[1]):
         if p.suffix not in ('.npz','.json','.jsonl','.bin','.mjb','.xml','.csv','.mp4','.pt','.issued','.failed'):continue
-        check(p.resolve()==p and p.is_relative_to(ROOT/'work') and not SECRET.search(n.encode()),'unbound member')
+        check(p.resolve()==p and p.is_relative_to(allowed) and not SECRET.search(n.encode()),'unbound member')
         if p.suffix in ('.json','.jsonl','.csv','.xml','.issued','.failed'):
             with p.open('rb') as f:
                 for line in f:check(not SECRET.search(line),'sensitive original')
@@ -133,6 +141,19 @@ def push(files,section,key,src):
 def key_for(k,r):
     return digest([k,r['state'],r.get('sha256'),r.get('attempt')])
 
+def milestones():
+    path=DATA/'training/baseline/progress.jsonl'
+    if not path.is_file():return {}
+    out={}
+    with path.open() as f:
+        for line in f:
+            if not line.endswith('\n'):continue
+            x=json.loads(line)
+            if x['update']%64 or not x.get('checkpoint'):continue
+            k=f"PPO_{x['update']:06d}"
+            out[k]=dict(state='done',attempt=1,sha256=digest(x),snapshot=x)
+    return out
+
 def ready(rows,stamp):
     for k,r in rows.items():
         if r['state'] not in ('done','issue'):continue
@@ -164,7 +185,7 @@ def publish_one(k,r,graph,key):
         if k=='L8_inventory':
             row['result']={a:x[a] for a in ('receipt_volumes','receipt_bytes','ok')}
         if k in ('L8_apply','L8_signals_apply'):files.update(retirement_files(k,x,src))
-        row['assets']=artifacts(k,x,src)
+        row['assets']=artifacts(k,x,x['source'] if k.startswith('L7_closed_brake') else src)
     row.update(source=src,graph=graph['hash'],task=k,command=graph['tasks'][k]['mod'],**FLAGS)
     path=f'{OUT}/{src[:12]}/{k}-{key[:12]}.json';files[path]=dump(row)
     stamp=datetime.fromtimestamp(r.get('finished_unix',time.time()),ZoneInfo('Asia/Shanghai')).strftime('%F %T')
@@ -178,16 +199,31 @@ def publish_one(k,r,graph,key):
 
 def main():
     ACK.mkdir(exist_ok=True)
-    with (DATA/'writer').open('a') as lk:
+    lock=DATA/'writer'
+    if os.getenv('P02_SERIES')=='follow':
+        from .follow import V1
+        lock=V1/'writer'
+    with lock.open('a') as lk:
         fcntl.flock(lk,fcntl.LOCK_EX)
         graph=read(DATA/'graph.json');check(graph['sha']==head(),'frozen source')
-        for k,r in sorted(read(DATA/'state.json')['tasks'].items(),key=lambda item:(
+        all_rows={**read(DATA/'state.json')['tasks'],**milestones()}
+        for k,r in sorted(all_rows.items(),key=lambda item:(
                 0 if item[0].startswith('L8_') else 1,item[1].get('finished_unix',0))):
             if not ready({k:r},time.time()):continue
             key=key_for(k,r);ep=ACK/(key+'.error')
             attempt=read(ep)['attempt']+1 if ep.exists() else 1
             try:
-                commit=publish_one(k,r,graph,key)
+                if 'snapshot' in r:
+                    x=r['snapshot'];ck=x['checkpoint'];file=DATA/'training/baseline'/ck['name']
+                    check(sha(file)==ck['sha256'] and x['source']==head(),'checkpoint identity')
+                    f=f"{OUT}/{head()[:12]}/training/{k}.json"
+                    text=(f"\n### {x['at']}　刚地 PPO 第 {x['update']} 次更新\n\n"
+                          f"累计 {x['policy_decisions']:,} 次决策，完整回合 {x['total_full']:,}，"
+                          f"跌倒 {x['total_falls']:,}，关节越界 {x['total_joint_limit_events']:,}。"
+                          f"最近一批速度平均绝对误差 {x['speed_mae']:.4f} m/s。[参数与资源记录](../{f})。")
+                    commit=push({f:dump(x)},text,key,head())
+                else:
+                    commit=publish_one(k,r,graph,key)
                 put(ACK/(key+'.json'),dict(commit=commit,verified=now(),task=k,attempt=attempt))
             except Exception as e:
                 tb=e.__traceback__

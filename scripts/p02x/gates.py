@@ -9,7 +9,11 @@ from collections import Counter
 import numpy as np
 
 def records(pattern):
-    return [read(p) for p in sorted((DATA/'artifacts').glob(pattern+'/*/attempt-*/result.json'))]
+    roots=[DATA]
+    if os.getenv('P02_SERIES')=='follow':
+        from .follow import V1
+        roots.append(V1)
+    return [read(p) for root in roots for p in sorted((root/'artifacts').glob(pattern+'/*/attempt-*/result.json'))]
 def g2():
     rows=records('L4_*')
     same=[r for r in rows if r['target']=='centre']

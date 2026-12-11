@@ -194,7 +194,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         shift=0., dt_scale=1., instrument=None):
     # Klár et al. SIGGRAPH 2016, Table 3, "Friction angle" example.
     if (dx_mm not in (1,2,4,8) or width_d not in (3,4,6,10,16) or phi_deg not in (20,25,30,35,40)
-            or diameter_mm!=44 or ppc_axis not in (1,2) or depth_d not in (1,2,3,4)):
+            or diameter_mm!=44 or ppc_axis not in (1,2) or depth_d not in (1,2,3,4,6,8)):
         raise ValueError("unsupported panel")
     start = time.monotonic()
     wp.init()

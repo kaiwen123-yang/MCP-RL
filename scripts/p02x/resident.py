@@ -121,6 +121,9 @@ def graph():
         if not set(t["gate"])<=set(t["after"])<=tasks.keys():
             raise ValueError(k)
     list(graphlib.TopologicalSorter({k:t["after"] for k,t in tasks.items()}).static_order())
+    if os.getenv("P02_SERIES")=="follow":
+        from .follow import selected
+        return selected(tasks)
     return tasks
 
 
@@ -309,8 +312,8 @@ def serve():
             measure(doc,rows)
             sample_at=now+30
         if (DATA/'PUBLISH').exists() and (writer is None or writer.poll() is not None):
-            from .publish import ready
-            if ready(rows,now):
+            from .publish import ready,milestones
+            if ready({**rows,**milestones()},now):
                 writer=sp.Popen([sys.executable,"-B","-u","-m","p02x.publish"],cwd=ROOT,
                     start_new_session=True,stdin=sp.DEVNULL)
         for k,row in rows.items():
@@ -327,6 +330,10 @@ def serve():
         # inference reservation at most, always charged against the auxiliary lane.
         control_load=sum(tasks[j]['cores'] for j,r in rows.items() if r['state'] in LIVE and tasks[j]['lane']==7)
         review=[]
+        prior=None
+        if os.getenv("P02_SERIES")=="follow":
+            from .follow import provenance,available
+            prior=provenance()
         for k,t in sorted(tasks.items(),key=lambda x:x[1]["priority"]):
             prev=rows.get(k,{})
             if prev.get("state")=="done" and prev.get("passed") is False:
@@ -336,6 +343,8 @@ def serve():
                 continue
             if prev.get("state") not in (None,"retry") or prev.get("after_s",0)>now:
                 continue
+            if prior is not None and not available(k,t,prior):
+                continue
             if t["kind"]=="retire" and not (DATA/"consumers.json").exists():
                 review.append(k+" waiting for audited consumers")
                 continue
@@ -343,7 +352,7 @@ def serve():
                 review.append(k+" missing P01 input")
                 continue
             if t["lane"]==7:
-                if control_load+t["cores"]>CPU[7]:continue
+                if control_load+t["cores"]>(1 if prior is not None else CPU[7]):continue
             elif t["lane"] in busy:continue
             if t.get("borrow") in busy or (DATA/("HOLD_"+k)).exists():
                 continue

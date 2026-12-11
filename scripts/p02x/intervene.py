@@ -5,12 +5,12 @@ from w63.cd_control import FController as Both
 from w63.next.execution_limited import FController as Limited
 
 VARIANT = os.environ['P02_VARIANT']
-class FController(Both if VARIANT.startswith('brake') else Limited):
+class FController(Both if VARIANT.startswith(('brake','assist')) else Limited):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         if VARIANT in ('swap','bothmirror'):
             self.next_pair=np.setdiff1d(np.arange(4),self.next_pair)
-        self.preview=float(VARIANT[5:])/1000 if VARIANT.startswith('brake') else 0.
+        self.preview=float(VARIANT[-2:])/1000 if VARIANT.startswith(('brake','assist')) else 0.
         self.hold_until=-1.
         self.active_alarm=False
         self.alert_count=0
@@ -38,6 +38,23 @@ class FController(Both if VARIANT.startswith('brake') else Limited):
         target.v=mission.v.copy()
         target.v[:2]*=.5
         return super()._body_reference(t,mq,target)
+
+    def _solve(self,P,q,A,l,u,kind,t,warm=None):
+        # A bounded soft task on actual COM velocity only. Neither the feasible
+        # contact mask nor a single row of the native constraint matrix changes.
+        if (VARIANT.startswith('assist') and kind=='wbc' and self.active_alarm
+                and np.any(self.measured_mode)):
+            mq=self.current_mq
+            J=mq['Jcom']; nv=J.shape[1]
+            v=mq['com_velocity']
+            accel=-np.clip(v/max(.04,self.preview),-3.,3.)
+            accel[2]=max(0.,accel[2])
+            target=accel-mq['Jcomdotv']
+            weight=self.cfg['wbc']['body_weight']
+            P=P.copy();q=q.copy()
+            P[:nv,:nv]+=2*weight*(J.T@J)
+            q[:nv]-=2*weight*(J.T@target)
+        return super()._solve(P,q,A,l,u,kind,t,warm)
 
     def record_macro_force(self,row,grf):
         super().record_macro_force(row,grf)

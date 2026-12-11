@@ -19,11 +19,14 @@ def clocks(t,xy,z,force,v,power,rect,planned):
     area=overlap(xy,rect)/.001
     load=force[:,2]>=1.
     allowed=(t>=planned-.060)&(t<planned+.4)
-    hit=allowed&load&(area>=.2)
+    # A foot already carrying load at the left endpoint did not land there.
+    onset=load & ~np.r_[True,load[:-1]]
+    on=first(t,onset&allowed)
+    hit=(load&(area>=.2)&(t>=on)&(t<planned+.4)) if on is not None else np.zeros_like(load)
     valid=[(a,b) for a,b in runs(hit) if b-a>=201]
-    on=first(t,load&allowed)
     held=int(valid[0][0]) if valid else None
-    info=dict(planned_s=planned,first_entry_s=first(t,(area>0)&allowed),first_force_s=on,
+    entry=first(t,(area>0)&load&allowed&(t>=on)) if on is not None else None
+    info=dict(planned_s=planned,first_entry_s=entry,first_force_s=on,
             sustained_s=None if held is None else float(t[held]),confirm_s=None if held is None else float(t[held+200]),
             peak_overlap=float(np.max(area[allowed&load],initial=0)),sustained=bool(valid))
     def window(a,b):
@@ -71,7 +74,17 @@ def measure(w,path,rect,point,when,kind):
     reason=(w.stop or ('missing_hard_rows' if not cert else 'hard_limit' if cert['bad_ticks'] else
         'other_foot' if interrupted else 'unloaded' if event is None else
         'edge_or_lost_load' if not target_ok else 'landing_error' if err>10 or delay>30 else 'hit'))
+    next_support=[]
+    if event is not None:
+        for j in range(3):
+            mask=a[:,20+j]>=1.
+            starts=np.flatnonzero(mask & ~np.r_[True,mask[:-1]] & (t>event))
+            if len(starts):
+                start=starts[0]
+                next_support.append(dict(leg=j,t=float(t[start]),impulse40_Ns=float(a[start:start+200,20+j].sum()*.0002)))
+    next_support=sorted(next_support,key=lambda e:e['t'])[:2]
     return dict(passed=reason=='hit',reason=reason,clocks=result,interference_s=interference,hard=cert,
+        following_supports=next_support,
         samples=len(t),xy_error_mm=err,time_error_ms=delay,actual_joint_J=w.work_j,progress_m=w.max_x-float(w.mission.home[0]),
         end_s=float(w.data.time),soft_touched=bool(np.any(a[:,23:27])),
         outside_strip_loaded=int(np.sum((a[:,6]>=1)&(abs(a[:,2])>.15-.001**.5/2)&(a[:,1]>.81582)&(a[:,1]<2.18418))))
@@ -90,6 +103,9 @@ def worker(mode,pair,history,root):
     target=old['registered_target'];rect=np.array(target['rectangles'])
     center=np.array(target['xy'])
     fit=read(DATA/'L4_inverse.json')['fits'][pair]
+    # Pre-action local pace estimate learned on executed swings. A reported
+    # cycle index always denotes a particular RR landing, never an arbitrary tick.
+    expected=float(old['target_execution']['chosen']['planned_touch_s'])
     class Placement(CurrentChartProjection,FootprintB0):
         commit=None
         intent=None
@@ -148,7 +164,14 @@ def worker(mode,pair,history,root):
         # Each release is irrevocable. A lost child remains in the denominator.
         point=center+[mm*.001+{'centre':0.,'rim':.029,'neighbor':.04,'virgin_lane':.08}[target],0.]
         chosen=old['target_execution']['chosen']
-        at=chosen['planned_touch_s']+.64*cycle
+        at=expected+.64*cycle
+        if mode=='rigid':
+            # Measured loaded-path cadence gives a time reference for the virtual stamp only.
+            from .follow import V1
+            ref=V1/'artifacts/L4_rigid_loaded'/pair/'attempt-000/b0-swings.json'
+            steps=[e for e in read(ref) if e['leg']==3 and e['time_s']>6.25]
+            lead=min(steps,key=lambda a:abs(a['nominal'][0]-point[0]))
+            at=lead['planned_touchdown_s']+.56*cycle
         spread=max(fit['uncertainty'][:2])+.215*fit['uncertainty'][2]
         item=dict(id=i,target=target,cycle=cycle,offset_mm=mm,point=point.tolist(),planned_s=at,leg='RR',
                   box_m=spread,nominal=floor_fraction(point,rect,0.),floor=floor_fraction(point,rect,spread),prefix=prefix)
@@ -161,6 +184,8 @@ def worker(mode,pair,history,root):
                 w.branch_outputs(dest)
                 if noise:w.data.qvel[1]+=item['vy_delta_m_s']
                 w.ctl.intent=dict(xy=point,t=at,transfer=.07 if not cycle else .09)
+                if mode=='rigid':
+                    w.ctl.intent['transfer']=float(np.clip(.07+(point[0]-lead['nominal'][0])/(.215*4),.05,.09))
                 # Shift the body reference before the two handovers; keep native force and velocity limits.
                 previous=w.mission.update
                 def directed(t,*args):
