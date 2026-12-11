@@ -164,7 +164,7 @@ def collide(mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
     if tool>0:
         gap = -dist[2]-radius
         inside = radial<=radius and radial>=inner and gap<dx and dist[2]<0.0
-    if inside and envelope[j*nx+i]>0.0:
+    if tool>=0 and inside and envelope[j*nx+i]>0.0:
         n = dist/d
         if tool>0:
             n = wp.vec3(0.0,0.0,-1.0)
@@ -193,7 +193,9 @@ def collide(mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
 def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
            C: wp.array(dtype=wp.mat33), grid: wp.array(dtype=wp.vec3),
            dx: float, dt: float, nx: int, nz: int,
-           status: wp.array(dtype=int), vmax: wp.array(dtype=float), step: int):
+           status: wp.array(dtype=int), vmax: wp.array(dtype=float), step: int,
+           sphere_next: wp.vec3, exclusion: float, particle_mass: float,
+           reaction: wp.array(dtype=float)):
     p = wp.tid()
     if status[0] != 0:
         return
@@ -215,6 +217,22 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
         vel = vel+wv
         B = B+wp.outer(wv,wp.vec3(float(i),float(j),float(k))-r)
     pos_next = x[p]+dt*vel
+    # The optional particle law is the only probe reaction in this branch.
+    # Project the unconstrained endpoint on the end-of-step exclusion sphere.
+    # Apply the same increment to linear momentum and position. The affine
+    # APIC field stays local to the particle. The wall impulse is independent.
+    if exclusion>0.0:
+        radial = pos_next-sphere_next
+        distance = wp.length(radial)
+        if distance<exclusion:
+            if distance<=0.0:
+                wp.atomic_max(status,0,3)
+                return
+            dr = (exclusion-distance)*(radial/distance)
+            dv = dr/dt
+            vel = vel+dv
+            pos_next = pos_next+dr
+            wp.atomic_add(reaction,step,-particle_mass*dv[2]/dt)
     cell = pos_next/dx
     if not wp.isfinite(cell) or wp.min(cell)<1.0 or cell[0]>=float(nx-2) or cell[1]>=float(nx-2) or cell[2]>=float(nz-2):
         wp.atomic_max(status,0,2)
@@ -227,7 +245,9 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
 
 def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1, depth_d=2,
         shift=0., dt_scale=1., instrument=None,
-        initial="virgin", coverage="nearest", datum="fixed"):
+        initial="virgin", coverage="nearest", datum="fixed", contact="grid"):
+    if contact not in ("grid","particle") or (contact=="particle" and (instrument or datum=="relative")):
+        raise ValueError("particle contact is only registered for the fixed or unloaded smooth sphere")
     if instrument and datum!="fixed":raise ValueError("distinct metrology protocols")
     # Klár et al. SIGGRAPH 2016, Table 3, "Friction angle" example.
     if (dx_mm not in (1,2,4,8) or width_d not in (3,4,6,10,16) or phi_deg not in (20,25,30,35,40)
@@ -305,6 +325,8 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         wp.launch(equilibrium,dim=n,inputs=[x,F,surface,rho,3.*lam+2.*mu],device=dev)
     htrace=wp.full(steps,value=-1.,dtype=float,device=dev)
     span=2*math.ceil(radius/dx)+5
+    tool=-1 if contact=="particle" else params.get('tool',0)
+    exclusion=radius+dx/(2*ppc_axis) if contact=="particle" else 0.
     measure_surface=supported_surface if coverage=="cell" else free_surface
     for i in range(steps):
         mass.zero_()
@@ -322,9 +344,11 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         c = wp.vec3(origin+float(lateral[i]),origin,surface+float(z[i])+radius)
         vz = (z[i+1]-z[i])/dt
         wp.launch(collide,dim=nodes,inputs=[mass,grid,fz,base,dx,dt,nx,w,c,float(vz),radius,i,height,
-            params.get('tool',0),params.get('inner',0.),float(angular[i]),params.get('friction',0.),
+            tool,params.get('inner',0.),float(angular[i]),params.get('friction',0.),
             torque,area,float((lateral[i+1]-lateral[i])/dt)],device=dev)
-        wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i],device=dev)
+        sphere_next=wp.vec3(origin,origin,surface+float(z[i+1])+radius)
+        wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i,
+                  sphere_next,exclusion,rho*vol,fz],device=dev)
         if params.get('servo') and (i+1)%params['stride']==0:
             params['servo'](z,planned,i,dt,fz.numpy()[i+1-params['stride']:i+1])
         if i%100==99 or i==steps-1:
@@ -365,7 +389,8 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
             last4ms_vmax_m_s=float(np.max(vhist[tail])),
             last4ms_surface_span_mm=float(np.ptp(h[tail])*1000),
             reaction_samples=int(ti.size)))
-    return dict(ok=True,initial=initial,coverage=coverage,datum=datum,metrology=trace,
+    return dict(ok=True,initial=initial,coverage=coverage,datum=datum,metrology=trace,contact=contact,
+                particle_support_radius_m=dx/(2*ppc_axis) if contact=='particle' else None,
                 source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 schema='p02x-dp-probe-v1',scope='uncalibrated numerical test, smooth sphere, rigid frictionless walls',
                 device=str(dev),warp_version=wp.__version__,dx_mm=dx_mm,width_d=width_d,
@@ -390,6 +415,7 @@ if __name__=='__main__':
     p.add_argument('--initial',choices=('virgin','geostatic'),default='virgin')
     p.add_argument('--coverage',choices=('nearest','cell'),default='nearest')
     p.add_argument('--datum',choices=('fixed','relative','blank'),default='fixed')
+    p.add_argument('--contact',choices=('grid','particle'),default='grid')
     result = run(**vars(p.parse_args()))
     print(json.dumps(result,allow_nan=False))
 

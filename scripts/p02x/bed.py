@@ -43,5 +43,18 @@ def matrix():
     x['protocol']='geostatic + cell envelope, frozen absolute datum'
     x['scope']='numerical DP convergence only'
     return x
+def particle():
+    tasks=read(PLAN/'contact-repair.json')['tasks']['L1C_assess']['after']
+    data={k[4:]:receipt(k) for k in tasks}
+    check(all(t['contact']=='particle' for t in data.values()),'probe contact')
+    no_load=max(data['blank']['raw_peak_N']+data['blank']['pause_force_max_N'])<1e-5
+    tests=[('half_dt','dx4'),('phase','dx4'),('dx4','dx4_ppc8'),('dx2','dx2_ppc8'),('dx1','dx1_ppc8'),
+           ('dx4','dx2'),('dx2','dx1'),('dx4_ppc8','dx2_ppc8'),('dx2_ppc8','dx1_ppc8'),('dx2_depth6','dx2_depth8')]
+    rows={a+'-vs-'+b:metric(data[a],data[b]) for a,b in tests}
+    return dict(ok=True,passed=no_load and all(r['passed'] for r in rows.values()),no_load=no_load,
+        comparisons=rows,unloaded=[k for k,x in data.items() if k!='blank' and not x['loaded']],
+        impulse_Ns={k:x['impulse_Ns'] for k,x in data.items()},m1=False,calibrated=False,
+        scope='6D sensitivity only, no substitution for the full crossing of widths and resolutions')
+
 if __name__=='__main__':
-    print(json.dumps({'matrix':matrix,'compare':compare}[sys.argv[1]](),allow_nan=False))
+    print(json.dumps({'matrix':matrix,'compare':compare,'particle':particle}[sys.argv[1]](),allow_nan=False))
