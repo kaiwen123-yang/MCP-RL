@@ -15,7 +15,7 @@ def route(i):
     if i==0:
         return 'http://127.0.0.1:17985' if inherited() else None
     data=DATA
-    if os.getenv('P02_UPLOADS') in ('base','focus6','tail6','strain7','stride7','return7','chart7'):
+    if os.getenv('P02_UPLOADS') in ('base','focus6','tail6','strain7','stride7','return7','chart7','seal7'):
         spec=read(PLAN/'upload-pool.json')
         data=ROOT.parent/('MCP-RL-p02x-'+spec['newer_pool'][:12])/'work/p02x'
     f=data/f'link-{i}.json'

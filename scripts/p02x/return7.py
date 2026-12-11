@@ -26,7 +26,7 @@ def yaw_frame(rotation):
     u=axis/np.linalg.norm(axis)
     return np.array([u,[-u[1],u[0]]])
 
-def episode(label,history,pair,root):
+def episode(label,history,pair,root,guard=False):
     from w62.motion.b0 import FootprintB0,RADIUS,TRANSFER
     from w62.motion.world import MotionWorld,PROTOCOL,run_support
     from w63.cd_projection import CurrentChartProjection
@@ -116,7 +116,44 @@ def episode(label,history,pair,root):
                 order=np.lexsort((np.linalg.norm(alternatives,axis=1),area))
                 shift[:2]=worlds[order[0]]-nominal[:2]
             return shift,0.,False
-    w=MotionWorld(root/'prefix','A',mat,cfg,(ReturnStep,))
+    class StripPair(ReturnStep):
+        def _foot_shift(self,t,leg,nominal,mq):
+            offset,apex,guided=super()._foot_shift(t,leg,nominal,mq)
+            # The other member of a committed diagonal has its own pad.
+            # Project its touchdown inside the strip using the original
+            # yaw-local action box, accounting for the entire sole width.
+            half=.5*np.sqrt(.001)
+            if t<turn or (leg==3 and abs(t+.20+lead-stamp)<=.030000001):
+                return offset,apex,guided
+            if not .8-half<=nominal[0]+offset[0]<=2.2+half:
+                return offset,apex,guided
+            edge=width/2-half-box
+            y=nominal[1]+offset[1]
+            if abs(y)<=edge:return offset,apex,guided
+            frame=yaw_frame(mq['R'])
+            local=frame@offset[:2]
+            normal=np.sign(y)*frame[:,1]
+            # Closest point in a 2D box intersected with a half-plane.
+            # Beyond reach, use the inward-most legal endpoint and record
+            # the remaining distance; the native outside test stays strict.
+            inward=np.where(normal>0,-RADIUS[:2],RADIUS[:2])
+            if abs(y)-edge>=np.dot(normal,local-inward):
+                corrected=inward
+            else:
+                lo,hi=0.,max((abs(local[i]-inward[i])/abs(normal[i]) for i in range(2) if abs(normal[i])>1e-12),default=0.)
+                for _ in range(34):
+                    mid=.5*(lo+hi)
+                    trial=np.clip(local-mid*normal,-RADIUS[:2],RADIUS[:2])
+                    if np.dot(normal,local-trial)<abs(y)-edge:lo=mid
+                    else:hi=mid
+                corrected=np.clip(local-hi*normal,-RADIUS[:2],RADIUS[:2])
+            offset[:2]=frame.T@corrected
+            if self.actual==(t,leg):
+                self.strip_commands.append(dict(leg=leg,lift_s=t,nominal_y_m=float(nominal[1]),
+                    original_y_m=float(y),commanded_y_m=float(nominal[1]+offset[1]),local_m=corrected.tolist()))
+            return offset,apex,guided
+    w=MotionWorld(root/'prefix','A',mat,cfg,((StripPair if guard else ReturnStep),))
+    w.ctl.strip_commands=[]
     g=w.joint.ground
     g.interior=lambda xy:.8+g.half<=xy[0]<=2.2-g.half and abs(xy[1])<=width/2-g.half
     w.ctl.w62_target_xy=None; w.ctl.attempts=[]
@@ -150,6 +187,7 @@ def episode(label,history,pair,root):
         return w.mission.body_target.copy(),yaw
     w.mission.update=servo
     w.advance(round(SPEC['route']['end_s']*500)); w.save_trajectory()
+    if guard:put(dest/'pair-placement.json',dict(commands=w.ctl.strip_commands,commit=w.ctl.committed,proposals=w.ctl.attempts))
     arr=np.asarray(steering).reshape(-1,5)
     np.savez_compressed(dest/'return-command.npz',t_vx_vy_cap_accel=arr)
     r=measure(w,dest,rect,mark,stamp,'centre',width)
@@ -212,12 +250,13 @@ def episode(label,history,pair,root):
         failed_primary_mm=None if eligible else 32.,physics_steps=w.joint.physics_steps,source=head(),**FLAGS)
     put(root/'result.json',r)
 
-def group(label,history):
-    folder=DATA/'artifacts'/('L5U_'+label+'_'+history);folder.mkdir(parents=True,exist_ok=False)
+def group(label,history,guard=False):
+    prefix='L4S_' if guard else 'L5U_'
+    folder=DATA/'artifacts'/(prefix+label+'_'+history);folder.mkdir(parents=True,exist_ok=False)
     def one(pair):
         root=folder/pair;root.mkdir()
         with (root/'process.log').open('xb') as f:
-            return subprocess.call([sys.executable,'-B','-m','p02x.return7','one',label,history,pair,str(root)],stdout=f,stderr=f)
+            return subprocess.call([sys.executable,'-B','-m','p02x.return7','one',label,history,pair,str(root)]+(['guard'] if guard else []),stdout=f,stderr=f)
     with ThreadPoolExecutor(4) as workers:codes=list(workers.map(one,PAIRS))
     rows=[read(f) for f in sorted(folder.glob('*/result.json'))]
     return dict(ok=True,passed=len(rows)==len(PAIRS) and all(r['eligible'] for r in rows),
@@ -226,5 +265,6 @@ def group(label,history):
         round_trips=sum(r['returned'] for r in rows),physics_steps=sum(r['physics_steps'] for r in rows),
         reasons=dict(Counter(r['reason'] for r in rows)),scope=SPEC['scope'],**FLAGS)
 if __name__=='__main__':
-    if sys.argv[1]=='one':episode(*sys.argv[2:5],Path(sys.argv[5]))
+    if sys.argv[1]=='one':episode(*sys.argv[2:5],Path(sys.argv[5]),guard=sys.argv[6:]==['guard'])
+    elif sys.argv[1]=='pair':print(json.dumps(group(*sys.argv[2:],guard=True),allow_nan=False))
     else:print(json.dumps(group(*sys.argv[1:]),allow_nan=False))

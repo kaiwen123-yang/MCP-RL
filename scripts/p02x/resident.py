@@ -42,7 +42,7 @@ def graph():
     if series=='controls':
         from .turns import tasks as controls
         return controls()
-    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5','focus6','tail6','strain7','stride7','return7','chart7','footlog7','native7'):
+    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5','focus6','tail6','strain7','stride7','return7','chart7','footlog7','native7','seal7'):
         return read(PLAN/(series+'-repair.json'))['tasks']
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
@@ -381,6 +381,18 @@ def serve():
             if t["kind"]=="forecast" and not (OLD/"work/w63/jobs").is_dir():
                 review.append(k+" missing P01 input")
                 continue
+            if os.getenv('P02_SERIES')=='seal7':
+                spec=read(PLAN/'seal7-repair.json')
+                if t['mod']=='return_score':
+                    owner=spec['owner']
+                    keys=['L5U_'+'_'.join(t['args'])]
+                else:
+                    owner=spec['placement_predecessor']
+                    keys=['L4X_TM02_loaded','L4X_TM02_fresh']
+                owner_root=ROOT.parent/('MCP-RL-p02x-'+owner['source'][:12])/'work/p02x'
+                owner_state=read(owner_root/'state.json')
+                if owner_state['hash']!=owner['graph']:raise ValueError('different graph owner')
+                if any(owner_state['tasks'].get(key,{}).get('state')!='done' for key in keys):continue
             if t['mod']=='return_evidence' and t['args']==['strides']:
                 bindings=read(PLAN/'footlog7-repair.json')['sources']
                 if any(read(ROOT.parent/('MCP-RL-p02x-'+bindings[name]['source'][:12])/'work/p02x/state.json')['tasks'].get(
