@@ -25777,3 +25777,9 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 465c2db47fe1，执行 p02x.follow deep，回执异常，保留原任务，停止本支晋级。租约 [0]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L1_depth_review-5658802b0e5e.json)。
 
+
+<!-- P02 931249b3830d346c9de9ac342a121d1ddd37523b404bf922ec77d829e446e223 -->
+
+### 2026-12-11T13:21:45+08:00　刚地 PPO 第 128 次更新
+
+累计 2,097,152 次决策，完整回合 3,072，跌倒 0，关节越界 0。最近一批速度平均绝对误差 0.0310 m/s。[参数与资源记录](../results/terrain_memory/p02/465c2db47fe1/training/PPO_000128.json)。
