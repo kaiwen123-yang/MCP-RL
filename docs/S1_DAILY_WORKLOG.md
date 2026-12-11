@@ -27510,3 +27510,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 465c2db47fe1，执行 p02x.field rigid fresh，已结算。passed=True，physics_steps=3801520，issued=240，closed=240，hits=2。租约 [0, 3]，累计 2769.62 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L4_rigid_fresh-9bd9d63e8e71.json)。
 
 
+
+<!-- P02 062c769f635be8dc281656b46d6548ee9b156a8f76120c7383e0963e60f17427 -->
+<!-- P02 ac1500a453cc607cef8374634c0ed0ffe3f39ea87603d4c62de768785b277b55 -->
+
+### 2026-12-11 19:25:34 北京时间 · P02 L7_regress_mirror
+
+源码 56b10016f8de，执行 p02x.ladder regress mirror，已结算。passed=True。租约 [2]，累计 1.88 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_regress_mirror-ac1500a453cc.json)。
+
+
