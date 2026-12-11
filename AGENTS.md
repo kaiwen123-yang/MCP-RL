@@ -1,3 +1,9 @@
+## P02 现场执行补充 · 2026-12-11
+
+用户已撤销 D57 上的 Codex CLI 授权。开发只从操作者电脑通过 SSH 远控进行。D57 可运行冻结的项目程序、验证和实验，CODEX_HOOK 固定为 0。任何旧启动词中的开发钩子、自动生成草稿和服务器登录要求均已失效。保持原 W61 锁池、旧 E3/F3 暂停、原始分母和已发任务身份。运行树与回执见 [每日工作日志](docs/S1_DAILY_WORKLOG.md)。
+
+---
+
 ## 当前入口 · 2026-12-11 · P02
 
 [本轮复核](docs/S1_P02_REVIEW_20261211.md) · [22 部视频和原生信号](docs/research/20261211-p02/VIDEO.md) · [实验方案](docs/S1_P02_PLAN.md) · [D57 启动词](docs/S1_P02_START_PROMPT.md) · [唯一每日工作日志](docs/S1_DAILY_WORKLOG.md)

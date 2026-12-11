@@ -75,5 +75,13 @@ if __name__ == "__main__":
     p.add_argument("root", type=Path)
     p.add_argument("--lead",type=int,choices=[1,2,4,8,16],default=4)
     args = p.parse_args()
-    with threadpool_limits(limits=1):
-        print(json.dumps(evaluate(args.root, args.lead),allow_nan=False))
+    # Input-bound P01 diagnostics have already been fitted at the pinned baseline.
+    base=Path(__file__).resolve().parents[2]/"docs/research/20261211-p02"/f"forecast-{args.lead}.json"
+    ref=json.loads(base.read_bytes())
+    if ref['horizon_ms']!=2*args.lead or len(ref['files'])!=22:
+        raise ValueError("forecast denominator")
+    for name,expected in ref['files'].items():
+        if sha256((args.root/name).read_bytes()).hexdigest()!=expected:
+            raise ValueError("forecast source changed")
+    print(json.dumps(dict(ref,reused_sha256=sha256(base.read_bytes()).hexdigest(),
+                          original_commit="b457806fb519a11274785eebba9efbf6b0c721bf",new_fits=0),allow_nan=False))

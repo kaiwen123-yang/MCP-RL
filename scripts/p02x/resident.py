@@ -40,7 +40,7 @@ def put(f, x):
 def graph():
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
-        if key in tasks or not 1<=cores<=CPU[lane]:
+        if mod=="develop" or key in tasks or not 1<=cores<=CPU[lane]:
             raise ValueError(key)
         tasks[key] = dict(mod=mod,args=list(map(str,args)),after=list(after),gate=list(gate),
                           priority=priority,kind=kind,lane=lane,cores=cores,gpu=GPU[lane] if gpu else 0)
@@ -57,7 +57,7 @@ def graph():
     add("L8_apply",8,"storage","apply","--runtime",OLD,"--consumers",DATA/"consumers.json",
         after=["L8_plan"],kind="retire")
     add("L8_signals_plan",8,"storage","plan","--runtime",OLD,"--consumers",DATA/"consumers.json",
-        after=["L8_apply","L3_extraction"],kind="retire")
+        after=["L8_apply","L3_extraction","L3_paths"],kind="retire")
     add("L8_signals_apply",8,"storage","apply","--runtime",OLD,"--consumers",DATA/"consumers.json",
         after=["L8_signals_plan"],kind="retire")
     grid = []
@@ -80,9 +80,7 @@ def graph():
     for lead in (4,1,2,8,16):
         add(f"L3_predict_{lead}",3,"forecast",OLD/"work/w63/jobs","--lead",lead,
             priority=int(lead!=4),kind="forecast")
-    # Parallel isolated drafts. Each needs a separate promotion record in the next freeze.
-    for lane in (4,6,7,5,3,2,1,8):
-        add(f"dev_{lane}",lane,"develop",lane,priority=2,kind="dev",cores=min(CPU[lane],2))
+    # D57 is compute-only. Reviewed changes arrive from the SSH operator.
     # Activate pre-registered blocks in dependency order. No shell text from receipts.
     ext = PLAN/"extensions.json"
     if ext.is_file():
@@ -102,6 +100,20 @@ def graph():
                 add(key,chain["lane"],chain["module"],*chain["args"],"--block",block,
                     after=after,gate=after,cores=chain["cores"],gpu=chain["gpu"])
                 after=[key]
+    if 'L3_paths' not in tasks:
+        tasks['L8_signals_plan']['after'].remove('L3_paths')
+    for k,t in tasks.items():
+        if t['mod']=='ladder' and t['args'][-1] in ('E300','E600'):
+            # Original E60 uses a CUDA W44 actor. Account the frozen inference
+            # against the 4 GiB auxiliary allocation; exclude simultaneous L2 use.
+            t.update(gpu=4,borrow=2,scratch=18,ram=12)
+        if t['mod']=='field':
+            t.update(scratch=24,ram=18)
+        if t['mod']=='gates' and t['args'][0]=='B3':
+            t.update(scratch=22,ram=10)
+        if t['mod']=='instruments':t.update(scratch=12)
+        if t['mod']=='mpm' and '--depth-d' in t['args']:
+            t['priority']=-1
     import graphlib, re
     for k,t in tasks.items():
         if not re.fullmatch("[A-Za-z0-9_-]+", k) or not re.fullmatch("[a-z0-9_]+",t["mod"]):
@@ -140,18 +152,32 @@ def worker(key, attempt):
     mib = t["gpu"]*1024+max(8192-spare,0) if t["gpu"] else 0
     lease = [sys.executable,"-B",str(ROOT/"scripts/w61/lease.py"),"--runtime",str(ROOT),
         "--job",name,"--slots",str(2 if t["cores"]>3 else 1),"--cores",str(t["cores"]),
-        "--ram-gib",str(12 if t["gpu"] else 4),"--gpu-mib",str(mib),
-        "--scratch-gib","2","--"]
+        "--ram-gib",str(t.get("ram",12 if t["gpu"] else 4)),"--gpu-mib",str(mib),
+        "--scratch-gib",str(t.get("scratch",2)),"--"]
     cmd = [sys.executable,"-B","-u","-m","p02x."+mod,*t["args"]]
     path = DATA/f"{key}.{attempt}.log"
+    started=time.time()
+    before=os.statvfs(ROOT)
     with path.open("xb") as log:
         rc = sp.call(lease+cmd, stdout=log, stderr=sp.STDOUT, cwd=ROOT)
     try:
-        x = json.loads(path.read_bytes().splitlines()[-1])
+        # Native C solvers can flush text after Python prints its result.
+        from collections import deque
+        with path.open("rb") as f:
+            tail=deque((ln for ln in f if ln.startswith(b"{") and ln.rstrip().endswith(b"}")),maxlen=1)
+        x=json.loads(tail[-1])
         ok = rc==0 and isinstance(x,dict) and x.get("ok",mod=="storage") is True
-    except (ValueError, IndexError):
+    except (ValueError, IndexError, AttributeError):
         x,ok = {},False
-    row = dict(rc=rc,success=ok,attempt=attempt,job=name)
+    after=os.statvfs(ROOT)
+    row = dict(rc=rc,success=ok,attempt=attempt,job=name,finished_unix=time.time(),
+               elapsed_s=time.time()-started,df_before=before.f_bavail*before.f_frsize,df_after=after.f_bavail*after.f_frsize)
+    ticket=POOL/"jobs"/(name+".json")
+    if ticket.exists():
+        proof=read(ticket)
+        ok=ok and proof["state"]=="ended" and proof["exit_code"]==rc and proof["runtime"]==str(ROOT) and proof["command"]==cmd
+        row.update(success=ok,lease_sha256=hashlib.sha256(ticket.read_bytes()).hexdigest(),slots=proof.get("slots",[]))
+    if ok and mod=="storage": x["ok"]=True
     if ok:
         put(DATA/(key+".json"),x)
         row.update(sha256=hashlib.sha256((DATA/(key+".json")).read_bytes()).hexdigest(),
@@ -180,11 +206,17 @@ def live(pid):
 
 def recover(tasks, states, now):
     for k,row in states.items():
-        if row["state"]!="running":
+        if row["state"] not in ("running","submitted","waiting"):
             continue
         end = result_path(k,row["attempt"])
         if end.is_file():
-            fin = read(end)
+            try:
+                fin=read(end)
+                if type(fin.get("success"))!=bool or (fin["success"] and "sha256" not in fin):
+                    raise ValueError("invalid receipt")
+            except (ValueError,AttributeError):
+                row.update(state="issue",reason="corrupt terminal receipt")
+                continue
             if fin["success"]:
                 f = DATA/(k+".json")
                 if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest()!=fin["sha256"]:
@@ -206,6 +238,41 @@ def free_mib():
         return 0
 
 
+LIVE={"submitted","waiting","running"}
+
+def jobname(doc,k,attempt):
+    return f'p02x-{doc["hash"][:12]}-{k}-{attempt}'
+
+def observe(doc,rows):
+    for k,r in rows.items():
+        if r['state'] not in LIVE:continue
+        name=jobname(doc,k,r['attempt'])
+        p=POOL/'jobs'/(name+'.json')
+        if not p.is_file():continue
+        lease=read(p)
+        if lease['runtime']!=str(ROOT) or lease['job']!=name:
+            r.update(state='issue',reason='lease identity')
+            continue
+        r.update(job=name,lease_state=lease['state'])
+        if lease['state'] in ('waiting','running'):r['state']=lease['state']
+        if lease.get('started'):r.update(started=lease['started'],child=lease['pid'],slots=lease['slots'])
+        if lease['state']=='ended':r['state']='submitted'
+
+def measure(doc,rows):
+    from w61.lease import resources,current_capacity
+    sample=resources()
+    sample.update(unix=time.time(),capacity=current_capacity(),running={},waiting=[])
+    for k,r in rows.items():
+        if r['state'] not in LIVE:continue
+        if r['state']!='running':
+            sample['waiting'].append(k)
+            continue
+        sample['running'][k]=dict(child=r['child'],slots=r['slots'])
+    sample['write_bytes']=sum(int(s.split('=')[1]) for ln in Path('/sys/fs/cgroup/io.stat').read_text().splitlines()
+                          for s in ln.split() if s.startswith('wbytes='))
+    with (DATA/'usage.jsonl').open('a') as f:f.write(json.dumps(sample)+'\n')
+    put(DATA/'last_usage.json',sample)
+
 def serve():
     if not os.environ.get("TMUX") or ROOT.parent!=POOL.parents[3] or not ROOT.name.startswith("MCP-RL-p02x-"):
         raise ValueError("isolated D57 tmux worktree required")
@@ -223,16 +290,29 @@ def serve():
     if manifest.exists() and read(manifest)!=doc:
         raise ValueError("use another worktree for changed source")
     put(manifest,doc)
+    if not (DATA/"consumers.json").is_file() or read(DATA/"consumers.json")!=read(PLAN/"consumers.json"):
+        raise ValueError("deploy the reviewed P01 consumer registry")
     f=DATA/"state.json"
     state=read(f) if f.is_file() else dict(tasks={},hash=doc["hash"],**FLAGS)
     if state["hash"]!=doc["hash"]:
         raise ValueError("foreign queue")
     rows=state["tasks"]
     children={}
+    writer=None
+    sample_at=0
     while True:
         now=time.time()
         children={k:v for k,v in children.items() if v.poll() is None}
         recover(tasks,rows,now)
+        observe(doc,rows)
+        if now>=sample_at:
+            measure(doc,rows)
+            sample_at=now+30
+        if (DATA/'PUBLISH').exists() and (writer is None or writer.poll() is not None):
+            from .publish import ready
+            if ready(rows,now):
+                writer=sp.Popen([sys.executable,"-B","-u","-m","p02x.publish"],cwd=ROOT,
+                    start_new_session=True,stdin=sp.DEVNULL)
         for k,row in rows.items():
             if row["state"]=="done":
                 output=DATA/(k+".json")
@@ -241,12 +321,16 @@ def serve():
         if head()!=doc["sha"]:
             raise ValueError("runtime head changed")
         put(f,state)
-        busy={tasks[k]["lane"] for k,r in rows.items() if r["state"]=="running"}
+        busy={tasks[k]["lane"] for k,r in rows.items() if r["state"] in LIVE}
+        busy.update(tasks[k]["borrow"] for k,r in rows.items() if r["state"] in LIVE and "borrow" in tasks[k])
+        # Two independent one-core controller cases can occupy L7. One CUDA
+        # inference reservation at most, always charged against the auxiliary lane.
+        control_load=sum(tasks[j]['cores'] for j,r in rows.items() if r['state'] in LIVE and tasks[j]['lane']==7)
         review=[]
         for k,t in sorted(tasks.items(),key=lambda x:x[1]["priority"]):
             prev=rows.get(k,{})
             if prev.get("state")=="done" and prev.get("passed") is False:
-                review.append(k+" draft or failed gate, no promotion")
+                review.append(k+" negative gate, no promotion")
             if prev.get("state")=="issue":
                 review.append(k+" inspect original log and W61 record")
                 continue
@@ -255,33 +339,54 @@ def serve():
             if t["kind"]=="retire" and not (DATA/"consumers.json").exists():
                 review.append(k+" waiting for audited consumers")
                 continue
-            if t["kind"]=="dev" and os.getenv("CODEX_HOOK")!="1":
-                review.append(k+" CODEX_HOOK disabled")
-                continue
             if t["kind"]=="forecast" and not (OLD/"work/w63/jobs").is_dir():
                 review.append(k+" missing P01 input")
                 continue
-            if k.startswith("dev_") and sum(1 for job,row in rows.items() if job.startswith("dev_") and row["state"]=="running")>=2:
+            if t["lane"]==7:
+                if control_load+t["cores"]>CPU[7]:continue
+            elif t["lane"] in busy:continue
+            if t.get("borrow") in busy or (DATA/("HOLD_"+k)).exists():
                 continue
-            if t["lane"] in busy or (DATA/("HOLD_"+k)).exists():
-                continue
+            if k.startswith('L7_') and k.endswith('_E60') and t['gate']:
+                # Candidate release needs a separate remote regression commit.
+                from .publish import ACK,key_for
+                reg=t['gate'][0]
+                if rows.get(reg,{}).get('passed') is True and not (ACK/(key_for(reg,rows[reg])+'.json')).is_file():
+                    review.append(k+' waiting for the verified regression commit')
+                    continue
+            if t["mod"]=="field" and t["args"][0]=="noiseWide":
+                width=DATA/'L5_width.json'
+                if not width.exists() or read(width)['widened_control_m'] is None:
+                    continue
             if not eligible(t,rows,free_mib() if t["gpu"] else 0):
+                failures=[n for n in t["after"] if rows.get(n,{}).get("state")=="issue" or
+                    (n in t['gate'] and rows.get(n,{}).get("state")=="done" and rows[n].get("passed") is not True)]
+                if failures: review.append(k+" blocked by "+", ".join(failures))
                 continue
             attempt=prev.get("attempt",0)+1
-            rows[k]=dict(state="running",attempt=attempt,registered_unix=now)
+            name=jobname(doc,k,attempt)
+            if (POOL/'jobs'/(name+'.json')).exists() or (DATA/f"{k}.{attempt}.log").exists():
+                rows[k]=dict(state="issue",reason="previous submission without state",attempt=attempt)
+                continue
+            rows[k]=dict(state="submitted",attempt=attempt,registered_unix=now,job=name)
             put(f,state)
-            child=sp.Popen(PY+["worker",k,str(attempt)],cwd=ROOT,start_new_session=True)
+            child=sp.Popen(PY+["worker",k,str(attempt)],cwd=ROOT,start_new_session=True,stdin=sp.DEVNULL)
             children[k]=child
             rows[k]["pid"]=child.pid
             busy.add(t["lane"])
+            if t["lane"]==7:control_load+=t["cores"]
+            if "borrow" in t:busy.add(t["borrow"])
             put(f,state)
             print("dispatched",k,child.pid,flush=True)
+        for p in (DATA/'publication').glob('*.error'):
+            if not p.with_suffix('.json').exists():
+                problem=read(p); review.append(problem['task']+' publication attempt '+str(problem['attempt'])+' '+problem['error'])
         target=DATA.parent/"p/REVIEW.md"
         target.parent.mkdir(parents=True,exist_ok=True)
         body="# P02 live issues\n\n"+"".join("- "+x+"\n" for x in review)
         if not target.exists() or target.read_text()!=body:
             target.write_text(body)
-        time.sleep(12)
+        time.sleep(4)
 
 
 if __name__=="__main__":

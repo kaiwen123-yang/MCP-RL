@@ -94,10 +94,19 @@ def scatter(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
 
 
 @wp.kernel
+def free_surface(x: wp.array(dtype=wp.vec3), height: wp.array(dtype=float), dx: float,
+                 nx: int, half: float):
+    p=wp.tid()
+    i=wp.vec3i(x[p]/dx+wp.vec3(0.5))
+    wp.atomic_max(height,i[1]*nx+i[0],x[p][2]+half)
+
+@wp.kernel
 def collide(mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
             force: wp.array(dtype=float), bottom: wp.array(dtype=float),
             dx: float, dt: float, nx: int, width: int, center: wp.vec3, vz: float,
-            radius: float, step: int):
+            radius: float, step: int, envelope: wp.array(dtype=float), tool: int,
+            inner: float, omega: float, friction: float, torque: wp.array(dtype=float),
+            area: wp.array(dtype=float), vx: float):
     a = wp.tid()
     m = mass[a]
     if m<=0.0:
@@ -108,13 +117,31 @@ def collide(mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
     k = a//(nx*nx)
     # Frictionless sphere. Reaction is the opposite of the contact impulse only.
     dist = wp.vec3(float(i),float(j),float(k))*dx-center
+    # Extrapolated mass in a basis tail is assigned the local material
+    # surface position, so crossing a grid plane cannot drop a loaded column.
+    dist[2] = wp.min(dist[2],envelope[j*nx+i]-center[2])
     d = wp.length(dist)
-    if d<radius+dx and d>0.0:
+    # A grid basis can reach above every actual material point in its column.
+    # Contact requires a swept particle support as well as node proximity.
+    gap = d-radius
+    radial = wp.sqrt(dist[0]*dist[0]+dist[1]*dist[1])
+    inside = (d<radius+dx and d>0.0)
+    if tool>0:
+        gap = -dist[2]-radius
+        inside = radial<=radius and radial>=inner and gap<dx and dist[2]<0.0
+    if inside and envelope[j*nx+i]>0.0:
         n = dist/d
-        delta = wp.dot(u-wp.vec3(0.0,0.0,vz),n)
-        cap = wp.max(d-radius,0.0)/dt
+        if tool>0:
+            n = wp.vec3(0.0,0.0,-1.0)
+        rel = u-wp.vec3(vx-omega*dist[1],omega*dist[0],vz)
+        delta = wp.dot(rel,n)
+        cap = wp.max(gap,0.0)/dt
         if delta < -cap:
             correction = (-cap-delta)*n
+            tangent = rel-delta*n
+            correction -= wp.min(1.0, friction*(-cap-delta)/wp.max(1.e-10,wp.length(tangent)))*tangent
+            wp.atomic_add(torque,step,-m*(dist[0]*correction[1]-dist[1]*correction[0])/dt)
+            wp.atomic_add(area,step,dx*dx*wp.abs(n[2]))
             u = u+correction
             wp.atomic_add(force,step,-m*correction[2]/dt)
     if (i<=3 and u[0]<0.0) or (i>=width+3 and u[0]>0.0):
@@ -163,7 +190,8 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
     x[p] = pos_next
 
 
-def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1, depth_d=2):
+def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1, depth_d=2,
+        shift=0., dt_scale=1., instrument=None):
     # Klár et al. SIGGRAPH 2016, Table 3, "Friction angle" example.
     if (dx_mm not in (1,2,4,8) or width_d not in (3,4,6,10,16) or phi_deg not in (20,25,30,35,40)
             or diameter_mm!=44 or ppc_axis not in (1,2) or depth_d not in (1,2,3,4)):
@@ -192,7 +220,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     if resident>34*2**30:
         raise ValueError('array footprint exceeds the lane allowance')
     # Step duration scales with grid spacing. Duration of each stroke is physical time.
-    dt = dx_mm * 1.e-5
+    dt = dx_mm * 1.e-5 * dt_scale
     if dt*cp/dx>.15:
         raise ArithmeticError('elastic CFL')
     per = round(.08/dt)
@@ -202,7 +230,15 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     z = np.r_[np.full(wait,gap), np.tile(gap-.5*(gap+pen)*(1.-np.cos(
               2.*math.pi*np.arange(per)/per)),1), np.full(wait,gap),
               gap-.5*(gap+pen)*(1.-np.cos(2.*math.pi*np.arange(per)/per)),gap]
+    params=instrument or {}
+    radius=params.get('radius',D/2)
+    if instrument:
+        z, lateral, angular = params['path'](dt)
+    else:
+        lateral = angular = np.zeros_like(z)
     steps = len(z)-1
+    if not (len(z)==len(lateral)==len(angular)): raise ValueError('tool clocks')
+    planned=z.copy()
     starts = [wait,wait*2+per]
     def zeros(count,dtp=float):
         return wp.zeros(count,dtype=dtp,device=dev)
@@ -211,6 +247,8 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     mass,grid = zeros(nodes),zeros(nodes,wp.vec3)
     fz,base,peak_v = zeros(steps),zeros(steps),zeros(steps)
     status = zeros(1,int)
+    height=zeros(nx*nx)
+    torque,area=zeros(steps),zeros(steps)
     # Independent projection checks at the tensile apex, inside the cone and outside the cone.
     ex = np.array([[.07,.01,-.02],[-.01]*3,[.13,-.09,-.1]],np.float32)
     e = wp.array(ex,dtype=wp.vec3,device=dev)
@@ -223,16 +261,22 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
             or abs(tr-ex[2].sum())>1e-6 or abs(shear+alpha*(3*lam+2*mu)*tr/(2*mu))>1e-6):
         raise ValueError('DP projection regression')
     wp.launch(particles,dim=n,inputs=[x,F,w*ppc_axis,ppc_axis,dx],device=dev)
-    origin = (3.+.5*w)*dx
+    origin = (3.+.5*w+shift)*dx
     surface = (3.+h)*dx
     for i in range(steps):
         mass.zero_()
         grid.zero_()
         wp.launch(scatter,dim=n,inputs=[x,v,F,C,mass,grid,status,dx,dt,nx,rho,vol,alpha,mu,lam],device=dev)
-        c = wp.vec3(origin,origin,surface+z[i]+.5*D)
+        height.zero_()
+        wp.launch(free_surface,dim=n,inputs=[x,height,dx,nx,.5*dx/ppc_axis],device=dev)
+        c = wp.vec3(origin+float(lateral[i]),origin,surface+float(z[i])+radius)
         vz = (z[i+1]-z[i])/dt
-        wp.launch(collide,dim=nodes,inputs=[mass,grid,fz,base,dx,dt,nx,w,c,vz,.5*D,i],device=dev)
+        wp.launch(collide,dim=nodes,inputs=[mass,grid,fz,base,dx,dt,nx,w,c,float(vz),radius,i,height,
+            params.get('tool',0),params.get('inner',0.),float(angular[i]),params.get('friction',0.),
+            torque,area,float((lateral[i+1]-lateral[i])/dt)],device=dev)
         wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i],device=dev)
+        if params.get('servo') and (i+1)%params['stride']==0:
+            params['servo'](z,planned,i,dt,fz.numpy()[i+1-params['stride']:i+1])
         if i%100==99 or i==steps-1:
             if int(status.numpy()[0])!=0:
                 raise ArithmeticError('invalid F or particle left active grid')
@@ -246,6 +290,10 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     cfl = (cp+float(np.max(peak_v.numpy())))*dt/dx
     if (not np.all(np.isfinite(force)) or not balance<5.e-4 or not mass_err<1.e-5 or not cfl<.35):
         raise ArithmeticError(f'nonfinite or mass/vertical momentum/CFL residual: {mass_err}/{balance}/{cfl}')
+    if instrument:
+        return dict(fz=force,depth=-z[:-1],torque=torque.numpy(),projected_element_area=area.numpy(),
+                    surface=height.numpy().reshape(nx,nx)-surface,dt=dt,substeps=steps,cfl=cfl,
+                    mass_rel_error=mass_err,momentum_error=balance,settle_v=float(peak_v.numpy()[wait-1]))
     pulses = np.stack([force[s:s+per] for s in starts])
     if per%100!=0:
         raise ValueError('binned clock')
@@ -263,7 +311,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
                 clearance_m=gap,max_penetration_relative_to_initial_plane_m=pen,dp_projection_checks=3,
                 cfl=cfl,mass_rel_error=mass_err,gravity_impulse_rel_error=balance,
                 pause_force_max_N=no_load,loaded=bool(np.all(impulses>1e-5) and max(no_load)<1.e-5),
-                raw_peak_N=pulses.max(axis=1).tolist(),peak_N=peaks.tolist(),impulse_Ns=impulses.tolist(),
+                settle_v_m_s=[float(peak_v.numpy()[i-1]) for i in starts],grid_shift=shift,dt_scale=dt_scale,raw_peak_N=pulses.max(axis=1).tolist(),peak_N=peaks.tolist(),impulse_Ns=impulses.tolist(),
                 curve_N=curves.tolist(),bin_width_s=.0008,m1=False)
 
 
@@ -272,6 +320,8 @@ if __name__=='__main__':
     p.add_argument('--device',default='cpu')
     for key,value in (('dx-mm',4),('width-d',6),('diameter-mm',44),('phi-deg',30),('ppc-axis',1),('depth-d',2)):
         p.add_argument('--'+key, type=int,default=value)
+    p.add_argument('--shift',type=float,default=0.)
+    p.add_argument('--dt-scale',type=float,default=1.)
     result = run(**vars(p.parse_args()))
     print(json.dumps(result,allow_nan=False))
 

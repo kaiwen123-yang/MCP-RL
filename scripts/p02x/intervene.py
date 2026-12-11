@@ -1,0 +1,45 @@
+"""P02 E30 interventions. Hold only pending lift requests, never manufacture support."""
+import os
+import numpy as np
+from w63.cd_control import FController as Both
+from w63.next.execution_limited import FController as Limited
+
+VARIANT = os.environ['P02_VARIANT']
+class FController(Both if VARIANT.startswith('brake') else Limited):
+    def __init__(self,*args,**kwargs):
+        super().__init__(*args,**kwargs)
+        if VARIANT in ('swap','bothmirror'):
+            self.next_pair=np.setdiff1d(np.arange(4),self.next_pair)
+        self.preview=float(VARIANT[5:])/1000 if VARIANT.startswith('brake') else 0.
+        self.hold_until=-1.
+        self.active_alarm=False
+        self.alert_count=0
+
+    def _update_schedule(self,t,data,mq,mission,soft,material_info,observed,grf):
+        imminent = (self.preview>0 and data.qvel[2]<0 and
+                    data.qpos[2]+self.preview*data.qvel[2] <= .12)
+        if imminent and not self.active_alarm:
+            self.alert_count+=1
+            self._event(t,'p02_height_warning',np.flatnonzero(observed),z_m=float(data.qpos[2]),
+                vz_m_s=float(data.qvel[2]),forecast_s=self.preview,measured_N=grf[:,2].tolist())
+            self.hold_until=t+self.preview
+        self.active_alarm=imminent
+        if self.next_liftoff is not None and t < self.hold_until:
+            self.next_liftoff=max(self.next_liftoff,self.hold_until)
+        return super()._update_schedule(t,data,mq,mission,soft,material_info,observed,grf)
+
+    def _body_reference(self,t,mq,mission):
+        if t>=self.hold_until:
+            return super()._body_reference(t,mq,mission)
+        # Only the desired translational reference changes. Original acceleration
+        # bounds, stance eligibility, already committed swings and QP stay intact.
+        import copy
+        target=copy.copy(mission)
+        target.v=mission.v.copy()
+        target.v[:2]*=.5
+        return super()._body_reference(t,mq,target)
+
+    def record_macro_force(self,row,grf):
+        super().record_macro_force(row,grf)
+        row.update(p02_alarm=int(self.active_alarm),p02_count=self.alert_count,
+                   p02_release_s=self.hold_until)

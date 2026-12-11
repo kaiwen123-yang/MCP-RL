@@ -1,0 +1,1020 @@
+[
+  {
+    "id": "L1_phase",
+    "lane": 1,
+    "module": "mpm",
+    "args": [
+      "--device",
+      "cuda:0",
+      "--dx-mm",
+      "4",
+      "--width-d",
+      "6",
+      "--shift",
+      ".5"
+    ],
+    "after": [
+      "L1_dx4_w6"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L1_time",
+    "lane": 1,
+    "module": "mpm",
+    "args": [
+      "--device",
+      "cuda:0",
+      "--dx-mm",
+      "4",
+      "--width-d",
+      "6",
+      "--dt-scale",
+      ".5"
+    ],
+    "after": [
+      "L1_dx4_w6"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L1_boundary",
+    "lane": 1,
+    "module": "instruments",
+    "args": [
+      "boundary"
+    ],
+    "after": [
+      "L1_sensitivity_dx4_depth1_ppc1_phi30",
+      "L1_sensitivity_dx4_depth3_ppc1_phi30",
+      "L1_sensitivity_dx4_depth4_ppc1_phi30",
+      "L1_sensitivity_dx4_depth2_ppc8_phi30",
+      "L1_sensitivity_dx4_depth2_ppc1_phi20",
+      "L1_sensitivity_dx4_depth2_ppc1_phi40",
+      "L1_sensitivity_dx2_depth1_ppc1_phi30",
+      "L1_sensitivity_dx2_depth3_ppc1_phi30",
+      "L1_sensitivity_dx2_depth4_ppc1_phi30",
+      "L1_sensitivity_dx2_depth2_ppc8_phi30",
+      "L1_sensitivity_dx2_depth2_ppc1_phi20",
+      "L1_sensitivity_dx2_depth2_ppc1_phi40",
+      "L1_phase",
+      "L1_time"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L1_coverage",
+    "lane": 1,
+    "module": "instruments",
+    "args": [
+      "coverage"
+    ],
+    "after": [
+      "L1_M1",
+      "L1_boundary"
+    ],
+    "gate": [
+      "L1_M1",
+      "L1_boundary"
+    ],
+    "priority": 0,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L1_plate",
+    "lane": 1,
+    "module": "instruments",
+    "args": [
+      "plate"
+    ],
+    "after": [
+      "L1_coverage"
+    ],
+    "gate": [
+      "L1_coverage"
+    ],
+    "priority": 0,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L2_registry",
+    "lane": 2,
+    "module": "soil",
+    "args": [
+      "register"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L2_compaction",
+    "lane": 2,
+    "module": "soil",
+    "args": [
+      "cycles"
+    ],
+    "after": [
+      "L2_cycle"
+    ],
+    "gate": [],
+    "priority": 0,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L1_coupons",
+    "lane": 1,
+    "module": "instruments",
+    "args": [
+      "coupons"
+    ],
+    "after": [
+      "L1_plate",
+      "L2_registry"
+    ],
+    "gate": [
+      "L1_plate",
+      "L2_registry"
+    ],
+    "priority": 0,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L2_M2",
+    "lane": 2,
+    "module": "soil",
+    "args": [
+      "posterior"
+    ],
+    "after": [
+      "L2_fit_check",
+      "L1_coupons",
+      "L2_compaction",
+      "L2_registry"
+    ],
+    "gate": [
+      "L1_coupons",
+      "L2_compaction",
+      "L2_registry"
+    ],
+    "priority": 0,
+    "cores": 2,
+    "gpu": false
+  },
+  {
+    "id": "L3_paths",
+    "lane": 3,
+    "module": "footprints",
+    "args": [
+      "paths"
+    ],
+    "after": [
+      "L3_extraction"
+    ],
+    "gate": [],
+    "priority": -2,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L3_single",
+    "lane": 3,
+    "module": "footprints",
+    "args": [
+      "single"
+    ],
+    "after": [
+      "L2_M2",
+      "L3_paths"
+    ],
+    "gate": [
+      "L2_M2",
+      "L3_paths"
+    ],
+    "priority": 0,
+    "cores": 2,
+    "gpu": false
+  },
+  {
+    "id": "L3_G1",
+    "lane": 3,
+    "module": "footprints",
+    "args": [
+      "g1"
+    ],
+    "after": [
+      "L3_single"
+    ],
+    "gate": [
+      "L3_single"
+    ],
+    "priority": 0,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L4_inverse",
+    "lane": 4,
+    "module": "footprints",
+    "args": [
+      "inverse"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L4_rigid_loaded",
+    "lane": 4,
+    "module": "field",
+    "args": [
+      "rigid",
+      "loaded"
+    ],
+    "after": [
+      "L4_margin",
+      "L4_inverse"
+    ],
+    "gate": [
+      "L4_inverse"
+    ],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L4_rigid_fresh",
+    "lane": 4,
+    "module": "field",
+    "args": [
+      "rigid",
+      "fresh"
+    ],
+    "after": [
+      "L4_margin",
+      "L4_inverse"
+    ],
+    "gate": [
+      "L4_inverse"
+    ],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L4_TM02_loaded",
+    "lane": 4,
+    "module": "field",
+    "args": [
+      "TM02",
+      "loaded"
+    ],
+    "after": [
+      "L4_margin",
+      "L4_inverse"
+    ],
+    "gate": [
+      "L4_inverse"
+    ],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L4_TM02_fresh",
+    "lane": 4,
+    "module": "field",
+    "args": [
+      "TM02",
+      "fresh"
+    ],
+    "after": [
+      "L4_margin",
+      "L4_inverse"
+    ],
+    "gate": [
+      "L4_inverse"
+    ],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L4_TMP_loaded",
+    "lane": 4,
+    "module": "field",
+    "args": [
+      "TM-P",
+      "loaded"
+    ],
+    "after": [
+      "L4_margin",
+      "L4_inverse",
+      "L2_M2"
+    ],
+    "gate": [
+      "L4_inverse",
+      "L2_M2"
+    ],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L4_TMP_fresh",
+    "lane": 4,
+    "module": "field",
+    "args": [
+      "TM-P",
+      "fresh"
+    ],
+    "after": [
+      "L4_margin",
+      "L4_inverse",
+      "L2_M2"
+    ],
+    "gate": [
+      "L4_inverse",
+      "L2_M2"
+    ],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L4_G2",
+    "lane": 4,
+    "module": "gates",
+    "args": [
+      "G2"
+    ],
+    "after": [
+      "L4_rigid_loaded",
+      "L4_rigid_fresh",
+      "L4_TM02_loaded",
+      "L4_TM02_fresh",
+      "L4_TMP_loaded",
+      "L4_TMP_fresh"
+    ],
+    "gate": [],
+    "priority": 0,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L5_width",
+    "lane": 5,
+    "module": "footprints",
+    "args": [
+      "lanes"
+    ],
+    "after": [
+      "L4_inverse"
+    ],
+    "gate": [
+      "L4_inverse"
+    ],
+    "priority": 0,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L5_noise_loaded",
+    "lane": 5,
+    "module": "field",
+    "args": [
+      "noise",
+      "loaded"
+    ],
+    "after": [
+      "L5_width",
+      "L5_cases"
+    ],
+    "gate": [],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L5_noiseWide_loaded",
+    "lane": 5,
+    "module": "field",
+    "args": [
+      "noiseWide",
+      "loaded"
+    ],
+    "after": [
+      "L5_width",
+      "L5_cases"
+    ],
+    "gate": [],
+    "priority": 2,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L5_noise_fresh",
+    "lane": 5,
+    "module": "field",
+    "args": [
+      "noise",
+      "fresh"
+    ],
+    "after": [
+      "L5_width",
+      "L5_cases"
+    ],
+    "gate": [],
+    "priority": 0,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L5_noiseWide_fresh",
+    "lane": 5,
+    "module": "field",
+    "args": [
+      "noiseWide",
+      "fresh"
+    ],
+    "after": [
+      "L5_width",
+      "L5_cases"
+    ],
+    "gate": [],
+    "priority": 2,
+    "cores": 4,
+    "gpu": false
+  },
+  {
+    "id": "L5_G3",
+    "lane": 5,
+    "module": "gates",
+    "args": [
+      "G3"
+    ],
+    "after": [
+      "L5_noise_loaded",
+      "L5_noise_fresh"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L6_cpu",
+    "lane": 6,
+    "module": "gpu",
+    "args": [
+      "cpu"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -2,
+    "cores": 2,
+    "gpu": false
+  },
+  {
+    "id": "L6_single",
+    "lane": 6,
+    "module": "gpu",
+    "args": [
+      "single"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -1,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L6_multi",
+    "lane": 6,
+    "module": "gpu",
+    "args": [
+      "multi"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -1,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L6_replay",
+    "lane": 6,
+    "module": "gpu",
+    "args": [
+      "replay"
+    ],
+    "after": [
+      "L6_cpu"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L6_feedback",
+    "lane": 6,
+    "module": "gpu",
+    "args": [
+      "feedback"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -1,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L6_R1",
+    "lane": 6,
+    "module": "gpu",
+    "args": [
+      "gate"
+    ],
+    "after": [
+      "L6_cpu",
+      "L6_single",
+      "L6_multi",
+      "L6_replay",
+      "L6_feedback"
+    ],
+    "gate": [],
+    "priority": 0,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L6_ppo_rigid",
+    "lane": 6,
+    "module": "learning",
+    "args": [
+      "rigid"
+    ],
+    "after": [
+      "L6_R1"
+    ],
+    "gate": [
+      "L6_R1"
+    ],
+    "priority": 0,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L6_ppo_soil",
+    "lane": 6,
+    "module": "learning",
+    "args": [
+      "soil"
+    ],
+    "after": [
+      "L6_R1",
+      "L6_ppo_rigid"
+    ],
+    "gate": [
+      "L6_R1",
+      "L6_ppo_rigid"
+    ],
+    "priority": 0,
+    "cores": 2,
+    "gpu": true
+  },
+  {
+    "id": "L7_frozen",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "check"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -2,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_route",
+    "lane": 7,
+    "module": "gates",
+    "args": [
+      "route"
+    ],
+    "after": [],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_brake40_E30",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "brake40",
+      "E30"
+    ],
+    "after": [
+      "L7_last_hold"
+    ],
+    "gate": [],
+    "priority": 0,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_regress_brake40",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "regress",
+      "brake40"
+    ],
+    "after": [
+      "L7_brake40_E30"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_brake40_E60",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "brake40",
+      "E60"
+    ],
+    "after": [
+      "L7_regress_brake40"
+    ],
+    "gate": [
+      "L7_regress_brake40"
+    ],
+    "priority": 3,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_brake80_E30",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "brake80",
+      "E30"
+    ],
+    "after": [
+      "L7_last_hold"
+    ],
+    "gate": [],
+    "priority": 0,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_regress_brake80",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "regress",
+      "brake80"
+    ],
+    "after": [
+      "L7_brake80_E30"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_brake80_E60",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "brake80",
+      "E60"
+    ],
+    "after": [
+      "L7_regress_brake80"
+    ],
+    "gate": [
+      "L7_regress_brake80"
+    ],
+    "priority": 3,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_mirror_E30",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "mirror",
+      "E30"
+    ],
+    "after": [
+      "L7_last_hold"
+    ],
+    "gate": [],
+    "priority": 2,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_regress_mirror",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "regress",
+      "mirror"
+    ],
+    "after": [
+      "L7_mirror_E30"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_mirror_E60",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "mirror",
+      "E60"
+    ],
+    "after": [
+      "L7_regress_mirror"
+    ],
+    "gate": [
+      "L7_regress_mirror"
+    ],
+    "priority": 3,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_swap_E30",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "swap",
+      "E30"
+    ],
+    "after": [
+      "L7_last_hold"
+    ],
+    "gate": [],
+    "priority": 2,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_regress_swap",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "regress",
+      "swap"
+    ],
+    "after": [
+      "L7_swap_E30"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_swap_E60",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "swap",
+      "E60"
+    ],
+    "after": [
+      "L7_regress_swap"
+    ],
+    "gate": [
+      "L7_regress_swap"
+    ],
+    "priority": 3,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_bothmirror_E30",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "bothmirror",
+      "E30"
+    ],
+    "after": [
+      "L7_last_hold"
+    ],
+    "gate": [],
+    "priority": 2,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_regress_bothmirror",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "regress",
+      "bothmirror"
+    ],
+    "after": [
+      "L7_bothmirror_E30"
+    ],
+    "gate": [],
+    "priority": -1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_bothmirror_E60",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "bothmirror",
+      "E60"
+    ],
+    "after": [
+      "L7_regress_bothmirror"
+    ],
+    "gate": [
+      "L7_regress_bothmirror"
+    ],
+    "priority": 3,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_delay_bias_A_E300",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "delay-bias-A",
+      "E300"
+    ],
+    "after": [
+      "L7_frozen"
+    ],
+    "gate": [
+      "L7_frozen"
+    ],
+    "priority": 1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_delay_bias_A_E600",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "delay-bias-A",
+      "E600"
+    ],
+    "after": [
+      "L7_delay_bias_A_E300"
+    ],
+    "gate": [
+      "L7_delay_bias_A_E300"
+    ],
+    "priority": 4,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_delay_bias_B_E300",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "delay-bias-B",
+      "E300"
+    ],
+    "after": [
+      "L7_frozen"
+    ],
+    "gate": [
+      "L7_frozen"
+    ],
+    "priority": 1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_delay_bias_B_E600",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "delay-bias-B",
+      "E600"
+    ],
+    "after": [
+      "L7_delay_bias_B_E300"
+    ],
+    "gate": [
+      "L7_delay_bias_B_E300"
+    ],
+    "priority": 4,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_combined_A_E300",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "combined-A",
+      "E300"
+    ],
+    "after": [
+      "L7_frozen"
+    ],
+    "gate": [
+      "L7_frozen"
+    ],
+    "priority": 1,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_combined_A_E600",
+    "lane": 7,
+    "module": "ladder",
+    "args": [
+      "combined-A",
+      "E600"
+    ],
+    "after": [
+      "L7_combined_A_E300"
+    ],
+    "gate": [
+      "L7_combined_A_E300"
+    ],
+    "priority": 4,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L7_B3",
+    "lane": 7,
+    "module": "gates",
+    "args": [
+      "B3"
+    ],
+    "after": [
+      "L7_route"
+    ],
+    "gate": [
+      "L7_route"
+    ],
+    "priority": 3,
+    "cores": 1,
+    "gpu": false
+  },
+  {
+    "id": "L3_GRU",
+    "lane": 3,
+    "module": "ablation",
+    "args": [],
+    "after": [
+      "L3_paths"
+    ],
+    "gate": [
+      "L3_paths"
+    ],
+    "priority": 1,
+    "cores": 3,
+    "gpu": false
+  }
+]

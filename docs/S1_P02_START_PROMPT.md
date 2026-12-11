@@ -1,3 +1,5 @@
+> 2026-12-11 现场修订。用户要求仅在操作者电脑通过 SSH 远控开发，禁止在 D57 使用 Codex CLI。原文提到的服务器模型调用、登录检查和八个草稿节点全部取消。运行图使用经远程开发和自测后冻结的执行器。下方原方案用于查阅实验设计与验收条件，现场状态见[每日工作日志](S1_DAILY_WORKLOG.md)。
+
 # D57 上的 Codex 启动词
 
 把下面整段交给能够访问 D57 的 Codex。当前任务的授权包括清理项目内可验证无用副本、实施第三版方案、在独立 tmux 启动开发与实验并将结果交到本仓库。没有实机指令或恢复旧 E3/F3 的授权。
@@ -27,7 +29,7 @@ export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NU
 python -B -m unittest discover -s scripts/p02x -t scripts -p 'test_*.py'
 python -B -m p02x.material_fit
 python -B -m p02x.resident check
-CODEX_HOOK=1 bash scripts/p02x/launch.sh
+CODEX_HOOK=0 bash scripts/p02x/launch.sh
 tmux -L s1-p2 list-sessions
 tail -n 30 work/p02x/runner.log
 ```
