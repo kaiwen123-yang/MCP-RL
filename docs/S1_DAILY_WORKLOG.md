@@ -25274,3 +25274,374 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.soil register，已结算。passed=False，reason=independent foot-scale preparations required。租约 [1]，累计 17.41 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L2_registry-430e4d39292c.json)。
 
+
+<!-- P02 568e86d0643d4e9455fd8e533eb937fa60785f0551ebab1d71a3cdc70626cab3 -->
+
+### 2026-12-11 12:49:11 北京时间 · P02 L3_extraction
+
+源码 a6abc1fd87f6，执行 p02x.extract jobs rr5k.npz，已结算。租约 [1]，累计 30.68 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_extraction-568e86d0643d.json)。
+
+
+<!-- P02 fafce682381c36a0a34ecd4f73ec6d6da2508625383efb1886a3f9c0b983aae7 -->
+
+### 2026-12-11 12:49:21 北京时间 · P02 L4_inverse
+
+源码 a6abc1fd87f6，执行 p02x.footprints inverse，已结算。passed=True。租约 [1]，累计 41.21 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L4_inverse-fafce682381c.json)。
+
+
+<!-- P02 f96bce232a908aa9137eabfc0e5de6dfa8e7cd580a93f27826be2631dfc85468 -->
+
+### 2026-12-11 12:49:24 北京时间 · P02 L5_cases
+
+源码 a6abc1fd87f6，执行 p02x.design ，已结算。租约 [1]，累计 43.81 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L5_cases-f96bce232a90.json)。
+
+
+<!-- P02 bb3a840437f48adb330b90a83075b6720d4fc3477e6a6848bebb171c5a0ac887 -->
+
+### 2026-12-11 12:49:35 北京时间 · P02 L7_route
+
+源码 a6abc1fd87f6，执行 p02x.gates route，已结算。passed=True。租约 [1]，累计 55.10 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_route-bb3a840437f4.json)。
+
+
+<!-- P02 be9b0c6d30c0ca5c16ba69abcc1fb25d899db11bd95ed9888e10cfb79de6d7a4 -->
+
+### 2026-12-11 12:49:44 北京时间 · P02 L7_last_hold
+
+源码 a6abc1fd87f6，执行 p02x.audit ，已结算。租约 [3]，累计 60.21 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_last_hold-be9b0c6d30c0.json)。
+
+
+<!-- P02 e8a7376ec3a0c33a37f4a0b7b2c8259d285742440f956a23d65d8482c07986cb -->
+
+### 2026-12-11 12:49:49 北京时间 · P02 L6_single
+
+源码 a6abc1fd87f6，执行 p02x.gpu single，已结算。passed=True，physics_steps=8000，feedback_steps_s=3050.380637845911。租约 [2]，累计 64.78 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_single-e8a7376ec3a0.json)。
+
+
+<!-- P02 2cd5c1172547448a6d1cf9712312c9110006d886a45b10406e36cf6e40cb1326 -->
+
+### 2026-12-11 12:49:59 北京时间 · P02 L1_sensitivity_dx4_depth1_ppc1_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 1，已结算。substeps=6000。租约 [2]，累计 66.90 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth1_ppc1_phi30-2cd5c1172547.json)。
+
+
+<!-- P02 1759d32d7856b3fe55ccf27b9efdc85706b0b59d573701f22b21cffbf1aaf34f -->
+
+### 2026-12-11 12:50:08 北京时间 · P02 L2_cycle
+
+源码 a6abc1fd87f6，执行 p02x.tmp ，已结算。租约 [2]，累计 68.25 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L2_cycle-1759d32d7856.json)。
+
+
+<!-- P02 8727d4b13aefb6b4512626fc5e7127eb0cf512a4b9a5ac416f57c70126d05417 -->
+
+### 2026-12-11 12:50:32 北京时间 · P02 L4_margin
+
+源码 a6abc1fd87f6，执行 p02x.margin jobs，已结算。租约 [3]，累计 67.46 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L4_margin-8727d4b13aef.json)。
+
+
+<!-- P02 6396aa37d3641da3062457e18ea5664403641c056ab0798af3f9ba1ce3c57ddc -->
+
+### 2026-12-11 12:50:34 北京时间 · P02 L3_paths
+
+源码 a6abc1fd87f6，执行 p02x.footprints paths，已结算。passed=True。租约 [2]，累计 81.15 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_paths-6396aa37d364.json)。
+
+
+<!-- P02 d7f23b229304f7c520b2d0a8ba28acc40805e48083b7f34436d45ca85aa71eef -->
+
+### 2026-12-11 12:51:09 北京时间 · P02 L8_inventory
+
+源码 a6abc1fd87f6，执行 p02x.storage inventory，已结算。租约 [1]，累计 148.63 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_inventory-d7f23b229304.json)。
+
+
+<!-- P02 87738461a633b13d7eb705902614ea9b5fa1e5e3141b8181c514923d92dfec8c -->
+
+### 2026-12-11 12:52:13 北京时间 · P02 L8_upload
+
+源码 a6abc1fd87f6，执行 p02x.storage upload --runtime MCP-RL-p01-runtime，已结算。verified=26。租约 [6]，累计 62.01 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_upload-87738461a633.json)。
+
+
+<!-- P02 7a19f89758ca696464159ba10cd90d1e4cc2ce26361b3dbad7905da0036b28ee -->
+
+### 2026-12-11 12:53:02 北京时间 · P02 L8_plan
+
+源码 a6abc1fd87f6，执行 p02x.storage plan --runtime MCP-RL-p01-runtime --consumers consumers.json，已结算。verified=26，unlinked=0。租约 [8]，累计 45.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_plan-7a19f89758ca.json)。
+
+
+<!-- P02 7a83206ff948b5a90a14f8401fe4468198a9d0d30293fec50d26431117329cd4 -->
+
+### 2026-12-11 12:54:27 北京时间 · P02 L8_apply
+
+源码 a6abc1fd87f6，执行 p02x.storage apply --runtime MCP-RL-p01-runtime --consumers consumers.json，已结算。unlinked=2705，removed_allocated_bytes=5559029760。租约 [7]，累计 80.21 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_apply-7a83206ff948.json)。
+
+
+<!-- P02 959b667d22ad2611d62068271192d360bddef768efd6a1f5a20ce9c0fe9894eb -->
+
+### 2026-12-11 12:54:51 北京时间 · P02 L8_signals_plan
+
+源码 a6abc1fd87f6，执行 p02x.storage plan --runtime MCP-RL-p01-runtime --consumers consumers.json，已结算。verified=26，unlinked=0。租约 [7]，累计 20.20 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_signals_plan-959b667d22ad.json)。
+
+
+<!-- P02 5a4bdff749c6afe3097e7a5bf31eba532d2292515f6b05eae07850b9af8acc23 -->
+
+### 2026-12-11 12:55:05 北京时间 · P02 L8_signals_apply
+
+源码 a6abc1fd87f6，执行 p02x.storage apply --runtime MCP-RL-p01-runtime --consumers consumers.json，回执异常，保留原任务，停止本支晋级。租约 [7]，累计 12.57 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_signals_apply-5a4bdff749c6.json)。
+
+
+<!-- P02 9ae25e76e1400b4388e329a7cb541508d4389f80f3a2884d1ddcaf2a73c18ac3 -->
+
+### 2026-12-11 12:48:43 北京时间 · P02 L6_cpu
+
+源码 a6abc1fd87f6，执行 p02x.gpu cpu，已结算。passed=True，physics_steps=20000。租约 [1]，累计 3.86 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_cpu-9ae25e76e140.json)。
+
+
+<!-- P02 0312de96f3ce073ab5da2a9e0997da07def720fd2c5e3ba54489ac99f58259fb -->
+
+### 2026-12-11 12:50:44 北京时间 · P02 L5_width
+
+源码 a6abc1fd87f6，执行 p02x.footprints lanes，已结算。passed=False。租约 [2]，累计 79.28 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L5_width-0312de96f3ce.json)。
+
+
+<!-- P02 d9ada5b70e29fba9507f1c52a8b8d2505623ea53e0a81316f95fe57a8a560607 -->
+
+### 2026-12-11 12:51:12 北京时间 · P02 L6_multi
+
+源码 a6abc1fd87f6，执行 p02x.gpu multi，已结算。passed=True，physics_steps=16000，feedback_steps_s=6405.133212760318。租约 [4]，累计 82.19 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_multi-d9ada5b70e29.json)。
+
+
+<!-- P02 7dbb68d2e576684c90150351f6889ff34ef66cb54da63fcec21e8369aa2bf986 -->
+
+### 2026-12-11 12:51:22 北京时间 · P02 L1_sensitivity_dx4_depth3_ppc1_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 3，已结算。substeps=6000。租约 [1]，累计 79.76 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth3_ppc1_phi30-7dbb68d2e576.json)。
+
+
+<!-- P02 50b55830142462d54fa017a5f7a715bf44180cd74c72b681cb10c38330188f54 -->
+
+### 2026-12-11 12:51:30 北京时间 · P02 L2_fit_check
+
+源码 a6abc1fd87f6，执行 p02x.material_fit ，已结算。租约 [1]，累计 79.85 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L2_fit_check-50b558301424.json)。
+
+
+<!-- P02 003d3b551b9f7b9b8b65939c9c4c52c805d20f7999cd530a68d89edaeee5d3c6 -->
+
+### 2026-12-11 12:51:32 北京时间 · P02 L7_brake40_E30
+
+源码 a6abc1fd87f6，执行 p02x.ladder brake40 E30，回执异常，保留原任务，停止本支晋级。租约 [3]，累计 106.79 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_brake40_E30-003d3b551b9f.json)。
+
+
+<!-- P02 ab58ba882371f152627f6ce8ca9195460c43075061efc7052b5828cd0b2651bf -->
+
+### 2026-12-11 12:51:41 北京时间 · P02 L3_predict_4
+
+源码 a6abc1fd87f6，执行 p02x.forecast jobs --lead 4，已结算。租约 [1]，累计 66.70 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_predict_4-ab58ba882371.json)。
+
+
+<!-- P02 848bdd7b9eda70810274064fa9a76570e3f4683bbf4f3a57bbdaf3ca8877b1cc -->
+
+### 2026-12-11 12:52:15 北京时间 · P02 L6_replay
+
+源码 a6abc1fd87f6，执行 p02x.gpu replay，已结算。passed=True，physics_steps=20000。租约 [7]，累计 59.59 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_replay-848bdd7b9eda.json)。
+
+
+<!-- P02 2f75222df3deba5446c761ca3a2159371918d7a9021e89ea7478c8605df62b69 -->
+
+### 2026-12-11 12:52:19 北京时间 · P02 L1_sensitivity_dx4_depth4_ppc1_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 4，已结算。substeps=6000。租约 [6]，累计 54.46 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth4_ppc1_phi30-2f75222df3de.json)。
+
+
+<!-- P02 2a3295c9cd7290cd03501fde107874e471a8289b96b95d5fc3fc9229ad37f7a1 -->
+
+### 2026-12-11 12:52:37 北京时间 · P02 L3_predict_1
+
+源码 a6abc1fd87f6，执行 p02x.forecast jobs --lead 1，已结算。租约 [7]，累计 52.99 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_predict_1-2a3295c9cd72.json)。
+
+
+<!-- P02 054e8c431d76ba77b0d8860d4a8b0fde9a0a6857dd7f6faf5c8d60d360605b94 -->
+
+### 2026-12-11 12:52:48 北京时间 · P02 L6_feedback
+
+源码 a6abc1fd87f6，执行 p02x.gpu feedback，已结算。passed=True，physics_steps=512000，feedback_steps_s=158303.2014440163。租约 [7]，累计 30.72 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_feedback-054e8c431d76.json)。
+
+
+<!-- P02 9fccb60007d2d115cc02a1b48a0b21a3760166bdf407c1c28412d2053b90f807 -->
+
+### 2026-12-11 12:52:57 北京时间 · P02 L7_brake80_E30
+
+源码 a6abc1fd87f6，执行 p02x.ladder brake80 E30，回执异常，保留原任务，停止本支晋级。租约 [6]，累计 81.00 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_brake80_E30-9fccb60007d2.json)。
+
+
+<!-- P02 d21d7e58161e3410c37ba7e4d2d228137ce16aad9316d8121e4b9ef1f8c7a374 -->
+
+### 2026-12-11 12:53:05 北京时间 · P02 L1_sensitivity_dx4_depth2_ppc8_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 2 --depth-d 2，已结算。substeps=6000。租约 [6]，累计 43.98 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth2_ppc8_phi30-d21d7e58161e.json)。
+
+
+<!-- P02 63578ad99acfe25b275055e4311ff9715479dc2805f0b6c44a0a26f357b6df55 -->
+
+### 2026-12-11 12:53:05 北京时间 · P02 L3_predict_2
+
+源码 a6abc1fd87f6，执行 p02x.forecast jobs --lead 2，已结算。租约 [7]，累计 27.30 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_predict_2-63578ad99acf.json)。
+
+
+<!-- P02 5be2072ed5503b65b42ac78af19cce7722e1129f8043efa2a9b89bc8049e41a9 -->
+
+### 2026-12-11 12:53:18 北京时间 · P02 L6_R1
+
+源码 a6abc1fd87f6，执行 p02x.gpu gate，已结算。passed=False，feedback_steps_s=158303.2014440163。租约 [6]，累计 28.21 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_R1-5be2072ed550.json)。
+
+
+<!-- P02 b09a2a0ede4c24d523f19a3758244fac6acbc900fd06366ec7c197646254148c -->
+
+### 2026-12-11 12:53:35 北京时间 · P02 L1_sensitivity_dx4_depth2_ppc1_phi20
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 20 --ppc-axis 1 --depth-d 2，已结算。substeps=6000。租约 [7]，累计 27.93 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth2_ppc1_phi20-b09a2a0ede4c.json)。
+
+
+<!-- P02 20e74435bf23836b74dcc81a98dd48c721626473a071e5919f52b784dc7554bd -->
+
+### 2026-12-11 12:53:36 北京时间 · P02 L3_predict_8
+
+源码 a6abc1fd87f6，执行 p02x.forecast jobs --lead 8，已结算。租约 [8]，累计 28.92 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_predict_8-20e74435bf23.json)。
+
+
+<!-- P02 db685fb72014832c79a6b0d7f345845ace13d7c8bb6faa7299a3a952f9b13d68 -->
+
+### 2026-12-11 12:53:54 北京时间 · P02 L3_predict_16
+
+源码 a6abc1fd87f6，执行 p02x.forecast jobs --lead 16，已结算。租约 [8]，累计 14.44 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_predict_16-db685fb72014.json)。
+
+
+<!-- P02 648a826e2a1ba70e252694266ac0da00f8b85e74259aa796e6afdea8737f3467 -->
+
+### 2026-12-11 12:54:04 北京时间 · P02 L3_GRU
+
+源码 a6abc1fd87f6，执行 p02x.ablation ，已结算。租约 [8]，累计 8.18 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_GRU-648a826e2a1b.json)。
+
+
+<!-- P02 d069753ddfef9086df6c7317786444da1a896ed8da2ee33e617ba5c7e86991fd -->
+
+### 2026-12-11 12:54:19 北京时间 · P02 L1_sensitivity_dx4_depth2_ppc1_phi40
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 40 --ppc-axis 1 --depth-d 2，已结算。substeps=6000。租约 [8]，累计 2.23 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth2_ppc1_phi40-d069753ddfef.json)。
+
+
+<!-- P02 33236bdc37708c0c25a3bad16dffed0f711056db98a5c816671b82148472fd29 -->
+
+### 2026-12-11 12:54:24 北京时间 · P02 L1_phase
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --shift .5，已结算。substeps=6000。租约 [8]，累计 2.14 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_phase-33236bdc3770.json)。
+
+
+<!-- P02 dc4490c345878cdb33942f851fcf759fe8b6fdbe6b834d637f3f3580259054e3 -->
+
+### 2026-12-11 12:54:29 北京时间 · P02 L1_time
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --dt-scale .5，已结算。substeps=12000。租约 [8]，累计 3.00 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_time-dc4490c34587.json)。
+
+
+<!-- P02 74edbfa4a73cc01e8d6edc12d346bff74123d2f4783bcfd61d467e00e142d586 -->
+
+### 2026-12-11 12:54:34 北京时间 · P02 L1_dx4_w10
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 10 --diameter-mm 44 --phi-deg 30，已结算。substeps=6000。租约 [7]，累计 3.94 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx4_w10-74edbfa4a73c.json)。
+
+
+<!-- P02 1609f144bab7c90a29b3ca0d08630c740d9478ab79c29a2dc2b09e3a2762256b -->
+
+### 2026-12-11 12:54:53 北京时间 · P02 L1_dx4_w16
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 16 --diameter-mm 44 --phi-deg 30，已结算。substeps=6000。租约 [8]，累计 17.86 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx4_w16-1609f144bab7.json)。
+
+
+<!-- P02 6517dfc428848cb35f2de89ee687170bb57681dba3c4168cfd492737c168cb01 -->
+
+### 2026-12-11 12:55:05 北京时间 · P02 L1_dx2_w6
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 30，已结算。substeps=12000。租约 [8]，累计 8.63 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx2_w6-6517dfc42884.json)。
+
+
+<!-- P02 96fa79097b90444398ab43fbae3fbce326359dc5e81f2be07eb3be0d984d99e1 -->
+
+### 2026-12-11 12:55:15 北京时间 · P02 L1_sensitivity_dx2_depth1_ppc1_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 1，已结算。substeps=12000。租约 [7]，累计 5.72 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx2_depth1_ppc1_phi30-96fa79097b90.json)。
+
+
+<!-- P02 4a97ca8046ff79ec91fb2167e5d566fd32e31b4f9783c57c02f2cd59b811e290 -->
+
+### 2026-12-11 12:52:25 北京时间 · P02 L2_compaction
+
+源码 a6abc1fd87f6，执行 p02x.soil cycles，已结算。passed=True。租约 [6]，累计 52.60 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L2_compaction-4a97ca8046ff.json)。
+
+
+<!-- P02 e35cfebd22d637235e917800fd58054e02b4333310af9d3c7a62b57aaf05535c -->
+
+### 2026-12-11 12:55:29 北京时间 · P02 L1_sensitivity_dx2_depth3_ppc1_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 3，已结算。substeps=12000。租约 [7]，累计 11.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx2_depth3_ppc1_phi30-e35cfebd22d6.json)。
+
+
+<!-- P02 887c1ffb42fa73a51c411a3b67891a2029b8c540aaf4f89d0188db64e9e505bf -->
+
+### 2026-12-11 12:55:44 北京时间 · P02 L1_sensitivity_dx2_depth4_ppc1_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 4，已结算。substeps=12000。租约 [7]，累计 13.47 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx2_depth4_ppc1_phi30-887c1ffb42fa.json)。
+
+
+<!-- P02 299d6b78d75a744f82940f0d5d7df6720ac2b14db69a91f799b63ce9856f5678 -->
+
+### 2026-12-11 12:56:30 北京时间 · P02 L1_sensitivity_dx2_depth2_ppc8_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 2 --depth-d 2，已结算。substeps=12000。租约 [7]，累计 41.90 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx2_depth2_ppc8_phi30-299d6b78d75a.json)。
+
+
+<!-- P02 6f490425a5b830e8ce773fe7380640f6b8cdc2f2e7983f541431534dc3ba7410 -->
+
+### 2026-12-11 12:57:04 北京时间 · P02 L1_sensitivity_dx2_depth2_ppc1_phi20
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 20 --ppc-axis 1 --depth-d 2，已结算。substeps=12000。租约 [0]，累计 33.82 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx2_depth2_ppc1_phi20-6f490425a5b8.json)。
+
+
+<!-- P02 13551212d3945c70f8805106fe13e762ecbba9012af728fdd8eb5d3f63542969 -->
+
+### 2026-12-11 12:57:16 北京时间 · P02 L1_sensitivity_dx2_depth2_ppc1_phi40
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --diameter-mm 44 --phi-deg 40 --ppc-axis 1 --depth-d 2，已结算。substeps=12000。租约 [0]，累计 8.18 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx2_depth2_ppc1_phi40-13551212d394.json)。
+
+
+<!-- P02 11b241b02754c899e6de84ba3abf3721c21b8e9955a7daed9edc3236077f7eb3 -->
+
+### 2026-12-11 12:57:22 北京时间 · P02 L1_boundary
+
+源码 a6abc1fd87f6，执行 p02x.instruments boundary，已结算。passed=False，n=12。租约 [0]，累计 1.18 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_boundary-11b241b02754.json)。
+
+
+<!-- P02 cb27e82bc1a4529019abc43e4efad9d115c3201973232450f2b56c4f81506a67 -->
+
+### 2026-12-11 12:57:43 北京时间 · P02 L1_dx2_w10
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 10 --diameter-mm 44 --phi-deg 30，已结算。substeps=12000。租约 [0]，累计 18.60 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx2_w10-cb27e82bc1a4.json)。
+
+
+<!-- P02 773c4b1b6b5a3a729da8cba79c210ed9f7958ef13dfdcb2f05b25fc17beb9de4 -->
+
+### 2026-12-11 12:58:28 北京时间 · P02 L1_dx2_w16
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 16 --diameter-mm 44 --phi-deg 30，已结算。substeps=12000。租约 [0]，累计 41.83 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx2_w16-773c4b1b6b5a.json)。
+
+
+<!-- P02 12d1cb4fdbd1cd75e34a1bb271c880562635ec809c53a304d0ff45ca9448729b -->
+
+### 2026-12-11 12:59:57 北京时间 · P02 L1_dx1_w6
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 6 --diameter-mm 44 --phi-deg 30，已结算。substeps=24000。租约 [0]，累计 88.86 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx1_w6-12d1cb4fdbd1.json)。
+
+
+<!-- P02 667c1c5bf90b5c0bb253bf1867d4e317cb79304799ae1adaa16136d27ac02d67 -->
+
+### 2026-12-11 13:05:03 北京时间 · P02 L1_dx1_w10
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 10 --diameter-mm 44 --phi-deg 30，已结算。substeps=24000。租约 [0]，累计 300.95 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx1_w10-667c1c5bf90b.json)。
+
