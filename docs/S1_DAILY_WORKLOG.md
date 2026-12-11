@@ -27105,3 +27105,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 49325d09fc67，执行 p02x.ladder searchLost80 E30，已结算。passed=False，physics_steps=23548，reason=invalid_contact:[[0, 13, 0, 1]]，stage_status=physical_material_failure，completed_round_trips=0。租约 [11]，累计 81.25 秒（含排队）。[原件与判据](../results/terrain_memory/p02/49325d09fc67/L7_searchLost80_E30-725fd0810ffe.json)。
 
 
+
+<!-- P02 81b7bda8389826a2859501c1d4e6fd9cf5353969f8b947f143c2e0d9cc52aeee -->
+<!-- P02 38405eac8f12301b6247f518c2c8b50b863537700967f0c7f1fe2b669e67c405 -->
+
+### 2026-12-11 18:29:39 北京时间 · P02 L5R_noiseWide_loaded
+
+源码 476dc3bcb768，执行 p02x.revisit_measure one noiseWide_loaded，已结算。passed=False，n=32。租约 [11]，累计 78.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/476dc3bcb768/L5R_noiseWide_loaded-38405eac8f12.json)。
+
+<!-- P02 2d1f0ad1668a43a2b154f67be8b10de9595f1c151461bf05ce9b8d0cba9a151a -->
+
+### 2026-12-11 18:11:46 北京时间 · P02 L1X_dx1_w10
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 10 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=24000。租约 [0]，累计 1555.35 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx1_w10-2d1f0ad1668a.json)。
+
+
