@@ -26858,3 +26858,24 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 f8fec7bf70e8，执行 p02x.bed_series wall_8_time，已结算。passed=False。租约 [11]，累计 81.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_wall_8_time-4e7ee2e76b59.json)。
 
 
+
+<!-- P02 c34c5571d02afbd452ef07436c0e3b1185b9ae91c2799f1c96a073c7dadd46b5 -->
+<!-- P02 9d0ad99c6781e7415ebe5160b40ae47fd768673cb90d14bd3384717cc2e6826b -->
+
+### 2026-12-11 18:18:13 北京时间 · P02 L1F_d4_w4_h2_t2_iw
+
+源码 cb0bcbe9afa5，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --remap increment --boundary wall --dt-scale 0.5，已结算。substeps=12000。租约 [9]，累计 713.41 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_d4_w4_h2_t2_iw-9d0ad99c6781.json)。
+
+<!-- P02 004b299a5a838fcc6d0e8a87cef3e5d373fb6f30187cf686f6cc386af182a995 -->
+
+### 2026-12-11 18:17:59 北京时间 · P02 L1F_d4_w4_h4_t1_iw
+
+源码 cb0bcbe9afa5，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 4 --depth-d 4 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --remap increment --boundary wall --dt-scale 1.0，已结算。substeps=6000。租约 [12]，累计 699.37 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_d4_w4_h4_t1_iw-004b299a5a83.json)。
+
+<!-- P02 dad6d99fc8b2bc933e2734f7e09d7c08c289f0bd5a4f91103f89f19264793fad -->
+
+### 2026-12-11 18:18:41 北京时间 · P02 L1Q_d8_w10_h2_t1_is
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 8 --width-d 10 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary layer --dt-scale 1.0，已结算。substeps=3000。租约 [15]，累计 203.35 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d8_w10_h2_t1_is-dad6d99fc8b2.json)。
+
+
