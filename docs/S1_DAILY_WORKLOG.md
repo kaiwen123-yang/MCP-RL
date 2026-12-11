@@ -26427,3 +26427,54 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 56b10016f8de，执行 p02x.ladder assist80 E30，已结算。passed=False，physics_steps=15291，reason=invalid_contact:[[0, 13, 0, 1]]，stage_status=physical_material_failure，completed_round_trips=0。租约 [5]，累计 29.51 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_assist80_E30-4243662eac9d.json)。
 
 
+
+<!-- P02 d264df11e914092bb27c07a15ff2f2821bc247f2f9b3e7bba90295bf54a4176c -->
+<!-- P02 f0014ff2c0276103ffc7bda81f18aac7702a34f92bb43c5c533fe69309395cc7 -->
+
+### 2026-12-11 17:35:33 北京时间 · P02 L1X_dx2_phase
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --shift 0.5，已结算。substeps=12000。租约 [0]，累计 38.36 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx2_phase-f0014ff2c027.json)。
+
+<!-- P02 da6c0f51156caef38195342a7bb7e11d3ddddfed9f7d0789d91e900925f8d4ed -->
+
+### 2026-12-11 17:34:52 北京时间 · P02 L1X_dx2_time
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --dt-scale 0.5，已结算。substeps=24000。租约 [0]，累计 75.32 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx2_time-da6c0f51156c.json)。
+
+<!-- P02 ef88d4a3127aa17615b6104f44322f5100c03b1d2c4c019ba53737fa1045b16c -->
+
+### 2026-12-11 17:37:17 北京时间 · P02 L1X_dx2_w10
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 10 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=12000。租约 [0]，累计 100.90 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx2_w10-ef88d4a3127a.json)。
+
+<!-- P02 52293b14b4da3ddbac4f069ec3b6d684b46dce3290f4b6f989b3c57aa1fa093c -->
+
+### 2026-12-11 17:33:01 北京时间 · P02 L1X_dx4_phase
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --shift 0.5，已结算。substeps=6000。租约 [3]，累计 5.06 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx4_phase-52293b14b4da.json)。
+
+<!-- P02 c58ba40b6ab8daf59c43ce0d594399dc5ea5ccef1d4c31fc1094bf4f793e70c2 -->
+
+### 2026-12-11 17:32:52 北京时间 · P02 L1X_dx4_time
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --dt-scale 0.5，已结算。substeps=12000。租约 [3]，累计 8.41 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx4_time-c58ba40b6ab8.json)。
+
+<!-- P02 916a2293ff196201b9f7a743dc8461cca814b13aed9a53da1036435342b943aa -->
+
+### 2026-12-11 17:33:12 北京时间 · P02 L1X_dx4_w10
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 10 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=6000。租约 [3]，累计 8.55 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx4_w10-916a2293ff19.json)。
+
+<!-- P02 a11a1f3ab97efa32e15422c2a552413ccf414386a6440f64b0b7b384872bfbf6 -->
+
+### 2026-12-11 17:33:35 北京时间 · P02 L1X_dx4_w16
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 16 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=6000。租约 [3]，累计 18.17 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx4_w16-a11a1f3ab97e.json)。
+
+<!-- P02 25d8346c930cceb079ebdd5353029fc9b798b064bac2bd2bac7a0512642231ba -->
+
+### 2026-12-11 17:35:10 北京时间 · P02 L3B_search_window
+
+源码 0ce7d2b1b5a3，执行 p02x.search_window ，已结算。passed=True，n=4。租约 [6]，累计 1.25 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0ce7d2b1b5a3/L3B_search_window-25d8346c930c.json)。
+
+
