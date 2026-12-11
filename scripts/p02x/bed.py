@@ -56,5 +56,40 @@ def particle():
         impulse_Ns={k:x['impulse_Ns'] for k,x in data.items()},m1=False,calibrated=False,
         scope='6D sensitivity only, no substitution for the full crossing of widths and resolutions')
 
+def crossing():
+    from .resident import ROOT
+    from .ladder import sha
+    cfg=read(PLAN/'crossing-repair.json')
+    d=ROOT.parent/('MCP-RL-p02x-'+cfg['inherited_source'][:12])/'work/p02x'
+    check(read(d/'graph.json')['sha']==cfg['inherited_source'],'contact source')
+    rows=[]
+    for key,expected in cfg['reuse'].items():
+        f=d/(key+'.json')
+        check(sha(f)==expected==read(d/'state.json')['tasks'][key]['sha256'],'6D receipt changed')
+        rows.append(read(f))
+    rows.extend(receipt(f'L1X_dx{dx}_w{w}') for dx in (4,2,1) for w in (10,16))
+    check(all(x['initial']=='geostatic' and x['coverage']=='cell' and x['datum']=='fixed'
+             and x['contact']=='particle' and x['points_per_cell']==8 and x['dt_scale']==1.
+             and x['grid_shift']==0. for x in rows),'heterogeneous M1')
+    result=audit(rows)
+    result.update(reused=cfg['reuse'],new_runs=6,calibrated=False,original_gate_unchanged=True,
+                  scope='M1 numerical matrix with particle-normal projection and 8 points/cell; inspect boundary separately')
+    return result
+
+def sensitivity():
+    from .resident import ROOT
+    from .ladder import sha
+    cfg=read(PLAN/'crossing-repair.json')
+    d=ROOT.parent/('MCP-RL-p02x-'+cfg['inherited_source'][:12])/'work/p02x'
+    checks={}
+    for dx in (4,2):
+        key=f'L1C_dx{dx}_ppc8'
+        f=d/(key+'.json')
+        check(sha(f)==cfg['reuse'][key],'inherited state')
+        for v in ('time','phase'):
+            checks[f'dx{dx}_{v}']=metric(receipt(f'L1X_dx{dx}_{v}'),read(f))
+    checks['dx2_d6_d8']=metric(receipt('L1X_dx2_d6'),receipt('L1X_dx2_d8'))
+    return dict(ok=True,passed=all(x['passed'] for x in checks.values()),comparisons=checks,calibrated=False)
+
 if __name__=='__main__':
-    print(json.dumps({'matrix':matrix,'compare':compare,'particle':particle}[sys.argv[1]](),allow_nan=False))
+    print(json.dumps({'matrix':matrix,'compare':compare,'particle':particle,'crossing':crossing,'sensitivity':sensitivity}[sys.argv[1]](),allow_nan=False))
