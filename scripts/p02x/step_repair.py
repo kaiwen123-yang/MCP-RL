@@ -126,7 +126,7 @@ def parent(mode,history,pair,folder,methods=MODES):
             v=mission.v[:2];vm=mq['com_velocity'][:2]
             xy=self.model_data_root[:2]+hip+.35*v+.04*(vm-v)
             candidates=[]
-            for lag in ((.05,.07,.09) if self.method in ('timing','joint','vector') else (.07,)):
+            for lag in ((.05,.07,.09) if self.method in ('timing','joint','vector','bounded') else (.07,)):
                 nom=xy+lag*vm
                 delta=self.frame(mq)@(goal-nom)
                 need=float(np.max(abs(delta)/RADIUS[:2]))
@@ -140,7 +140,7 @@ def parent(mode,history,pair,folder,methods=MODES):
             if need<=1 and row['minimum_overlap']>=.20:
                 self.proposal=row
                 cmd[3]=lag
-            elif self.method=='vector' and mask[1] and delta[0]>RADIUS[0] and row['minimum_overlap']>=.20:
+            elif self.method in ('vector','bounded') and mask[1] and delta[0]>RADIUS[0] and row['minimum_overlap']>=.20:
                 # One legal all-support hold buys fore-aft travel, without
                 # moving an already committed foot or promising a future landing.
                 holds=[]
@@ -197,7 +197,7 @@ def parent(mode,history,pair,folder,methods=MODES):
     tempo=min((abs(v-.205),at,v) for at,v in zip(times,required) if v>0.)
     vx=float(np.clip(tempo[2],.12,.215))
     for method in methods:
-        if method=='vector':
+        if method in ('vector','bounded'):
             # The original four arms are unchanged and not reissued.
             old=ROOT.parent/'MCP-RL-p02x-f277a09336e9/work/p02x/artifacts'/f'L4R_{mode}_{history}'/pair/'prefix.json'
             pre['reference_prefix_sha256']=sha(old)
@@ -207,7 +207,7 @@ def parent(mode,history,pair,folder,methods=MODES):
             save(folder/'prefix.json',pre)
         with (folder/(method+'.issued')).open('x') as f:
             json.dump(dict(id=method,at=start,prefix=pre['integration_sha256'],previous_period_s=period,
-                proposed_lift_s=tempo[1] if method!='vector' else None,effective_speed=vx if method!='vector' else None,**FLAGS),f)
+                proposed_lift_s=tempo[1] if method not in ('vector','bounded') else None,effective_speed=vx if method not in ('vector','bounded') else None,**FLAGS),f)
         pid=os.fork()
         if pid==0:
             try:
@@ -222,7 +222,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                         diff=float(last[0]+np.clip(desired-last[0],-.001,.001)-w.mission.v[0])
                         w.mission.v[0]+=diff;w.mission.body_target[0]+=.002*diff
                         goal_body=w.mission.body_target.copy()
-                    if method=='vector' and not w.ctl.accepted and w.mission.phase=='outbound':
+                    if (method=='bounded' or (method=='vector' and not w.ctl.accepted)) and w.mission.phase=='outbound':
                         dt,pos=args[:2]
                         hip=(w.data.xmat[w.base].reshape(3,3)@w.ctl.nominal_feet_body[3])[:2]
                         # Servo the predicted nominal (unshifted) hind foot. The
@@ -230,11 +230,20 @@ def parent(mode,history,pair,folder,methods=MODES):
                         dy=goal[1]-pos[1]-hip[1]
                         vy=float(np.clip(dy/.35,-.12,.12))
                         cap=float(w.mission.task['command_speed_m_s'])
+                        if method=='bounded':
+                            # The policy refreshes its speed cap every 0.5 s.
+                            # It may tighten the registered target, never raise it.
+                            cap=min(.215,cap)
+                            if w.ctl.accepted:vy=float(np.clip(w.mission.v[1],-.12,.12))
                         want=np.array([min(w.mission.v[0],np.sqrt(cap*cap-vy*vy)),vy])
                         delta=want-last[:2]
                         slew=max(abs(delta))
                         cmd=last[:2]+delta*(.5*dt/slew if slew>.5*dt else 1.)
-                        w.mission.body_target[:2]+=dt*(cmd-w.mission.v[:2])
+                        if method=='bounded':
+                            # Mission.update already integrated x only.
+                            w.mission.body_target[0]+=dt*(cmd[0]-w.mission.v[0])
+                            w.mission.body_target[1]+=dt*cmd[1]
+                        else:w.mission.body_target[:2]+=dt*(cmd-w.mission.v[:2])
                         w.mission.v[:2]=cmd
                         goal_body=w.mission.body_target.copy()
                         steering.append([t,*cmd,dy,max(abs(cmd-last[:2]))/dt])
@@ -242,7 +251,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                 w.mission.update=update
                 w.advance(4750);w.save_trajectory()
                 r=measure(w,dest,rect,target,pre)
-                if method=='vector':
+                if method in ('vector','bounded'):
                     u=np.asarray(steering)
                     np.savez_compressed(dest/'steering.npz',t_vx_vy_dy_max_accel=u)
                     r.update(peak_command_m_s=float(np.linalg.norm(u[:,1:3],axis=1).max()),
@@ -272,16 +281,18 @@ def group(mode,history):
         hits=sum(r['passed'] for r in rows),reasons=dict(Counter(r['reason'] for r in rows)),
         by_method={m:sum(r['passed'] for r in rows if r['mode']==m) for m in MODES},
         scope='target-centre development probes only; frozen G2 denominator and verdict unchanged')
-def vector(history):
-    folder=DATA/'artifacts'/('L4V_TM02_'+history)
+def vector(history,method='vector'):
+    group_id={'bounded':'L4K','vector':'L4V'}[method]
+    folder=DATA/'artifacts'/(group_id+'_TM02_'+history)
     folder.mkdir(parents=True,exist_ok=False)
     def run(pair):
         d=folder/pair;d.mkdir()
         with (d/'process.log').open('xb') as f:
-            return subprocess.call([sys.executable,'-B','-m','p02x.step_repair','steer',history,pair,str(d)],stdout=f,stderr=f)
-    # Single reserved L4 core, including while the older four-core graph is active.
-    statuses=[run(pair) for pair in PAIRS]
-    rows={p.parent.parent.name:read(p) for p in sorted(folder.glob('*/vector/result.json'))}
+            return subprocess.call([sys.executable,'-B','-m','p02x.step_repair','steer',history,pair,str(d),method],stdout=f,stderr=f)
+    # The 4-core placement graph closed before the bounded cohort.
+    with ThreadPoolExecutor(4 if method=='bounded' else 1) as threads:
+        statuses=list(threads.map(run,PAIRS))
+    rows={p.parent.parent.name:read(p) for p in sorted(folder.glob('*/'+method+'/result.json'))}
     pre=[read(p) for p in folder.glob('*/prefix.json')]
     return dict(ok=True,closed=len(rows),denominator=len(PAIRS),technical_workers=statuses,
         issued=len(list(folder.glob('*/*.issued'))),verified_prefixes=sum(x['verified'] for x in pre),
@@ -294,6 +305,6 @@ def vector(history):
 
 if __name__=='__main__':
     if sys.argv[1]=='one':parent(*sys.argv[2:5],Path(sys.argv[5]))
-    elif sys.argv[1]=='steer':parent('TM02',sys.argv[2],sys.argv[3],Path(sys.argv[4]),('vector',))
-    elif sys.argv[1]=='vector':print(json.dumps(vector(sys.argv[2]),allow_nan=False))
+    elif sys.argv[1]=='steer':parent('TM02',sys.argv[2],sys.argv[3],Path(sys.argv[4]),(sys.argv[5],))
+    elif sys.argv[1] in ('vector','bounded'):print(json.dumps(vector(sys.argv[2],sys.argv[1]),allow_nan=False))
     else:print(json.dumps(group(*sys.argv[1:]),allow_nan=False))

@@ -42,7 +42,7 @@ def graph():
     if series=='controls':
         from .turns import tasks as controls
         return controls()
-    if series in ('bed','placement','recount','evaluation','contact','vector'):
+    if series in ('bed','placement','recount','evaluation','contact','vector','bounded'):
         return read(PLAN/(series+'-repair.json'))['tasks']
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):

@@ -1,0 +1,61 @@
+{
+  "tasks": {
+    "L4K_TM02_loaded": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 0,
+      "args": [
+        "bounded",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4
+    },
+    "L4K_TM02_fresh": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 1,
+      "args": [
+        "bounded",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4
+    }
+  },
+  "protocol": "P02-R4 bounded steering and cap intersection",
+  "original": "No resampling of the registered physical IDs. Unchanged original denominator of 1440 and terminal gate.",
+  "arms": [
+    "bounded"
+  ],
+  "pairs": [
+    "630801-63091",
+    "630801-63092",
+    "630802-63091",
+    "630803-63092"
+  ],
+  "history_rule": "FR source 201 loaded samples, fresh all-foot maximum during prefix <0.20; virtual marks on rigid",
+  "recording": "Keep source, first committed swing, first >=1N upcrossing after apex, 201 consecutive points and prior nominal clock separately.",
+  "thresholds": {
+    "xy_mm": 10,
+    "clock_ms": 30,
+    "overlap": 0.2,
+    "consecutive": 201,
+    "hard_limit_ticks": 0
+  },
+  "opportunities": "One independently issued intervention per physical preparation for loaded and fresh TM02. Match the actual integration-state digest to R2. No other arm reissued.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false,
+  "control": "Steer expected RR nominal position with 0.35 s preview, bounded speed norm 0.215 m/s, lateral 0.12 m/s, per-axis slew 0.5 m/s^2. One B0 hold at a confirmed support if a feasible release is forecast. Recheck at decision and lift. Keep lateral endpoint within 15 mm and fore-aft within 22 mm. Preserve the actor cap as a tighter target when applicable. Apply the registered limit to the command through the entire branch, including after lift. Source-foot recontacts count as interference at the original threshold."
+}
