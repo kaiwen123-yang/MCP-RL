@@ -27216,3 +27216,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary layer --dt-scale 1.0，已结算。substeps=6000。租约 [10]，累计 710.18 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d4_w6_h2_t1_is-b4409e1bb815.json)。
 
 
+
+<!-- P02 1da9c06bb7efb0285fad6e817fa27d940f81897bb2d733fafbefb8e414567b19 -->
+<!-- P02 a1c035dccbd73cad27ffb42955ed02c9dbf7983b05f01528ee61dd70134695d7 -->
+
+### 2026-12-11 18:19:39 北京时间 · P02 L7_portB_E30
+
+源码 49325d09fc67，执行 p02x.ladder portB E30，已结算。passed=True，physics_steps=150000，reason=stage_passed，stage_status=passed，completed_round_trips=0。租约 [8]，累计 701.91 秒（含排队）。[原件与判据](../results/terrain_memory/p02/49325d09fc67/L7_portB_E30-a1c035dccbd7.json)。
+
+
