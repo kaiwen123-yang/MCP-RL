@@ -1,0 +1,110 @@
+{
+  "tasks": {
+    "L5R_noise_loaded": {
+      "mod": "revisit_measure",
+      "lane": 3,
+      "cores": 1,
+      "gpu": 0,
+      "ram": 4,
+      "scratch": 1,
+      "priority": 0,
+      "args": [
+        "one",
+        "noise_loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science"
+    },
+    "L5R_noise_fresh": {
+      "mod": "revisit_measure",
+      "lane": 3,
+      "cores": 1,
+      "gpu": 0,
+      "ram": 4,
+      "scratch": 1,
+      "priority": 0,
+      "args": [
+        "one",
+        "noise_fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science"
+    },
+    "L5R_summary_noise": {
+      "mod": "revisit_measure",
+      "lane": 3,
+      "cores": 1,
+      "gpu": 0,
+      "ram": 4,
+      "scratch": 1,
+      "priority": 0,
+      "args": [
+        "summary",
+        "noise"
+      ],
+      "after": [
+        "L5R_noise_loaded",
+        "L5R_noise_fresh"
+      ],
+      "gate": [],
+      "kind": "science"
+    },
+    "L5R_noiseWide_loaded": {
+      "mod": "revisit_measure",
+      "lane": 3,
+      "cores": 1,
+      "gpu": 0,
+      "ram": 4,
+      "scratch": 1,
+      "priority": 0,
+      "args": [
+        "one",
+        "noiseWide_loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science"
+    },
+    "L5R_noiseWide_fresh": {
+      "mod": "revisit_measure",
+      "lane": 3,
+      "cores": 1,
+      "gpu": 0,
+      "ram": 4,
+      "scratch": 1,
+      "priority": 0,
+      "args": [
+        "one",
+        "noiseWide_fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science"
+    },
+    "L5R_summary_noiseWide": {
+      "mod": "revisit_measure",
+      "lane": 3,
+      "cores": 1,
+      "gpu": 0,
+      "ram": 4,
+      "scratch": 1,
+      "priority": 0,
+      "args": [
+        "summary",
+        "noiseWide"
+      ],
+      "after": [
+        "L5R_noiseWide_loaded",
+        "L5R_noiseWide_fresh"
+      ],
+      "gate": [],
+      "kind": "science"
+    }
+  },
+  "scope": "sealed 5 kHz streams, no physics replay, width-specific; failed arms unmeasured, fixed penalties excluded from SD",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

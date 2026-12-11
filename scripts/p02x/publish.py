@@ -200,7 +200,7 @@ def publish_one(k,r,graph,key):
 def main():
     ACK.mkdir(exist_ok=True)
     lock=DATA/'writer'
-    if os.getenv('P02_SERIES') in ('follow','controls','bed','placement'):
+    if os.getenv('P02_SERIES') in ('follow','controls','bed','placement','recount'):
         from .follow import V1
         lock=V1/'writer'
     with lock.open('a') as lk:

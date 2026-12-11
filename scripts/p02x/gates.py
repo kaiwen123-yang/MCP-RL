@@ -36,7 +36,7 @@ def g3():
             miss+=1
             scores.append(spec['failure_mm'])
         else:scores.append(j['clocks']['common']['sinkage_mm'])
-    sd=float(np.sqrt(np.mean(np.var(np.reshape(scores,(-1,8)),axis=1,ddof=1)))) if len(rows)==64 else None
+    sd=float(np.sqrt(np.mean(np.var(np.reshape(scores,(-1,8)),axis=1,ddof=1)))) if len(rows)==64 and not miss else None
     return dict(ok=True,passed=bool(sd is not None and not miss and sd<=spec['minimum_mm']/3
              and read(DATA/'L5_width.json')['passed']),n=len(rows),denominator=64,failed=miss,sd_mm=sd,
              failure_mm=spec['failure_mm'],min_effect_mm=spec['minimum_mm'],scope='TM02 noise floor only')

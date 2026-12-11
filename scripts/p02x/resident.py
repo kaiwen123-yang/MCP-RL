@@ -42,7 +42,7 @@ def graph():
     if series=='controls':
         from .turns import tasks as controls
         return controls()
-    if series in ('bed','placement'):
+    if series in ('bed','placement','recount'):
         return read(PLAN/(series+'-repair.json'))['tasks']
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
@@ -354,6 +354,12 @@ def serve():
                 continue
             if prior is not None and not available(k,t,prior):
                 continue
+            if t['mod']=='revisit_measure' and t['args'][0]=='one':
+                from .revisit_measure import V1,STABLE
+                prev_data=V1 if t['args'][1]=='noise_loaded' else STABLE
+                if read(prev_data/'state.json')['tasks'].get('L5_'+t['args'][1],{}).get('state')!='done':
+                    review.append(k+' waiting for original measurements')
+                    continue
             if t["kind"]=="retire" and not (DATA/"consumers.json").exists():
                 review.append(k+" waiting for audited consumers")
                 continue

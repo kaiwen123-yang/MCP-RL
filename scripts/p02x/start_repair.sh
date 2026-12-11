@@ -4,7 +4,7 @@ set -eo pipefail
 export CODEX_HOOK=0
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 series=$1
-case "$series" in controls|bed|placement) ;; *) exit 2;; esac
+case "$series" in controls|bed|placement|recount) ;; *) exit 2;; esac
 sha=$(git rev-parse HEAD)
 [[ "$PWD" == "/root/autodl-tmp/MCP-RL-p02x-$(git rev-parse --short=12 HEAD)" ]]
 [[ -z "$(git status --porcelain --untracked-files=no)" ]]

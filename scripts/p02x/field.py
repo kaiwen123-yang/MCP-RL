@@ -45,7 +45,7 @@ def clocks(t,xy,z,force,v,power,rect,planned):
         info['stance']=window(j,j+int(off[0])) if len(off) else None
     return info
 
-def measure(w,path,rect,point,when,kind):
+def measure(w,path,rect,point,when,kind,width=.30):
     from w63.next.execution_gate import hard_rows
     cert=hard_rows(path,w.model) if list((path/'w55-f').glob('control-*.npz')) else None
     history=[]
@@ -87,7 +87,7 @@ def measure(w,path,rect,point,when,kind):
         following_supports=next_support,
         samples=len(t),xy_error_mm=err,time_error_ms=delay,actual_joint_J=w.work_j,progress_m=w.max_x-float(w.mission.home[0]),
         end_s=float(w.data.time),soft_touched=bool(np.any(a[:,23:27])),
-        outside_strip_loaded=int(np.sum((a[:,6]>=1)&(abs(a[:,2])>.15-.001**.5/2)&(a[:,1]>.81582)&(a[:,1]<2.18418))))
+        outside_strip_loaded=int(np.sum((a[:,6]>=1)&(abs(a[:,2])>width/2-.001**.5/2)&(a[:,1]>.81582)&(a[:,1]<2.18418))))
 
 def worker(mode,pair,history,root):
     from w62.motion.world import MotionWorld,PROTOCOL,run_support
@@ -196,7 +196,7 @@ def worker(mode,pair,history,root):
                 w.mission.update=directed
                 end=30.2 if noise else at+1.0
                 w.advance(round(end*500));w.save_trajectory()
-                r=measure(w,dest,rect,point,at,target)
+                r=measure(w,dest,rect,point,at,target,width if noise else .30)
                 r.update(item,commit=w.ctl.commit,prefix_history=tag['verified_history'])
                 if not w.ctl.commit or not w.ctl.commit['legal'] or not tag['verified_history']:
                     r.update(passed=False,reason=w.stop or ('uncommitted' if not w.ctl.commit else
