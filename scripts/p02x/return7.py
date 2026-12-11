@@ -177,7 +177,7 @@ def episode(label,history,pair,root):
         if edge is not None:
             valid=(t>=t[edge])&(t<end)&loaded[:,3]&soft[:,3]&(ov[:,3]>=.2)
             held=[(a,b) for a,b in runs(valid) if b-a>=201]
-            span=max([b-a for a,b in held],default=0)
+            span=int(max([b-a for a,b in held],default=0))
             err_ms=float(1000*(t[edge]-stamp));err_mm=float(1000*np.linalg.norm(x[edge,3,:2]-mark))
         until=float(t[held[0][0]+200]) if held else stamp+.4
         for i in range(4):
