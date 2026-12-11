@@ -25414,3 +25414,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 3，已结算。substeps=6000。租约 [1]，累计 79.76 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth3_ppc1_phi30-7dbb68d2e576.json)。
 
+
+<!-- P02 50b55830142462d54fa017a5f7a715bf44180cd74c72b681cb10c38330188f54 -->
+
+### 2026-12-11 12:51:30 北京时间 · P02 L2_fit_check
+
+源码 a6abc1fd87f6，执行 p02x.material_fit ，已结算。租约 [1]，累计 79.85 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L2_fit_check-50b558301424.json)。
+
