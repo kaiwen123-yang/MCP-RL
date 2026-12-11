@@ -27948,3 +27948,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 67a201f1c76a，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0 --integrator compensated --remap affine_increment，已结算。substeps=12000。租约 [2]，累计 92.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_d2_w6_s1-0d203cf71cde.json)。
 
 
+
+<!-- P02 656e845c6c7bbb94292c1e3a1aee4d0113374d91e5077dd602e3804145092d75 -->
+<!-- P02 5765dc96fd51a6310ff2d487d9fb4cb03515ae4c21c3cba0fc1c1e052e39b1e0 -->
+
+### 2026-12-12 01:30:57 北京时间 · P02 L1I_d2_w6_s2
+
+源码 67a201f1c76a，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 0.5 --integrator compensated --remap affine_increment，已结算。substeps=24000。租约 [2]，累计 180.25 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_d2_w6_s2-5765dc96fd51.json)。
+
+<!-- P02 1870d78196ad1ae7e5d07741caa13f0b6a713ba6d1b0716f31b002e3fd702884 -->
+
+### 2026-12-12 01:31:02 北京时间 · P02 L1I_time2
+
+源码 67a201f1c76a，执行 p02x.bed_series time2，已结算。passed=False。租约 [7]，累计 1.89 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_time2-1870d78196ad.json)。
+
+
