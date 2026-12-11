@@ -27255,3 +27255,24 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 6c2d51e85cca，执行 p02x.step_repair preview fresh，已结算。physics_steps=190000，issued=4，closed=4，hits=2。租约 [18, 20]，累计 675.88 秒（含排队）。[原件与判据](../results/terrain_memory/p02/6c2d51e85cca/L4A_TM02_fresh-b06245a4223e.json)。
 
 
+
+<!-- P02 a3120103ed66bdca7bc78b7e9577825cc5670bcb932e65ddeedd5ea228f20463 -->
+<!-- P02 3c375fa9abb37d123d87877c5f74868fe6c10885efe38b21597b3a66bd805901 -->
+
+### 2026-12-11 18:07:44 北京时间 · P02 L4D_TM02_loaded
+
+源码 4479ffb9fde8，执行 p02x.step_repair duration loaded，已结算。physics_steps=190000，issued=4，closed=4，hits=3。租约 [9, 12]，累计 147.01 秒（含排队）。[原件与判据](../results/terrain_memory/p02/4479ffb9fde8/L4D_TM02_loaded-3c375fa9abb3.json)。
+
+<!-- P02 9f1f416073805f22f9bfaa73246a48803e74ac1493cefe8f615cee1fe89af701 -->
+
+### 2026-12-11 18:14:24 北京时间 · P02 L4P_TM02_fresh
+
+源码 4479ffb9fde8，执行 p02x.step_repair phase fresh，已结算。physics_steps=190000，issued=4，closed=4，hits=0。租约 [0, 7]，累计 375.68 秒（含排队）。[原件与判据](../results/terrain_memory/p02/4479ffb9fde8/L4P_TM02_fresh-9f1f41607380.json)。
+
+<!-- P02 5532c466ca1809c9b8e7689e2eb5417092f26e29c0e1aa5f3079a9029be71780 -->
+
+### 2026-12-11 18:08:08 北京时间 · P02 L4P_TM02_loaded
+
+源码 4479ffb9fde8，执行 p02x.step_repair phase loaded，已结算。physics_steps=190000，issued=4，closed=4，hits=0。租约 [8, 11]，累计 171.73 秒（含排队）。[原件与判据](../results/terrain_memory/p02/4479ffb9fde8/L4P_TM02_loaded-5532c466ca18.json)。
+
+
