@@ -55,6 +55,41 @@ def particles(x: wp.array(dtype=wp.vec3), F: wp.array(dtype=wp.mat33),
 
 
 @wp.kernel
+def equilibrium(x: wp.array(dtype=wp.vec3), F: wp.array(dtype=wp.mat33),
+                surface: float, density: float, bulk3: float):
+    # sigma = -rho*g*depth*I for the frictionless, confined display bed.
+    # Invert the same logarithmic elastic stress. Do not touch velocities after loading.
+    i=wp.tid()
+    p=density*9.81*wp.max(surface-x[i][2],0.0)
+    F[i]=wp.identity(n=3,dtype=float)*wp.exp(-p/bulk3)
+
+
+@wp.kernel
+def supported_surface(x:wp.array(dtype=wp.vec3),height:wp.array(dtype=float),
+                      dx:float,nx:int,half:float):
+    i=wp.tid()
+    pos=x[i]/dx
+    a=int(wp.floor(pos[0]))
+    b=int(wp.floor(pos[1]))
+    for k in range(4):
+        wp.atomic_max(height,(b+k//2)*nx+a+k%2,x[i][2]+half)
+
+
+@wp.kernel
+def surface_offset(h:wp.array(dtype=float),s:wp.array(dtype=float),idx:int,
+                   nx:int,ref:float,x0:float,dx:float,r:float,span:int):
+    i=wp.tid()
+    a=int(x0/dx)+i%span-span//2
+    b=int(x0/dx)+i//span-span//2
+    x=float(a)*dx-x0
+    y=float(b)*dx-x0
+    r2=x*x+y*y
+    z=h[b*nx+a]
+    if r2<r*r and z>0.0:
+        wp.atomic_max(s,idx,z-ref-(r-wp.sqrt(r*r-r2)))
+
+
+@wp.kernel
 def scatter(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
             F: wp.array(dtype=wp.mat33), C: wp.array(dtype=wp.mat33),
             mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
@@ -191,7 +226,9 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
 
 
 def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1, depth_d=2,
-        shift=0., dt_scale=1., instrument=None):
+        shift=0., dt_scale=1., instrument=None,
+        initial="virgin", coverage="nearest", datum="fixed"):
+    if instrument and datum!="fixed":raise ValueError("distinct metrology protocols")
     # Klár et al. SIGGRAPH 2016, Table 3, "Friction angle" example.
     if (dx_mm not in (1,2,4,8) or width_d not in (3,4,6,10,16) or phi_deg not in (20,25,30,35,40)
             or diameter_mm!=44 or ppc_axis not in (1,2) or depth_d not in (1,2,3,4,6,8)):
@@ -238,6 +275,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         lateral = angular = np.zeros_like(z)
     steps = len(z)-1
     if not (len(z)==len(lateral)==len(angular)): raise ValueError('tool clocks')
+    if datum=="blank":z[:]=gap+.022
     planned=z.copy()
     starts = [wait,wait*2+per]
     def zeros(count,dtp=float):
@@ -263,12 +301,24 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     wp.launch(particles,dim=n,inputs=[x,F,w*ppc_axis,ppc_axis,dx],device=dev)
     origin = (3.+.5*w+shift)*dx
     surface = (3.+h)*dx
+    if initial=="geostatic":
+        wp.launch(equilibrium,dim=n,inputs=[x,F,surface,rho,3.*lam+2.*mu],device=dev)
+    htrace=wp.full(steps,value=-1.,dtype=float,device=dev)
+    span=2*math.ceil(radius/dx)+5
+    measure_surface=supported_surface if coverage=="cell" else free_surface
     for i in range(steps):
         mass.zero_()
         grid.zero_()
         wp.launch(scatter,dim=n,inputs=[x,v,F,C,mass,grid,status,dx,dt,nx,rho,vol,alpha,mu,lam],device=dev)
         height.zero_()
-        wp.launch(free_surface,dim=n,inputs=[x,height,dx,nx,.5*dx/ppc_axis],device=dev)
+        wp.launch(measure_surface,dim=n,inputs=[x,height,dx,nx,.5*dx/ppc_axis],device=dev)
+        wp.launch(surface_offset,dim=span*span,inputs=[height,htrace,i,nx,surface,origin,dx,radius,span],device=dev)
+        if datum=="relative" and i in starts:
+            offset=float(htrace.numpy()[i])
+            if not -.5*depth_d*D<offset<gap:raise ArithmeticError("surface not accessible")
+            # Same clearance at both ends, same 80 ms duration, nominal 8 mm
+            # intrusion relative to the observed local surface at stroke start.
+            z[i:i+per]+=offset*.5*(1.-np.cos(2.*np.pi*np.arange(per)/per))
         c = wp.vec3(origin+float(lateral[i]),origin,surface+float(z[i])+radius)
         vz = (z[i+1]-z[i])/dt
         wp.launch(collide,dim=nodes,inputs=[mass,grid,fz,base,dx,dt,nx,w,c,float(vz),radius,i,height,
@@ -301,7 +351,22 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     no_load = [float(np.max(abs(force[s-wait:s]))) for s in starts]
     impulses = pulses.sum(axis=1)*dt
     peaks = curves.max(axis=1)
-    return dict(ok=True,source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+    h=htrace.numpy().astype(float)
+    vhist=peak_v.numpy()
+    trace=[]
+    for idx in starts:
+        during=slice(idx,idx+per)
+        ti=np.flatnonzero(force[during]>1.e-5)
+        tail=slice(idx-round(.004/dt),idx)
+        trace.append(dict(surface_at_start_mm=float(h[idx]*1000),
+            relative_intrusion_mm=float((h[idx]-min(z[during]))*1000),
+            minimum_swept_gap_mm=float(np.min(z[during]-h[during])*1000),
+            first_reaction_ms=float(ti[0]*dt*1000) if ti.size else None,
+            last4ms_vmax_m_s=float(np.max(vhist[tail])),
+            last4ms_surface_span_mm=float(np.ptp(h[tail])*1000),
+            reaction_samples=int(ti.size)))
+    return dict(ok=True,initial=initial,coverage=coverage,datum=datum,metrology=trace,
+                source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 schema='p02x-dp-probe-v1',scope='uncalibrated numerical test, smooth sphere, rigid frictionless walls',
                 device=str(dev),warp_version=wp.__version__,dx_mm=dx_mm,width_d=width_d,
                 depth_d=depth_d,diameter_mm=diameter_mm,phi_deg=phi_deg,
@@ -322,6 +387,9 @@ if __name__=='__main__':
         p.add_argument('--'+key, type=int,default=value)
     p.add_argument('--shift',type=float,default=0.)
     p.add_argument('--dt-scale',type=float,default=1.)
+    p.add_argument('--initial',choices=('virgin','geostatic'),default='virgin')
+    p.add_argument('--coverage',choices=('nearest','cell'),default='nearest')
+    p.add_argument('--datum',choices=('fixed','relative','blank'),default='fixed')
     result = run(**vars(p.parse_args()))
     print(json.dumps(result,allow_nan=False))
 

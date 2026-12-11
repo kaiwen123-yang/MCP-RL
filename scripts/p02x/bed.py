@@ -1,0 +1,47 @@
+"""Physical diagnostics for the second P02 bed. Original registered gates remain unchanged."""
+import json,sys
+import numpy as np
+from .resident import DATA,read,PLAN
+from .m1 import audit,errors
+from .storage import check
+
+def receipt(name):
+    return read(DATA/(name+'.json'))
+
+def metric(a,b):
+    def ar(x):return {k:np.array(x[k]) for k in ('raw_peak_N','peak_N','curve_N','impulse_Ns')}
+    delta=errors(ar(a),ar(b))
+    return dict(relative=delta,passed=bool(a['loaded'] and b['loaded'] and
+          all(t is not None and t<=.05 for vs in delta.values() for t in vs)))
+
+def compare():
+    spec=read(PLAN/'bed-repair.json')['tasks'];summary={};checks={}
+    for k,v in spec.items():
+        if v['mod']!='mpm' or k not in spec['L1R_boundary']['after']:continue
+        x=receipt(k)
+        summary[k]={key:x[key] for key in ('initial','coverage','datum','peak_N','impulse_Ns','loaded','metrology','pause_force_max_N')}
+    for dx in (4,2):
+        get=lambda h:receipt(f'L1R_dx{dx}_w6' if h==2 else f'L1R_dx{dx}_depth{h}')
+        for i,j in [(2,3),(3,4),(4,6),(6,8)]:
+            checks[f'dx{dx}_d{i}_d{j}']=metric(get(i),get(j))
+    for t in ('time','phase'):
+        checks[t]=metric(receipt('L1R_'+t),receipt('L1R_dx4_w6'))
+    blank=receipt('L1R_unloaded')
+    no_load=bool(np.max(np.abs(blank['curve_N']))<1.e-5 and max(blank['raw_peak_N'])<1.e-5 and max(blank['pause_force_max_N'])<1e-5)
+    fixed=[x for x in summary.values() if x['initial']=='geostatic' and x['coverage']=='cell' and x['datum']=='fixed']
+    first=max(x['metrology'][0]['last4ms_vmax_m_s'] for x in fixed)
+    rest=max(x['metrology'][1]['last4ms_vmax_m_s'] for x in fixed)
+    good=all(t['passed'] for t in checks.values()) and no_load and all(x['loaded'] for x in fixed)
+    return dict(ok=True,passed=bool(good),no_load=no_load,initial_tail_vmax_m_s=first,second_tail_vmax_m_s=rest,
+        comparisons=checks,physical=summary,calibrated=False,prior_gate_unchanged=True)
+
+def matrix():
+    rows=[receipt(f'L1R_dx{d}_w{w}') for d in (4,2,1) for w in (6,10,16)]
+    check(all(x['initial']=='geostatic' and x['coverage']=='cell' and x['datum']=='fixed'
+              and x['grid_shift']==0 and x['dt_scale']==1. for x in rows),'nonidentical displacement')
+    x=audit(rows)
+    x['protocol']='geostatic + cell envelope, frozen absolute datum'
+    x['scope']='numerical DP convergence only'
+    return x
+if __name__=='__main__':
+    print(json.dumps({'matrix':matrix,'compare':compare}[sys.argv[1]](),allow_nan=False))
