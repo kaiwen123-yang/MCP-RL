@@ -27302,3 +27302,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 49325d09fc67，执行 p02x.ladder portB E60，已结算。passed=True，physics_steps=300000，reason=stage_passed，stage_status=passed，completed_round_trips=1。租约 [9]，累计 1371.22 秒（含排队）。[原件与判据](../results/terrain_memory/p02/49325d09fc67/L7_portB_E60-aab9f29f9d50.json)。
 
 
+
+<!-- P02 8d2aafdb1ba9a567feb308e0950debb98d036eeb228c9fd392dbe6f0a4ef9457 -->
+<!-- P02 3e6d5052bd8378ae87085afc45c7b03674ec5d86e75627d50a4da816ff92d538 -->
+
+### 2026-12-11 13:31:49 北京时间 · P02 L4_rigid_loaded
+
+源码 a6abc1fd87f6，执行 p02x.field rigid loaded，已结算。passed=True，physics_steps=3347800，issued=240，closed=240，hits=0。租约 [3, 4]，累计 2474.63 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L4_rigid_loaded-3e6d5052bd83.json)。
+
+
