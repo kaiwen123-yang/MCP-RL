@@ -27579,3 +27579,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 56b10016f8de，执行 p02x.ladder bothmirror E30，已结算。passed=False，physics_steps=20280，reason=execution_error，stage_status=technical_interruption，completed_round_trips=0。租约 [2]，累计 36.09 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_bothmirror_E30-e79588980912.json)。
 
 
+
+<!-- P02 15eeb3cc319c9bdd293dd42a6e40c848f95675370952e3757f369aa897c86d0a -->
+<!-- P02 ef660cd58496be43ef672e09a18385466f690f9fac3e9d6ce762443a43abd563 -->
+
+### 2026-12-11 17:02:02 北京时间 · P02 L7_combined_A_E300
+
+源码 a6abc1fd87f6，执行 p02x.ladder combined-A E300，已结算。passed=True，physics_steps=1500000，reason=stage_passed，stage_status=passed，completed_round_trips=5。租约 [5]，累计 7056.71 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_combined_A_E300-ef660cd58496.json)。
+
+<!-- P02 0fce0b7b2ec49447b655c5c752fd37ab29206748cf0a7dcbd8a270dab7ca5caf -->
+
+### 2026-12-11 15:25:49 北京时间 · P02 L4_TM02_loaded
+
+源码 465c2db47fe1，执行 p02x.field TM02 loaded，已结算。passed=True，physics_steps=3347800，issued=240，closed=240，hits=0。租约 [0, 3]，累计 4061.47 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L4_TM02_loaded-0fce0b7b2ec4.json)。
+
+
