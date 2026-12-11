@@ -60,7 +60,7 @@ def at_rejection(candidate):
             ix=np.flatnonzero(abs(a['time']-w['at_s'])<1e-8)
             matched.extend(u[ix,j].tolist())
     check(len(matched)==1,'rejected tick')
-    return dict(changed=matched[0]!=w['requested_rad'],in_bounds=bad==0,bad_ticks=bad,ticks=count,
+    return dict(changed=bool(matched[0]!=w['requested_rad']),in_bounds=bad==0,bad_ticks=bad,ticks=count,
           original=w['requested_rad'],candidate=matched[0],accepted_past_rejection=candidate['physical_s']>w['at_s'])
 
 def claim():
