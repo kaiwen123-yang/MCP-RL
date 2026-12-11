@@ -25442,3 +25442,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.gpu replay，已结算。passed=True，physics_steps=20000。租约 [7]，累计 59.59 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_replay-848bdd7b9eda.json)。
 
+
+<!-- P02 2f75222df3deba5446c761ca3a2159371918d7a9021e89ea7478c8605df62b69 -->
+
+### 2026-12-11 12:52:19 北京时间 · P02 L1_sensitivity_dx4_depth4_ppc1_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 1 --depth-d 4，已结算。substeps=6000。租约 [6]，累计 54.46 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth4_ppc1_phi30-2f75222df3de.json)。
+
