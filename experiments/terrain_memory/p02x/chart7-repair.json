@@ -1,0 +1,328 @@
+{
+  "tasks": {
+    "L4X_TM02_fresh": {
+      "mod": "step_repair",
+      "args": [
+        "transport",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 4,
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "kind": "science",
+      "priority": 0
+    },
+    "L4X_TM02_loaded": {
+      "mod": "step_repair",
+      "args": [
+        "transport",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 4,
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "kind": "science",
+      "priority": 1
+    },
+    "L1I_d2_w6_s1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "6",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0",
+        "--integrator",
+        "compensated",
+        "--remap",
+        "affine_increment"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 6,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 2
+    },
+    "L1I_d2_w6_s2": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "6",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "0.5",
+        "--integrator",
+        "compensated",
+        "--remap",
+        "affine_increment"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 6,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 3
+    },
+    "L1I_d2_w6_s4": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "6",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "0.25",
+        "--integrator",
+        "compensated",
+        "--remap",
+        "affine_increment"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 6,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 4
+    },
+    "L1I_d2_w10_s1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "10",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0",
+        "--integrator",
+        "compensated",
+        "--remap",
+        "affine_increment"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 6,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 5
+    },
+    "L1I_d2_w16_s1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "16",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0",
+        "--integrator",
+        "compensated",
+        "--remap",
+        "affine_increment"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 6,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 6
+    },
+    "L1I_time2": {
+      "mod": "bed_series",
+      "args": [
+        "time2"
+      ],
+      "after": [
+        "L1I_d2_w6_s1",
+        "L1I_d2_w6_s2"
+      ],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 3,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 7
+    },
+    "L1I_fine2": {
+      "mod": "bed_series",
+      "args": [
+        "fine2"
+      ],
+      "after": [
+        "L1I_d2_w6_s2",
+        "L1I_d2_w6_s4"
+      ],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 3,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 8
+    },
+    "L1I_side2": {
+      "mod": "bed_series",
+      "args": [
+        "side2"
+      ],
+      "after": [
+        "L1I_d2_w10_s1",
+        "L1I_d2_w16_s1"
+      ],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 3,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 9
+    }
+  },
+  "contrasts": {
+    "time2": {
+      "time": [
+        "L1I_d2_w6_s1",
+        "L1I_d2_w6_s2"
+      ]
+    },
+    "fine2": {
+      "time": [
+        "L1I_d2_w6_s2",
+        "L1I_d2_w6_s4"
+      ]
+    },
+    "side2": {
+      "width": [
+        "L1I_d2_w10_s1",
+        "L1I_d2_w16_s1"
+      ]
+    }
+  },
+  "priors": {
+    "strain7": {
+      "source": "7c123da96527af44c96ba6bcbc50ad9e763f78f1",
+      "graph": "d2345969a7ad48593030683102994ff7695db64c18b1725ece7e0d58c47b87ed"
+    },
+    "stride7": {
+      "source": "2562535bde5e3e648f4d8037f3d18ba5037ac42c",
+      "graph": "1ecd037062c4f785257101733ab17539bb45d3fe0fc039c2a14c944bde1952fb"
+    },
+    "return7": {
+      "source": "0b8f599a94539f41c2d8987969e1113c75281dd7",
+      "graph": "d47210a6a5c32454ace3e568b1cc2fb7940e83f1d7c138e77b7088ad403ed91d"
+    }
+  },
+  "protocol": "Unchanged full error box; root and hip propagate to the real lift. On the identical compensated geostatic hard sphere, isolate angular and translational remap increments to separate physical-time decay from transfer-count diffusion. Multiple same-lane GPU graphs take turns.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

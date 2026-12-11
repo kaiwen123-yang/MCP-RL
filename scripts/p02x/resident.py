@@ -42,7 +42,7 @@ def graph():
     if series=='controls':
         from .turns import tasks as controls
         return controls()
-    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5','focus6','tail6','strain7','stride7','return7'):
+    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5','focus6','tail6','strain7','stride7','return7','chart7'):
         return read(PLAN/(series+'-repair.json'))['tasks']
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
@@ -381,6 +381,15 @@ def serve():
             if t["kind"]=="forecast" and not (OLD/"work/w63/jobs").is_dir():
                 review.append(k+" missing P01 input")
                 continue
+            if os.getenv('P02_SERIES')=='chart7' and t['lane'] in (1,4):
+                name='strain7' if t['lane']==1 else 'stride7'
+                src=read(PLAN/'chart7-repair.json')['priors'][name]['source']
+                parent=ROOT.parent/('MCP-RL-p02x-'+src[:12])/'work/p02x'
+                prior_tasks=read(parent/'graph.json')['tasks']
+                prior_rows=read(parent/'state.json')['tasks']
+                if any(prior_rows.get(key,{}).get('state') not in ('done','issue')
+                       for key,task in prior_tasks.items() if task['lane']==t['lane']):
+                    continue
             if t["lane"]==7:
                 if control_load+t["cores"]>(1 if prior is not None else CPU[7]):continue
             elif os.getenv("P02_SERIES") in ("slab","domain5","contact5","coupling5") and t['mod']=='mpm':

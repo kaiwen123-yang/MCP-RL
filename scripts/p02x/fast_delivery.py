@@ -12,7 +12,7 @@ from .fast_http import Client,LinkError,route
 SPEC=read(PLAN/'upload-pool.json')
 STORE=q.STORE
 COHORT=os.getenv('P02_UPLOADS')
-FOCUS=COHORT in ('focus6','tail6','strain7','stride7','return7')
+FOCUS=COHORT in ('focus6','tail6','strain7','stride7','return7','chart7')
 BASE_ONLY=os.getenv('P02_UPLOADS')=='base'
 OWNER=ROOT.parent/('MCP-RL-p02x-'+SPEC['newer_pool'][:12])
 GROUPS={k:v for k,v in q.PARENTS.items() if not BASE_ONLY or k not in newer}
@@ -21,8 +21,8 @@ if FOCUS:
     check(own['sha']==head() and own['tasks']==read(PLAN/(COHORT+'-repair.json'))['tasks'],'wrong graph')
     GROUPS={COHORT:dict(source=head(),graph=own['hash'])}
     check(COHORT not in q.PARENTS,'different publisher')
-    if COHORT=='return7':
-        GROUPS.update(read(PLAN/'return7-repair.json')['priors'])
+    if COHORT in ('return7','chart7'):
+        GROUPS.update(read(PLAN/(COHORT+'-repair.json'))['priors'])
     q.PARENTS.update(GROUPS)
 if BASE_ONLY:
     check(set(GROUPS)==set(read(PLAN/'delivery-repair.json')['parents']),'overlapping job sets')
