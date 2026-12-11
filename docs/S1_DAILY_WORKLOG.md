@@ -27171,3 +27171,24 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 08d189de7177，执行 p02x.ladder searchDelayed80 E30，已结算。passed=False，physics_steps=23954，reason=invalid_contact:[[0, 13, 0, 1]]，stage_status=physical_material_failure，completed_round_trips=0。租约 [10]，累计 44.34 秒（含排队）。[原件与判据](../results/terrain_memory/p02/08d189de7177/L7_searchDelayed80_E30-104a4db5af7b.json)。
 
 
+
+<!-- P02 2e513b25a2578fba4650f38a159840dca81b4a5cae28c2fbd3e16a5c85a7d468 -->
+<!-- P02 8171168da23684c4b476942930335a2de9b0af565582273f30594e56bd903b37 -->
+
+### 2026-12-11 18:40:23 北京时间 · P02 L1Q_d4_w4_h2_t2_is
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary layer --dt-scale 0.5，已结算。substeps=12000。租约 [11]，累计 660.43 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d4_w4_h2_t2_is-8171168da236.json)。
+
+<!-- P02 7d7df6d839860eddbeb2a1eddeb89b83ee81130f80cb0a1b104df5661f46a604 -->
+
+### 2026-12-11 18:41:03 北京时间 · P02 L1Q_d4_w4_h2_t4_iw
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary wall --dt-scale 0.25，已结算。substeps=24000。租约 [0]，累计 1421.89 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d4_w4_h2_t4_iw-7d7df6d83986.json)。
+
+<!-- P02 84f0f6b90b6b9aee77501fd65888e1baf759b5e562986cd55e6bd89d3b734046 -->
+
+### 2026-12-11 18:41:04 北京时间 · P02 L1Q_wall_4_time
+
+源码 f8fec7bf70e8，执行 p02x.bed_series wall_4_time，已结算。passed=False。租约 [0]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_wall_4_time-84f0f6b90b6b.json)。
+
+
