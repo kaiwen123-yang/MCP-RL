@@ -27609,3 +27609,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 56b10016f8de，执行 p02x.ladder swap E30，已结算。passed=True，physics_steps=150000，reason=stage_passed，stage_status=passed，completed_round_trips=0。租约 [2]，累计 693.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_swap_E30-550a4badbc6f.json)。
 
 
+
+<!-- P02 52d79f076e41df46c2d9374b539cefc094af4ba89ef704ef04dae2be7a650975 -->
+<!-- P02 7221fa9c6d50c715437b65e1843506cf3b1967b8fd899b0a0746e53c6c462108 -->
+
+### 2026-12-11 18:28:13 北京时间 · P02 L5_noiseWide_loaded
+
+源码 465c2db47fe1，执行 p02x.field noiseWide loaded，已结算。passed=True，physics_steps=3929250，issued=32，closed=32，hits=0。租约 [1, 4]，累计 8359.32 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L5_noiseWide_loaded-7221fa9c6d50.json)。
+
+
