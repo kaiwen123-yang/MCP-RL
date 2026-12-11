@@ -26021,3 +26021,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 465c2db47fe1，执行 p02x.gates G3，已结算。passed=False，n=64。租约 [1]，累计 1.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L5_G3-6429f9229cad.json)。
 
+
+<!-- P02 8f6f26425a5162e258492363f4615f2cdfdf8926871495df30f6b90e60a40b24 -->
+
+### 2026-12-11 16:32:38 北京时间 · P02 L4_original
+
+源码 465c2db47fe1，执行 p02x.follow prior L4_rigid_loaded，已结算。passed=True，physics_steps=3347800，issued=240，closed=240，hits=0。租约 [0]，累计 0.97 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L4_original-8f6f26425a51.json)。
+
