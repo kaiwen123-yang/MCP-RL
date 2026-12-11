@@ -40,15 +40,16 @@ def checkpart(path,part,src,k):
                     size+=len(buf)
                 check(size==n,'short member')
 
-def stream_digest(part,src,k):
+def stream_digest(part,src,k,limit=None):
     # Reconstruct the original byte stream into a hash, without writing another
     # copy of a volume that already exists at GitHub.
+    if limit is None:limit=delivery.LIMIT
     h=hashlib.sha256();size=0;members=[]
     def emit(b):
         nonlocal size
         h.update(b);size+=len(b)
     for f,arc,start,n,total in part:
-        name=arc if total<=delivery.LIMIT else arc+'.offset-'+str(start)
+        name=arc if total<=limit else arc+'.offset-'+str(start)
         emit(header(name,n))
         with f.open('rb') as inp:
             inp.seek(start);left=n
