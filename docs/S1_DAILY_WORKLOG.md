@@ -26947,3 +26947,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 49325d09fc67，执行 p02x.ladder regress portB，已结算。passed=True。租约 [15]，累计 116.68 秒（含排队）。[原件与判据](../results/terrain_memory/p02/49325d09fc67/L7_regress_portB-176ce8037382.json)。
 
 
+
+<!-- P02 0f28a31ae97fab5b74d11b4fe8ba4738482c59cea15441cd2c8412a480b52e21 -->
+<!-- P02 d9402d49e91d0367830fa05c67cda6e424d2ff6f486351736bfe322c1db95807 -->
+
+### 2026-12-11 18:22:15 北京时间 · P02 L1Q_layer_8_domain
+
+源码 f8fec7bf70e8，执行 p02x.bed_series layer_8_domain，已结算。passed=False。租约 [18]，累计 117.55 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_layer_8_domain-d9402d49e91d.json)。
+
+
