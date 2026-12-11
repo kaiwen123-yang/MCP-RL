@@ -27636,3 +27636,36 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 56b10016f8de，执行 p02x.ladder mirror E60，已结算。passed=True，physics_steps=300000，reason=stage_passed，stage_status=passed，completed_round_trips=1。租约 [2]，累计 1273.53 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_mirror_E60-46c2c3851284.json)。
 
 
+
+<!-- P02 4543e3d5757591ed27e66cd0384a439e5b71e1569ad4bfb563f28b45131a5207 -->
+<!-- P02 b95e1ed5fe079f62327bbaccc0c38768a54e1823e179adc8c6bb9617caaec27f -->
+
+### 2026-12-11 20:32:53 北京时间 · P02 L1Z_d4_w10_t1
+
+源码 d8dd077a5008，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 10 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0，已结算。substeps=6000。租约 [6]，累计 15.77 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_d4_w10_t1-b95e1ed5fe07.json)。
+
+<!-- P02 2be32a837939b161c44456adffee834e712315d01db3cff020397666bbfa4384 -->
+
+### 2026-12-11 20:33:31 北京时间 · P02 L1Z_d4_w16_t1
+
+源码 d8dd077a5008，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 16 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0，已结算。substeps=6000。租约 [6]，累计 37.15 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_d4_w16_t1-2be32a837939.json)。
+
+<!-- P02 880d38084b5613d18f58d2ffa9ae1bf5dc1125701a21160be4068f2c4371fe81 -->
+
+### 2026-12-11 20:33:36 北京时间 · P02 L1Z_side4
+
+源码 d8dd077a5008，执行 p02x.bed_series side4，已结算。passed=False。租约 [11]，累计 1.02 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_side4-880d38084b56.json)。
+
+<!-- P02 a31714235914db9edc0a2602773c20974a33fd3338d5177c0ff234d528ee8644 -->
+
+### 2026-12-11 20:33:04 北京时间 · P02 L5F_interrupt
+
+源码 d8dd077a5008，执行 p02x.focus interruption，已结算。passed=True，reason=technical_interruption。租约 [6]，累计 27.08 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L5F_interrupt-a31714235914.json)。
+
+<!-- P02 6f255f3f00bdd7320b2b09e92e0f7e1cfb50ee3dd0f9ad1cccd8870d7c7a668d -->
+
+### 2026-12-11 20:33:05 北京时间 · P02 L7F_rejection
+
+源码 d8dd077a5008，执行 p02x.focus witness，已结算。passed=True。租约 [9]，累计 27.96 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L7F_rejection-6f255f3f00bd.json)。
+
+
