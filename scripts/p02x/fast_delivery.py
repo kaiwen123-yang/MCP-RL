@@ -11,9 +11,16 @@ from .fast_http import Client,LinkError,route
 
 SPEC=read(PLAN/'upload-pool.json')
 STORE=q.STORE
+FOCUS=os.getenv('P02_UPLOADS')=='focus6'
 BASE_ONLY=os.getenv('P02_UPLOADS')=='base'
 OWNER=ROOT.parent/('MCP-RL-p02x-'+SPEC['newer_pool'][:12])
 GROUPS={k:v for k,v in q.PARENTS.items() if not BASE_ONLY or k not in newer}
+if FOCUS:
+    own=read(DATA/'graph.json')
+    check(own['sha']==head() and own['tasks']==read(PLAN/'focus6-repair.json')['tasks'],'wrong graph')
+    GROUPS={'focus6':dict(source=head(),graph=own['hash'])}
+    check('focus6' not in q.PARENTS,'different publisher')
+    q.PARENTS.update(GROUPS)
 if BASE_ONLY:
     check(set(GROUPS)==set(read(PLAN/'delivery-repair.json')['parents']),'overlapping job sets')
 
@@ -32,7 +39,7 @@ def concurrency():
     load=read(peer)
     return min(SLOTS,max(4,SPEC['aggregate_limit']-len(load['active'])))
 LEDGERS=[ROOT.parent/('MCP-RL-p02x-'+s)/'work/p02x/outbox' for s in SPEC['previous']]
-SLOTS=SPEC['inflight']
+SLOTS=4 if FOCUS else SPEC['inflight']
 LOG=DATA/'transfers.jsonl'
 
 def record(kind,**data):
@@ -232,12 +239,13 @@ def serve():
     check(os.environ.get('W61_SLOTS'),'shared lease')
     locks=[]
     names=('delivery-base.lock',) if BASE_ONLY else ('delivery-queue.lock','delivery5.lock','delivery-base.lock')
+    if FOCUS:names=('delivery-focus6.lock',)
     for name in names:
         f=(q.LOCK.parent/name).open('a')
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);locks.append(f)
     for key in SPEC['retire_jobs']:
         check(read(POOL/'jobs'/(key+'.json'))['state']=='ended','former publisher still live')
-    load_prior()
+    if not FOCUS:load_prior()
     client=Client()
     prepare=ThreadPoolExecutor(1,thread_name_prefix='plan')
     planning={}
@@ -362,7 +370,7 @@ def serve():
                   active={label:i for p,label,i in active.values()},planning=len(planning),jobs=left,uploaded_bytes=published,reconciled_bytes=restored,
                   confirmed_300s_bytes=sum(b for stamp,b in recent),remaining_bytes=sum(x['bytes'] for x in left.values()),**FLAGS))
             next_status=t+5
-            if not BASE_ONLY and not planning and not plans and not active and not refresh and not need_post and not jobs() and (writer is None or writer.poll() is not None):
+            if not FOCUS and not BASE_ONLY and not planning and not plans and not active and not refresh and not need_post and not jobs() and (writer is None or writer.poll() is not None):
                 # Include physical jobs not yet sealed. Release temporary
                 # operator bridges after all visible producers are quiet.
                 closed=True

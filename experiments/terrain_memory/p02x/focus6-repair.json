@@ -1,0 +1,475 @@
+{
+  "tasks": {
+    "L5F_interrupt": {
+      "mod": "focus",
+      "args": [
+        "interruption"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 5,
+      "cores": 1,
+      "ram": 4,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 0
+    },
+    "L5F_noiseWide_fresh": {
+      "mod": "focus",
+      "args": [
+        "fill"
+      ],
+      "after": [
+        "L5F_interrupt"
+      ],
+      "gate": [
+        "L5F_interrupt"
+      ],
+      "lane": 5,
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 5,
+      "kind": "science",
+      "priority": 1
+    },
+    "L5F_join": {
+      "mod": "focus",
+      "args": [
+        "join"
+      ],
+      "after": [
+        "L5F_noiseWide_fresh"
+      ],
+      "gate": [
+        "L5F_noiseWide_fresh"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "ram": 4,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 2
+    },
+    "L7F_rejection": {
+      "mod": "focus",
+      "args": [
+        "witness"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 4,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 3
+    },
+    "L7_bothGuard_E30": {
+      "mod": "ladder",
+      "args": [
+        "bothGuard",
+        "E30"
+      ],
+      "after": [
+        "L7F_rejection"
+      ],
+      "gate": [
+        "L7F_rejection"
+      ],
+      "lane": 7,
+      "cores": 1,
+      "ram": 6,
+      "gpu": 0,
+      "scratch": 6,
+      "kind": "science",
+      "priority": 4
+    },
+    "L7_regress_bothGuard": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "bothGuard"
+      ],
+      "after": [
+        "L7_bothGuard_E30"
+      ],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 4,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 5
+    },
+    "L7_bothGuard_E60": {
+      "mod": "ladder",
+      "args": [
+        "bothGuard",
+        "E60"
+      ],
+      "after": [
+        "L7_regress_bothGuard"
+      ],
+      "gate": [
+        "L7_regress_bothGuard"
+      ],
+      "lane": 7,
+      "cores": 1,
+      "ram": 8,
+      "gpu": 0,
+      "scratch": 8,
+      "kind": "science",
+      "priority": 6
+    },
+    "L4F_TM02_loaded": {
+      "mod": "step_repair",
+      "args": [
+        "paired",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 4,
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "kind": "science",
+      "priority": 7
+    },
+    "L4F_TM02_fresh": {
+      "mod": "step_repair",
+      "args": [
+        "paired",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 4,
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "kind": "science",
+      "priority": 8
+    },
+    "L1Z_d4_w10_t1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "4",
+        "--width-d",
+        "10",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 14,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 9
+    },
+    "L1Z_d4_w16_t1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "4",
+        "--width-d",
+        "16",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 14,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 10
+    },
+    "L1Z_d2_w6_t1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "6",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 14,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 11
+    },
+    "L1Z_d2_w6_t2": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "6",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "0.5"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 14,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 12
+    },
+    "L1Z_d2_w10_t1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "10",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 14,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 13
+    },
+    "L1Z_d2_w16_t1": {
+      "mod": "mpm",
+      "args": [
+        "--device",
+        "cuda:0",
+        "--dx-mm",
+        "2",
+        "--width-d",
+        "16",
+        "--depth-d",
+        "2",
+        "--ppc-axis",
+        "2",
+        "--initial",
+        "geostatic",
+        "--coverage",
+        "cell",
+        "--datum",
+        "fixed",
+        "--contact",
+        "particle",
+        "--boundary",
+        "sides",
+        "--dt-scale",
+        "1.0"
+      ],
+      "after": [],
+      "gate": [],
+      "lane": 1,
+      "cores": 2,
+      "ram": 14,
+      "gpu": 40,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 14
+    },
+    "L1Z_side4": {
+      "mod": "bed_series",
+      "args": [
+        "side4"
+      ],
+      "after": [
+        "L1Z_d4_w10_t1",
+        "L1Z_d4_w16_t1"
+      ],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 4,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 15
+    },
+    "L1Z_step2": {
+      "mod": "bed_series",
+      "args": [
+        "step2"
+      ],
+      "after": [
+        "L1Z_d2_w6_t1",
+        "L1Z_d2_w6_t2"
+      ],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 4,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 16
+    },
+    "L1Z_side2": {
+      "mod": "bed_series",
+      "args": [
+        "side2"
+      ],
+      "after": [
+        "L1Z_d2_w10_t1",
+        "L1Z_d2_w16_t1"
+      ],
+      "gate": [],
+      "lane": 3,
+      "cores": 1,
+      "ram": 4,
+      "gpu": 0,
+      "scratch": 2,
+      "kind": "science",
+      "priority": 17
+    }
+  },
+  "contrasts": {
+    "side4": {
+      "width": [
+        "L1Z_d4_w10_t1",
+        "L1Z_d4_w16_t1"
+      ]
+    },
+    "step2": {
+      "time": [
+        "L1Z_d2_w6_t1",
+        "L1Z_d2_w6_t2"
+      ]
+    },
+    "side2": {
+      "width": [
+        "L1Z_d2_w10_t1",
+        "L1Z_d2_w16_t1"
+      ]
+    }
+  },
+  "protocol": "P02 R6 limited follow-up, preserve frozen results and original counts.",
+  "L1": "Isolate lateral absorption from bottom absorption on the original particle projection with 8 points per cell. Fixed hard sphere and time-independent material. No qualification substitution.",
+  "L4": "Use only observed same-diagonal FR/RL settling intervals. Same immutable target and 30 ms / 10 mm / 201 sample criteria. Continuous legal holds in 2 ms ticks.",
+  "L5": "No second issue for attempt 003. Count this failed handoff with missing terminal actuation, release only 004 through 007 from the identical physical prefix.",
+  "L7": "Same mirrored A perturbation and swapped initial pair. Inward PD/torque intersection, retain hard limits. CPU only, leased against idle CPU capacity while L7 prior routes finish.",
+  "unissued": [
+    4,
+    5,
+    6,
+    7
+  ],
+  "recount": "476dc3bcb768c829fe5434b11253112c672a23b1",
+  "prior_receipt": "1ce7aa681031bf66f7ed403b89a8af449c6537af863317c53e8f48fa0305a1e1",
+  "rejection": "a800ce0f0aa08fb3151e83a841d8071425a19c8b68220f4bb02e2a823f98ee84",
+  "parent": "3c014139f244f3c0a29cef4b0369f322b936f042870c78609228bd275f86ebe9",
+  "issued": "6dfc0b68fd662750b2e95548b1357a706cb1e3a8c0e32da9f87e43007e069767",
+  "failed": "451a19deafe86e4cb3f85581bf93f0adba2559ff4322d80885eaf50435b165c2",
+  "error": "2b315c9302f172d0645fd73cb5af019827a4732c8d84825cb388c3bf3edea2a9",
+  "material": "aa16db3e5763eda3874670e645d34546075da17d639328fe80788b0b7dad04f9",
+  "actuation": "1e455b08475890e77f7d9cccaa624484556135c952dc2d51fcbe74c73e20ff07",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

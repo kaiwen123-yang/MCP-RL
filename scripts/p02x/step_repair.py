@@ -108,8 +108,8 @@ def parent(mode,history,pair,folder,methods=MODES):
     fit=read(calibration)['fits'][pair]
     bias=np.array(fit['bias'][:2]);box=max(fit['uncertainty'][:2])+.215*fit['uncertainty'][2]
     goal=target-bias
-    fixed=methods[0] in ('clock','phase','duration','preview')
-    phase_lock=methods[0] in ('phase','duration','preview')
+    fixed=methods[0] in ('clock','phase','duration','preview','paired')
+    phase_lock=methods[0] in ('phase','duration','preview','paired')
     lead=float(fit['bias'][2])
     def bounded_endpoint(R,nominal):
         # Project the inverse endpoint into the original box. Use the full
@@ -146,7 +146,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                     stand=.5*(confirm+.22)
                     ideal=(self.historical_time-.20+.010-.07-t)/nleft-stand
                     cmd[3]=float(np.clip(.002*round(ideal/.002),.05,.09))
-                    if self.method=='preview' and nleft==1 and 1 in self.next_pair:
+                    if self.method in ('preview','paired') and nleft==1 and 1 in self.next_pair:
                         # Do not wait for RR to become the next pair. Make
                         # the preceding diagonal finish early enough for a
                         # loaded, confirmed transfer at the registered time.
@@ -155,7 +155,16 @@ def parent(mode,history,pair,folder,methods=MODES):
                         for x,y in zip(recent[-5:-1],recent[-4:]):
                             sent=max(a['time_s'] for a in self.w62_decisions if a['time_s']<y-1.e-6)
                             past.append(sent-x-.20)
-                        dwell=max(self.cfg['contact_events']['touch_confirm_s'],max(past))
+                        # At the FR/RL request use the settling times of the
+                        # last two FR/RL flights only. The other diagonal's
+                        # longer unload transient must not force a short step.
+                        if self.method=='paired':
+                            same=[v for v,start in zip(past[1:],recent[-5:-1]) if
+                                  any(e['leg']==1 and e['time_s']==start for e in self.applied_trajectories)]
+                            check(len(same)==2,'FR/RL timing history')
+                            observed=np.median(same)
+                        else:observed=max(past)
+                        dwell=max(self.cfg['contact_events']['touch_confirm_s'],float(observed))
                         room=self.historical_time-t-.16-.05-lead-dwell
                         # Total free-flight allowance is distributed over
                         # the current release and the next uncommitted swing.
@@ -180,12 +189,13 @@ def parent(mode,history,pair,folder,methods=MODES):
                 options=[]
                 # Candidate release times in exact 500 Hz ticks. A support
                 # hold may buy time, but requires another real decision.
-                for duration in ((.20,.18,.16) if self.method in ('duration','preview') else (.20,)):
+                for duration in ((.20,.18,.16) if self.method in ('duration','preview','paired') else (.20,)):
                   preferred=stamp-duration-t-lead
-                  for wait in ([0.,.05,.076,.10] if mask[1] else [0.]):
+                  waits=([0.]+[.002*j for j in range(25,51)] if self.method=='paired' else [0.,.05,.076,.10])
+                  for wait in (waits if mask[1] else [0.]):
                     aim=preferred-wait
                     times=sorted(set([.05,.07,.09,float(np.clip(.002*round(aim/.002),.05,.09))]))
-                    if self.method=='preview':times=[i*.002 for i in range(25,46)]
+                    if self.method in ('preview','paired'):times=[i*.002 for i in range(25,46)]
                     for lag in times:
                         eta=t+wait+lag+duration
                         nom=xy+(wait+lag)*vm
@@ -242,10 +252,10 @@ def parent(mode,history,pair,folder,methods=MODES):
             self.executing=(t,leg)
             super()._start_swing(t,leg,*args)
             duration=.20
-            if self.method=='preview' and self.preflight and leg in self.preflight['pair'] and leg not in self.preflight['lifted']:
+            if self.method in ('preview','paired') and self.preflight and leg in self.preflight['pair'] and leg not in self.preflight['lifted']:
                 duration=self.preflight['duration_s']
                 self.preflight['lifted'].append(int(leg))
-            if self.method in ('duration','preview') and self.proposal and (
+            if self.method in ('duration','preview','paired') and self.proposal and (
                     self.accepted is None or abs(self.accepted['lift_s']-t)<1.e-7):
                 duration=self.proposal['duration_s']
             if duration<.20:
@@ -270,7 +280,7 @@ def parent(mode,history,pair,folder,methods=MODES):
             return super()._swing_reference(t,leg)
         def _future_contact_feet(self,t,times,mq,mission):
             contact,feet=super()._future_contact_feet(t,times,mq,mission)
-            if self.method in ('duration','preview'):
+            if self.method in ('duration','preview','paired'):
                 for leg,s in enumerate(self.swing):
                     if s and 'half' in s and self.event_mode[leg]=='swing':
                         for j in np.flatnonzero((times>=s['start'])&(times<s['end'])):
@@ -375,7 +385,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                 w.mission.update=update
                 w.advance(4750);w.save_trajectory()
                 r=measure(w,dest,rect,target,pre)
-                if method=='preview':r['preceding_transfer']=w.ctl.preflight
+                if method in ('preview','paired'):r['preceding_transfer']=w.ctl.preflight
                 if fixed or method in ('vector','bounded'):
                     u=np.asarray(steering)
                     np.savez_compressed(dest/'steering.npz',t_vx_vy_dy_max_accel=u)
@@ -407,7 +417,7 @@ def group(mode,history):
         by_method={m:sum(r['passed'] for r in rows if r['mode']==m) for m in MODES},
         scope='target-centre development probes only; frozen G2 denominator and verdict unchanged')
 def vector(history,method='vector'):
-    group_id={'preview':'L4A','duration':'L4D','bounded':'L4K','vector':'L4V','clock':'L4T','phase':'L4P'}[method]
+    group_id={'paired':'L4F','preview':'L4A','duration':'L4D','bounded':'L4K','vector':'L4V','clock':'L4T','phase':'L4P'}[method]
     folder=DATA/'artifacts'/(group_id+'_TM02_'+history)
     folder.mkdir(parents=True,exist_ok=False)
     def run(pair):
@@ -424,12 +434,12 @@ def vector(history,method='vector'):
         paired_starts=sum(x.get('paired_start',False) for x in pre),hits=sum(x['passed'] for x in rows.values()),
         reasons=dict(Counter(x['reason'] for x in rows.values())),
         physics_steps=sum(x['steps'] for x in pre)+sum(x['realized_steps'] for x in rows.values()),
-        scope='P01 target time and world mark, independently prepared TM02 development' if method in ('clock','phase','duration','preview') else 'Steered TM02 development; no rescore or progression of frozen G2.',
+        scope='P01 target time and world mark, independently prepared TM02 development' if method in ('clock','phase','duration','preview','paired') else 'Steered TM02 development; no rescore or progression of frozen G2.',
         results={k:{f:v for f,v in x.items() if f in ('reason','passed','holds','paired_start','position_mm','clock_ms',
                   'prior_P01_error_ms','peak_command_m_s','peak_axis_accel','peak_lateral_m_s','onset_s')} for k,x in rows.items()})
 
 if __name__=='__main__':
     if sys.argv[1]=='one':parent(*sys.argv[2:5],Path(sys.argv[5]))
     elif sys.argv[1]=='steer':parent('TM02',sys.argv[2],sys.argv[3],Path(sys.argv[4]),(sys.argv[5],))
-    elif sys.argv[1] in ('vector','bounded','clock','phase','duration','preview'):print(json.dumps(vector(sys.argv[2],sys.argv[1]),allow_nan=False))
+    elif sys.argv[1] in ('vector','bounded','clock','phase','duration','preview','paired'):print(json.dumps(vector(sys.argv[2],sys.argv[1]),allow_nan=False))
     else:print(json.dumps(group(*sys.argv[1:]),allow_nan=False))

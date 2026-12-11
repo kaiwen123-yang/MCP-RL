@@ -8,7 +8,7 @@ VARIANT = os.environ['P02_VARIANT']
 class FController(Both if VARIANT.startswith(('brake','assist','search')) else Limited):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
-        if VARIANT in ('swap','bothmirror'):
+        if VARIANT in ('swap','bothmirror','bothGuard'):
             self.next_pair=np.setdiff1d(np.arange(4),self.next_pair)
         self.preview=float(VARIANT[-2:])/1000 if VARIANT.startswith(('brake','assist','search')) else 0.
         self.hold_until=-1.
@@ -81,7 +81,7 @@ class FController(Both if VARIANT.startswith(('brake','assist','search')) else L
         return super()._body_reference(t,mq,target)
 
     def _solve(self,P,q,A,l,u,kind,t,warm=None):
-        if VARIANT=='biasguard' and kind=='wbc':
+        if VARIANT in ('biasguard','bothGuard') and kind=='wbc':
             from p02x.port import inward_torque
             pos,vel=self.pred_q[self.qa],self.pred_v[self.va]
             box=self.model.actuator_ctrlrange

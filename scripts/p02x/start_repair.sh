@@ -4,7 +4,7 @@ set -eo pipefail
 export CODEX_HOOK=0
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 series=$1
-case "$series" in controls|bed|placement|recount|evaluation|contact|vector|bounded|crossing|search|early|clock|slab|balance|phase5|domain5|support5|contact5|coupling5|path5) ;; *) exit 2;; esac
+case "$series" in controls|bed|placement|recount|evaluation|contact|vector|bounded|crossing|search|early|clock|slab|balance|phase5|domain5|support5|contact5|coupling5|path5|focus6) ;; *) exit 2;; esac
 sha=$(git rev-parse HEAD)
 [[ "$PWD" == "/root/autodl-tmp/MCP-RL-p02x-$(git rev-parse --short=12 HEAD)" ]]
 [[ -z "$(git status --porcelain --untracked-files=no)" ]]
@@ -43,6 +43,9 @@ PY
   fi
   if [[ "$series" == early && ! -e work/p02x/handoff.json ]];then
     python -B -m p02x.early claim
+  fi
+  if [[ "$series" == focus6 && ! -e work/p02x/owned.json ]];then
+    python -B -m p02x.focus claim
   fi
   env -i HOME=/root PATH=/usr/local/bin:/usr/bin:/bin:/root/miniconda3/bin:/usr/local/cuda/bin TERM=xterm-256color LANG=C.UTF-8 \
    tmux -L s1-p2-r2 new-session -d -s "$series" -c "$PWD" -e CODEX_HOOK=0 -e "P02_SOURCE=$sha" bash "$PWD/scripts/p02x/start_repair.sh" "$series" --inside

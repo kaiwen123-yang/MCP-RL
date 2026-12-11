@@ -146,7 +146,7 @@ def collide(mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
             inner: float, omega: float, friction: float, torque: wp.array(dtype=float),
             area: wp.array(dtype=float), vx: float,
             prior: wp.array(dtype=wp.vec3), blend: float,
-            loss: wp.array(dtype=wp.vec3), thickness: float, rate: float):
+            loss: wp.array(dtype=wp.vec3), thickness: float, rate: float, side_only: int):
     a = wp.tid()
     m = mass[a]
     if m<=0.0:
@@ -194,7 +194,9 @@ def collide(mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
     # A distinct exterior absorbing-layer experiment. No change to the
     # interior material, end walls, gravity, indenter or contact law.
     if rate>0.0:
-        cells = wp.min(wp.min(i-3,width+3-i),wp.min(wp.min(j-3,width+3-j),k-3))
+        cells = wp.min(wp.min(i-3,width+3-i),wp.min(j-3,width+3-j))
+        if side_only==0:
+            cells = wp.min(cells,k-3)
         zeta = wp.clamp(1.0-float(cells)*dx/thickness,0.0,1.0)
         if zeta>0.0:
             old = u
@@ -335,7 +337,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     affine_blend=blend if remap=="affine_increment" else 0.
     # For a normally incident longitudinal wave, integrate the quadratic
     # velocity sink over an out-and-back trip through a one-D buffer.
-    rate=3.*math.log(10.)*cp/(2.*D) if boundary=="layer" else 0.
+    rate=3.*math.log(10.)*cp/(2.*D) if boundary in ("layer","sides") else 0.
     if blend:resident+=12*nodes
     if resident>34*2**30:raise ValueError('increment field exceeds memory allowance')
     if dt*cp/dx>.15:
@@ -410,7 +412,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         vz = (z[i+1]-z[i])/dt
         wp.launch(collide,dim=nodes,inputs=[mass,grid,fz,base,dx,dt,nx,w,c,float(vz),radius,i,height,
             tool,params.get('inner',0.),float(angular[i]),params.get('friction',0.),
-            torque,area,float((lateral[i+1]-lateral[i])/dt),prior,blend,loss,D,rate],device=dev)
+            torque,area,float((lateral[i+1]-lateral[i])/dt),prior,blend,loss,D,rate,int(boundary=="sides")],device=dev)
         sphere_next=wp.vec3(origin,origin,surface+float(z[i+1])+radius)
         wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i,
                   sphere_next,exclusion,rho*vol,fz,prior,blend,wp.vec3(origin,origin,surface+float((z[i]+z[i+1])*.5)+radius),spring,approach,affine_blend],device=dev)
@@ -490,7 +492,7 @@ if __name__=='__main__':
     p.add_argument('--datum',choices=('fixed','relative','blank'),default='fixed')
     p.add_argument('--contact',choices=('grid','particle','cell_normal'),default='grid')
     p.add_argument('--remap',choices=('apic','increment','affine_increment'),default='apic')
-    p.add_argument('--boundary',choices=('wall','layer'),default='wall')
+    p.add_argument('--boundary',choices=('wall','layer','sides'),default='wall')
     result = run(**vars(p.parse_args()))
     print(json.dumps(result,allow_nan=False))
 

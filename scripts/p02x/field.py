@@ -45,14 +45,27 @@ def clocks(t,xy,z,force,v,power,rect,planned):
         info['stance']=window(j,j+int(off[0])) if len(off) else None
     return info
 
+def registered_samples(ft,act,terminal):
+    # The material recorder precedes the integrator. A rejected last
+    # substep can have one material row without a corresponding actuation.
+    ticks=np.rint(ft[:,1].astype(np.float64)*5000).astype(np.int64)
+    applied=np.rint(act[:,0].astype(np.float64)*5000).astype(np.int64)
+    extra=len(ticks)-len(applied)
+    check(extra==0 or (terminal and extra==1 and len(applied)>0 and ticks[-1]==applied[-1]+1),
+          'unpaired nonterminal measurement')
+    check(np.array_equal(ticks[:len(applied)],applied) and np.all(np.diff(applied)==1),'native registration')
+    return ft[:len(applied)],extra
+
 def measure(w,path,rect,point,when,kind,width=.30):
     from w63.next.execution_gate import hard_rows
     cert=hard_rows(path,w.model) if list((path/'w55-f').glob('control-*.npz')) else None
-    history=[]
-    for mf,af in zip(sorted(path.glob('material-*.npz')),sorted(path.glob('actuation-*.npz')),strict=True):
+    history=[];unpaired=0
+    packets=list(zip(sorted(path.glob('material-*.npz')),sorted(path.glob('actuation-*.npz')),strict=True))
+    for j,(mf,af) in enumerate(packets):
         with np.load(mf) as m,np.load(af) as a:
             ft=m['foot'];act=a['signal']
-            check(np.array_equal(np.rint(ft[:,1]*5000),np.rint(act[:,0]*5000)),'native registration')
+            ft,tail=registered_samples(ft,act,j==len(packets)-1 and bool(w.stop))
+            unpaired+=tail
             history.append(np.c_[ft[:,1],ft[:,15:18],act[:,34:37],act[:,46:49],
                         abs(act[:,1:13]*act[:,13:25]).sum(1),ft[:,6:15],act[:,27:34:3],ft[:,2:6]])
     if not history:return dict(passed=False,reason=w.stop or 'no_samples',samples=0)
@@ -85,11 +98,11 @@ def measure(w,path,rect,point,when,kind,width=.30):
     next_support=sorted(next_support,key=lambda e:e['t'])[:2]
     return dict(passed=reason=='hit',reason=reason,clocks=result,interference_s=interference,hard=cert,
         following_supports=next_support,
-        samples=len(t),xy_error_mm=err,time_error_ms=delay,actual_joint_J=w.work_j,progress_m=w.max_x-float(w.mission.home[0]),
+        samples=len(t),unpaired_terminal_rows=unpaired,xy_error_mm=err,time_error_ms=delay,actual_joint_J=w.work_j,progress_m=w.max_x-float(w.mission.home[0]),
         end_s=float(w.data.time),soft_touched=bool(np.any(a[:,23:27])),
         outside_strip_loaded=int(np.sum((a[:,6]>=1)&(abs(a[:,2])>width/2-.001**.5/2)&(a[:,1]>.81582)&(a[:,1]<2.18418))))
 
-def worker(mode,pair,history,root):
+def worker(mode,pair,history,root,resume=None):
     from w62.motion.world import MotionWorld,PROTOCOL,run_support
     from w62.motion.b0 import FootprintB0,TRANSFER,RADIUS
     from w63.cd_projection import CurrentChartProjection
@@ -102,7 +115,8 @@ def worker(mode,pair,history,root):
     old=read(original(pair,history)/'result.json')
     target=old['registered_target'];rect=np.array(target['rectangles'])
     center=np.array(target['xy'])
-    fit=read(DATA/'L4_inverse.json')['fits'][pair]
+    inputs=DATA if resume is None else resume['inputs']
+    fit=read(inputs/'L4_inverse.json')['fits'][pair]
     # Pre-action local pace estimate learned on executed swings. A reported
     # cycle index always denotes a particular RR landing, never an arbitrary tick.
     expected=float(old['target_execution']['chosen']['planned_touch_s'])
@@ -138,7 +152,7 @@ def worker(mode,pair,history,root):
     g=w.joint.ground
     if mode=='rigid':g.kind='rigid'
     if mode.startswith('noise'):
-        width=.30 if mode=='noise' else read(DATA/'L5_width.json')['widened_control_m']
+        width=.30 if mode=='noise' else read(inputs/'L5_width.json')['widened_control_m']
         g.interior=lambda xy:.8+g.half<=xy[0]<=2.2-g.half and abs(xy[1])<=width/2-g.half
     if mode=='TM-P':
         from .shadow import attach
@@ -156,11 +170,17 @@ def worker(mode,pair,history,root):
     pre=float(np.max(overlap(source,rect)/.001,initial=0)) if len(source) else None
     tag.update(source_overlap=pre,verified_history=(pre is not None and (pre>=.20 if history=='loaded' else pre<.20))
             if mode!='rigid' else True)
+    if resume is not None:
+        check(prefix==resume['prefix'] and tag['source_sha256']==resume['original_sha256'],
+              'different physical start or target')
+        tag['continuation_of']=resume['source']
     put(root/'prefix.json',tag)
     if w.stop:return
     noise=mode.startswith('noise')
     axes=list(itertools.product(TARGETS,[0,1,2],[0,-20,20,-40,40])) if not noise else [('centre',0,0)]*8
+    children=[]
     for i,(target,cycle,mm) in enumerate(axes):
+        if resume is not None and i not in resume['unissued']:continue
         # Each release is irrevocable. A lost child remains in the denominator.
         point=center+[mm*.001+{'centre':0.,'rim':.029,'neighbor':.04,'virgin_lane':.08}[target],0.]
         chosen=old['target_execution']['chosen']
@@ -177,6 +197,9 @@ def worker(mode,pair,history,root):
                   box_m=spread,nominal=floor_fraction(point,rect,0.),floor=floor_fraction(point,rect,spread),prefix=prefix)
         if noise:item['vy_delta_m_s']=(-1 if i%2 else 1)*[1e-6,1e-5,1e-4,1e-3][i//2]
         dest=root/f'attempt-{i:03d}'
+        if resume is not None:
+            old=resume['parent']/dest.name
+            check(not old.exists() and not old.with_suffix('.issued').exists(),'attempt already issued')
         with dest.with_suffix('.issued').open('x') as f:json.dump(item,f)
         pid=os.fork()
         if pid==0:
@@ -212,11 +235,17 @@ def worker(mode,pair,history,root):
             except BaseException:
                 dest.with_suffix('.error').write_text(traceback.format_exc())
                 os._exit(1)
+        if resume is not None:
+            children.append((dest,i,pid))
+            continue
         _,rc=os.waitpid(pid,0)
         if rc:
             put(dest.with_suffix('.failed'),dict(id=i,reason='technical_interruption',status=rc))
             # Parent or adapter exceptions are not a reason to burn remaining attempts.
             break
+    for dest,i,pid in children:
+        _,rc=os.waitpid(pid,0)
+        if rc:put(dest.with_suffix('.failed'),dict(id=i,reason='technical_interruption',status=rc))
 
 def group(mode,hist):
     task='L5_'+mode+'_'+hist if mode.startswith('noise') else 'L4_'+mode.replace('-','')+'_'+hist

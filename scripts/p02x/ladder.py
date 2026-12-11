@@ -9,7 +9,7 @@ FIXED={
  'delay-bias-A':'83352bd21c555ac34f6e310d806f30efa4e63aff5c325afd50efb0e903cfb876',
  'delay-bias-B':'70995f8c58802b9cdc264be03e47f257129864e8dbab393121ea3321b4aa4815',
  'combined-A':'615f9c49bbf3b96990b8a7933e37ed43055bdb3fafb2b72946c2b390940df879'}
-NEW={'portB','searchLost80','searchNative80','searchDelayed80','search80','biasguard','brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
+NEW={'bothGuard','portB','searchLost80','searchNative80','searchDelayed80','search80','biasguard','brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
 JOBS=ROOT/'work/w63/jobs'
 
 def sha(f):
@@ -131,6 +131,9 @@ def execute(series,level):
             refpath=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs'/('p02x-brake'+series[-2:]+'-e30')
         if series=='portB':
             refpath=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs/p02x-brake80-e30'
+        if series=='bothGuard':
+            from .focus import refused
+            refpath=refused()
         reference=read(refpath/'receipt.json')['raw']
         def inputs(p):
             v=original(p)
@@ -140,7 +143,7 @@ def execute(series,level):
                           'experiments/terrain_memory/p02x/'+series+'.json'):
                     v['w57_execution_sources'][f]=sha(ROOT/f)
                 v['resources']['torch_device']='cpu'
-            if Path(p).name=='d-dynamics.json' and series in ('mirror','bothmirror'):
+            if Path(p).name=='d-dynamics.json' and series in ('mirror','bothmirror','bothGuard'):
                 q=v['disturbances']['combined']
                 q['load_offset_body_m'][1]*=-1
                 u=q['position_bias_rad']
@@ -191,13 +194,16 @@ def regress(series):
         refdir=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs'/('p02x-brake'+series[-2:]+'-e30')
     if series=='portB':
         refdir=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs/p02x-brake80-e30'
+    if series=='bothGuard':
+        from .focus import refused
+        refdir=refused()
     ref=read(refdir/'receipt.json')
     for row in (r,ref):
         check(sha(row['native_result'])==row['native_sha256'] and row['disturbance']==('delay-bias' if series=='biasguard' else 'combined') and
               row['stage']=='E30' and row['case']==r['case'],'E30 aligned condition')
     old=read(refdir/'execution-contract.json');new=read(JOBS/r['job']/'execution-contract.json')
     common=all(old['w63'][k]==new['w63'][k] for k in ('parent_actor_sha256','source_W59_contract_sha256'))
-    if series=='portB' or series=='searchLost80':
+    if series in ('portB','searchLost80','bothGuard'):
         common=common and old['w63']['perturbation']==new['w63']['perturbation']
     safe=bool(candidate['hard']['bad_ticks']==0 and r['passed'] and r['physics_steps']==150000)
     diff=candidate['first_command_change_s']
@@ -205,7 +211,12 @@ def regress(series):
     if series.startswith(('brake','assist','search')):
         alarm=candidate['first_alarm_s']
         causal=causal and alarm is not None and alarm-1.e-8<=diff<=ref['physical_s']
-    return dict(ok=True,passed=bool(common and safe and causal),reference_sha256=ref['native_sha256'],
+    witness={}
+    if series=='bothGuard' and safe:
+        from .focus import at_rejection
+        witness=at_rejection(r)
+        causal=witness['changed'] and witness['in_bounds'] and witness['accepted_past_rejection']
+    return dict(ok=True,passed=bool(common and safe and causal),witness=witness,reference_sha256=ref['native_sha256'],
           candidate_sha256=r['native_sha256'],candidate_case=r['case_key'],frozen_source=head(),
           original_stage=ref['stage_status'],common_inputs=common,safe=safe,causal=causal,
           first_change_s=diff,hard_rows=candidate['hard']['rows'],simulations_reissued=0)

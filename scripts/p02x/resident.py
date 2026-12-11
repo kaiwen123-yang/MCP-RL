@@ -42,7 +42,7 @@ def graph():
     if series=='controls':
         from .turns import tasks as controls
         return controls()
-    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5'):
+    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5','focus6'):
         return read(PLAN/(series+'-repair.json'))['tasks']
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
@@ -359,6 +359,11 @@ def serve():
                     continue
             if prior is not None and not available(k,t,prior):
                 continue
+            if t['mod']=='focus' and t['args'][0]=='join':
+                from .focus import STABLE,WIDE
+                if read(STABLE/'state.json')['tasks'].get(WIDE,{}).get('state')!='done':
+                    review.append(k+' awaiting the original wide graph')
+                    continue
             if t['mod']=='revisit_measure' and t['args'][0]=='one':
                 from .revisit_measure import V1,STABLE
                 prev_data=V1 if t['args'][1]=='noise_loaded' else STABLE
