@@ -1,0 +1,295 @@
+"""P02 D57 resident queue. Only a frozen source can define new commands."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess as sp
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+DATA = ROOT/"work/p02x"
+PLAN = ROOT/"experiments/terrain_memory/p02x"
+POOL = Path("/root/autodl-tmp/MCP-RL-w61-joint/work/w61/pool")
+OLD = POOL.parents[3]/"MCP-RL-p01-runtime"
+PY = [sys.executable, "-B", "-u", "-m", "p02x.resident"]
+CPU = [0,2,2,5,5,4,2,2,1]
+GPU = [0,40,4,0,0,0,40,0,0]
+FLAGS = dict(deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False)
+
+
+def read(f):
+    return json.loads(f.read_text())
+
+
+def digest(x):
+    return hashlib.sha256(json.dumps(x,sort_keys=True,allow_nan=False).encode()).hexdigest()
+
+
+def put(f, x):
+    tmp = f.with_name(f.name+f".{os.getpid()}.tmp")
+    with tmp.open("w") as s:
+        json.dump(x,s,allow_nan=False,sort_keys=True)
+        s.flush()
+        os.fsync(s.fileno())
+    tmp.replace(f)
+
+
+def graph():
+    tasks = {}
+    def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
+        if key in tasks or not 1<=cores<=CPU[lane]:
+            raise ValueError(key)
+        tasks[key] = dict(mod=mod,args=list(map(str,args)),after=list(after),gate=list(gate),
+                          priority=priority,kind=kind,lane=lane,cores=cores,gpu=GPU[lane] if gpu else 0)
+    add("L7_last_hold",7,"audit")
+    add("L5_cases",5,"design")
+    add("L2_cycle",2,"tmp")
+    add("L2_fit_check",2,"material_fit",after=["L2_cycle"])
+    add("L3_extraction",3,"extract",OLD/"work/w63/jobs",DATA/"rr5k.npz",kind="forecast")
+    add("L4_margin",4,"margin",OLD/"work/w63/jobs",kind="forecast")
+    add("L8_inventory",8,"storage","inventory")
+    add("L8_upload",8,"storage","upload","--runtime",OLD,after=["L8_inventory"],kind="publish")
+    add("L8_plan",8,"storage","plan","--runtime",OLD,"--consumers",DATA/"consumers.json",
+        after=["L8_upload"],kind="retire")
+    add("L8_apply",8,"storage","apply","--runtime",OLD,"--consumers",DATA/"consumers.json",
+        after=["L8_plan"],kind="retire")
+    add("L8_signals_plan",8,"storage","plan","--runtime",OLD,"--consumers",DATA/"consumers.json",
+        after=["L8_apply","L3_extraction"],kind="retire")
+    add("L8_signals_apply",8,"storage","apply","--runtime",OLD,"--consumers",DATA/"consumers.json",
+        after=["L8_signals_plan"],kind="retire")
+    grid = []
+    for dx in (4,2,1):
+        for width in (6,10,16):
+            key = f"L1_dx{dx}_w{width}"
+            add(key,1,"mpm","--device","cuda:0","--dx-mm",dx,"--width-d",width,
+                "--diameter-mm",44,"--phi-deg",30,gpu=True,cores=2)
+            grid.append(key)
+    add("L1_M1",1,"m1",*(DATA/(k+".json") for k in grid),after=grid)
+    # The initial CPU data show strong dependence on depth and particles per cell.
+    # Backfill below is a separate diagnostic, never a replacement for an M1 item.
+    for dx in (4,2):
+        parent=f"L1_dx{dx}_w6"
+        for depth,ppc,phi in ((1,1,30),(3,1,30),(4,1,30),(2,2,30),(2,1,20),(2,1,40)):
+            add(f"L1_sensitivity_dx{dx}_depth{depth}_ppc{ppc**3}_phi{phi}",1,"mpm",
+                "--device","cuda:0","--dx-mm",dx,"--width-d",6,"--diameter-mm",44,
+                "--phi-deg",phi,"--ppc-axis",ppc,"--depth-d",depth,
+                after=[parent],gpu=True,cores=2,priority=1)
+    for lead in (4,1,2,8,16):
+        add(f"L3_predict_{lead}",3,"forecast",OLD/"work/w63/jobs","--lead",lead,
+            priority=int(lead!=4),kind="forecast")
+    # Parallel isolated drafts. Each needs a separate promotion record in the next freeze.
+    for lane in (4,6,7,5,3,2,1,8):
+        add(f"dev_{lane}",lane,"develop",lane,priority=2,kind="dev",cores=min(CPU[lane],2))
+    # Activate pre-registered blocks in dependency order. No shell text from receipts.
+    ext = PLAN/"extensions.json"
+    if ext.is_file():
+        for r in read(ext):
+            add(r["id"],r["lane"],r["module"],*r["args"],after=r["after"],gate=r["gate"],
+                priority=r.get("priority",0),gpu=r.get("gpu",False),cores=r.get("cores",1))
+    # Optional block chains are material-specific. Only a previous positive stop-rule
+    # decision enables its successor. A frozen adapter is required to produce that decision.
+    chains=PLAN/"chains.json"
+    if chains.is_file():
+        for chain in read(chains):
+            after=chain["prerequisites"]
+            if not after or not 1<=chain["blocks"]<=8:
+                raise ValueError("block definition")
+            for block in range(chain["blocks"]):
+                key=chain["id"]+f"_b{block}"
+                add(key,chain["lane"],chain["module"],*chain["args"],"--block",block,
+                    after=after,gate=after,cores=chain["cores"],gpu=chain["gpu"])
+                after=[key]
+    import graphlib, re
+    for k,t in tasks.items():
+        if not re.fullmatch("[A-Za-z0-9_-]+", k) or not re.fullmatch("[a-z0-9_]+",t["mod"]):
+            raise ValueError("invalid task")
+        if not set(t["gate"])<=set(t["after"])<=tasks.keys():
+            raise ValueError(k)
+    list(graphlib.TopologicalSorter({k:t["after"] for k,t in tasks.items()}).static_order())
+    return tasks
+
+
+def eligible(t, status, free):
+    if t["gpu"] and free < 8192+t["gpu"]*1024:
+        return False
+    if any(status.get(k,{}).get("state")!="done" for k in t["after"]):
+        return False
+    if any(status[k].get("passed") is not True for k in t["gate"]):
+        return False
+    return True
+
+
+def result_path(key, attempt):
+    return DATA/f"{key}.{attempt}.exit"
+
+
+def worker(key, attempt):
+    # Orphan-safe terminal receipt survives coordinator restart.
+    frozen = read(DATA/"graph.json")
+    t = frozen["tasks"][key]
+    mod = t["mod"]
+    if (frozen["sha"] != head() or graph() != frozen["tasks"] or
+        sp.check_output(["git","status","--porcelain","--untracked-files=no"],cwd=ROOT)):
+
+        raise ValueError("changed graph")
+    name = f'p02x-{frozen["hash"][:12]}-{key}-{attempt}'
+    spare = read(POOL/"capacity.json")["spare_gpu_mib"]
+    mib = t["gpu"]*1024+max(8192-spare,0) if t["gpu"] else 0
+    lease = [sys.executable,"-B",str(ROOT/"scripts/w61/lease.py"),"--runtime",str(ROOT),
+        "--job",name,"--slots",str(2 if t["cores"]>3 else 1),"--cores",str(t["cores"]),
+        "--ram-gib",str(12 if t["gpu"] else 4),"--gpu-mib",str(mib),
+        "--scratch-gib","2","--"]
+    cmd = [sys.executable,"-B","-u","-m","p02x."+mod,*t["args"]]
+    path = DATA/f"{key}.{attempt}.log"
+    with path.open("xb") as log:
+        rc = sp.call(lease+cmd, stdout=log, stderr=sp.STDOUT, cwd=ROOT)
+    try:
+        x = json.loads(path.read_bytes().splitlines()[-1])
+        ok = rc==0 and isinstance(x,dict) and x.get("ok",mod=="storage") is True
+    except (ValueError, IndexError):
+        x,ok = {},False
+    row = dict(rc=rc,success=ok,attempt=attempt,job=name)
+    if ok:
+        put(DATA/(key+".json"),x)
+        row.update(sha256=hashlib.sha256((DATA/(key+".json")).read_bytes()).hexdigest(),
+                   passed=x.get("passed"))
+    put(result_path(key, attempt),row)
+
+
+def head():
+    return sp.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+
+
+def decision(kind, attempt, success):
+    if success:
+        return "done"
+    if kind=="publish" and attempt<6:
+        return "retry"
+    return "issue"
+
+
+def live(pid):
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rsplit(")",1)[1].split()[0]!="Z"
+    except FileNotFoundError:
+        return False
+
+
+def recover(tasks, states, now):
+    for k,row in states.items():
+        if row["state"]!="running":
+            continue
+        end = result_path(k,row["attempt"])
+        if end.is_file():
+            fin = read(end)
+            if fin["success"]:
+                f = DATA/(k+".json")
+                if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest()!=fin["sha256"]:
+                    row["state"]="issue"
+                    continue
+            row.update(fin,state=decision(tasks[k]["kind"],row["attempt"],fin["success"]))
+            if row["state"]=="retry":
+                row["after_s"]=now+15*2**(row["attempt"]-1)
+        elif not row.get("pid") or not live(row["pid"]):
+            # Uncertain whether the lease got as far as a physical run. Never repeat it.
+            row.update(state="issue",reason="no terminal receipt, reconcile W61 manually")
+
+
+def free_mib():
+    try:
+        return int(sp.check_output(["nvidia-smi","-i","0","--query-gpu=memory.free",
+            "--format=csv,noheader,nounits"],text=True).strip())
+    except (ValueError, OSError, sp.CalledProcessError):
+        return 0
+
+
+def serve():
+    if not os.environ.get("TMUX") or ROOT.parent!=POOL.parents[3] or not ROOT.name.startswith("MCP-RL-p02x-"):
+        raise ValueError("isolated D57 tmux worktree required")
+    if Path(os.environ.get("W61_POOL",POOL)).resolve()!=POOL or not (POOL/"capacity.json").is_file():
+        raise ValueError("missing shared W61 pool")
+    if sp.check_output(["git","status","--porcelain","--untracked-files=no"],cwd=ROOT):
+        raise ValueError("dirty source")
+    DATA.mkdir(exist_ok=True,parents=True)
+    lock=(DATA/"lock").open("a")
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    tasks = graph()
+    doc = dict(sha=head(),tasks=tasks,**FLAGS)
+    doc["hash"] = digest(doc)
+    manifest=DATA/"graph.json"
+    if manifest.exists() and read(manifest)!=doc:
+        raise ValueError("use another worktree for changed source")
+    put(manifest,doc)
+    f=DATA/"state.json"
+    state=read(f) if f.is_file() else dict(tasks={},hash=doc["hash"],**FLAGS)
+    if state["hash"]!=doc["hash"]:
+        raise ValueError("foreign queue")
+    rows=state["tasks"]
+    children={}
+    while True:
+        now=time.time()
+        children={k:v for k,v in children.items() if v.poll() is None}
+        recover(tasks,rows,now)
+        for k,row in rows.items():
+            if row["state"]=="done":
+                output=DATA/(k+".json")
+                if not output.is_file() or hashlib.sha256(output.read_bytes()).hexdigest()!=row["sha256"]:
+                    row.update(state="issue",reason="missing or changed receipt")
+        if head()!=doc["sha"]:
+            raise ValueError("runtime head changed")
+        put(f,state)
+        busy={tasks[k]["lane"] for k,r in rows.items() if r["state"]=="running"}
+        review=[]
+        for k,t in sorted(tasks.items(),key=lambda x:x[1]["priority"]):
+            prev=rows.get(k,{})
+            if prev.get("state")=="done" and prev.get("passed") is False:
+                review.append(k+" draft or failed gate, no promotion")
+            if prev.get("state")=="issue":
+                review.append(k+" inspect original log and W61 record")
+                continue
+            if prev.get("state") not in (None,"retry") or prev.get("after_s",0)>now:
+                continue
+            if t["kind"]=="retire" and not (DATA/"consumers.json").exists():
+                review.append(k+" waiting for audited consumers")
+                continue
+            if t["kind"]=="dev" and os.getenv("CODEX_HOOK")!="1":
+                review.append(k+" CODEX_HOOK disabled")
+                continue
+            if t["kind"]=="forecast" and not (OLD/"work/w63/jobs").is_dir():
+                review.append(k+" missing P01 input")
+                continue
+            if k.startswith("dev_") and sum(1 for job,row in rows.items() if job.startswith("dev_") and row["state"]=="running")>=2:
+                continue
+            if t["lane"] in busy or (DATA/("HOLD_"+k)).exists():
+                continue
+            if not eligible(t,rows,free_mib() if t["gpu"] else 0):
+                continue
+            attempt=prev.get("attempt",0)+1
+            rows[k]=dict(state="running",attempt=attempt,registered_unix=now)
+            put(f,state)
+            child=sp.Popen(PY+["worker",k,str(attempt)],cwd=ROOT,start_new_session=True)
+            children[k]=child
+            rows[k]["pid"]=child.pid
+            busy.add(t["lane"])
+            put(f,state)
+            print("dispatched",k,child.pid,flush=True)
+        target=DATA.parent/"p/REVIEW.md"
+        target.parent.mkdir(parents=True,exist_ok=True)
+        body="# P02 live issues\n\n"+"".join("- "+x+"\n" for x in review)
+        if not target.exists() or target.read_text()!=body:
+            target.write_text(body)
+        time.sleep(12)
+
+
+if __name__=="__main__":
+    if sys.argv[1:]==["serve"]:
+        serve()
+    elif sys.argv[1:]==["check"]:
+        print(json.dumps(dict(tasks=graph(), **FLAGS),indent=2))
+    elif sys.argv[1]=="worker":
+        worker(sys.argv[2],int(sys.argv[3]))
+    else:
+        raise SystemExit("check | serve")

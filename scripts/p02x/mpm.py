@@ -1,0 +1,277 @@
+"""L1 uncalibrated explicit MLS-MPM indentation with cohesionless Drucker-Prager return.
+SI units; positive z up. Use warp-lang==1.20.0. CPU and CUDA share the same kernels.
+This is a numerical sensitivity probe, not a calibrated soil or a training environment.
+"""
+import argparse
+import hashlib
+import json
+import math
+from pathlib import Path
+import time
+
+import numpy as np
+import warp as wp
+
+wp.config.log_level = wp.LOG_WARNING
+wp.set_module_options({"enable_backward": False})
+
+
+@wp.func
+def shape(x: float):
+    return wp.vec3(0.5*(1.5-x)*(1.5-x), 0.75-(x-1.0)*(x-1.0), 0.5*(x-0.5)*(x-0.5))
+
+
+@wp.func
+def project(e: wp.vec3, alpha: float, mu: float, lam: float):
+    # Non-associative, zero dilatancy. Apex when volumetric log strain is tensile.
+    tr = e[0]+e[1]+e[2]
+    if tr >= 0.0:
+        return wp.vec3(0.0)
+    mean = wp.vec3(tr/3.0)
+    dev = e-mean
+    mag = wp.length(dev)
+    limit = -alpha*(3.0*lam+2.0*mu)*tr/(2.0*mu)
+    if mag > limit:
+        return mean + dev*(limit/mag)
+    return e
+
+
+@wp.kernel
+def projection_test(e: wp.array(dtype=wp.vec3), q: wp.array(dtype=wp.vec3),
+                    alpha: float, mu: float, lam: float):
+    p = wp.tid()
+    q[p] = project(e[p], alpha, mu, lam)
+
+
+@wp.kernel
+def particles(x: wp.array(dtype=wp.vec3), F: wp.array(dtype=wp.mat33),
+              width: int, resolution: int, dx: float):
+    p = wp.tid()
+    i = p % width
+    j = (p//width) % width
+    k = p//(width*width)
+    x[p] = wp.vec3(3.0*dx) + (wp.vec3(float(i),float(j),float(k))+wp.vec3(0.5))*(dx/float(resolution))
+    F[p] = wp.identity(n=3,dtype=float)
+
+
+@wp.kernel
+def scatter(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
+            F: wp.array(dtype=wp.mat33), C: wp.array(dtype=wp.mat33),
+            mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
+            status: wp.array(dtype=int), dx: float, dt: float, nx: int,
+            density: float, volume: float, alpha: float, mu: float, lam: float):
+    p = wp.tid()
+    if status[0] != 0:
+        return
+    trial = (wp.identity(n=3,dtype=float)+dt*C[p])*F[p]
+    U, sigma, V = wp.svd3(trial)
+    if (not wp.isfinite(sigma)) or wp.min(sigma)<0.001 or wp.determinant(trial)<=0.0:
+        wp.atomic_max(status,0,1)
+        return
+    strain = project(wp.vec3(wp.log(sigma[0]),wp.log(sigma[1]),wp.log(sigma[2])),alpha,mu,lam)
+    sv = wp.vec3(wp.exp(strain[0]),wp.exp(strain[1]),wp.exp(strain[2]))
+    F[p] = U*wp.diag(sv)*wp.transpose(V)
+    tau = 2.0*mu*strain + wp.vec3(lam*(strain[0]+strain[1]+strain[2]))
+    kirchhoff = U*wp.diag(tau)*wp.transpose(U)
+    m = volume*density
+    affine = m*C[p] - (4.0*volume*dt/(dx*dx))*kirchhoff
+    pos = x[p]/dx
+    base = wp.vec3i(pos-wp.vec3(0.5))
+    r = pos-wp.vec3(base)
+    wx = shape(r[0])
+    wy = shape(r[1])
+    wz = shape(r[2])
+    for q in range(27):
+        i = q%3
+        j = (q//3)%3
+        k = q//9
+        a = base+wp.vec3i(i,j,k)
+        index = (a[2]*nx+a[1])*nx+a[0]
+        weight = wx[i]*wy[j]*wz[k]
+        rel = (wp.vec3(float(i),float(j),float(k))-r)*dx
+        wp.atomic_add(mass,index,m*weight)
+        wp.atomic_add(grid,index,weight*(m*v[p]+affine*rel))
+
+
+@wp.kernel
+def collide(mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
+            force: wp.array(dtype=float), bottom: wp.array(dtype=float),
+            dx: float, dt: float, nx: int, width: int, center: wp.vec3, vz: float,
+            radius: float, step: int):
+    a = wp.tid()
+    m = mass[a]
+    if m<=0.0:
+        return
+    u = grid[a]/m - wp.vec3(0.0,0.0,9.81*dt)
+    i = a%nx
+    j = (a//nx)%nx
+    k = a//(nx*nx)
+    # Frictionless sphere. Reaction is the opposite of the contact impulse only.
+    dist = wp.vec3(float(i),float(j),float(k))*dx-center
+    d = wp.length(dist)
+    if d<radius+dx and d>0.0:
+        n = dist/d
+        delta = wp.dot(u-wp.vec3(0.0,0.0,vz),n)
+        cap = wp.max(d-radius,0.0)/dt
+        if delta < -cap:
+            correction = (-cap-delta)*n
+            u = u+correction
+            wp.atomic_add(force,step,-m*correction[2]/dt)
+    if (i<=3 and u[0]<0.0) or (i>=width+3 and u[0]>0.0):
+        u[0] = 0.0
+    if (j<=3 and u[1]<0.0) or (j>=width+3 and u[1]>0.0):
+        u[1] = 0.0
+    if k<=3 and u[2]<0.0:
+        wp.atomic_add(bottom,step,-m*u[2]/dt)
+        u[2] = 0.0
+    grid[a] = u
+
+
+@wp.kernel
+def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
+           C: wp.array(dtype=wp.mat33), grid: wp.array(dtype=wp.vec3),
+           dx: float, dt: float, nx: int, nz: int,
+           status: wp.array(dtype=int), vmax: wp.array(dtype=float), step: int):
+    p = wp.tid()
+    if status[0] != 0:
+        return
+    pos = x[p]/dx
+    base = wp.vec3i(pos-wp.vec3(0.5))
+    r = pos-wp.vec3(base)
+    wx = shape(r[0])
+    wy = shape(r[1])
+    wz = shape(r[2])
+    vel = wp.vec3(0.0)
+    B = wp.mat33(0.0)
+    for q in range(27):
+        i = q%3
+        j = (q//3)%3
+        k = q//9
+        a = base+wp.vec3i(i,j,k)
+        idx = (a[2]*nx+a[1])*nx+a[0]
+        wv = wx[i]*wy[j]*wz[k]*grid[idx]
+        vel = vel+wv
+        B = B+wp.outer(wv,wp.vec3(float(i),float(j),float(k))-r)
+    pos_next = x[p]+dt*vel
+    cell = pos_next/dx
+    if not wp.isfinite(cell) or wp.min(cell)<1.0 or cell[0]>=float(nx-2) or cell[1]>=float(nx-2) or cell[2]>=float(nz-2):
+        wp.atomic_max(status,0,2)
+        return
+    wp.atomic_max(vmax,step,wp.length(vel))
+    v[p] = vel
+    C[p] = B*(4.0/dx)
+    x[p] = pos_next
+
+
+def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1, depth_d=2):
+    # Klár et al. SIGGRAPH 2016, Table 3, "Friction angle" example.
+    if (dx_mm not in (1,2,4,8) or width_d not in (3,4,6,10,16) or phi_deg not in (20,25,30,35,40)
+            or diameter_mm!=44 or ppc_axis not in (1,2) or depth_d not in (1,2,3,4)):
+        raise ValueError("unsupported panel")
+    start = time.monotonic()
+    wp.init()
+    dev = wp.get_device(device)
+    if str(dev)!=device:
+        raise RuntimeError("device substitution")
+    rho, young, nu = 2200., 3.537e5, .3
+    s = math.sin(math.radians(phi_deg))
+    alpha = math.sqrt(2./3.) * 2*s/(3.-s)
+    lam = young*nu/((1+nu)*(1-2*nu))
+    mu = young/(2*(1+nu))
+    cp = math.sqrt((lam+2.*mu)/rho)
+    D, dx = diameter_mm*.001, dx_mm*.001
+    w = round(width_d*D/dx)
+    h = round(depth_d*D/dx)
+    if abs(w*dx-width_d*D)>1.e-8 or abs(h*dx-depth_d*D)>1.e-8:
+        raise ValueError('nonintegral domain')
+    nx, nz = w+7,h+7+math.ceil(D/dx)
+    n = (w*ppc_axis)**2*(h*ppc_axis)
+    nodes = nx*nx*nz
+    vol = (dx/ppc_axis)**3
+    resident = n*96+nodes*16
+    if resident>34*2**30:
+        raise ValueError('array footprint exceeds the lane allowance')
+    # Step duration scales with grid spacing. Duration of each stroke is physical time.
+    dt = dx_mm * 1.e-5
+    if dt*cp/dx>.15:
+        raise ArithmeticError('elastic CFL')
+    per = round(.08/dt)
+    wait = round(.04/dt)
+    gap = .008
+    pen = .008
+    z = np.r_[np.full(wait,gap), np.tile(gap-.5*(gap+pen)*(1.-np.cos(
+              2.*math.pi*np.arange(per)/per)),1), np.full(wait,gap),
+              gap-.5*(gap+pen)*(1.-np.cos(2.*math.pi*np.arange(per)/per)),gap]
+    steps = len(z)-1
+    starts = [wait,wait*2+per]
+    def zeros(count,dtp=float):
+        return wp.zeros(count,dtype=dtp,device=dev)
+    x,v = zeros(n,wp.vec3),zeros(n,wp.vec3)
+    F,C = zeros(n,wp.mat33),zeros(n,wp.mat33)
+    mass,grid = zeros(nodes),zeros(nodes,wp.vec3)
+    fz,base,peak_v = zeros(steps),zeros(steps),zeros(steps)
+    status = zeros(1,int)
+    # Independent projection checks at the tensile apex, inside the cone and outside the cone.
+    ex = np.array([[.07,.01,-.02],[-.01]*3,[.13,-.09,-.1]],np.float32)
+    e = wp.array(ex,dtype=wp.vec3,device=dev)
+    q = zeros(len(ex),wp.vec3)
+    wp.launch(projection_test,dim=len(ex),inputs=[e,q,alpha,mu,lam],device=dev)
+    check = q.numpy()
+    tr = check[2].sum()
+    shear = np.linalg.norm(check[2]-tr/3.)
+    if (not np.allclose(check[:2],[[0.,0.,0.],[-.01]*3],atol=1e-7)
+            or abs(tr-ex[2].sum())>1e-6 or abs(shear+alpha*(3*lam+2*mu)*tr/(2*mu))>1e-6):
+        raise ValueError('DP projection regression')
+    wp.launch(particles,dim=n,inputs=[x,F,w*ppc_axis,ppc_axis,dx],device=dev)
+    origin = (3.+.5*w)*dx
+    surface = (3.+h)*dx
+    for i in range(steps):
+        mass.zero_()
+        grid.zero_()
+        wp.launch(scatter,dim=n,inputs=[x,v,F,C,mass,grid,status,dx,dt,nx,rho,vol,alpha,mu,lam],device=dev)
+        c = wp.vec3(origin,origin,surface+z[i]+.5*D)
+        vz = (z[i+1]-z[i])/dt
+        wp.launch(collide,dim=nodes,inputs=[mass,grid,fz,base,dx,dt,nx,w,c,vz,.5*D,i],device=dev)
+        wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i],device=dev)
+        if i%100==99 or i==steps-1:
+            if int(status.numpy()[0])!=0:
+                raise ArithmeticError('invalid F or particle left active grid')
+    wp.synchronize_device(dev)
+    force = fz.numpy().astype(np.float64)
+    bottom = base.numpy().astype(np.float64)
+    mass_ref = n*vol*rho
+    mass_err = abs(mass.numpy().sum(dtype=np.float64)/mass_ref-1.)
+    momentum = v.numpy()[:,2].sum(dtype=np.float64)*rho*vol
+    balance = abs(momentum+mass_ref*9.81*steps*dt-(bottom-force).sum()*dt)/(mass_ref*9.81*steps*dt)
+    cfl = (cp+float(np.max(peak_v.numpy())))*dt/dx
+    if (not np.all(np.isfinite(force)) or not balance<5.e-4 or not mass_err<1.e-5 or not cfl<.35):
+        raise ArithmeticError(f'nonfinite or mass/vertical momentum/CFL residual: {mass_err}/{balance}/{cfl}')
+    pulses = np.stack([force[s:s+per] for s in starts])
+    if per%100!=0:
+        raise ValueError('binned clock')
+    curves = pulses.reshape(2,100,-1).mean(axis=2)
+    no_load = [float(np.max(abs(force[s-wait:s]))) for s in starts]
+    impulses = pulses.sum(axis=1)*dt
+    peaks = curves.max(axis=1)
+    return dict(ok=True,source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                schema='p02x-dp-probe-v1',scope='uncalibrated numerical test, smooth sphere, rigid frictionless walls',
+                device=str(dev),warp_version=wp.__version__,dx_mm=dx_mm,width_d=width_d,
+                depth_d=depth_d,diameter_mm=diameter_mm,phi_deg=phi_deg,
+                young_Pa=young,density_kg_m3=rho,poisson=nu,alpha=alpha,
+                points_per_cell=ppc_axis**3,points=n,nodes=nodes,array_bytes_approx=resident,
+                dt_s=dt,substeps=steps,wall_s=time.monotonic()-start,stroke_s=.08,wait_s=.04,
+                clearance_m=gap,max_penetration_relative_to_initial_plane_m=pen,dp_projection_checks=3,
+                cfl=cfl,mass_rel_error=mass_err,gravity_impulse_rel_error=balance,
+                pause_force_max_N=no_load,loaded=bool(np.all(impulses>1e-5) and max(no_load)<1.e-5),
+                raw_peak_N=pulses.max(axis=1).tolist(),peak_N=peaks.tolist(),impulse_Ns=impulses.tolist(),
+                curve_N=curves.tolist(),bin_width_s=.0008,m1=False)
+
+
+if __name__=='__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--device',default='cpu')
+    for key,value in (('dx-mm',4),('width-d',6),('diameter-mm',44),('phi-deg',30),('ppc-axis',1),('depth-d',2)):
+        p.add_argument('--'+key, type=int,default=value)
+    result = run(**vars(p.parse_args()))
+    print(json.dumps(result,allow_nan=False))
+

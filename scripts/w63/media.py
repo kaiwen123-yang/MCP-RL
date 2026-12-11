@@ -203,7 +203,7 @@ def sequence(model,arr,output,source,target,options,history,swings,decisions,rea
             stage=last_event['event'] if last_event else 'acquiring source'
             if frame==len(sample)-1:stage+=' | '+str(reason)
             g.text((12,53),stage[:114],font=small,fill=(252,201,112))
-            g.text((12,75),'GLOBAL      orange: registered source     purple: target     cyan: measured sole     blue: planned landing',font=small,fill='white')
+            g.text((12,75),'GLOBAL   orange: source   purple: target   cyan: sole   blue: plan',font=small,fill='white')
             g.text((width+13,75),'FOLLOW',font=small,fill='white')
             ff.stdin.write(canvas.tobytes())
     finally:
