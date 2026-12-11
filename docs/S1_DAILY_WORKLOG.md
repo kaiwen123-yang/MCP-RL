@@ -25666,3 +25666,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 465c2db47fe1，执行 p02x.follow prior L5_width，已结算。passed=False。租约 [7]，累计 17.88 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L5_width-c61688c50479.json)。
 
+
+<!-- P02 be3063ba8a6ec000c54d44cb408cb994b06f08beca2659b60571f7d3b89cc8db -->
+
+### 2026-12-11 13:10:26 北京时间 · P02 L6_rigid_admission
+
+源码 465c2db47fe1，执行 p02x.follow admit，已结算。passed=True，feedback_steps_s=158303.2014440163。租约 [7]，累计 26.68 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L6_rigid_admission-be3063ba8a6e.json)。
+
