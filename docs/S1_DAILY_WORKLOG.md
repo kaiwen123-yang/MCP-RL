@@ -27486,3 +27486,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 f277a09336e9，执行 p02x.step_repair TM02 fresh，已结算。passed=True，physics_steps=388000，issued=16，closed=16，hits=0。租约 [6, 7]，累计 417.51 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f277a09336e9/L4R_TM02_fresh-e8607e105b90.json)。
 
 
+
+<!-- P02 e5c7632cc6391c9b479176b3ede4686760434024b880a4b720338414d481e6ad -->
+<!-- P02 62c1996d0595f37596f22bfce2aa873672bc12c52e83edf59d70cae25a420c1f -->
+
+### 2026-12-11 19:22:32 北京时间 · P02 L1X_M1
+
+源码 8f58c399c270，执行 p02x.bed crossing，已结算。passed=False。租约 [6]，累计 1.04 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_M1-62c1996d0595.json)。
+
+<!-- P02 cf2b6352c7def23ac02e42557f6f175e1a6c80e712f67c5d62d157c1072eecd9 -->
+
+### 2026-12-11 19:22:27 北京时间 · P02 L1X_dx1_w16
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 16 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=24000。租约 [16]，累计 4239.88 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx1_w16-cf2b6352c7de.json)。
+
+
