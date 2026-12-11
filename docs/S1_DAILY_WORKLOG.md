@@ -26418,3 +26418,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 56b10016f8de，执行 p02x.ladder assist40 E30，已结算。passed=False，physics_steps=15340，reason=body_fall，stage_status=physical_material_failure，completed_round_trips=0。租约 [5]，累计 29.74 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_assist40_E30-6ae66287bebf.json)。
 
 
+
+<!-- P02 4884f193745045a0302fa234a7e9ad3635a1a9a16b5b12fa804a9f8b88720ef7 -->
+<!-- P02 4243662eac9d013882bc03ce808a873793c0b1eb4c9099d75dec9e47490dc69c -->
+
+### 2026-12-11 17:03:11 北京时间 · P02 L7_assist80_E30
+
+源码 56b10016f8de，执行 p02x.ladder assist80 E30，已结算。passed=False，physics_steps=15291，reason=invalid_contact:[[0, 13, 0, 1]]，stage_status=physical_material_failure，completed_round_trips=0。租约 [5]，累计 29.51 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_assist80_E30-4243662eac9d.json)。
+
+
