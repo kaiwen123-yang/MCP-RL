@@ -25652,3 +25652,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 465c2db47fe1，执行 p02x.follow prior L2_M2，已结算。passed=False，reason=unchanged material registration blocked。租约 [7]，累计 4.27 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L2_M2-d5562eda767b.json)。
 
+
+<!-- P02 6fb7ec33f64f8e770c5aff7bb4ce52201d82877616b9feb16af920d5fd823cd3 -->
+
+### 2026-12-11 13:10:16 北京时间 · P02 L4_inverse
+
+源码 465c2db47fe1，执行 p02x.follow prior L4_inverse，已结算。passed=True。租约 [7]，累计 16.31 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L4_inverse-6fb7ec33f64f.json)。
+
