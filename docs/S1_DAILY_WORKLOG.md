@@ -26039,3 +26039,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 - 16:55 在 96d7ba9a3fa1 启动材料修正。初始重力平衡应力由原对数弹性反解，接触高度覆盖由单节点与邻接节点对照。原固定绝对压入试件和局部表面相对压入严格分开。等待时长、物理参数、成对冲量和峰值阈值保持不变。首个 4D 宽、4D 深、4 mm 试件，复压前局部表面下沉 4.312 mm，绝对压入 8 mm 对应局部约 3.688 mm。[实际诊断](../results/terrain_memory/p02/r2/geostatic-4D.json)。不据此发布新土壤参数。
 
 所有运行使用 W61 原锁池，deadline=null，wall_deadline_enabled=false，kill_on_conversation_end=false。没有恢复旧票据、向个人电脑回档或改变冻结分母。
+
+<!-- P02 03f68b25ff8a07dceef20bc09aab4fabf27e5272a3e8af868ee288e4e8c4af16 -->
+
+### 2026-12-11 16:55:05 北京时间 · P02 L1R_dx4_w6
+
+源码 96d7ba9a3fa1，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed，已结算。substeps=6000。租约 [3]，累计 2.38 秒（含排队）。[原件与判据](../results/terrain_memory/p02/96d7ba9a3fa1/L1R_dx4_w6-03f68b25ff8a.json)。
+
