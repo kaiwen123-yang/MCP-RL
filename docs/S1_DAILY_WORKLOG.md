@@ -27441,3 +27441,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 a6abc1fd87f6，执行 p02x.ladder delay-bias-B E300，已结算。passed=True，physics_steps=1500000，reason=stage_passed，stage_status=passed，completed_round_trips=5。租约 [6]，累计 6771.87 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_delay_bias_B_E300-6df14e0e1364.json)。
 
 
+
+<!-- P02 4bde036bc625da1340047f57eb37414c962c29080391e935940d5890ee2c082c -->
+<!-- P02 1cdef308142351164ba31b90609c1e36fc7e63c7fce5d8fe094768af495af6d7 -->
+
+### 2026-12-11 19:14:24 北京时间 · P02 L7_regress_biasguard
+
+源码 56b10016f8de，执行 p02x.ladder regress biasguard，已结算。passed=True。租约 [6]，累计 1.88 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_regress_biasguard-1cdef3081423.json)。
+
+
