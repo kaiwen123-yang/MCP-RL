@@ -40,6 +40,18 @@ class FController(Both if VARIANT.startswith(('brake','assist')) else Limited):
         return super()._body_reference(t,mq,target)
 
     def _solve(self,P,q,A,l,u,kind,t,warm=None):
+        if VARIANT=='biasguard' and kind=='wbc':
+            from p02x.port import inward_torque
+            pos,vel=self.pred_q[self.qa],self.pred_v[self.va]
+            box=self.model.actuator_ctrlrange
+            limits=self.model.actuator_forcerange
+            lower,upper=inward_torque(pos,vel,box,limits,self.bias_hat)
+            original_lo=np.maximum(limits[:,0],60*(box[:,0]-pos)-5*vel)
+            original_hi=np.minimum(limits[:,1],60*(box[:,1]-pos)-5*vel)
+            # Tstart rows immediately follow 6 floating + 12 mean torque rows.
+            l=l.copy();u=u.copy()
+            l[18:30]+=np.maximum(lower-original_lo,0.)
+            u[18:30]+=np.minimum(upper-original_hi,0.)
         # A bounded soft task on actual COM velocity only. Neither the feasible
         # contact mask nor a single row of the native constraint matrix changes.
         if (VARIANT.startswith('assist') and kind=='wbc' and self.active_alarm

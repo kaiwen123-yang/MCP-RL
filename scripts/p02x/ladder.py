@@ -9,7 +9,7 @@ FIXED={
  'delay-bias-A':'83352bd21c555ac34f6e310d806f30efa4e63aff5c325afd50efb0e903cfb876',
  'delay-bias-B':'70995f8c58802b9cdc264be03e47f257129864e8dbab393121ea3321b4aa4815',
  'combined-A':'615f9c49bbf3b96990b8a7933e37ed43055bdb3fafb2b72946c2b390940df879'}
-NEW={'brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
+NEW={'biasguard','brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
 JOBS=ROOT/'work/w63/jobs'
 
 def sha(f):
@@ -85,6 +85,8 @@ def diagnostics(raw,ref):
                 if 'p02_alarm' in v:
                     alarms.extend(v['time'][v['p02_alarm'].astype(bool)].tolist())
         info['first_alarm_s']=alarms[0] if alarms else None
+        if alarms:
+            info['alarm_observation_s']=alarms[0]-.002
         info['warning_ticks']=len(alarms)
     last=sorted(raw.glob('physical-*.npz'))[-1]
     with np.load(last) as packet:
@@ -118,13 +120,13 @@ def execute(series,level):
     else:
         check(series in NEW and level in ('E30','E60'),'new candidate begins at E30')
         case='B' if series.startswith(('brake','assist')) else 'A'
-        dist='combined'
+        dist='delay-bias' if series=='biasguard' else 'combined'
         method='both' if case=='B' else 'bias-port-v2'
         os.environ['P02_VARIANT']=series
         native.BACKEND='scripts/p02x/intervene.py'
         def ident(m,d,a,s): return 'p02x-'+series+'-'+s.lower()
         refpath=(ROOT.parent/'MCP-RL-w63/work/w63/jobs/d2-both-combined-b-e30' if case=='B'
-                 else PRE/'work/w63/jobs/next-b2-bias-combined-a-e30')
+                 else PRE/'work/w63/jobs'/('next-b2-bias-delay-bias-a-e30' if series=='biasguard' else 'next-b2-bias-combined-a-e30'))
         if series.startswith('assist'):
             refpath=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs'/('p02x-brake'+series[-2:]+'-e30')
         reference=read(refpath/'receipt.json')['raw']
@@ -132,7 +134,7 @@ def execute(series,level):
             v=original(p)
             if Path(p).name=='execution-contract.json' and 'w57_execution_sources' in v:
                 for f in ('scripts/w63/cd_control.py','scripts/w63/next/execution_bias.py',
-                          'scripts/w63/next/execution_limited.py','scripts/p02x/ladder.py',
+                          'scripts/w63/next/execution_limited.py','scripts/p02x/ladder.py','scripts/p02x/port.py',
                           'experiments/terrain_memory/p02x/'+series+'.json'):
                     v['w57_execution_sources'][f]=sha(ROOT/f)
                 v['resources']['torch_device']='cpu'
@@ -170,7 +172,7 @@ def execute(series,level):
     trips=result.get('completed_round_trips')
     diagnostic=diagnostics(Path(x['raw']),reference) if level=='E30' else {}
     ok=bool(x['passed'] and (diagnostic.get('hard',{}).get('bad_ticks',0)==0)
-            and (level=='E30' or trips>={'E300':5,'E600':10}[level]))
+            and (level=='E30' or trips>={'E60':1,'E300':5,'E600':10}[level]))
     return dict(ok=True,passed=ok,source=head(),controller_source=SOURCE if series in FIXED else head(),
         series=series,stage=level,job=name,completed_round_trips=trips,new_training_updates=0,**diagnostic,
         **{k:x[k] for k in ('physics_steps','physical_s','stage_status','reason','case_key','build','native_sha256','contract_sha256')})
@@ -182,12 +184,12 @@ def regress(series):
     candidate=read(DATA/(key+'.json'))
     r=read(JOBS/candidate['job']/'receipt.json')
     refdir=(ROOT.parent/'MCP-RL-w63/work/w63/jobs/d2-both-combined-b-e30' if series.startswith(('brake','assist'))
-          else PRE/'work/w63/jobs/next-b2-bias-combined-a-e30')
+          else PRE/'work/w63/jobs'/('next-b2-bias-delay-bias-a-e30' if series=='biasguard' else 'next-b2-bias-combined-a-e30'))
     if series.startswith('assist'):
         refdir=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs'/('p02x-brake'+series[-2:]+'-e30')
     ref=read(refdir/'receipt.json')
     for row in (r,ref):
-        check(sha(row['native_result'])==row['native_sha256'] and row['disturbance']=='combined' and
+        check(sha(row['native_result'])==row['native_sha256'] and row['disturbance']==('delay-bias' if series=='biasguard' else 'combined') and
               row['stage']=='E30' and row['case']==r['case'],'E30 aligned condition')
     old=read(refdir/'execution-contract.json');new=read(JOBS/r['job']/'execution-contract.json')
     common=all(old['w63'][k]==new['w63'][k] for k in ('parent_actor_sha256','source_W59_contract_sha256'))

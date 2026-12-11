@@ -1,0 +1,341 @@
+{
+  "tasks": {
+    "L7_assist40_E30": {
+      "mod": "ladder",
+      "args": [
+        "assist40",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 0,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": []
+    },
+    "L7_regress_assist40": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "assist40"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_assist40_E30"
+      ],
+      "gate": []
+    },
+    "L7_assist40_E60": {
+      "mod": "ladder",
+      "args": [
+        "assist40",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 10,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_assist40"
+      ],
+      "gate": [
+        "L7_regress_assist40"
+      ]
+    },
+    "L7_assist80_E30": {
+      "mod": "ladder",
+      "args": [
+        "assist80",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": []
+    },
+    "L7_regress_assist80": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "assist80"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_assist80_E30"
+      ],
+      "gate": []
+    },
+    "L7_assist80_E60": {
+      "mod": "ladder",
+      "args": [
+        "assist80",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 11,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_assist80"
+      ],
+      "gate": [
+        "L7_regress_assist80"
+      ]
+    },
+    "L7_biasguard_E30": {
+      "mod": "ladder",
+      "args": [
+        "biasguard",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 2,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": []
+    },
+    "L7_regress_biasguard": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "biasguard"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_biasguard_E30"
+      ],
+      "gate": []
+    },
+    "L7_biasguard_E60": {
+      "mod": "ladder",
+      "args": [
+        "biasguard",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 12,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_biasguard"
+      ],
+      "gate": [
+        "L7_regress_biasguard"
+      ]
+    },
+    "L7_mirror_E30": {
+      "mod": "ladder",
+      "args": [
+        "mirror",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 3,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": []
+    },
+    "L7_regress_mirror": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "mirror"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_mirror_E30"
+      ],
+      "gate": []
+    },
+    "L7_mirror_E60": {
+      "mod": "ladder",
+      "args": [
+        "mirror",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 13,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_mirror"
+      ],
+      "gate": [
+        "L7_regress_mirror"
+      ]
+    },
+    "L7_swap_E30": {
+      "mod": "ladder",
+      "args": [
+        "swap",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 4,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": []
+    },
+    "L7_regress_swap": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "swap"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_swap_E30"
+      ],
+      "gate": []
+    },
+    "L7_swap_E60": {
+      "mod": "ladder",
+      "args": [
+        "swap",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 14,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_swap"
+      ],
+      "gate": [
+        "L7_regress_swap"
+      ]
+    },
+    "L7_bothmirror_E30": {
+      "mod": "ladder",
+      "args": [
+        "bothmirror",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 5,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": []
+    },
+    "L7_regress_bothmirror": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "bothmirror"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_bothmirror_E30"
+      ],
+      "gate": []
+    },
+    "L7_bothmirror_E60": {
+      "mod": "ladder",
+      "args": [
+        "bothmirror",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 15,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_bothmirror"
+      ],
+      "gate": [
+        "L7_regress_bothmirror"
+      ]
+    }
+  },
+  "adopt": [
+    "L7_assist40_E30",
+    "L7_assist40_E60",
+    "L7_assist80_E30",
+    "L7_assist80_E60",
+    "L7_bothmirror_E30",
+    "L7_bothmirror_E60",
+    "L7_mirror_E30",
+    "L7_mirror_E60",
+    "L7_regress_assist40",
+    "L7_regress_assist80",
+    "L7_regress_bothmirror",
+    "L7_regress_mirror",
+    "L7_regress_swap",
+    "L7_swap_E30",
+    "L7_swap_E60"
+  ],
+  "graphs": {
+    "MCP-RL-p02x-a6abc1fd87f6": "104c61e91e66bab25671804ca5289f49146af947db58327bd056d189ef357b93",
+    "MCP-RL-p02x-465c2db47fe1": "5e904895d74f77988825f5db2561edbfb9e2741da3644b138a0732dc47cac54e"
+  },
+  "ordering": "one free L7 slot to the two pending E30s, then return the original E600 grants. L3 reads closed E30 regression results.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

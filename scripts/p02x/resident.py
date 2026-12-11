@@ -38,6 +38,12 @@ def put(f, x):
 
 
 def graph():
+    series=os.getenv('P02_SERIES')
+    if series=='controls':
+        from .turns import tasks as controls
+        return controls()
+    if series in ('bed','placement'):
+        return read(PLAN/(series+'-repair.json'))['tasks']
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
         if mod=="develop" or key in tasks or not 1<=cores<=CPU[lane]:
@@ -334,6 +340,9 @@ def serve():
         if os.getenv("P02_SERIES")=="follow":
             from .follow import provenance,available
             prior=provenance()
+        if os.getenv('P02_SERIES')=='controls':
+            from .turns import prior as control_states,available
+            prior=control_states(rows)
         for k,t in sorted(tasks.items(),key=lambda x:x[1]["priority"]):
             prev=rows.get(k,{})
             if prev.get("state")=="done" and prev.get("passed") is False:
