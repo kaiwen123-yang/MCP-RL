@@ -27192,3 +27192,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 f8fec7bf70e8，执行 p02x.bed_series wall_4_time，已结算。passed=False。租约 [0]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_wall_4_time-84f0f6b90b6b.json)。
 
 
+
+<!-- P02 042c45f7944afb40c886f63ec874d953cbdc8b8dfb7ccafa905f8ab507586679 -->
+<!-- P02 9763037c8af5894f9a5ca76a25407449ac817a7ee6726fb37bb66d32b9d39f63 -->
+
+### 2026-12-11 18:41:37 北京时间 · P02 L1F_d4_w4_h2_t4_is
+
+源码 cb0bcbe9afa5，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --remap increment --boundary layer --dt-scale 0.25，已结算。substeps=24000。租约 [13]，累计 1414.43 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_d4_w4_h2_t4_is-9763037c8af5.json)。
+
+<!-- P02 c31f3ccf4f92b58cef95e53408482e7a75789da35e117e499022db4d60994f95 -->
+
+### 2026-12-11 18:41:41 北京时间 · P02 L1F_layer_step
+
+源码 cb0bcbe9afa5，执行 p02x.bed_series layer_step，已结算。passed=False。租约 [11]，累计 1.06 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_layer_step-c31f3ccf4f92.json)。
+
+
