@@ -25,9 +25,15 @@ class FController(Both if VARIANT.startswith(('brake','assist','search')) else L
             # The forecast's geometry alone cannot confirm load. Use only the
             # measured unconfirmed search after the actual committed swing end.
             for leg in range(4):
-                if self.event_mode[leg]!='search' or self.confirmed[leg] or observed[leg]:continue
+                lost=(VARIANT=='searchLost80' and self.moving and self.event_mode[leg]=='stance')
+                if (not lost and self.event_mode[leg]!='search') or self.confirmed[leg] or observed[leg]:continue
+                if lost:
+                    # Confirmed support was withdrawn by the original release
+                    # hysteresis. Restore the ordinary unloaded search task.
+                    self.probe_speed[leg]=self.cfg['contact_events']['search_speed_m_s']
+                    continue
                 since=t-self.swing[leg]['end']
-                if VARIANT=='searchNative80':
+                if VARIANT in ('searchNative80','searchLost80'):
                     self.probe_speed[leg]=self.cfg['contact_events']['search_speed_m_s']
                     continue
                 if since<.040-1.e-9:continue
@@ -46,7 +52,7 @@ class FController(Both if VARIANT.startswith(('brake','assist','search')) else L
 
     def contact_reference(self,t,leg,mode,pos,vel,acc,mq):
         pos,vel,acc=super().contact_reference(t,leg,mode,pos,vel,acc,mq)
-        if VARIANT in ('searchNative80','searchDelayed80') and mode in (0,2) and self.probe_speed[leg]>0:
+        if VARIANT in ('searchNative80','searchDelayed80','searchLost80') and mode in (0,2) and self.probe_speed[leg]>0:
             # Ahead predicts a non-contact on a searching foot. Its QP
             # mode is zero there, even beyond the end of the committed swing.
             # Restore only the free foot z reference in that case. Never

@@ -9,7 +9,7 @@ FIXED={
  'delay-bias-A':'83352bd21c555ac34f6e310d806f30efa4e63aff5c325afd50efb0e903cfb876',
  'delay-bias-B':'70995f8c58802b9cdc264be03e47f257129864e8dbab393121ea3321b4aa4815',
  'combined-A':'615f9c49bbf3b96990b8a7933e37ed43055bdb3fafb2b72946c2b390940df879'}
-NEW={'searchNative80','searchDelayed80','search80','biasguard','brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
+NEW={'portB','searchLost80','searchNative80','searchDelayed80','search80','biasguard','brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
 JOBS=ROOT/'work/w63/jobs'
 
 def sha(f):
@@ -119,9 +119,9 @@ def execute(series,level):
             return v
     else:
         check(series in NEW and level in ('E30','E60'),'new candidate begins at E30')
-        case='B' if series.startswith(('brake','assist','search')) else 'A'
+        case='B' if series=='portB' or series.startswith(('brake','assist','search')) else 'A'
         dist='delay-bias' if series=='biasguard' else 'combined'
-        method='both' if case=='B' else 'bias-port-v2'
+        method='both' if case=='B' and series!='portB' else 'bias-port-v2'
         os.environ['P02_VARIANT']=series
         native.BACKEND='scripts/p02x/intervene.py'
         def ident(m,d,a,s): return 'p02x-'+series+'-'+s.lower()
@@ -129,6 +129,8 @@ def execute(series,level):
                  else PRE/'work/w63/jobs'/('next-b2-bias-delay-bias-a-e30' if series=='biasguard' else 'next-b2-bias-combined-a-e30'))
         if series.startswith(('assist','search')):
             refpath=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs'/('p02x-brake'+series[-2:]+'-e30')
+        if series=='portB':
+            refpath=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs/p02x-brake80-e30'
         reference=read(refpath/'receipt.json')['raw']
         def inputs(p):
             v=original(p)
@@ -187,12 +189,16 @@ def regress(series):
           else PRE/'work/w63/jobs'/('next-b2-bias-delay-bias-a-e30' if series=='biasguard' else 'next-b2-bias-combined-a-e30'))
     if series.startswith(('assist','search')):
         refdir=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs'/('p02x-brake'+series[-2:]+'-e30')
+    if series=='portB':
+        refdir=ROOT.parent/'MCP-RL-p02x-a6abc1fd87f6/work/w63/jobs/p02x-brake80-e30'
     ref=read(refdir/'receipt.json')
     for row in (r,ref):
         check(sha(row['native_result'])==row['native_sha256'] and row['disturbance']==('delay-bias' if series=='biasguard' else 'combined') and
               row['stage']=='E30' and row['case']==r['case'],'E30 aligned condition')
     old=read(refdir/'execution-contract.json');new=read(JOBS/r['job']/'execution-contract.json')
     common=all(old['w63'][k]==new['w63'][k] for k in ('parent_actor_sha256','source_W59_contract_sha256'))
+    if series=='portB' or series=='searchLost80':
+        common=common and old['w63']['perturbation']==new['w63']['perturbation']
     safe=bool(candidate['hard']['bad_ticks']==0 and r['passed'] and r['physics_steps']==150000)
     diff=candidate['first_command_change_s']
     causal=diff is not None
