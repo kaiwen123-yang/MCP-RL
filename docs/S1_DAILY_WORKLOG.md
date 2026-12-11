@@ -26504,3 +26504,30 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 - balance 08d189de7177 恢复已结束摆动的自由足竖向任务，保留原有接触掩码和全部硬约束。延迟搜索分支首改 2.294 s，4.7908 s 躯干触地。原速搜索首改 2.258 s，原失撑区间已能支撑，后续左后足在 stance 中失载，5.388 s 终止。5.390 s 的原生矩阵经线性规划复核确实不可行。190 行中所有足力被限制为零。关节索引 6 需要至少 1420.59 rad/s²，离线求其余动力学和力矩行允许的上界仅 1395.76 rad/s²。没有将诊断时的行子集用于实跑。两分支分别核 455240 与 511860 行，终止前无超限，均不得晋级。support5 49325d09fc67 已登记失载后的搜索修复和同源 B 偏置补偿对照。
 - clock 6f843d317bde 的两组八个前缀均通过，全部取最短提前释放导致支撑间隔缩得过多，空间和固定时刻没有同时满足，0/8。phase5 4479ffb9fde8 保持前右足的原始制备摆动，用已观测交接周期调整未承诺释放，比较固定 200 ms 与最后一个对角摆动在起摆前允许选 160/180/200 ms。落点、时间均取原 P01 档案，继续要求 ±30 ms、10 mm、201 点、无干扰及硬约束零越界。首次已载变时长组 3/4 合格，首载相对原时刻分别为 +25.0、+21.4、+11.6 ms。这些是新方法的开发结果，不能替换原 G2。
 - slab 4858b0c98451 的 CPU 三维试件保留材料模量、密度、屈服、44 mm 光滑球、初始面下 8 mm 行程和间隔。显式分离每步重映射、按单元波程设定的增量速度传递及外缘一足径的吸收层。将吸收层耗散和竖直冲量单独记账。domain5 cb0bcbe9afa5 并行计算 4 mm 时间、宽度与床深，既有 1 mm GPU 大床试验独立。初步结果只用于诊断，不能据此放行 M1 或标定。
+
+<!-- P02 8b0908d3b6aa02fa03f4e352247f20064a9b74929e3f589279b24819279ac25a -->
+<!-- P02 8c76fdad22c396b990bcfa11dad596455d6bdef67b54e0e90b4106d245171675 -->
+
+### 2026-12-11 17:45:47 北京时间 · P02 L1X_boundary
+
+源码 8f58c399c270，执行 p02x.bed sensitivity，已结算。passed=False。租约 [0]，累计 1.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_boundary-8c76fdad22c3.json)。
+
+<!-- P02 01b36c6c54bdbda6af4a59610b971c160cf39b89fc1237b91a308d34dd4d9c81 -->
+
+### 2026-12-11 17:43:20 北京时间 · P02 L1X_dx2_d6
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 6 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=12000。租约 [0]，累计 107.70 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx2_d6-01b36c6c54bd.json)。
+
+<!-- P02 3678c98f930c5d93105b6c105ce308d610a5cea3bb55c8f54c01b711d6ea03e0 -->
+
+### 2026-12-11 17:45:45 北京时间 · P02 L1X_dx2_d8
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 8 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=12000。租约 [0]，累计 142.34 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx2_d8-3678c98f930c.json)。
+
+<!-- P02 7582a54d0702b1abb60046395c286545acbecce7ea198bd233fc64b3c87cc49d -->
+
+### 2026-12-11 17:41:32 北京时间 · P02 L1X_dx2_w16
+
+源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 16 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=12000。租约 [0]，累计 253.56 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx2_w16-7582a54d0702.json)。
+
+
