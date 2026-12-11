@@ -56,7 +56,7 @@ def measure(w,d,rect,target,pre):
     t,x,f,soft=[np.concatenate(p) for p in zip(*a)]
     later=[e['time_s'] for e in agent.applied_trajectories if e['leg']==3 and e['time_s']>flight['lift_s']+1.e-6]
     end=min(later) if later else float(t[-1]+DT)
-    i=first_contact(t,f[:,3,2],flight['lift_s']+.10,end)
+    i=first_contact(t,f[:,3,2],flight['lift_s']+flight.get('duration_s',.20)/2,end)
     if i is None:return dict(row,reason='unloaded')
     ov=overlap(x[:,3,:2],rect)/.001
     on=(t>=t[i])&(t<end)&(f[:,3,2]>=1)
@@ -85,7 +85,7 @@ def measure(w,d,rect,target,pre):
     return dict(row,reason=reasons[0] if reasons else 'hit',failed_conditions=reasons,
         passed=not reasons,onset_s=float(t[i]),position_mm=dist,clock_ms=clock,
         measured_xy=x[i,3,:2].tolist(),earliest_confirmation_s=confirm,
-        actual_plan_error_ms=float(1000*(t[i]-flight['lift_s']-.2)),
+        actual_plan_error_ms=float(1000*(t[i]-flight['lift_s']-flight.get('duration_s',.20))),
         prior_P01_error_ms=float(1000*(t[i]-agent.historical_time)),
         max_overlap=float(np.max(ov[on],initial=0.)),interference=interference)
 
@@ -108,7 +108,8 @@ def parent(mode,history,pair,folder,methods=MODES):
     fit=read(calibration)['fits'][pair]
     bias=np.array(fit['bias'][:2]);box=max(fit['uncertainty'][:2])+.215*fit['uncertainty'][2]
     goal=target-bias
-    fixed=methods[0] in ('clock','phase')
+    fixed=methods[0] in ('clock','phase','duration')
+    phase_lock=methods[0] in ('phase','duration')
     lead=float(fit['bias'][2])
     def bounded_endpoint(R,nominal):
         # Project the inverse endpoint into the original box. Use the full
@@ -131,7 +132,20 @@ def parent(mode,history,pair,folder,methods=MODES):
             cmd=TRANSFER.copy()
             # Advance the preparatory transfers before the FR writes and
             # before the last all-stance opportunity. No committed change.
-            if fixed and not self.accepted and 5.10<=t<self.historical_time-.20:
+            if phase_lock and not self.accepted and 5.65<=t<self.historical_time-.16:
+                # Leave the write step alone. Predicted full transfers include
+                # observed search and load confirmation. Use past liftoffs only.
+                if not hasattr(self,'prepare_request'):self.prepare_request=self.request_count
+                nleft=max(0,4-int(self.request_count-self.prepare_request))
+                if nleft:
+                    flights=sorted(set(float(a['time_s']) for a in self.applied_trajectories))[-4:]
+                    confirm=float(np.clip(np.median(np.diff(flights))-.07,.20,.26))
+                    # Smooth the last observed transfer with its 220 ms
+                    # nominal swing plus contact-settling interval.
+                    stand=.5*(confirm+.22)
+                    ideal=(self.historical_time-.20+.010-.07-t)/nleft-stand
+                    cmd[3]=float(np.clip(.002*round(ideal/.002),.05,.09))
+            elif fixed and not self.accepted and 5.10<=t<self.historical_time-.20 and not phase_lock:
                 cmd[3]=.05
             if not self.method or self.accepted or self.proposal or 3 not in self.next_pair or t>8.55:
                 return 0,cmd
@@ -146,22 +160,24 @@ def parent(mode,history,pair,folder,methods=MODES):
                 options=[]
                 # Candidate release times in exact 500 Hz ticks. A support
                 # hold may buy time, but requires another real decision.
-                for wait in ([0.,.05,.076,.10] if mask[1] else [0.]):
+                for duration in ((.20,.18,.16) if self.method=='duration' else (.20,)):
+                  preferred=stamp-duration-t-lead
+                  for wait in ([0.,.05,.076,.10] if mask[1] else [0.]):
                     aim=preferred-wait
                     times=sorted(set([.05,.07,.09,float(np.clip(.002*round(aim/.002),.05,.09))]))
                     for lag in times:
-                        eta=t+wait+lag+.2
+                        eta=t+wait+lag+duration
                         nom=xy+(wait+lag)*vm
                         req,offset,pred,upper=bounded_endpoint(R,nom)
                         err=abs(eta+lead-stamp)
-                        options.append((max(err/.030,upper/.010),err,wait,lag,nom,req,pred,upper))
-                score,err,wait,lag,nom,delta,pred,upper=min(options,key=lambda q:q[:4])
+                        options.append((max(err/.030,upper/.010),err,wait,lag,nom,req,pred,upper,duration))
+                score,err,wait,lag,nom,delta,pred,upper,duration=min(options,key=lambda q:q[:4])
                 row=dict(decision_s=float(t),request=int(self.request_count),delay_s=lag,
                     nominal_xy=nom.tolist(),required_m=delta.tolist(),
                     utilization=float(np.max(abs(delta)/RADIUS[:2])),
                     planned_overlap=floor_fraction(pred,rect,0.),minimum_overlap=floor_fraction(pred,rect,box),
                     confirmed=int(np.sum(self.confirmed)),pair=self.next_pair.tolist(),target_s=stamp,
-                    predicted_error_mm=upper*1000,forecast_clock_error_ms=err*1000,planned_s=t+wait+lag+.20)
+                    predicted_error_mm=upper*1000,forecast_clock_error_ms=err*1000,planned_s=t+wait+lag+duration,duration_s=duration)
                 self.proposals.append(row)
                 if err<=.030 and upper<=.010 and row['minimum_overlap']>=.20:
                     if wait>0.:
@@ -204,7 +220,35 @@ def parent(mode,history,pair,folder,methods=MODES):
         def _start_swing(self,t,leg,*args):
             self.executing=(t,leg)
             super()._start_swing(t,leg,*args)
+            if self.method=='duration' and self.proposal and self.proposal.get('duration_s',.20)<.20 and (
+                    self.accepted is None or abs(self.accepted['lift_s']-t)<1.e-7):
+                # Rebuild both diagonal splines at lift, with the actual
+                # initial position/velocity and exactly the same endpoint.
+                from s1_w54_f_r52_backend import quintic
+                mq=args[1];s=self.swing[leg];dt=self.proposal['duration_s'];h=dt/2
+                a=mq['feet'][leg].copy();v=mq['foot_velocity'][leg].copy();b=s['landing']
+                mid=(a+b)/2;mid[2]=max(a[2],b[2])+.03
+                vm=(b-a)/dt;vm[2]=0.
+                zero=np.zeros(3)
+                s.update(end=t+dt,apex=t+h,half=h,rise=quintic(a,v,zero,mid,vm,zero,h),
+                         fall=quintic(mid,vm,zero,b,zero,zero,h))
+                self.applied_trajectories[-1]['planned_touchdown_s']=float(t+dt)
             self.executing=None
+        def _swing_reference(self,t,leg):
+            s=self.swing[leg]
+            if s and 'half' in s:
+                from s1_w54_f_r52_backend import curve
+                h=s['half'];tau=float(np.clip(t-s['start'],0.,2*h))
+                return curve(s['rise'],tau) if tau<=h else curve(s['fall'],tau-h)
+            return super()._swing_reference(t,leg)
+        def _future_contact_feet(self,t,times,mq,mission):
+            contact,feet=super()._future_contact_feet(t,times,mq,mission)
+            if self.method=='duration':
+                for leg,s in enumerate(self.swing):
+                    if s and 'half' in s and self.event_mode[leg]=='swing':
+                        for j in np.flatnonzero((times>=s['start'])&(times<s['end'])):
+                            feet[j,leg]=self._swing_reference(times[j],leg)[0]
+            return contact,feet
         def _foot_shift(self,t,leg,nominal,mq):
             R=self.frame(mq);delta=np.zeros(3)
             if leg==1 and 5.15<t<5.90:
@@ -335,7 +379,7 @@ def group(mode,history):
         by_method={m:sum(r['passed'] for r in rows if r['mode']==m) for m in MODES},
         scope='target-centre development probes only; frozen G2 denominator and verdict unchanged')
 def vector(history,method='vector'):
-    group_id={'bounded':'L4K','vector':'L4V','clock':'L4T','phase':'L4P'}[method]
+    group_id={'duration':'L4D','bounded':'L4K','vector':'L4V','clock':'L4T','phase':'L4P'}[method]
     folder=DATA/'artifacts'/(group_id+'_TM02_'+history)
     folder.mkdir(parents=True,exist_ok=False)
     def run(pair):
@@ -352,12 +396,12 @@ def vector(history,method='vector'):
         paired_starts=sum(x.get('paired_start',False) for x in pre),hits=sum(x['passed'] for x in rows.values()),
         reasons=dict(Counter(x['reason'] for x in rows.values())),
         physics_steps=sum(x['steps'] for x in pre)+sum(x['realized_steps'] for x in rows.values()),
-        scope='P01 target time and world mark, independently prepared TM02 development' if method in ('clock','phase') else 'Steered TM02 development; no rescore or progression of frozen G2.',
+        scope='P01 target time and world mark, independently prepared TM02 development' if method in ('clock','phase','duration') else 'Steered TM02 development; no rescore or progression of frozen G2.',
         results={k:{f:v for f,v in x.items() if f in ('reason','passed','holds','paired_start','position_mm','clock_ms',
                   'prior_P01_error_ms','peak_command_m_s','peak_axis_accel','peak_lateral_m_s','onset_s')} for k,x in rows.items()})
 
 if __name__=='__main__':
     if sys.argv[1]=='one':parent(*sys.argv[2:5],Path(sys.argv[5]))
     elif sys.argv[1]=='steer':parent('TM02',sys.argv[2],sys.argv[3],Path(sys.argv[4]),(sys.argv[5],))
-    elif sys.argv[1] in ('vector','bounded','clock','phase'):print(json.dumps(vector(sys.argv[2],sys.argv[1]),allow_nan=False))
+    elif sys.argv[1] in ('vector','bounded','clock','phase','duration'):print(json.dumps(vector(sys.argv[2],sys.argv[1]),allow_nan=False))
     else:print(json.dumps(group(*sys.argv[1:]),allow_nan=False))

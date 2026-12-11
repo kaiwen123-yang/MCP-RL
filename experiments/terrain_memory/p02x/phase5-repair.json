@@ -1,0 +1,103 @@
+{
+  "tasks": {
+    "L4P_TM02_loaded": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 0,
+      "args": [
+        "phase",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "science_lane": 4,
+      "resource_note": "Idle L3 inverse prediction budget for fresh group; L4 loaded group."
+    },
+    "L4P_TM02_fresh": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 1,
+      "args": [
+        "phase",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "science_lane": 4,
+      "resource_note": "Idle L3 inverse prediction budget for fresh group; L4 loaded group."
+    },
+    "L4D_TM02_loaded": {
+      "lane": 3,
+      "mod": "step_repair",
+      "priority": 0,
+      "args": [
+        "duration",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "science_lane": 4,
+      "resource_note": "Idle L3 inverse prediction budget for fresh group; L4 loaded group."
+    },
+    "L4D_TM02_fresh": {
+      "lane": 3,
+      "mod": "step_repair",
+      "priority": 1,
+      "args": [
+        "duration",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "science_lane": 4,
+      "resource_note": "Idle L3 inverse prediction budget for fresh group; L4 loaded group."
+    }
+  },
+  "protocol": "P02 real-clock development: closed-loop phase before final RR",
+  "original": "No resampling of the registered physical IDs. Unchanged original denominator of 1440 and terminal gate.",
+  "arms": [
+    "phase",
+    "duration"
+  ],
+  "pairs": [
+    "630801-63091",
+    "630801-63092",
+    "630802-63091",
+    "630803-63092"
+  ],
+  "history_rule": "FR source 201 loaded samples, fresh all-foot maximum during prefix <0.20; virtual marks on rigid",
+  "recording": "Keep source, first committed swing, first >=1N upcrossing after apex, 201 consecutive points and prior nominal clock separately.",
+  "thresholds": {
+    "xy_mm": 10,
+    "clock_ms": 30,
+    "overlap": 0.2,
+    "consecutive": 201,
+    "hard_limit_ticks": 0
+  },
+  "opportunities": "Two development controllers, four independent preparations per arm per history. Source and speed unchanged; do not pool correlated parents.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false,
+  "control": "Leave FR write swing unchanged. Use the measured median inter-lift interval to schedule preparatory releases after 5.65 s. Hold every P01 mark and time. Nominal 200 ms versus allowing 180/160 ms before lift only for both legs of the final diagonal. Rebuild committed quintics from measured state. Preserve original 22/15 mm box, command cap, and independent hard audit.",
+  "reference": "original(pair,history)/result.json -> target_execution.chosen.planned_touch_s; first actual RR >=1 N after apex with 201 consecutive valid samples, same footprint, no other foot"
+}
