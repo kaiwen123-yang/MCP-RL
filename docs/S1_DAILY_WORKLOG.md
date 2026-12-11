@@ -27693,3 +27693,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 d8dd077a5008，执行 p02x.ladder regress bothGuard，已结算。passed=False。租约 [6]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L7_regress_bothGuard-33263d0e9527.json)。
 
 
+
+<!-- P02 77e3d0661f97310e4fff22e4491c4bc4e292c0ef23a23227b3456b3f78daee77 -->
+<!-- P02 bb2461b26d92c4654aca3972f9f8fce556c975cd978a450769475692f577b8aa -->
+
+### 2026-12-11 20:35:13 北京时间 · P02 L7_bothGuard_E30
+
+源码 d8dd077a5008，执行 p02x.ladder bothGuard E30，已结算。passed=False，physics_steps=38160，reason=execution_error，stage_status=technical_interruption，completed_round_trips=0。租约 [6]，累计 127.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L7_bothGuard_E30-bb2461b26d92.json)。
+
+
