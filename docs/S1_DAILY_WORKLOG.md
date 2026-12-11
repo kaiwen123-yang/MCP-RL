@@ -25379,3 +25379,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.storage plan --runtime MCP-RL-p01-runtime --consumers consumers.json，已结算。verified=26，unlinked=0。租约 [7]，累计 20.20 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_signals_plan-959b667d22ad.json)。
 
+
+<!-- P02 5a4bdff749c6afe3097e7a5bf31eba532d2292515f6b05eae07850b9af8acc23 -->
+
+### 2026-12-11 12:55:05 北京时间 · P02 L8_signals_apply
+
+源码 a6abc1fd87f6，执行 p02x.storage apply --runtime MCP-RL-p01-runtime --consumers consumers.json，回执异常，保留原任务，停止本支晋级。租约 [7]，累计 12.57 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_signals_apply-5a4bdff749c6.json)。
+
