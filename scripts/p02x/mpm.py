@@ -213,7 +213,7 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
            status: wp.array(dtype=int), vmax: wp.array(dtype=float), step: int,
            sphere_next: wp.vec3, exclusion: float, particle_mass: float,
            reaction: wp.array(dtype=float), dv_grid: wp.array(dtype=wp.vec3), blend: float,
-           mid_center: wp.vec3, spring: float, approach: wp.array(dtype=float)):
+           mid_center: wp.vec3, spring: float, approach: wp.array(dtype=float), affine_blend: float):
     p = wp.tid()
     if status[0] != 0:
         return
@@ -226,6 +226,7 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
     vel = wp.vec3(0.0)
     B = wp.mat33(0.0)
     increment = wp.vec3(0.0)
+    dB = wp.mat33(0.0)
     for q in range(27):
         i = q%3
         j = (q//3)%3
@@ -236,7 +237,10 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
         vel = vel+wv
         if blend>0.0:
             increment = increment + wx[i]*wy[j]*wz[k]*dv_grid[idx]
-        B = B+wp.outer(wv,wp.vec3(float(i),float(j),float(k))-r)
+        arm=wp.vec3(float(i),float(j),float(k))-r
+        B = B+wp.outer(wv,arm)
+        if affine_blend>0.0:
+            dB = dB+wp.outer(wx[i]*wy[j]*wz[k]*dv_grid[idx],arm)
     if blend>0.0:
         # Incremental velocity retains the unresolved particle motion.
         # The PIC residual decays in physical time, not per transfer count.
@@ -279,7 +283,12 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
         return
     wp.atomic_max(vmax,step,wp.length(vel))
     v[p] = vel
-    C[p] = B*(4.0/dx)
+    update = B*(4.0/dx)
+    if affine_blend>0.0:
+        # Carry an increment of the affine moment with exactly the same
+        # relaxation time as the translational velocity. F uses it next step.
+        update = update+affine_blend*(C[p]+dB*(4.0/dx)-update)
+    C[p] = update
     x[p] = pos_next
 
 
@@ -322,7 +331,8 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     # Step duration scales with grid spacing. Duration of each stroke is physical time.
     dt = dx_mm * 1.e-5 * dt_scale
     # Remap relaxation time is one cell transit of the longitudinal wave.
-    blend=math.exp(-dt*cp/dx) if remap=="increment" else 0.
+    blend=math.exp(-dt*cp/dx) if remap in ("increment","affine_increment") else 0.
+    affine_blend=blend if remap=="affine_increment" else 0.
     # For a normally incident longitudinal wave, integrate the quadratic
     # velocity sink over an out-and-back trip through a one-D buffer.
     rate=3.*math.log(10.)*cp/(2.*D) if boundary=="layer" else 0.
@@ -403,7 +413,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
             torque,area,float((lateral[i+1]-lateral[i])/dt),prior,blend,loss,D,rate],device=dev)
         sphere_next=wp.vec3(origin,origin,surface+float(z[i+1])+radius)
         wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i,
-                  sphere_next,exclusion,rho*vol,fz,prior,blend,wp.vec3(origin,origin,surface+float((z[i]+z[i+1])*.5)+radius),spring,approach],device=dev)
+                  sphere_next,exclusion,rho*vol,fz,prior,blend,wp.vec3(origin,origin,surface+float((z[i]+z[i+1])*.5)+radius),spring,approach,affine_blend],device=dev)
         if params.get('servo') and (i+1)%params['stride']==0:
             params['servo'](z,planned,i,dt,fz.numpy()[i+1-params['stride']:i+1])
         if i%100==99 or i==steps-1:
@@ -446,7 +456,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
             last4ms_surface_span_mm=float(np.ptp(h[tail])*1000),
             reaction_samples=int(ti.size)))
     return dict(ok=True,initial=initial,coverage=coverage,datum=datum,metrology=trace,contact=contact,
-                remap=remap,boundary=boundary,increment_fraction=blend,buffer_rate_s_inv=rate,
+                remap=remap,boundary=boundary,increment_fraction=blend,affine_increment_fraction=affine_blend,buffer_rate_s_inv=rate,
                 buffer_thickness_m=D if rate else 0.,buffer_vertical_impulse_Ns=float(layer[:,0].sum()),
                 buffer_dissipated_J=float(layer[:,1].sum()),buffer_absolute_impulse_Ns=float(layer[:,2].sum()),
                 wall_vertical_impulse_Ns=float(bottom.sum()*dt),tool_work_J=float(-np.dot(force,np.diff(z))),
@@ -479,7 +489,7 @@ if __name__=='__main__':
     p.add_argument('--coverage',choices=('nearest','cell'),default='nearest')
     p.add_argument('--datum',choices=('fixed','relative','blank'),default='fixed')
     p.add_argument('--contact',choices=('grid','particle','cell_normal'),default='grid')
-    p.add_argument('--remap',choices=('apic','increment'),default='apic')
+    p.add_argument('--remap',choices=('apic','increment','affine_increment'),default='apic')
     p.add_argument('--boundary',choices=('wall','layer'),default='wall')
     result = run(**vars(p.parse_args()))
     print(json.dumps(result,allow_nan=False))

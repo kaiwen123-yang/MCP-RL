@@ -373,7 +373,7 @@ def serve():
                 continue
             if t["lane"]==7:
                 if control_load+t["cores"]>(1 if prior is not None else CPU[7]):continue
-            elif os.getenv("P02_SERIES") in ("slab","domain5","contact5") and t['mod']=='mpm':
+            elif os.getenv("P02_SERIES") in ("slab","domain5","contact5","coupling5") and t['mod']=='mpm':
                 group=read(PLAN/(os.environ['P02_SERIES']+'-repair.json'))
                 if sum(tasks[j]['cores'] for j,r in rows.items() if r['state'] in LIVE)>=group['parallel']:continue
             elif t["lane"] in busy:continue

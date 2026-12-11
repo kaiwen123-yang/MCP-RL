@@ -215,6 +215,11 @@ def publish_one(k,r,graph,key):
     return push(*event(k,r,graph,key))
 
 def main():
+    if os.getenv('P02_SERIES')=='coupling5':
+        from .release5 import inherited
+        if inherited():
+            os.environ.update(GIT_CONFIG_COUNT='1',GIT_CONFIG_KEY_0='http.proxy',
+                              GIT_CONFIG_VALUE_0='http://127.0.0.1:17985')
     ACK.mkdir(exist_ok=True)
     lock=DATA/'writer'
     if os.getenv('P02_SERIES') in ('follow','controls','bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5'):
