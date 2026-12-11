@@ -27138,3 +27138,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 9374cf75a90a，执行 p02x.step_repair bounded loaded，已结算。physics_steps=190000，issued=4，closed=4，hits=2。租约 [6, 7]，累计 149.04 秒（含排队）。[原件与判据](../results/terrain_memory/p02/9374cf75a90a/L4K_TM02_loaded-c74d947ddd27.json)。
 
 
+
+<!-- P02 4cdd369684fa8c2f1365db8c72df51d1f46380f059429e2081a2f9c605678b0c -->
+<!-- P02 3c33ead9cecd991d3fe26592acdc19c5db459282ef259f1face9bfb50f1ea778 -->
+
+### 2026-12-11 18:35:30 北京时间 · P02 L1F_d4_w4_h2_t4_iw
+
+源码 cb0bcbe9afa5，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --remap increment --boundary wall --dt-scale 0.25，已结算。substeps=24000。租约 [7]，累计 1404.28 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_d4_w4_h2_t4_iw-3c33ead9cecd.json)。
+
+<!-- P02 8624e3bba0f2df05e3412ecee88781bc3c25e75e0309158d056cf631561d3d0e -->
+
+### 2026-12-11 18:35:33 北京时间 · P02 L1F_wall_step
+
+源码 cb0bcbe9afa5，执行 p02x.bed_series wall_step，已结算。passed=False。租约 [7]，累计 0.96 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_wall_step-8624e3bba0f2.json)。
+
+
