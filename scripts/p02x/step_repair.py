@@ -108,6 +108,16 @@ def parent(mode,history,pair,folder,methods=MODES):
     fit=read(calibration)['fits'][pair]
     bias=np.array(fit['bias'][:2]);box=max(fit['uncertainty'][:2])+.215*fit['uncertainty'][2]
     goal=target-bias
+    fixed=methods[0] in ('clock','phase')
+    lead=float(fit['bias'][2])
+    def bounded_endpoint(R,nominal):
+        # Project the inverse endpoint into the original box. Use the full
+        # uncertainty envelope for the geometric decision, then measure it.
+        request=R@(goal-nominal)
+        actual=R.T@np.clip(request,-RADIUS[:2],RADIUS[:2])
+        predicted=nominal+actual+bias
+        upper=float(np.linalg.norm(predicted-target)+np.sqrt(2.)*box)
+        return request,actual,predicted,upper
     class Center(CurrentChartProjection,FootprintB0):
         method=None
         proposal=None
@@ -119,12 +129,48 @@ def parent(mode,history,pair,folder,methods=MODES):
             return np.array([u,[-u[1],u[0]]])
         def w62_decide(self,t,mission,mq,grf,mask):
             cmd=TRANSFER.copy()
+            # Advance the preparatory transfers before the FR writes and
+            # before the last all-stance opportunity. No committed change.
+            if fixed and not self.accepted and 5.10<=t<self.historical_time-.20:
+                cmd[3]=.05
             if not self.method or self.accepted or self.proposal or 3 not in self.next_pair or t>8.55:
                 return 0,cmd
             # Prospective rule. Current body state, nominal hip and published move only.
             hip=(mq['R']@self.nominal_feet_body[3])[:2]
             v=mission.v[:2];vm=mq['com_velocity'][:2]
             xy=self.model_data_root[:2]+hip+.35*v+.04*(vm-v)
+            if fixed:
+                stamp=self.historical_time
+                R=self.frame(mq)
+                preferred=stamp-.20-t-lead
+                options=[]
+                # Candidate release times in exact 500 Hz ticks. A support
+                # hold may buy time, but requires another real decision.
+                for wait in ([0.,.05,.076,.10] if mask[1] else [0.]):
+                    aim=preferred-wait
+                    times=sorted(set([.05,.07,.09,float(np.clip(.002*round(aim/.002),.05,.09))]))
+                    for lag in times:
+                        eta=t+wait+lag+.2
+                        nom=xy+(wait+lag)*vm
+                        req,offset,pred,upper=bounded_endpoint(R,nom)
+                        err=abs(eta+lead-stamp)
+                        options.append((max(err/.030,upper/.010),err,wait,lag,nom,req,pred,upper))
+                score,err,wait,lag,nom,delta,pred,upper=min(options,key=lambda q:q[:4])
+                row=dict(decision_s=float(t),request=int(self.request_count),delay_s=lag,
+                    nominal_xy=nom.tolist(),required_m=delta.tolist(),
+                    utilization=float(np.max(abs(delta)/RADIUS[:2])),
+                    planned_overlap=floor_fraction(pred,rect,0.),minimum_overlap=floor_fraction(pred,rect,box),
+                    confirmed=int(np.sum(self.confirmed)),pair=self.next_pair.tolist(),target_s=stamp,
+                    predicted_error_mm=upper*1000,forecast_clock_error_ms=err*1000,planned_s=t+wait+lag+.20)
+                self.proposals.append(row)
+                if err<=.030 and upper<=.010 and row['minimum_overlap']>=.20:
+                    if wait>0.:
+                        row['prospective_hold_s']=wait
+                        cmd[3]=wait
+                        return 1,cmd
+                    self.proposal=row
+                    cmd[3]=lag
+                return 0,cmd
             candidates=[]
             for lag in ((.05,.07,.09) if self.method in ('timing','joint','vector','bounded') else (.07,)):
                 nom=xy+lag*vm
@@ -171,7 +217,11 @@ def parent(mode,history,pair,folder,methods=MODES):
                     delta[:2]=R.T@np.array([sign*RADIUS[0],0.])
             if leg==3 and self.proposal is not None and self.accepted is None:
                 req=R@(goal-nominal[:2]);legal=bool(np.all(abs(req)<=RADIUS[:2]))
-                if legal:delta[:2]=R.T@req
+                if fixed:
+                    req,off,pred,upper=bounded_endpoint(R,nominal[:2])
+                    legal=bool(upper<=.010 and floor_fraction(pred,rect,box)>=.20)
+                    if legal:delta[:2]=off
+                elif legal:delta[:2]=R.T@req
                 if self.executing==(t,leg):
                     self.accepted=dict(**self.proposal,lift_s=float(t),legal=legal,actual_required_m=req.tolist(),
                                        commanded_xy=(nominal[:2]+delta[:2]).tolist())
@@ -205,9 +255,12 @@ def parent(mode,history,pair,folder,methods=MODES):
             pre['paired_start']=prior['integration_sha256']==pre['integration_sha256']
             check(pre['source_sha256']==prior['source_sha256'] and pre['target']==prior['target'],'different target')
             save(folder/'prefix.json',pre)
+        if fixed:
+            pre.update(paired_start=False,new_physical_preparation=True,registered_target_s=w.ctl.historical_time)
+            save(folder/'prefix.json',pre)
         with (folder/(method+'.issued')).open('x') as f:
             json.dump(dict(id=method,at=start,prefix=pre['integration_sha256'],previous_period_s=period,
-                proposed_lift_s=tempo[1] if method not in ('vector','bounded') else None,effective_speed=vx if method not in ('vector','bounded') else None,**FLAGS),f)
+                proposed_lift_s=tempo[1] if method in ('progress','joint') else None,effective_speed=vx if method in ('progress','joint') else None,reference_s=w.ctl.historical_time if fixed else None,**FLAGS),f)
         pid=os.fork()
         if pid==0:
             try:
@@ -222,7 +275,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                         diff=float(last[0]+np.clip(desired-last[0],-.001,.001)-w.mission.v[0])
                         w.mission.v[0]+=diff;w.mission.body_target[0]+=.002*diff
                         goal_body=w.mission.body_target.copy()
-                    if (method=='bounded' or (method=='vector' and not w.ctl.accepted)) and w.mission.phase=='outbound':
+                    if (fixed or method=='bounded' or (method=='vector' and not w.ctl.accepted)) and w.mission.phase=='outbound':
                         dt,pos=args[:2]
                         hip=(w.data.xmat[w.base].reshape(3,3)@w.ctl.nominal_feet_body[3])[:2]
                         # Servo the predicted nominal (unshifted) hind foot. The
@@ -230,7 +283,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                         dy=goal[1]-pos[1]-hip[1]
                         vy=float(np.clip(dy/.35,-.12,.12))
                         cap=float(w.mission.task['command_speed_m_s'])
-                        if method=='bounded':
+                        if fixed or method=='bounded':
                             # The policy refreshes its speed cap every 0.5 s.
                             # It may tighten the registered target, never raise it.
                             cap=min(.215,cap)
@@ -239,7 +292,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                         delta=want-last[:2]
                         slew=max(abs(delta))
                         cmd=last[:2]+delta*(.5*dt/slew if slew>.5*dt else 1.)
-                        if method=='bounded':
+                        if fixed or method=='bounded':
                             # Mission.update already integrated x only.
                             w.mission.body_target[0]+=dt*(cmd[0]-w.mission.v[0])
                             w.mission.body_target[1]+=dt*cmd[1]
@@ -251,7 +304,7 @@ def parent(mode,history,pair,folder,methods=MODES):
                 w.mission.update=update
                 w.advance(4750);w.save_trajectory()
                 r=measure(w,dest,rect,target,pre)
-                if method in ('vector','bounded'):
+                if fixed or method in ('vector','bounded'):
                     u=np.asarray(steering)
                     np.savez_compressed(dest/'steering.npz',t_vx_vy_dy_max_accel=u)
                     r.update(peak_command_m_s=float(np.linalg.norm(u[:,1:3],axis=1).max()),
@@ -282,7 +335,7 @@ def group(mode,history):
         by_method={m:sum(r['passed'] for r in rows if r['mode']==m) for m in MODES},
         scope='target-centre development probes only; frozen G2 denominator and verdict unchanged')
 def vector(history,method='vector'):
-    group_id={'bounded':'L4K','vector':'L4V'}[method]
+    group_id={'bounded':'L4K','vector':'L4V','clock':'L4T','phase':'L4P'}[method]
     folder=DATA/'artifacts'/(group_id+'_TM02_'+history)
     folder.mkdir(parents=True,exist_ok=False)
     def run(pair):
@@ -290,7 +343,7 @@ def vector(history,method='vector'):
         with (d/'process.log').open('xb') as f:
             return subprocess.call([sys.executable,'-B','-m','p02x.step_repair','steer',history,pair,str(d),method],stdout=f,stderr=f)
     # The 4-core placement graph closed before the bounded cohort.
-    with ThreadPoolExecutor(4 if method=='bounded' else 1) as threads:
+    with ThreadPoolExecutor(1 if method=='vector' else 4) as threads:
         statuses=list(threads.map(run,PAIRS))
     rows={p.parent.parent.name:read(p) for p in sorted(folder.glob('*/'+method+'/result.json'))}
     pre=[read(p) for p in folder.glob('*/prefix.json')]
@@ -299,12 +352,12 @@ def vector(history,method='vector'):
         paired_starts=sum(x.get('paired_start',False) for x in pre),hits=sum(x['passed'] for x in rows.values()),
         reasons=dict(Counter(x['reason'] for x in rows.values())),
         physics_steps=sum(x['steps'] for x in pre)+sum(x['realized_steps'] for x in rows.values()),
-        scope='Steered TM02 development; no rescore or progression of frozen G2.',
+        scope='P01 target time and world mark, independently prepared TM02 development' if method in ('clock','phase') else 'Steered TM02 development; no rescore or progression of frozen G2.',
         results={k:{f:v for f,v in x.items() if f in ('reason','passed','holds','paired_start','position_mm','clock_ms',
                   'prior_P01_error_ms','peak_command_m_s','peak_axis_accel','peak_lateral_m_s','onset_s')} for k,x in rows.items()})
 
 if __name__=='__main__':
     if sys.argv[1]=='one':parent(*sys.argv[2:5],Path(sys.argv[5]))
     elif sys.argv[1]=='steer':parent('TM02',sys.argv[2],sys.argv[3],Path(sys.argv[4]),(sys.argv[5],))
-    elif sys.argv[1] in ('vector','bounded'):print(json.dumps(vector(sys.argv[2],sys.argv[1]),allow_nan=False))
+    elif sys.argv[1] in ('vector','bounded','clock','phase'):print(json.dumps(vector(sys.argv[2],sys.argv[1]),allow_nan=False))
     else:print(json.dumps(group(*sys.argv[1:]),allow_nan=False))
