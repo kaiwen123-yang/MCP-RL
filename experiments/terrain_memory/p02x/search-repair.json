@@ -1,0 +1,83 @@
+{
+  "tasks": {
+    "L7_search80_E30": {
+      "mod": "ladder",
+      "args": [
+        "search80",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L3B_search_window"
+      ],
+      "gate": [
+        "L3B_search_window"
+      ]
+    },
+    "L7_regress_search80": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "search80"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_search80_E30"
+      ],
+      "gate": []
+    },
+    "L7_search80_E60": {
+      "mod": "ladder",
+      "args": [
+        "search80",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 11,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_search80"
+      ],
+      "gate": [
+        "L7_regress_search80"
+      ]
+    },
+    "L3B_search_window": {
+      "mod": "search_window",
+      "args": [],
+      "lane": 3,
+      "priority": -2,
+      "kind": "science",
+      "after": [],
+      "gate": [],
+      "cores": 1,
+      "gpu": 0,
+      "ram": 4,
+      "scratch": 1
+    }
+  },
+  "evidence": {
+    "assist40": "56b10016f8dea8b69089d3e45cb63dc879e01aaf",
+    "assist80": "56b10016f8dea8b69089d3e45cb63dc879e01aaf",
+    "brake40": "a6abc1fd87f685b2194be23a9af4804468299da6",
+    "brake80": "a6abc1fd87f685b2194be23a9af4804468299da6"
+  },
+  "scope": "New E30 after the four original search windows are confirmed and L7 capacity is released. No change to the two long-route admissions.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

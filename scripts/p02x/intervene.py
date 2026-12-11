@@ -5,28 +5,52 @@ from w63.cd_control import FController as Both
 from w63.next.execution_limited import FController as Limited
 
 VARIANT = os.environ['P02_VARIANT']
-class FController(Both if VARIANT.startswith(('brake','assist')) else Limited):
+class FController(Both if VARIANT.startswith(('brake','assist','search')) else Limited):
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
         if VARIANT in ('swap','bothmirror'):
             self.next_pair=np.setdiff1d(np.arange(4),self.next_pair)
-        self.preview=float(VARIANT[-2:])/1000 if VARIANT.startswith(('brake','assist')) else 0.
+        self.preview=float(VARIANT[-2:])/1000 if VARIANT.startswith(('brake','assist','search')) else 0.
         self.hold_until=-1.
         self.active_alarm=False
+        self.height_active=False
         self.alert_count=0
+        self.probe_speed=np.zeros(4)
 
     def _update_schedule(self,t,data,mq,mission,soft,material_info,observed,grf):
         imminent = (self.preview>0 and data.qvel[2]<0 and
                     data.qpos[2]+self.preview*data.qvel[2] <= .12)
-        if imminent and not self.active_alarm:
+        self.probe_speed.fill(0.)
+        if VARIANT=='search80':
+            # The forecast's geometry alone cannot confirm load. Use only the
+            # measured unconfirmed search after the actual committed swing end.
+            for leg in range(4):
+                if self.event_mode[leg]!='search' or self.confirmed[leg] or observed[leg]:continue
+                since=t-self.swing[leg]['end']
+                if since<.040-1.e-9:continue
+                nominal=self.cfg['contact_events']['search_speed_m_s']
+                self.probe_speed[leg]=min(.09,nominal*(1.+min(2.,since/.040)))
+        if imminent and not self.height_active:
             self.alert_count+=1
             self._event(t,'p02_height_warning',np.flatnonzero(observed),z_m=float(data.qpos[2]),
                 vz_m_s=float(data.qvel[2]),forecast_s=self.preview,measured_N=grf[:,2].tolist())
             self.hold_until=t+self.preview
-        self.active_alarm=imminent
+        self.height_active=imminent
+        self.active_alarm=bool(imminent or np.any(self.probe_speed))
         if self.next_liftoff is not None and t < self.hold_until:
             self.next_liftoff=max(self.next_liftoff,self.hold_until)
         return super()._update_schedule(t,data,mq,mission,soft,material_info,observed,grf)
+
+    def contact_reference(self,t,leg,mode,pos,vel,acc,mq):
+        pos,vel,acc=super().contact_reference(t,leg,mode,pos,vel,acc,mq)
+        if VARIANT=='search80' and mode==2 and self.probe_speed[leg]>0:
+            # Request a bounded search velocity. Do not set the contact flag,
+            # lower the floor, move the landing, or synthesize support force.
+            vel=vel.copy();acc=acc.copy()
+            desired=-self.probe_speed[leg]
+            acc[2]+=self.cfg['wbc']['stance_kd']*(desired-vel[2])
+            vel[2]=desired
+        return pos,vel,acc
 
     def _body_reference(self,t,mq,mission):
         if t>=self.hold_until:
@@ -70,5 +94,6 @@ class FController(Both if VARIANT.startswith(('brake','assist')) else Limited):
 
     def record_macro_force(self,row,grf):
         super().record_macro_force(row,grf)
+        if VARIANT=='search80':row['p02_search_speed']=self.probe_speed.copy()
         row.update(p02_alarm=int(self.active_alarm),p02_count=self.alert_count,
                    p02_release_s=self.hold_until)
