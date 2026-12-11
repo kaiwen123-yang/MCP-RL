@@ -27555,3 +27555,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 56b10016f8de，执行 p02x.ladder regress swap，已结算。passed=True。租约 [6]，累计 13.94 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_regress_swap-67ea6586c9a0.json)。
 
 
+
+<!-- P02 dc5fbbd7441f88401798cda20dd2d59afd558e7262eea0b5161fd166752f8ff1 -->
+<!-- P02 6fd40eb14477fe416a41b9df0ec6c90dd093349e6b7f39896f21e36020802680 -->
+
+### 2026-12-11 16:08:45 北京时间 · P02 L5_noise_fresh
+
+源码 465c2db47fe1，执行 p02x.field noise fresh，已结算。passed=True，physics_steps=3964000，issued=32，closed=32，hits=0。租约 [1, 4]，累计 5899.90 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L5_noise_fresh-6fd40eb14477.json)。
+
+<!-- P02 62411ed963f1ece8334c42a2e7c35a85125538d1c5106bcfd51fd38c1db589d7 -->
+
+### 2026-12-11 19:37:47 北京时间 · P02 L7_regress_bothmirror
+
+源码 56b10016f8de，执行 p02x.ladder regress bothmirror，已结算。passed=False。租约 [6]，累计 1.90 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_regress_bothmirror-62411ed963f1.json)。
+
+
