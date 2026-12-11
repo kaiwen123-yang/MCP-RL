@@ -25687,3 +25687,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 465c2db47fe1，执行 p02x.follow prior L4_margin，已结算。租约 [7]，累计 28.21 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L4_margin-2af280fbebe3.json)。
 
+
+<!-- P02 33c4d70f5b4393340ae7f4b4058410aa13fb38cd986b24bc6532073a4f798573 -->
+
+### 2026-12-11 13:11:14 北京时间 · P02 L8_empty
+
+源码 465c2db47fe1，执行 p02x.follow empty，已结算。unlinked=0，removed_allocated_bytes=0。租约 [8]，累计 0.91 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L8_empty-33c4d70f5b43.json)。
+
