@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eo pipefail
+cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+source scripts/autodl_d57_env.sh
+export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD/scripts:$PYTHONPATH" CODEX_HOOK=0
+export GH_PROMPT_DISABLED=1 GIT_TERMINAL_PROMPT=0 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+src=$(git rev-parse --short=12 HEAD)
+[[ "$PWD" == "/root/autodl-tmp/MCP-RL-p02x-$src" ]]
+[[ -z "$(git status --porcelain --untracked-files=no)" ]]
+exec python -B scripts/w61/lease.py --runtime "$PWD" --job p02x-r5-release-"$src" --slots 1 --cores 1 \
+  --ram-gib 3 --gpu-mib 0 --scratch-gib 2 -- python -B -u -m p02x.release5 serve >>work/p02x/delivery.log 2>&1
