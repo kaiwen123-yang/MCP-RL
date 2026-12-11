@@ -27078,3 +27078,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary wall --dt-scale 1.0，已结算。substeps=6000。租约 [10]，累计 865.06 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d4_w6_h2_t1_iw-50c283cf8415.json)。
 
 
+
+<!-- P02 1dce4e8d00cd0e9f479d798d3e61c93045df8131e8382300267f7d896a3461e1 -->
+<!-- P02 059154e6eb896c2fbce132b6e729a9dfdf72e3815778e90eff2ad4058939df29 -->
+
+### 2026-12-11 17:59:56 北京时间 · P02 L7_searchNative80_E30
+
+源码 08d189de7177，执行 p02x.ladder searchNative80 E30，已结算。passed=False，physics_steps=26940，reason=execution_error，stage_status=technical_interruption，completed_round_trips=0。租约 [11]，累计 49.20 秒（含排队）。[原件与判据](../results/terrain_memory/p02/08d189de7177/L7_searchNative80_E30-059154e6eb89.json)。
+
+
