@@ -1,0 +1,230 @@
+"""Target-centre development on independent, physically generated histories.
+Never substitute an old P01 timestamp for the upcoming legal handover."""
+from .resident import ROOT,DATA,PLAN,read,put,head,FLAGS
+from .storage import check
+from .ladder import sha
+from .footprints import original
+from .design import PAIRS
+from .margin import floor_fraction
+from .onset import first_contact
+from .follow import V1
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import numpy as np
+import json,os,sys,subprocess,traceback,time
+from collections import Counter
+
+STABLE=ROOT.parent/'MCP-RL-p02x-465c2db47fe1/work/p02x'
+MODES=('joint','timing','progress','endpoint')
+DT=.0002
+
+def native(path):
+    for mat,act in zip(sorted(path.glob('material-*.npz')), sorted(path.glob('actuation-*.npz')),strict=True):
+        with np.load(mat) as a, np.load(act) as b:
+            foot=a['foot'];sig=b['signal']
+            ticks=np.rint(foot[:,1]*5000).astype(int)
+            check(np.array_equal(ticks,np.rint(sig[:,0]*5000).astype(int)),'time binding')
+            yield ticks*DT,foot[:,6:18].reshape(-1,4,3),sig[:,25:37].reshape(-1,4,3),foot[:,2:6].astype(bool)
+
+def support(path,rect,history,ground):
+    from w63.ab_native import overlap,runs
+    a=list(native(path))
+    t,x,f,soft=[np.concatenate(p) for p in zip(*a)]
+    load=(f[:,:,2]>=1.)
+    region=np.stack([overlap(x[:,k,:2],rect)/.001 for k in range(4)],axis=1)
+    active=load if ground=='rigid' else load&soft
+    valid=(region>=.2)&active
+    segments=list(runs(valid[:,1]))
+    longest=max([b-a for a,b in segments],default=0)
+    maxload=float(np.max(region[active],initial=0.))
+    source=float(np.max(region[active[:,1],1],initial=0.))
+    return dict(verified=bool(longest>=201 if history=='loaded' else maxload<.20),
+        ground=ground,source_overlap=source,all_feet_max=maxload,source_longest_samples=int(longest),
+        source_last_s=float(t[segments[-1][1]-1]) if segments else None,virtual=ground=='rigid')
+
+def measure(w,d,rect,target,pre):
+    from w63.ab_native import overlap,runs
+    from w63.next.execution_gate import hard_rows
+    agent=w.ctl;flight=agent.accepted
+    audit=hard_rows(d,w.model) if list((d/'w55-f').glob('control-*.npz')) else None
+    a=list(native(d))
+    row=dict(mode=agent.method,hard=audit,flight=flight,exchange=agent.proposals,
+             prepared=pre['verified'],source_only=pre['source_overlap'],stop=w.stop,
+             realized_steps=sum(len(x[0]) for x in a),passed=False,reason=w.stop or 'no_reachable_transfer')
+    if w.stop or not flight or not a:return row
+    if not flight['legal']:return dict(row,reason='outside_execution_box')
+    t,x,f,soft=[np.concatenate(p) for p in zip(*a)]
+    later=[e['time_s'] for e in agent.applied_trajectories if e['leg']==3 and e['time_s']>flight['lift_s']+1.e-6]
+    end=min(later) if later else float(t[-1]+DT)
+    i=first_contact(t,f[:,3,2],flight['lift_s']+.10,end)
+    if i is None:return dict(row,reason='unloaded')
+    ov=overlap(x[:,3,:2],rect)/.001
+    on=(t>=t[i])&(t<end)&(f[:,3,2]>=1)
+    if not pre['virtual']:on&=soft[:,3]
+    spans=[(a,b) for a,b in runs(on&(ov>=.20)) if b-a>=201]
+    confirm=float(t[spans[0][0]+200]) if spans else None
+    until=confirm if confirm else end
+    interference=[]
+    for k in range(3):
+        # Ignore the tail of the actual FR source load only until its first release.
+        loaded=f[:,k,2]>=1.
+        if k==1 and loaded[0] and not pre['virtual']:
+            off=np.flatnonzero(~loaded)
+            loaded[:int(off[0]) if len(off) else len(t)]=False
+        crossed=loaded&(t<until)&(overlap(x[:,k,:2],rect)>=.0002)
+        if np.any(crossed):interference.append(dict(leg=k,first_s=float(t[np.flatnonzero(crossed)[0]])))
+    dist=float(1000*np.linalg.norm(x[i,3,:2]-target))
+    clock=float(1000*(t[i]-flight['target_s']))
+    reasons=[]
+    if not audit or audit['bad_ticks']:reasons.append('hard_limit')
+    if not pre['verified']:reasons.append('history_not_prepared')
+    if interference:reasons.append('other_foot')
+    if dist>10:reasons.append('position')
+    if abs(clock)>30:reasons.append('time')
+    if not spans:reasons.append('no_sustained_overlap')
+    return dict(row,reason=reasons[0] if reasons else 'hit',failed_conditions=reasons,
+        passed=not reasons,onset_s=float(t[i]),position_mm=dist,clock_ms=clock,
+        measured_xy=x[i,3,:2].tolist(),earliest_confirmation_s=confirm,
+        actual_plan_error_ms=float(1000*(t[i]-flight['lift_s']-.2)),
+        prior_P01_error_ms=float(1000*(t[i]-agent.historical_time)),
+        max_overlap=float(np.max(ov[on],initial=0.)),interference=interference)
+
+def parent(mode,history,pair,folder):
+    from w62.motion.world import MotionWorld,PROTOCOL,run_support,save
+    from w62.motion.b0 import FootprintB0,TRANSFER,RADIUS
+    from w63.cd_projection import CurrentChartProjection
+    from w63.reorient_oracle_physics import integration,digest_array
+    from w63.next.execution_gate import hard_rows
+    from w63.ab_native import overlap
+    cfg=read(PROTOCOL);mat,seed=map(int,pair.split('-'))
+    cfg.update(support_s=6.2,query_s=24.,query_turn_s=11.,far_progress_min_m=.70,home_radius_m=.12)
+    rng=np.random.default_rng(seed);entry=cfg['development_cases']['A']
+    entry['vy']+=float(rng.uniform(-.01,.01));entry['yaw_rad']+=float(rng.uniform(-.008,.008))
+    source=original(pair,history)/'result.json'
+    ref=read(source);target=np.array(ref['registered_target']['xy'])
+    rect=np.array(ref['registered_target']['rectangles'])
+    calibration=V1/'L4_inverse.json'
+    check(sha(calibration)==read(V1/'state.json')['tasks']['L4_inverse']['sha256'],'inverse model binding')
+    fit=read(calibration)['fits'][pair]
+    bias=np.array(fit['bias'][:2]);box=max(fit['uncertainty'][:2])+.215*fit['uncertainty'][2]
+    goal=target-bias
+    class Center(CurrentChartProjection,FootprintB0):
+        method=None
+        proposal=None
+        accepted=None
+        executing=None
+        historical_time=float(ref['target_execution']['chosen']['planned_touch_s'])
+        def frame(self,mq):
+            u=mq['R'][:2,0];u=u/np.linalg.norm(u)
+            return np.array([u,[-u[1],u[0]]])
+        def w62_decide(self,t,mission,mq,grf,mask):
+            cmd=TRANSFER.copy()
+            if not self.method or self.accepted or self.proposal or 3 not in self.next_pair or t>8.55:
+                return 0,cmd
+            # Prospective rule. Current body state, nominal hip and published move only.
+            hip=(mq['R']@self.nominal_feet_body[3])[:2]
+            v=mission.v[:2];vm=mq['com_velocity'][:2]
+            xy=self.model_data_root[:2]+hip+.35*v+.04*(vm-v)
+            candidates=[]
+            for lag in ((.05,.07,.09) if self.method in ('timing','joint') else (.07,)):
+                nom=xy+lag*vm
+                delta=self.frame(mq)@(goal-nom)
+                need=float(np.max(abs(delta)/RADIUS[:2]))
+                candidates.append((need,abs(lag-.07),lag,nom,delta))
+            need,_,lag,nom,delta=min(candidates,key=lambda v:v[:2])
+            row=dict(decision_s=float(t),request=int(self.request_count),delay_s=lag,
+                nominal_xy=nom.tolist(),required_m=delta.tolist(),utilization=need,
+                planned_overlap=floor_fraction(goal,rect,0.),minimum_overlap=floor_fraction(goal,rect,box),
+                confirmed=int(np.sum(self.confirmed)),pair=self.next_pair.tolist(),target_s=float(t+lag+.20))
+            self.proposals.append(row)
+            if need<=1 and row['minimum_overlap']>=.20:
+                self.proposal=row
+                cmd[3]=lag
+            return 0,cmd
+        def _start_swing(self,t,leg,*args):
+            self.executing=(t,leg)
+            super()._start_swing(t,leg,*args)
+            self.executing=None
+        def _foot_shift(self,t,leg,nominal,mq):
+            R=self.frame(mq);delta=np.zeros(3)
+            if leg==1 and 5.15<t<5.90:
+                desired=R@(target-nominal[:2])
+                if history=='loaded':
+                    delta[:2]=R.T@np.clip(desired,-RADIUS[:2],RADIUS[:2])
+                else:
+                    # Only alter the physical approach. Choose the farther fore-aft endpoint.
+                    sign=1. if desired[0]<=0 else -1.
+                    delta[:2]=R.T@np.array([sign*RADIUS[0],0.])
+            if leg==3 and self.proposal is not None and self.accepted is None:
+                req=R@(goal-nominal[:2]);legal=bool(np.all(abs(req)<=RADIUS[:2]))
+                if legal:delta[:2]=R.T@req
+                if self.executing==(t,leg):
+                    self.accepted=dict(**self.proposal,lift_s=float(t),legal=legal,actual_required_m=req.tolist(),
+                                       commanded_xy=(nominal[:2]+delta[:2]).tolist())
+            return delta,0.,False
+    w=MotionWorld(folder/'prefix','A',mat,cfg,(Center,))
+    if mode=='rigid':w.joint.ground.kind='rigid'
+    w.ctl.w62_target_xy=None
+    run_support(w);w.flush()
+    if w.stop:
+        save(folder/'prefix.json',dict(stop=w.stop,steps=w.joint.physics_steps,verified=False))
+        return
+    pre=support(folder/'prefix',rect,history,mode)
+    pre.update(pair=pair,history=history,target=target.tolist(),source_sha256=sha(source),steps=w.joint.physics_steps,
+               integration_sha256=digest_array(integration(w)),hard=hard_rows(folder/'prefix',w.model),source=head(),**FLAGS)
+    save(folder/'prefix.json',pre)
+    # Use only past committed RR steps to estimate the next two release cycles.
+    recent=[e for e in w.ctl.applied_trajectories if e['leg']==3][-4:]
+    period=float(np.median(np.diff([e['time_s'] for e in recent])))
+    start=float(w.data.time);phase=recent[-1]['time_s']
+    times=[phase+i*period for i in (1,2,3,4) if phase+i*period>start]
+    x0=w.data.qpos[0]+(w.data.xmat[w.base].reshape(3,3)@w.ctl.nominal_feet_body[3])[0]
+    required=[(goal[0]-x0)/(.35+at-start) for at in times]
+    tempo=min((abs(v-.205),at,v) for at,v in zip(times,required) if v>0.)
+    vx=float(np.clip(tempo[2],.12,.215))
+    for method in MODES:
+        with (folder/(method+'.issued')).open('x') as f:
+            json.dump(dict(id=method,at=start,prefix=pre['integration_sha256'],previous_period_s=period,
+                proposed_lift_s=tempo[1],effective_speed=vx,**FLAGS),f)
+        pid=os.fork()
+        if pid==0:
+            try:
+                dest=folder/method;w.branch_outputs(dest);w.ctl.method=method;w.ctl.proposals=[]
+                original_update=w.mission.update
+                def update(t,*args):
+                    last=w.mission.v.copy()
+                    goal_body,yaw=original_update(t,*args)
+                    if method in ('progress','joint') and w.ctl.accepted is None and w.mission.phase=='outbound':
+                        desired=min(vx,float(w.mission.task['command_speed_m_s']))
+                        diff=float(last[0]+np.clip(desired-last[0],-.001,.001)-w.mission.v[0])
+                        w.mission.v[0]+=diff;w.mission.body_target[0]+=.002*diff
+                        goal_body=w.mission.body_target.copy()
+                    return goal_body,yaw
+                w.mission.update=update
+                w.advance(4750);w.save_trajectory()
+                r=measure(w,dest,rect,target,pre)
+                if pre['hard']['bad_ticks']:r.update(passed=False,reason='prefix_hard_limit')
+                save(dest/'result.json',r);os._exit(0)
+            except BaseException:
+                (folder/(method+'.error')).write_text(traceback.format_exc());os._exit(1)
+        _,rc=os.waitpid(pid,0)
+        if rc:raise RuntimeError('unresolved child '+method)
+
+def group(mode,history):
+    k=f'L4R_{mode}_{history}';folder=DATA/'artifacts'/k;folder.mkdir(parents=True,exist_ok=False)
+    def run(pair):
+        d=folder/pair;d.mkdir()
+        with (d/'process.log').open('xb') as f:
+            return subprocess.call([sys.executable,'-B','-m','p02x.step_repair','one',mode,history,pair,str(d)],stdout=f,stderr=f)
+    with ThreadPoolExecutor(4) as ex:statuses=list(ex.map(run,PAIRS))
+    rows=[read(p) for p in sorted(folder.glob('*/*/result.json'))]
+    prefixes=[read(p) for p in folder.glob('*/prefix.json')]
+    return dict(ok=True,passed=len(rows)==16 and not any(statuses),closed=len(rows),denominator=16,
+        issued=len(list(folder.glob('*/*.issued'))),verified_prefixes=sum(x['verified'] for x in prefixes),
+        technical_workers=statuses,physics_steps=sum(x['steps'] for x in prefixes)+sum(x['realized_steps'] for x in rows),
+        hits=sum(r['passed'] for r in rows),reasons=dict(Counter(r['reason'] for r in rows)),
+        by_method={m:sum(r['passed'] for r in rows if r['mode']==m) for m in MODES},
+        scope='target-centre development probes only; frozen G2 denominator and verdict unchanged')
+if __name__=='__main__':
+    if sys.argv[1]=='one':parent(*sys.argv[2:5],Path(sys.argv[5]))
+    else:print(json.dumps(group(*sys.argv[1:]),allow_nan=False))

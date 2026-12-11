@@ -1,0 +1,95 @@
+{
+  "tasks": {
+    "L4R_TM02_loaded": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 0,
+      "args": [
+        "TM02",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4
+    },
+    "L4R_TM02_fresh": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 1,
+      "args": [
+        "TM02",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4
+    },
+    "L4R_rigid_loaded": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 2,
+      "args": [
+        "rigid",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4
+    },
+    "L4R_rigid_fresh": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 3,
+      "args": [
+        "rigid",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4
+    }
+  },
+  "protocol": "P02-R2 centre development",
+  "original": "No resampling of the registered physical IDs. Unchanged original denominator of 1440 and terminal gate.",
+  "arms": [
+    "joint",
+    "timing",
+    "progress",
+    "endpoint"
+  ],
+  "pairs": [
+    "630801-63091",
+    "630801-63092",
+    "630802-63091",
+    "630803-63092"
+  ],
+  "history_rule": "FR source 201 loaded samples, fresh all-foot maximum during prefix <0.20; virtual marks on rigid",
+  "recording": "Keep source, first committed swing, first >=1N upcrossing after apex, 201 consecutive points and prior nominal clock separately.",
+  "thresholds": {
+    "xy_mm": 10,
+    "clock_ms": 30,
+    "overlap": 0.2,
+    "consecutive": 201,
+    "hard_limit_ticks": 0
+  },
+  "opportunities": "four physical preparations per group, four paired COW arms each, horizon to 9.5s",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
