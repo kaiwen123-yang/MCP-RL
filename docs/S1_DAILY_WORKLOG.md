@@ -27366,6 +27366,31 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 
 
 
+<!-- P02 0644ac59ab872c2dc566108fcedda9e42564ad556f0e6a53a57d2006e705ac7d -->
+<!-- P02 a7e981201c349e6b489ff4def798289fd478214e4fd80b6dc9291dd6f98f4f78 -->
+
+### 2026-12-11 14:30:20 北京时间 · P02 L5_noise_loaded
+
+源码 a6abc1fd87f6，执行 p02x.field noise loaded，已结算。passed=True，physics_steps=3964000，issued=32，closed=32，hits=0。租约 [1, 5]，累计 5973.10 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L5_noise_loaded-a7e981201c34.json)。
+
+
+
+<!-- P02 785b4c7c752b5a5917dd7f9e1478e8fa9e62ae25da480c155732c096395ea30a -->
+<!-- P02 a11af2cc137240ce59ca1c0ca46f6bafa03671d9cd94033fe304e300a266eb78 -->
+
+### 2026-12-11 18:53:57 北京时间 · P02 L1F_d4_w10_h2_t1_is
+
+源码 cb0bcbe9afa5，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 10 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --remap increment --boundary layer --dt-scale 1.0，已结算。substeps=6000。租约 [14]，累计 2142.32 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_d4_w10_h2_t1_is-a11af2cc1372.json)。
+
+<!-- P02 d016d94e0034edc4b3e16e425d2da94ff299073a5b90f1d7b5437646fc3666fa -->
+
+### 2026-12-11 18:53:59 北京时间 · P02 L1F_layer_domain
+
+源码 cb0bcbe9afa5，执行 p02x.bed_series layer_domain，已结算。passed=False。租约 [6]，累计 1.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_layer_domain-d016d94e0034.json)。
+
+
+
+
 
 ### 2026-12-11 18:53　GitHub 分卷实测速率及回读
 
