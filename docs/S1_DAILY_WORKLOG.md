@@ -26385,3 +26385,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 994297b865d1，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --shift 0.5，已结算。substeps=6000。租约 [3]，累计 2.42 秒（含排队）。[原件与判据](../results/terrain_memory/p02/994297b865d1/L1C_phase-e6c7f90eb19d.json)。
 
 
+
+<!-- P02 fec9762d962272c57fd5c3873beab657c9939a33c08143f754a49b6c41d4aead -->
+<!-- P02 89783f2d8952900aca4946bc4592975e4e9b66afef920b483ee8a68f699394e6 -->
+
+### 2026-12-11 17:29:55 北京时间 · P02 L1C_assess
+
+源码 994297b865d1，执行 p02x.bed particle，已结算。passed=False。租约 [3]，累计 1.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/994297b865d1/L1C_assess-89783f2d8952.json)。
+
+<!-- P02 59fe908ac732100ea24f1b259e0dac226433d4a7d9011c4438576b079e3a667e -->
+
+### 2026-12-11 17:29:51 北京时间 · P02 L1C_dx1_ppc8
+
+源码 994297b865d1，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 6 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=24000。租约 [3]，累计 565.81 秒（含排队）。[原件与判据](../results/terrain_memory/p02/994297b865d1/L1C_dx1_ppc8-59fe908ac732.json)。
+
+
