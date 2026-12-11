@@ -50,7 +50,9 @@ def train(name):
     torch.manual_seed(spec['seed'])
     torch.cuda.manual_seed_all(spec['seed']);torch.cuda.set_device(0)
     wp.init();wp.set_device('cuda:0')
-    wp.set_stream(wp.stream_from_torch(torch.cuda.current_stream()))
+    # The CUDA default stream has handle zero and cannot be captured by Warp.
+    shared=wp.get_stream()
+    torch.cuda.set_stream(wp.stream_to_torch(shared))
     initial,u=inputs()
     m,model,d,feet,h,prev,reaction,reset=make(n,initial)
     check(m.opt.timestep==.0002 and np.all(m.jnt_qposadr[m.actuator_trnid[:,0]]==np.arange(7,19))
@@ -83,6 +85,7 @@ def train(name):
         return torch.cat((q[:,2:7],q[:,7:]-neutral,v[:,:6],v[:,6:]*.1,last,command,phase.sin()),1)
     check(observe().shape[-1]==obs_dim,'observation contract')
     def substep():mw.step(model,d)
+    check(wp.get_stream().cuda_stream!=0 and wp.get_stream().cuda_stream==torch.cuda.current_stream().cuda_stream,'capturable shared stream')
     substep();wp.synchronize()
     with wp.ScopedCapture() as cap:
         for _ in range(10):substep()
