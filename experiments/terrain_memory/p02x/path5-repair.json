@@ -1,0 +1,66 @@
+{
+  "tasks": {
+    "L4A_TM02_loaded": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 0,
+      "args": [
+        "preview",
+        "loaded"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "science_lane": 4,
+      "resource_note": "Four paired workers, L4 only."
+    },
+    "L4A_TM02_fresh": {
+      "lane": 4,
+      "mod": "step_repair",
+      "priority": 1,
+      "args": [
+        "preview",
+        "fresh"
+      ],
+      "after": [],
+      "gate": [],
+      "kind": "science",
+      "cores": 4,
+      "ram": 16,
+      "gpu": 0,
+      "scratch": 4,
+      "science_lane": 4,
+      "resource_note": "Four paired workers, L4 only."
+    }
+  },
+  "protocol": "R5 preceding-transfer control with fixed physical timestamps",
+  "original": "No resampling of the registered physical IDs. Unchanged original denominator of 1440 and terminal gate.",
+  "arms": [
+    "preview"
+  ],
+  "pairs": [
+    "630801-63091",
+    "630801-63092",
+    "630802-63091",
+    "630803-63092"
+  ],
+  "history_rule": "FR source 201 loaded samples, fresh all-foot maximum during prefix <0.20; virtual marks on rigid",
+  "recording": "Keep source, first committed swing, first >=1N upcrossing after apex, 201 consecutive points and prior nominal clock separately.",
+  "thresholds": {
+    "xy_mm": 10,
+    "clock_ms": 30,
+    "overlap": 0.2,
+    "consecutive": 201,
+    "hard_limit_ticks": 0
+  },
+  "opportunities": "Eight separately registered development opportunities. Retain all previous results; no success selection.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false,
+  "control": "Measure prior completed support intervals. At the preceding FR diagonal, assign 160-200 ms before liftoff using the largest recent settling interval. At RR use all admissible 2 ms transfer ticks, same 160/180/200 ms envelope, same original planned_touch_s, action box and hard rows.",
+  "reference": "original(pair,history)/result.json -> target_execution.chosen.planned_touch_s; first actual RR >=1 N after apex with 201 consecutive valid samples, same footprint, no other foot"
+}
