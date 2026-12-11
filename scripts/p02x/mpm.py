@@ -212,7 +212,8 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
            dx: float, dt: float, nx: int, nz: int,
            status: wp.array(dtype=int), vmax: wp.array(dtype=float), step: int,
            sphere_next: wp.vec3, exclusion: float, particle_mass: float,
-           reaction: wp.array(dtype=float), dv_grid: wp.array(dtype=wp.vec3), blend: float):
+           reaction: wp.array(dtype=float), dv_grid: wp.array(dtype=wp.vec3), blend: float,
+           mid_center: wp.vec3, spring: float, approach: wp.array(dtype=float)):
     p = wp.tid()
     if status[0] != 0:
         return
@@ -245,7 +246,22 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
     # Project the unconstrained endpoint on the end-of-step exclusion sphere.
     # Apply the same increment to linear momentum and position. The affine
     # APIC field stays local to the particle. The wall impulse is independent.
-    if exclusion>0.0:
+    if spring>0.0:
+        # Independent contact quadrature, k=M*h and m=rho*h^3. No fitted
+        # parameter or reaction filter. Integrate the normal at mid-step.
+        mid=0.5*(x[p]+pos_next)-mid_center
+        rmid=wp.length(mid)
+        if rmid<exclusion:
+            if rmid<=0.0:
+                wp.atomic_max(status,0,3)
+                return
+            penetration=(exclusion-rmid)/(1.0+0.25*dt*dt*spring)
+            dv=(dt*spring*penetration)*(mid/rmid)
+            vel=vel+dv
+            pos_next=pos_next+0.5*dt*dv
+            wp.atomic_add(reaction,step,-particle_mass*dv[2]/dt)
+            wp.atomic_max(approach,step,penetration)
+    elif exclusion>0.0:
         radial = pos_next-sphere_next
         distance = wp.length(radial)
         if distance<exclusion:
@@ -271,9 +287,9 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         shift=0., dt_scale=1., instrument=None,
         initial="virgin", coverage="nearest", datum="fixed", contact="grid",
         remap="apic", boundary="wall"):
-    if (remap!="apic" or boundary!="wall") and (contact!="particle" or initial!="geostatic" or instrument):
+    if (remap!="apic" or boundary!="wall") and (contact=="grid" or initial!="geostatic" or instrument):
         raise ValueError("incremental panel uses the dry geostatic particle law")
-    if contact not in ("grid","particle") or (contact=="particle" and (instrument or datum=="relative")):
+    if contact not in ("grid","particle","cell_normal") or (contact!="grid" and (instrument or datum=="relative")):
         raise ValueError("particle contact is only registered for the fixed or unloaded smooth sphere")
     if instrument and datum!="fixed":raise ValueError("distinct metrology protocols")
     # Klár et al. SIGGRAPH 2016, Table 3, "Friction angle" example.
@@ -361,8 +377,10 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         wp.launch(equilibrium,dim=n,inputs=[x,F,surface,rho,3.*lam+2.*mu],device=dev)
     htrace=wp.full(steps,value=-1.,dtype=float,device=dev)
     span=2*math.ceil(radius/dx)+5
-    tool=-1 if contact=="particle" else params.get('tool',0)
-    exclusion=radius+dx/(2*ppc_axis) if contact=="particle" else 0.
+    tool=-1 if contact!="grid" else params.get('tool',0)
+    exclusion=radius+dx/(2*ppc_axis) if contact!="grid" else 0.
+    spring=(cp*ppc_axis/dx)**2 if contact=="cell_normal" else 0.
+    approach=zeros(steps)
     measure_surface=supported_surface if coverage=="cell" else free_surface
     for i in range(steps):
         mass.zero_()
@@ -385,7 +403,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
             torque,area,float((lateral[i+1]-lateral[i])/dt),prior,blend,loss,D,rate],device=dev)
         sphere_next=wp.vec3(origin,origin,surface+float(z[i+1])+radius)
         wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i,
-                  sphere_next,exclusion,rho*vol,fz,prior,blend],device=dev)
+                  sphere_next,exclusion,rho*vol,fz,prior,blend,wp.vec3(origin,origin,surface+float((z[i]+z[i+1])*.5)+radius),spring,approach],device=dev)
         if params.get('servo') and (i+1)%params['stride']==0:
             params['servo'](z,planned,i,dt,fz.numpy()[i+1-params['stride']:i+1])
         if i%100==99 or i==steps-1:
@@ -433,7 +451,9 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
                 buffer_dissipated_J=float(layer[:,1].sum()),buffer_absolute_impulse_Ns=float(layer[:,2].sum()),
                 wall_vertical_impulse_Ns=float(bottom.sum()*dt),tool_work_J=float(-np.dot(force,np.diff(z))),
                 net_final_vertical_momentum_Ns=float(momentum),
-                particle_support_radius_m=dx/(2*ppc_axis) if contact=='particle' else None,
+                particle_support_radius_m=dx/(2*ppc_axis) if contact!='grid' else None,
+                normal_stiffness_N_per_m=float(spring*rho*vol),normal_closure_mm=float(1000*approach.numpy().max()),
+                contact_scope='finite contact quadrature, not hard-sphere M1' if spring else 'unilateral projection',
                 source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 schema='p02x-dp-probe-v1',scope='uncalibrated numerical test, smooth sphere, rigid frictionless walls',
                 device=str(dev),warp_version=wp.__version__,dx_mm=dx_mm,width_d=width_d,
@@ -458,7 +478,7 @@ if __name__=='__main__':
     p.add_argument('--initial',choices=('virgin','geostatic'),default='virgin')
     p.add_argument('--coverage',choices=('nearest','cell'),default='nearest')
     p.add_argument('--datum',choices=('fixed','relative','blank'),default='fixed')
-    p.add_argument('--contact',choices=('grid','particle'),default='grid')
+    p.add_argument('--contact',choices=('grid','particle','cell_normal'),default='grid')
     p.add_argument('--remap',choices=('apic','increment'),default='apic')
     p.add_argument('--boundary',choices=('wall','layer'),default='wall')
     result = run(**vars(p.parse_args()))
