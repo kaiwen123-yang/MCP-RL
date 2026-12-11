@@ -27351,6 +27351,22 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 
 
 
+<!-- P02 5cca7e6e700a56c9ab9ffcd568ac4028ee8e3aeca0c40b9beab8672d915e96ed -->
+<!-- P02 e799624a1fd63951ed01c76de40813766a7613c8d728491bed5ebd00805f62e5 -->
+
+### 2026-12-11 18:53:30 北京时间 · P02 L1Q_d4_w10_h2_t1_iw
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 10 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary wall --dt-scale 1.0，已结算。substeps=6000。租约 [8]，累计 2087.29 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d4_w10_h2_t1_iw-e799624a1fd6.json)。
+
+<!-- P02 0293e8cca3682d526f1e198519a8f2abaed8898eae341697d560b7ea13ec8957 -->
+
+### 2026-12-11 18:53:34 北京时间 · P02 L1Q_wall_4_domain
+
+源码 f8fec7bf70e8，执行 p02x.bed_series wall_4_domain，已结算。passed=False。租约 [6]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_wall_4_domain-0293e8cca368.json)。
+
+
+
+
 ### 2026-12-11 18:53　GitHub 分卷实测速率及回读
 
 [发送统计、窗口、租约和回执](../results/terrain_memory/p02/upload-pool-20261211.json)由 scripts/p02x/delivery_metrics.py 读取实际成功回执生成。分子是收到上传成功响应后，又独立回读 ID、状态、长度、SHA-256、URL 的 TAR 字节数。已存在资产、在途字节、仅发出请求及失败重试均不计速度。时间窗按完成时刻统计，卷大小和链路状态会影响短窗口。
