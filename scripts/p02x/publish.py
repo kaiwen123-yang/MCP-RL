@@ -106,7 +106,7 @@ def artifacts(k,x,src):
             put(proof,ack);acks.append(ack)
     return acks
 
-def push(files,section,key,src):
+def push(files,section,key,src,*,sources=(),events=()):
     with tempfile.TemporaryDirectory(dir=ACK) as d:
         env=dict(os.environ,GIT_INDEX_FILE=str(Path(d)/'index'),GIT_TERMINAL_PROMPT='0',GIT_NO_REPLACE_OBJECTS='1',
             GIT_AUTHOR_NAME='P02 D57',GIT_COMMITTER_NAME='P02 D57',GIT_AUTHOR_EMAIL='p02@users.noreply.github.com',
@@ -117,7 +117,21 @@ def push(files,section,key,src):
         base=remote()
         run('fetch','--no-tags','--no-write-fetch-head','--refmap=',fetch,base)
         run('merge-base','--is-ancestor',src,base)
+        for sha1 in set(sources):
+            run('merge-base','--is-ancestor',sha1,base)
         book=run('show',base+':'+BOOK)
+        # Detect independently acknowledged records before appending a batch.
+        # A lost push response may leave a mixture of old and new events.
+        if events:
+            section=''
+            for token,text,payload in events:
+                single=('<!-- P02 '+token+' -->').encode()
+                if single in book:
+                    for path,blob in payload.items():
+                        check(run('show',base+':'+path)==blob,'ambiguous remote event')
+                else:
+                    section+=single.decode()+'\n'+text+'\n'
+            if not section:return base
         marker=('<!-- P02 '+key+' -->').encode()
         if marker in book:
             for p,b in files.items():check(run('show',base+':'+p)==b,'ambiguous prior push')
@@ -177,7 +191,7 @@ def retirement_files(k,r,src):
     check(len(rows)==r['unlinked'],'retirement count')
     return {f'{OUT}/storage/{src[:12]}-{k}.json':dump(rows)}
 
-def publish_one(k,r,graph,key):
+def event(k,r,graph,key):
     src=graph['sha'];row=public(r);x={};files={}
     if r['state']=='done':
         p=DATA/(k+'.json');check(sha(p)==r['sha256'],'changed receipt')
@@ -195,7 +209,10 @@ def publish_one(k,r,graph,key):
     title='回执异常，保留原任务，停止本支晋级' if r['state']=='issue' else '已结算'
     text=(f'\n### {stamp} 北京时间 · P02 {k}\n\n源码 {src[:12]}，执行 p02x.{cmd["mod"]} {args}，{title}。'
           +(details+'。' if details else '')+f'租约 {r.get("slots",[])}，累计 {r.get("elapsed_s",0):.2f} 秒（含排队）。[原件与判据](../{path})。\n')
-    return push(files,text,key,src)
+    return files,text,key,src
+
+def publish_one(k,r,graph,key):
+    return push(*event(k,r,graph,key))
 
 def main():
     ACK.mkdir(exist_ok=True)
