@@ -25770,3 +25770,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 465c2db47fe1，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 8，已结算。substeps=12000。租约 [0]，累计 49.23 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L1_deep_2_8-6e532df20c8c.json)。
 
+
+<!-- P02 5658802b0e5eeee08b0c175d2b8a812e72c94603f4e50e3d3a973c76b5a725fd -->
+
+### 2026-12-11 13:19:30 北京时间 · P02 L1_depth_review
+
+源码 465c2db47fe1，执行 p02x.follow deep，回执异常，保留原任务，停止本支晋级。租约 [0]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L1_depth_review-5658802b0e5e.json)。
+
