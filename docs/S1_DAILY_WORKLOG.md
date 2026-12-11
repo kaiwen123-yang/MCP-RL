@@ -27501,3 +27501,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 8f58c399c270，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 16 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=24000。租约 [16]，累计 4239.88 秒（含排队）。[原件与判据](../results/terrain_memory/p02/8f58c399c270/L1X_dx1_w16-cf2b6352c7de.json)。
 
 
+
+<!-- P02 0561cfcd274047121af38afa8a8e1f9bf50c0b71697d6c4e1cfdad1b7a51bce2 -->
+<!-- P02 9bd9d63e8e7162d096e99ef1f3a8a1c44a4a1412e64b61ed4e688265955d0bf5 -->
+
+### 2026-12-11 14:18:04 北京时间 · P02 L4_rigid_fresh
+
+源码 465c2db47fe1，执行 p02x.field rigid fresh，已结算。passed=True，physics_steps=3801520，issued=240，closed=240，hits=2。租约 [0, 3]，累计 2769.62 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L4_rigid_fresh-9bd9d63e8e71.json)。
+
+
