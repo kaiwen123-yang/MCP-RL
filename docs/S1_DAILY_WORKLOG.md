@@ -27678,3 +27678,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 d8dd077a5008，执行 p02x.focus fill，回执异常，保留原任务，停止本支晋级。租约 [9, 10]，累计 71.16 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L5F_noiseWide_fresh-b00c8f3471ab.json)。
 
 
+
+<!-- P02 d90154039f6da553272f2eb90b91cb4e407d3a6f9975660e57d4e47cf2a643ad -->
+<!-- P02 8b2905544107f51b8c9003d2ba2bd20abd06be8607f43797aead74f4f7ed4e1f -->
+
+### 2026-12-11 20:35:03 北京时间 · P02 L1Z_d2_w6_t1
+
+源码 d8dd077a5008，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0，已结算。substeps=12000。租约 [12]，累计 87.99 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_d2_w6_t1-8b2905544107.json)。
+
+<!-- P02 33263d0e9527d59eac7f9cbd24a1d476752178b208a8f14aa8e1aed4b124f343 -->
+
+### 2026-12-11 20:35:18 北京时间 · P02 L7_regress_bothGuard
+
+源码 d8dd077a5008，执行 p02x.ladder regress bothGuard，已结算。passed=False。租约 [6]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L7_regress_bothGuard-33263d0e9527.json)。
+
+
