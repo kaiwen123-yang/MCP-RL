@@ -26053,3 +26053,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 96d7ba9a3fa1，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum blank，已结算。substeps=6000。租约 [3]，累计 2.38 秒（含排队）。[原件与判据](../results/terrain_memory/p02/96d7ba9a3fa1/L1R_unloaded-f698e60601a2.json)。
 
+
+<!-- P02 942ec3db5b02cc0f171efe9780fe99d493c3bb79343349ea9634c475ff4c446c -->
+
+### 2026-12-11 16:55:14 北京时间 · P02 L1R_preload_only
+
+源码 96d7ba9a3fa1，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage nearest --datum fixed，已结算。substeps=6000。租约 [3]，累计 2.30 秒（含排队）。[原件与判据](../results/terrain_memory/p02/96d7ba9a3fa1/L1R_preload_only-942ec3db5b02.json)。
+
