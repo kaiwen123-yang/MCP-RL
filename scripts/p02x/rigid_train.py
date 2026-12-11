@@ -45,8 +45,16 @@ def train(name):
     check(sha(XML)==cfg['xml_sha256'],'robot changed')
     base=DATA/'training'/name;base.mkdir(exist_ok=False,parents=True)
     n=spec['worlds'];T=cfg['rollout'];epochs=cfg['epochs'];limit=spec['updates']
+    training_root=ROOT.parent/'MCP-RL-p02x-develop/work/p02x/training'
+    if name in ('baseline','restore'):
+        completed=read(training_root/'integration/receipt.json')
+        check(completed['passed'] and completed['update']==24 and completed['total_full']>0
+             and completed['checkpoint']['sha256']==cfg['integration_checkpoint'],'integration proof')
     if name=='baseline':
-        check(read(DATA/'training/integration/receipt.json')['passed'],'integration must pass')
+        recovered=read(training_root/'restore/receipt.json')
+        check(recovered['passed'] and recovered['restored_from']==cfg['integration_checkpoint'] and
+              recovered['actor_delta']>0 and recovered['optimizer_end']>recovered['optimizer_start']>0,
+              'independent optimizer restoration')
     torch.manual_seed(spec['seed'])
     torch.cuda.manual_seed_all(spec['seed']);torch.cuda.set_device(0)
     wp.init();wp.set_device('cuda:0')
@@ -74,6 +82,17 @@ def train(name):
     logstd=nn.Parameter(torch.full((12,),-.9,device=device))
     params=[*actor.parameters(),*critic.parameters(),logstd]
     opt=torch.optim.Adam(params,lr=cfg['lr'],eps=1.e-5)
+    restored=None
+    first_step=0
+    if name=='restore':
+        path=training_root/'integration'/completed['checkpoint']['name']
+        check(sha(path)==cfg['integration_checkpoint'],'source checkpoint')
+        old=torch.load(path,weights_only=True,map_location='cpu')
+        actor.load_state_dict(old['actor']);critic.load_state_dict(old['critic'])
+        logstd.data.copy_(old['logstd']);opt.load_state_dict(old['optimizer'])
+        torch.set_rng_state(old['rng']);torch.cuda.set_rng_state(old['cuda_rng'])
+        first_step=int(opt.state[params[0]]['step'])
+        restored=sha(path)
     start_weights=actor[-1].weight.detach().clone()
     command=torch.empty(n,1,device=device).uniform_(.12,.25)
     phase=torch.rand(n,1,device=device)*6.2831853
@@ -177,7 +196,8 @@ def train(name):
         if update==1 or update%spec['save_every']==0 or update==limit:row['checkpoint']=save_checkpoint(update)
         with (base/'progress.jsonl').open('a') as f:f.write(json.dumps(row,allow_nan=False)+'\n')
         put(base/'live.json',row);print(json.dumps(row,allow_nan=False),flush=True)
-    result=dict(ok=True,passed=bool(row['actor_delta']>0 and total_full+total_falls+total_limits>0),
+    result=dict(ok=True,passed=bool(row['actor_delta']>0 and (name=='restore' or total_full>0)),
+        restored_from=restored,optimizer_start=first_step,optimizer_end=int(opt.state[params[0]]['step']),
         scope='PPO engineering baseline on rigid Go2, no material action-value claim',**row,**FLAGS)
     put(base/'receipt.json',result)
     return result
