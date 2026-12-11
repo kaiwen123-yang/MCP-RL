@@ -27350,3 +27350,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 cb0bcbe9afa5，执行 p02x.bed_series wall_domain，已结算。passed=False。租约 [6]，累计 0.98 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_wall_domain-eb2150c6c252.json)。
 
 
+
+<!-- P02 5cca7e6e700a56c9ab9ffcd568ac4028ee8e3aeca0c40b9beab8672d915e96ed -->
+<!-- P02 e799624a1fd63951ed01c76de40813766a7613c8d728491bed5ebd00805f62e5 -->
+
+### 2026-12-11 18:53:30 北京时间 · P02 L1Q_d4_w10_h2_t1_iw
+
+源码 f8fec7bf70e8，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 10 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap increment --boundary wall --dt-scale 1.0，已结算。substeps=6000。租约 [8]，累计 2087.29 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_d4_w10_h2_t1_iw-e799624a1fd6.json)。
+
+<!-- P02 0293e8cca3682d526f1e198519a8f2abaed8898eae341697d560b7ea13ec8957 -->
+
+### 2026-12-11 18:53:34 北京时间 · P02 L1Q_wall_4_domain
+
+源码 f8fec7bf70e8，执行 p02x.bed_series wall_4_domain，已结算。passed=False。租约 [6]，累计 1.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_wall_4_domain-0293e8cca368.json)。
+
+
