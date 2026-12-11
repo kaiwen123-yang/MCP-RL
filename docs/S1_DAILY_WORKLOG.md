@@ -27162,3 +27162,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 322425d81d50，执行 p02x.ladder search80 E30，已结算。passed=False，physics_steps=15350，reason=body_fall，stage_status=physical_material_failure，completed_round_trips=0。租约 [6]，累计 29.49 秒（含排队）。[原件与判据](../results/terrain_memory/p02/322425d81d50/L7_search80_E30-19d51684f067.json)。
 
 
+
+<!-- P02 7a7526cae98543c2a98a110a7d930f550adb7d134caf09e7691559ce7b4324fd -->
+<!-- P02 104a4db5af7b74568f6f2e6d85650023e507a7344a106047409dd49f151979f3 -->
+
+### 2026-12-11 17:59:51 北京时间 · P02 L7_searchDelayed80_E30
+
+源码 08d189de7177，执行 p02x.ladder searchDelayed80 E30，已结算。passed=False，physics_steps=23954，reason=invalid_contact:[[0, 13, 0, 1]]，stage_status=physical_material_failure，completed_round_trips=0。租约 [10]，累计 44.34 秒（含排队）。[原件与判据](../results/terrain_memory/p02/08d189de7177/L7_searchDelayed80_E30-104a4db5af7b.json)。
+
+
