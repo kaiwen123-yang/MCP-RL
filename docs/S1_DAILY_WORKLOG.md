@@ -25742,3 +25742,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 ### 2026-12-11T13:17:48+08:00　刚地 PPO 第 64 次更新
 
 累计 1,048,576 次决策，完整回合 1,536，跌倒 0，关节越界 0。最近一批速度平均绝对误差 0.0530 m/s。[参数与资源记录](../results/terrain_memory/p02/465c2db47fe1/training/PPO_000064.json)。
+
+<!-- P02 9433aed3a59bf9a852b4f18d0a91d15ce9d92aae3bc7edafe9f9a9a23bb3beab -->
+
+### 2026-12-11 13:17:47 北京时间 · P02 L1_deep_4_6
+
+源码 465c2db47fe1，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 6，已结算。substeps=6000。租约 [0]，累计 4.72 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L1_deep_4_6-9433aed3a59b.json)。
+
