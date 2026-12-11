@@ -26385,3 +26385,45 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 994297b865d1，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --shift 0.5，已结算。substeps=6000。租约 [3]，累计 2.42 秒（含排队）。[原件与判据](../results/terrain_memory/p02/994297b865d1/L1C_phase-e6c7f90eb19d.json)。
 
 
+
+<!-- P02 fec9762d962272c57fd5c3873beab657c9939a33c08143f754a49b6c41d4aead -->
+<!-- P02 89783f2d8952900aca4946bc4592975e4e9b66afef920b483ee8a68f699394e6 -->
+
+### 2026-12-11 17:29:55 北京时间 · P02 L1C_assess
+
+源码 994297b865d1，执行 p02x.bed particle，已结算。passed=False。租约 [3]，累计 1.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/994297b865d1/L1C_assess-89783f2d8952.json)。
+
+<!-- P02 59fe908ac732100ea24f1b259e0dac226433d4a7d9011c4438576b079e3a667e -->
+
+### 2026-12-11 17:29:51 北京时间 · P02 L1C_dx1_ppc8
+
+源码 994297b865d1，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 6 --depth-d 2 --ppc-axis 2 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle，已结算。substeps=24000。租约 [3]，累计 565.81 秒（含排队）。[原件与判据](../results/terrain_memory/p02/994297b865d1/L1C_dx1_ppc8-59fe908ac732.json)。
+
+
+
+<!-- P02 fad452d9a564e68711b8afb521f2332dd14b44460783c04f5e5f06a0e1f497e1 -->
+<!-- P02 22f0b115cd9847744461e93ee95d4f1db43c972d0d170eaef5bd225f97714493 -->
+
+### 2026-12-11 17:12:32 北京时间 · P02 L6R_rigid_eval
+
+源码 5150853f6861，执行 p02x.rigid_eval ，已结算。physics_steps=23040000。租约 [8]，累计 96.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/5150853f6861/L6R_rigid_eval-22f0b115cd98.json)。
+
+
+
+<!-- P02 53b3f626518d348b24176a436c210f9ea7dac82e596d6c53fc7bca968baf222a -->
+<!-- P02 6ae66287bebfd61464b7e846e30126664b46be001cb4938714dec8ec264db3c7 -->
+
+### 2026-12-11 17:02:38 北京时间 · P02 L7_assist40_E30
+
+源码 56b10016f8de，执行 p02x.ladder assist40 E30，已结算。passed=False，physics_steps=15340，reason=body_fall，stage_status=physical_material_failure，completed_round_trips=0。租约 [5]，累计 29.74 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_assist40_E30-6ae66287bebf.json)。
+
+
+
+<!-- P02 4884f193745045a0302fa234a7e9ad3635a1a9a16b5b12fa804a9f8b88720ef7 -->
+<!-- P02 4243662eac9d013882bc03ce808a873793c0b1eb4c9099d75dec9e47490dc69c -->
+
+### 2026-12-11 17:03:11 北京时间 · P02 L7_assist80_E30
+
+源码 56b10016f8de，执行 p02x.ladder assist80 E30，已结算。passed=False，physics_steps=15291，reason=invalid_contact:[[0, 13, 0, 1]]，stage_status=physical_material_failure，completed_round_trips=0。租约 [5]，累计 29.51 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_assist80_E30-4243662eac9d.json)。
+
+
