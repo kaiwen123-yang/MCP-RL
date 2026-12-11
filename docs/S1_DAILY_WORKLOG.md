@@ -25351,3 +25351,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.storage inventory，已结算。租约 [1]，累计 148.63 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_inventory-d7f23b229304.json)。
 
+
+<!-- P02 87738461a633b13d7eb705902614ea9b5fa1e5e3141b8181c514923d92dfec8c -->
+
+### 2026-12-11 12:52:13 北京时间 · P02 L8_upload
+
+源码 a6abc1fd87f6，执行 p02x.storage upload --runtime MCP-RL-p01-runtime，已结算。verified=26。租约 [6]，累计 62.01 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_upload-87738461a633.json)。
+
