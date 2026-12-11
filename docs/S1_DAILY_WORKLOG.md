@@ -25274,3 +25274,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.soil register，已结算。passed=False，reason=independent foot-scale preparations required。租约 [1]，累计 17.41 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L2_registry-430e4d39292c.json)。
 
+
+<!-- P02 568e86d0643d4e9455fd8e533eb937fa60785f0551ebab1d71a3cdc70626cab3 -->
+
+### 2026-12-11 12:49:11 北京时间 · P02 L3_extraction
+
+源码 a6abc1fd87f6，执行 p02x.extract jobs rr5k.npz，已结算。租约 [1]，累计 30.68 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_extraction-568e86d0643d.json)。
+
