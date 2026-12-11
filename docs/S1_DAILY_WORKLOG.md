@@ -26409,3 +26409,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 5150853f6861，执行 p02x.rigid_eval ，已结算。physics_steps=23040000。租约 [8]，累计 96.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/5150853f6861/L6R_rigid_eval-22f0b115cd98.json)。
 
 
+
+<!-- P02 53b3f626518d348b24176a436c210f9ea7dac82e596d6c53fc7bca968baf222a -->
+<!-- P02 6ae66287bebfd61464b7e846e30126664b46be001cb4938714dec8ec264db3c7 -->
+
+### 2026-12-11 17:02:38 北京时间 · P02 L7_assist40_E30
+
+源码 56b10016f8de，执行 p02x.ladder assist40 E30，已结算。passed=False，physics_steps=15340，reason=body_fall，stage_status=physical_material_failure，completed_round_trips=0。租约 [5]，累计 29.74 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_assist40_E30-6ae66287bebf.json)。
+
+
