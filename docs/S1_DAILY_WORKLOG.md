@@ -27723,3 +27723,63 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 d8dd077a5008，执行 p02x.step_repair paired loaded，已结算。physics_steps=190000，issued=4，closed=4，hits=4。租约 [7, 8]，累计 167.35 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L4F_TM02_loaded-4cf06e03c55f.json)。
 
 
+
+<!-- P02 13b930b7c765967633b1354f9c8429867221d67366e947d46eada1ada71034b2 -->
+<!-- P02 42f87eb58097403742f3ba48813ec1354f0cee7bde25ac8ba5955a029ece4f4c -->
+
+### 2026-12-11 20:37:16 北京时间 · P02 L5T_ownership
+
+源码 0b5e5053d0d1，执行 p02x.tail6 ownership，已结算。passed=True，physics_steps=0。租约 [12]，累计 1.06 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0b5e5053d0d1/L5T_ownership-42f87eb58097.json)。
+
+
+
+<!-- P02 69aeaf34482601000d3b1f55eab73eb943d66c6d03929d1c3888fa40106a6d03 -->
+<!-- P02 c718e77a5275b9d5a3fa0f0b80b29a29abbd1a85a015969fc4339e7ea1b27665 -->
+
+### 2026-12-11 20:39:30 北京时间 · P02 L1Z_d2_w10_t1
+
+源码 d8dd077a5008，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 10 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0，已结算。substeps=12000。租约 [8]，累计 141.76 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_d2_w10_t1-c718e77a5275.json)。
+
+
+
+<!-- P02 54762043d7fc8f06087b55babe5719eb0895c23498726b51f2a68ae683e5d85e -->
+<!-- P02 d6e76df83b6747f334199b7c45f196fb1780d31509e62da76e4a75bd34ee708b -->
+
+### 2026-12-11 20:37:53 北京时间 · P02 L4F_TM02_fresh
+
+源码 d8dd077a5008，执行 p02x.step_repair paired fresh，已结算。physics_steps=190000，issued=4，closed=4，hits=3。租约 [6, 7]，累计 146.87 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L4F_TM02_fresh-d6e76df83b67.json)。
+
+
+
+<!-- P02 7ffa099642cfdefdc3508ef5d4bb428055ee1ddcdb7c5aaadfc2af801b6f32de -->
+<!-- P02 641df1f52808e168408f98cd263df031c1c5ccb38cf3d503b9d9b81b40a38b77 -->
+
+### 2026-12-11 20:40:23 北京时间 · P02 L7_swap_E60
+
+源码 56b10016f8de，执行 p02x.ladder swap E60，已结算。passed=True，physics_steps=300000，reason=stage_passed，stage_status=passed，completed_round_trips=1。租约 [2]，累计 1317.67 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_swap_E60-641df1f52808.json)。
+
+
+
+<!-- P02 5e1c87dedfe786c6d091e647c30f830f5795adeac2b49503f095f381b8549e5d -->
+<!-- P02 688d01bdf4e71903578f2ece2c83e7144109d2d133c6109feeb128d3e11d9a68 -->
+
+### 2026-12-11 20:44:53 北京时间 · P02 L1Z_d2_w16_t1
+
+源码 d8dd077a5008，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 16 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0，已结算。substeps=12000。租约 [7]，累计 321.85 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_d2_w16_t1-688d01bdf4e7.json)。
+
+<!-- P02 0a6ef7b40831e5cecc8329d26e6cd154c6c7dbdc78c1739b0e71bd2a043ae324 -->
+
+### 2026-12-11 20:44:56 北京时间 · P02 L1Z_side2
+
+源码 d8dd077a5008，执行 p02x.bed_series side2，已结算。passed=False。租约 [7]，累计 1.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_side2-0a6ef7b40831.json)。
+
+
+
+<!-- P02 11e1feeebaf84f5f0c3466ff50e34e757c1fe28c6192760e563642b39e452319 -->
+<!-- P02 9227941b0bce99f6cf1ddc965224560a7427071a3f6940d9b84dd0f5b2133fc6 -->
+
+### 2026-12-11 20:43:57 北京时间 · P02 L5T_capture4
+
+源码 0b5e5053d0d1，执行 p02x.tail6 capture，已结算。physics_steps=0。租约 [9]，累计 0.96 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0b5e5053d0d1/L5T_capture4-9227941b0bce.json)。
+
+
