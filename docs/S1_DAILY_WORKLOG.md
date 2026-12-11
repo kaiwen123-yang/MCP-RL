@@ -27759,3 +27759,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 56b10016f8de，执行 p02x.ladder swap E60，已结算。passed=True，physics_steps=300000，reason=stage_passed，stage_status=passed，completed_round_trips=1。租约 [2]，累计 1317.67 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_swap_E60-641df1f52808.json)。
 
 
+
+<!-- P02 5e1c87dedfe786c6d091e647c30f830f5795adeac2b49503f095f381b8549e5d -->
+<!-- P02 688d01bdf4e71903578f2ece2c83e7144109d2d133c6109feeb128d3e11d9a68 -->
+
+### 2026-12-11 20:44:53 北京时间 · P02 L1Z_d2_w16_t1
+
+源码 d8dd077a5008，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 16 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0，已结算。substeps=12000。租约 [7]，累计 321.85 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_d2_w16_t1-688d01bdf4e7.json)。
+
+<!-- P02 0a6ef7b40831e5cecc8329d26e6cd154c6c7dbdc78c1739b0e71bd2a043ae324 -->
+
+### 2026-12-11 20:44:56 北京时间 · P02 L1Z_side2
+
+源码 d8dd077a5008，执行 p02x.bed_series side2，已结算。passed=False。租约 [7]，累计 1.05 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_side2-0a6ef7b40831.json)。
+
+
