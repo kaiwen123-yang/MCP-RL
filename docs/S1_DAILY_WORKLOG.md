@@ -25309,3 +25309,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.audit ，已结算。租约 [3]，累计 60.21 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_last_hold-be9b0c6d30c0.json)。
 
+
+<!-- P02 e8a7376ec3a0c33a37f4a0b7b2c8259d285742440f956a23d65d8482c07986cb -->
+
+### 2026-12-11 12:49:49 北京时间 · P02 L6_single
+
+源码 a6abc1fd87f6，执行 p02x.gpu single，已结算。passed=True，physics_steps=8000，feedback_steps_s=3050.380637845911。租约 [2]，累计 64.78 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_single-e8a7376ec3a0.json)。
+
