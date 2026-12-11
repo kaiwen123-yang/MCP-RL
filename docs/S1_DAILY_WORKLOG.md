@@ -25386,3 +25386,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.storage apply --runtime MCP-RL-p01-runtime --consumers consumers.json，回执异常，保留原任务，停止本支晋级。租约 [7]，累计 12.57 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L8_signals_apply-5a4bdff749c6.json)。
 
+
+<!-- P02 9ae25e76e1400b4388e329a7cb541508d4389f80f3a2884d1ddcaf2a73c18ac3 -->
+
+### 2026-12-11 12:48:43 北京时间 · P02 L6_cpu
+
+源码 a6abc1fd87f6，执行 p02x.gpu cpu，已结算。passed=True，physics_steps=20000。租约 [1]，累计 3.86 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L6_cpu-9ae25e76e140.json)。
+
