@@ -26000,3 +26000,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 ### 2026-12-11T14:51:06+08:00　刚地 PPO 第 2048 次更新
 
 累计 33,554,432 次决策，完整回合 55,761，跌倒 60，关节越界 0。最近一批速度平均绝对误差 0.0039 m/s。[参数与资源记录](../results/terrain_memory/p02/465c2db47fe1/training/PPO_002048.json)。
+
+<!-- P02 d4a533920a3c006d9611714bafd5b17d57c91da5f0bec7a59422076d96615af8 -->
+
+### 2026-12-11 14:51:07 北京时间 · P02 L6_rigid_baseline
+
+源码 465c2db47fe1，执行 p02x.rigid_train baseline，已结算。passed=True，physics_steps=3355443200。租约 [7]，累计 6040.01 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L6_rigid_baseline-d4a533920a3c.json)。
+
