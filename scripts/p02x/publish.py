@@ -66,6 +66,16 @@ def files_for(k,x):
     if folder.exists():
         paths.extend((p,'artifacts/'+str(p.relative_to(folder))) for p in folder.rglob('*') if p.is_file())
     allowed=ROOT/'work'
+    if k=='L5T_capture4':
+        from .tail6 import PREVIOUS,CHILD
+        allowed=PREVIOUS
+        files=list(CHILD.rglob('*'))+list((PREVIOUS/'prefix').rglob('*'))+[PREVIOUS/'prefix.json',CHILD.with_suffix('.issued')]
+        paths.extend((f,'captured/'+str(f.relative_to(PREVIOUS))) for f in files if f.is_file())
+        # The separately generated binding belongs to this graph.
+        marker=folder/'binding.json'
+        check(marker.is_file() and not SECRET.search(marker.read_bytes()),'capture binding')
+        paths=[(f,n) for f,n in paths if f!=marker]
+        yield marker,'binding.json'
     if k=='L6_rigid_baseline':
         run=DATA/'training/baseline'
         for p in run.iterdir():

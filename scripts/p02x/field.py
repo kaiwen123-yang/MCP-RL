@@ -183,7 +183,6 @@ def worker(mode,pair,history,root,resume=None):
         if resume is not None and i not in resume['unissued']:continue
         # Each release is irrevocable. A lost child remains in the denominator.
         point=center+[mm*.001+{'centre':0.,'rim':.029,'neighbor':.04,'virgin_lane':.08}[target],0.]
-        chosen=old['target_execution']['chosen']
         at=expected+.64*cycle
         if mode=='rigid':
             # Measured loaded-path cadence gives a time reference for the virtual stamp only.
@@ -198,8 +197,10 @@ def worker(mode,pair,history,root,resume=None):
         if noise:item['vy_delta_m_s']=(-1 if i%2 else 1)*[1e-6,1e-5,1e-4,1e-3][i//2]
         dest=root/f'attempt-{i:03d}'
         if resume is not None:
-            old=resume['parent']/dest.name
-            check(not old.exists() and not old.with_suffix('.issued').exists(),'attempt already issued')
+            for parent in resume['prior_roots']:
+                prior_attempt=parent/dest.name
+                check(not prior_attempt.exists() and not prior_attempt.with_suffix('.issued').exists(),
+                      'attempt already issued')
         with dest.with_suffix('.issued').open('x') as f:json.dump(item,f)
         pid=os.fork()
         if pid==0:

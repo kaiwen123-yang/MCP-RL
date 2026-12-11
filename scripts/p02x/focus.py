@@ -99,7 +99,7 @@ def fill():
         check(sha(STABLE/(k+'.json'))==read(STABLE/'state.json')['tasks'][k]['sha256'],'source input')
     parent=read(PARENT/'prefix.json')
     dest=DATA/'artifacts'/TAIL/PAIR;dest.mkdir(parents=True,exist_ok=False)
-    worker('noiseWide',PAIR,'fresh',dest,dict(inputs=STABLE,parent=PARENT,source=parent['source'],
+    worker('noiseWide',PAIR,'fresh',dest,dict(inputs=STABLE,prior_roots=(PARENT,),source=parent['source'],
          prefix=parent['prefix'],original_sha256=parent['source_sha256'],unissued=CFG['unissued']))
     results=[read(f) for f in sorted(dest.glob('attempt-*/result.json'))]
     ids=sorted(r['id'] for r in results)

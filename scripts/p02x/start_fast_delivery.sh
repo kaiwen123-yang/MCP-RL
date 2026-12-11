@@ -8,8 +8,8 @@ src=$(git rev-parse --short=12 HEAD)
 [[ "$PWD" == "/root/autodl-tmp/MCP-RL-p02x-$src" ]]
 [[ -z "$(git status --porcelain --untracked-files=no)" ]]
 exec >>work/p02x/delivery.log 2>&1
-if [[ "$1" == focus6 ]]; then
-  export P02_UPLOADS=focus6
+if [[ "$1" == focus6 || "$1" == tail6 ]]; then
+  export P02_UPLOADS="$1"
 elif [[ "$1" == base ]]; then
   export P02_UPLOADS=base
 else

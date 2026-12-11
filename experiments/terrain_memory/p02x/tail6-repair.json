@@ -1,0 +1,93 @@
+{
+  "parent": "3c014139f244f3c0a29cef4b0369f322b936f042870c78609228bd275f86ebe9",
+  "issued": "6dfc0b68fd662750b2e95548b1357a706cb1e3a8c0e32da9f87e43007e069767",
+  "failed": "451a19deafe86e4cb3f85581bf93f0adba2559ff4322d80885eaf50435b165c2",
+  "error": "2b315c9302f172d0645fd73cb5af019827a4732c8d84825cb388c3bf3edea2a9",
+  "material": "aa16db3e5763eda3874670e645d34546075da17d639328fe80788b0b7dad04f9",
+  "actuation": "1e455b08475890e77f7d9cccaa624484556135c952dc2d51fcbe74c73e20ff07",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false,
+  "first": "d8dd077a50087cdfb039bf0226d9e7d0a02bdd89",
+  "child": "2a6cfa2c7c278fef4afd1de0228afac31851e87534b396f47298109f8a2f5a9a",
+  "exit": "e55528b8aad673c8f9237c134c7f347a155819e086629f9e2c2197dbfdd402bf",
+  "unissued": [
+    5,
+    6,
+    7
+  ],
+  "protocol": "Preserve 003 as a failed native terminal interval. Reconcile existing 004 from its native child. Release 005 through 007 only. All eight IDs stay in the 32 fresh, 64 paired denominator.",
+  "tasks": {
+    "L5T_ownership": {
+      "mod": "tail6",
+      "args": [
+        "ownership"
+      ],
+      "cores": 1,
+      "lane": 3,
+      "gpu": 0,
+      "after": [],
+      "gate": [],
+      "priority": 0,
+      "kind": "science",
+      "ram": 4,
+      "scratch": 4
+    },
+    "L5T_capture4": {
+      "mod": "tail6",
+      "args": [
+        "capture"
+      ],
+      "cores": 1,
+      "lane": 3,
+      "gpu": 0,
+      "after": [
+        "L5T_ownership"
+      ],
+      "gate": [
+        "L5T_ownership"
+      ],
+      "priority": 0,
+      "kind": "science",
+      "ram": 4,
+      "scratch": 4
+    },
+    "L5T_noiseWide_fresh": {
+      "mod": "tail6",
+      "args": [
+        "fill"
+      ],
+      "cores": 3,
+      "lane": 5,
+      "gpu": 0,
+      "after": [
+        "L5T_ownership"
+      ],
+      "gate": [
+        "L5T_ownership"
+      ],
+      "priority": 0,
+      "kind": "science",
+      "ram": 12,
+      "scratch": 4
+    },
+    "L5T_join": {
+      "mod": "tail6",
+      "args": [
+        "join"
+      ],
+      "cores": 1,
+      "lane": 3,
+      "gpu": 0,
+      "after": [
+        "L5T_capture4",
+        "L5T_noiseWide_fresh"
+      ],
+      "gate": [],
+      "priority": 0,
+      "kind": "science",
+      "ram": 4,
+      "scratch": 4
+    }
+  }
+}

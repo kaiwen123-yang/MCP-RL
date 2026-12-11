@@ -42,7 +42,7 @@ def graph():
     if series=='controls':
         from .turns import tasks as controls
         return controls()
-    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5','focus6'):
+    if series in ('bed','placement','recount','evaluation','contact','vector','bounded','crossing','search','early','clock','slab','balance','phase5','domain5','support5','contact5','coupling5','path5','focus6','tail6'):
         return read(PLAN/(series+'-repair.json'))['tasks']
     tasks = {}
     def add(key,lane,mod,*args,after=(),gate=(),priority=0,kind="science",gpu=False,cores=1):
@@ -359,7 +359,12 @@ def serve():
                     continue
             if prior is not None and not available(k,t,prior):
                 continue
-            if t['mod']=='focus' and t['args'][0]=='join':
+            if t['mod']=='tail6' and t['args'][0]=='capture':
+                from .tail6 import child_ready
+                if not child_ready():
+                    review.append(k+' awaiting original 004 receipt')
+                    continue
+            if t['mod'] in ('focus','tail6') and t['args'][0]=='join':
                 from .focus import STABLE,WIDE
                 if read(STABLE/'state.json')['tasks'].get(WIDE,{}).get('state')!='done':
                     review.append(k+' awaiting the original wide graph')
