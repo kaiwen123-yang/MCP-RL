@@ -25519,3 +25519,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.ablation ，已结算。租约 [8]，累计 8.18 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_GRU-648a826e2a1b.json)。
 
+
+<!-- P02 d069753ddfef9086df6c7317786444da1a896ed8da2ee33e617ba5c7e86991fd -->
+
+### 2026-12-11 12:54:19 北京时间 · P02 L1_sensitivity_dx4_depth2_ppc1_phi40
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 40 --ppc-axis 1 --depth-d 2，已结算。substeps=6000。租约 [8]，累计 2.23 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth2_ppc1_phi40-d069753ddfef.json)。
+
