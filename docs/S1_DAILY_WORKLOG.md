@@ -25512,3 +25512,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.forecast jobs --lead 16，已结算。租约 [8]，累计 14.44 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_predict_16-db685fb72014.json)。
 
+
+<!-- P02 648a826e2a1ba70e252694266ac0da00f8b85e74259aa796e6afdea8737f3467 -->
+
+### 2026-12-11 12:54:04 北京时间 · P02 L3_GRU
+
+源码 a6abc1fd87f6，执行 p02x.ablation ，已结算。租约 [8]，累计 8.18 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_GRU-648a826e2a1b.json)。
+
