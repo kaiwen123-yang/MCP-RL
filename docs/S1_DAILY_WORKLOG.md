@@ -27921,3 +27921,45 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 7c123da96527，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 16 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0 --integrator compensated，已结算。substeps=12000。租约 [2]，累计 377.04 秒（含排队）。[原件与判据](../results/terrain_memory/p02/7c123da96527/L1C_d2_w16_s1-f2097c80f9c0.json)。
 
 
+
+<!-- P02 bff01cac637e33caf290a5ad028e4c0a380adadd6b8bad2df854fa096778714b -->
+<!-- P02 c30a48f5f876424b86bed9700228a782d6b724529bb2cd164599a9bde9b9bba2 -->
+
+### 2026-12-12 01:26:36 北京时间 · P02 L1C_side2
+
+源码 7c123da96527，执行 p02x.bed_series side2，已结算。passed=False。租约 [7]，累计 13.84 秒（含排队）。[原件与判据](../results/terrain_memory/p02/7c123da96527/L1C_side2-c30a48f5f876.json)。
+
+
+
+<!-- P02 9839916bf4b2c83214b9476371d872d8a2d53ae62fdd378f8fb3f20092017a49 -->
+<!-- P02 6fd8b8dd16fda6b91ed7ddb4970559a0d495048c5f05106ee865366b2af35775 -->
+
+### 2026-12-12 01:26:22 北京时间 · P02 L4X_TM02_loaded
+
+源码 67a201f1c76a，执行 p02x.step_repair transport loaded，已结算。physics_steps=190000，issued=4，closed=4，hits=4。租约 [7, 8]，累计 151.29 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L4X_TM02_loaded-6fd8b8dd16fd.json)。
+
+
+
+<!-- P02 2426ab0398a58663e139d620ec8cfc3d3fa9d31a8572b95342efa7dc17227628 -->
+<!-- P02 0d203cf71cdeee34f09209e0f0161f6d8141aee7f66bea77e7055103c0e387c8 -->
+
+### 2026-12-12 01:27:54 北京时间 · P02 L1I_d2_w6_s1
+
+源码 67a201f1c76a，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0 --integrator compensated --remap affine_increment，已结算。substeps=12000。租约 [2]，累计 92.07 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_d2_w6_s1-0d203cf71cde.json)。
+
+
+
+<!-- P02 656e845c6c7bbb94292c1e3a1aee4d0113374d91e5077dd602e3804145092d75 -->
+<!-- P02 5765dc96fd51a6310ff2d487d9fb4cb03515ae4c21c3cba0fc1c1e052e39b1e0 -->
+
+### 2026-12-12 01:30:57 北京时间 · P02 L1I_d2_w6_s2
+
+源码 67a201f1c76a，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 0.5 --integrator compensated --remap affine_increment，已结算。substeps=24000。租约 [2]，累计 180.25 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_d2_w6_s2-5765dc96fd51.json)。
+
+<!-- P02 1870d78196ad1ae7e5d07741caa13f0b6a713ba6d1b0716f31b002e3fd702884 -->
+
+### 2026-12-12 01:31:02 北京时间 · P02 L1I_time2
+
+源码 67a201f1c76a，执行 p02x.bed_series time2，已结算。passed=False。租约 [7]，累计 1.89 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_time2-1870d78196ad.json)。
+
+
