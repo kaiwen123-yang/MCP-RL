@@ -25624,3 +25624,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 10 --diameter-mm 44 --phi-deg 30，已结算。substeps=12000。租约 [0]，累计 18.60 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx2_w10-cb27e82bc1a4.json)。
 
+
+<!-- P02 773c4b1b6b5a3a729da8cba79c210ed9f7958ef13dfdcb2f05b25fc17beb9de4 -->
+
+### 2026-12-11 12:58:28 北京时间 · P02 L1_dx2_w16
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 16 --diameter-mm 44 --phi-deg 30，已结算。substeps=12000。租约 [0]，累计 41.83 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx2_w16-773c4b1b6b5a.json)。
+
