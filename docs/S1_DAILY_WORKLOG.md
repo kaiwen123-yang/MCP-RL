@@ -27702,3 +27702,24 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 d8dd077a5008，执行 p02x.ladder bothGuard E30，已结算。passed=False，physics_steps=38160，reason=execution_error，stage_status=technical_interruption，completed_round_trips=0。租约 [6]，累计 127.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L7_bothGuard_E30-bb2461b26d92.json)。
 
 
+
+<!-- P02 8feeec4148fe3116149dfc45c135a19ef504d511d7739a684506112adc12f87d -->
+<!-- P02 6a10b983aa09391b253985e54364f854bf808d3d413c47eb56b54107dd2074ce -->
+
+### 2026-12-11 20:37:07 北京时间 · P02 L1Z_d2_w6_t2
+
+源码 d8dd077a5008，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 6 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 0.5，已结算。substeps=24000。租约 [12]，累计 121.56 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_d2_w6_t2-6a10b983aa09.json)。
+
+<!-- P02 104aedea8130057a43229adcdd87d770acd39514a56bfbceabab1e01d5fbace2 -->
+
+### 2026-12-11 20:37:10 北京时间 · P02 L1Z_step2
+
+源码 d8dd077a5008，执行 p02x.bed_series step2，已结算。passed=False。租约 [12]，累计 2.09 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L1Z_step2-104aedea8130.json)。
+
+<!-- P02 4cf06e03c55f4baa898b8b0bf58bb3a5c75329dd6f3d2d836cee346bd6925d83 -->
+
+### 2026-12-11 20:35:24 北京时间 · P02 L4F_TM02_loaded
+
+源码 d8dd077a5008，执行 p02x.step_repair paired loaded，已结算。physics_steps=190000，issued=4，closed=4，hits=4。租约 [7, 8]，累计 167.35 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L4F_TM02_loaded-4cf06e03c55f.json)。
+
+
