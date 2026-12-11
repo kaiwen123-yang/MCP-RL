@@ -4,7 +4,7 @@ from pathlib import Path
 import os,time,threading,subprocess as sp
 import requests
 from .storage import GH,REPO,check
-from .resident import DATA,read,put
+from .resident import DATA,PLAN,ROOT,read
 from .release5 import inherited
 from .release_queue import OFFICIAL
 
@@ -14,7 +14,11 @@ class LinkError(RuntimeError):
 def route(i):
     if i==0:
         return 'http://127.0.0.1:17985' if inherited() else None
-    f=DATA/f'link-{i}.json'
+    data=DATA
+    if os.getenv('P02_UPLOADS')=='base':
+        spec=read(PLAN/'upload-pool.json')
+        data=ROOT.parent/('MCP-RL-p02x-'+spec['newer_pool'][:12])/'work/p02x'
+    f=data/f'link-{i}.json'
     if not f.is_file():return None
     x=read(f)
     if x.get('retire'):return None
@@ -22,7 +26,7 @@ def route(i):
     try:
         a=(p/'stat').read_text().split()
         if (int(a[3])==x['parent'] and a[21]==x['start'] and
-            (p/'cwd').resolve()==DATA.parents[1] and b'p02x.fast_delivery' in (p/'cmdline').read_bytes()):
+            (p/'cwd').resolve()==data.parents[1] and b'p02x.fast_delivery' in (p/'cmdline').read_bytes()):
             return f'http://127.0.0.1:{17985+i}'
     except FileNotFoundError:
         return None

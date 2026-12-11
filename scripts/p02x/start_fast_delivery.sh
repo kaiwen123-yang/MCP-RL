@@ -8,6 +8,10 @@ src=$(git rev-parse --short=12 HEAD)
 [[ "$PWD" == "/root/autodl-tmp/MCP-RL-p02x-$src" ]]
 [[ -z "$(git status --porcelain --untracked-files=no)" ]]
 exec >>work/p02x/delivery.log 2>&1
-python -B -m p02x.cutover
+if [[ "$1" == base ]]; then
+  export P02_UPLOADS=base
+else
+  python -B -m p02x.cutover
+fi
 exec python -B scripts/w61/lease.py --runtime "$PWD" --job p02x-fast-release-"$src" --slots 1 --cores 1 \
   --ram-gib 4 --gpu-mib 0 --scratch-gib 5 -- python -B -u -m p02x.fast_delivery serve

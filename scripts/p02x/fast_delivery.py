@@ -6,11 +6,31 @@ import os,sys,fcntl,json,time,tempfile,tarfile,io,subprocess as sp
 from .resident import ROOT,PLAN,DATA,read,put,head,FLAGS,POOL
 from .storage import now,check,KEYS
 from .ladder import sha
-from .release5 import q,first,inherited,jobs
+from .release5 import q,first,inherited,graphs as newer
 from .fast_http import Client,LinkError,route
 
 SPEC=read(PLAN/'upload-pool.json')
 STORE=q.STORE
+BASE_ONLY=os.getenv('P02_UPLOADS')=='base'
+OWNER=ROOT.parent/('MCP-RL-p02x-'+SPEC['newer_pool'][:12])
+GROUPS={k:v for k,v in q.PARENTS.items() if not BASE_ONLY or k not in newer}
+if BASE_ONLY:
+    check(set(GROUPS)==set(read(PLAN/'delivery-repair.json')['parents']),'overlapping job sets')
+
+def jobs():
+    out=[]
+    for name in GROUPS:
+        try:out.extend(q.pending(name))
+        except Exception as exc:
+            put(STORE/(name+'.blocked.json'),dict(at=now(),reason=type(exc).__name__))
+    return out
+
+def concurrency():
+    if not BASE_ONLY:return SLOTS
+    peer=OWNER/'work/p02x/outbox/live.json'
+    if not peer.exists():return SLOTS
+    load=read(peer)
+    return min(SLOTS,max(4,SPEC['aggregate_limit']-len(load['active'])))
 LEDGERS=[ROOT.parent/('MCP-RL-p02x-'+s)/'work/p02x/outbox' for s in SPEC['previous']]
 SLOTS=SPEC['inflight']
 LOG=DATA/'transfers.jsonl'
@@ -211,7 +231,8 @@ def inventory():
 def serve():
     check(os.environ.get('W61_SLOTS'),'shared lease')
     locks=[]
-    for name in ('delivery-queue.lock','delivery5.lock'):
+    names=('delivery-base.lock',) if BASE_ONLY else ('delivery-queue.lock','delivery5.lock','delivery-base.lock')
+    for name in names:
         f=(q.LOCK.parent/name).open('a')
         fcntl.flock(f,fcntl.LOCK_EX|fcntl.LOCK_NB);locks.append(f)
     for key in SPEC['retire_jobs']:
@@ -225,8 +246,8 @@ def serve():
     plans={};seen=set();books={};refresh={};again={};active={};last={};recent=deque()
     published=restored=0;started=time.time();writer=None;need_post=False
     next_scan=next_status=next_post=0.
-    put(STORE/'launch.json',dict(at=now(),started=started,source=head(),graphs=q.PARENTS,**FLAGS))
-    record('start',workers=SLOTS,parents=len(q.PARENTS))
+    put(STORE/'launch.json',dict(at=now(),started=started,source=head(),graphs=GROUPS,**FLAGS))
+    record('start',workers=SLOTS,parents=len(GROUPS))
     while True:
         t=time.time()
         for future,entry in list(active.items()):
@@ -317,7 +338,8 @@ def serve():
                 refresh[src]=(meta.submit(client.catalog,link,src),time.time())
             if ready and not p.get('dispute') and p.get('checked'):
                 candidates[token]=deque(sorted(ready))
-        while len(active)<SLOTS and candidates:
+        available=concurrency()
+        while len(active)<available and candidates:
             # Keep both large and small queues moving under skewed link speeds.
             # No pairwise barriers. Age breaks ties within the least loaded job.
             k=min(candidates,key=lambda x:(running[plans[x]['k']],candidates[x][0][0],last.get(x,0.)))
@@ -336,11 +358,11 @@ def serve():
             while recent and recent[0][0]<t-300:recent.popleft()
             left={p['k']:dict(total=len(p['ack']),verified=sum(a.exists() for a in p['ack'].values()),
                   bytes=sum(size_of(p['parts'][k]) for k,a in p['ack'].items() if not a.exists())) for p in plans.values()}
-            put(STORE/'live.json',dict(at=now(),elapsed_s=t-started,workers=SLOTS,connected=links,
+            put(STORE/'live.json',dict(at=now(),elapsed_s=t-started,workers=SLOTS,admission=available,connected=links,
                   active={label:i for p,label,i in active.values()},planning=len(planning),jobs=left,uploaded_bytes=published,reconciled_bytes=restored,
                   confirmed_300s_bytes=sum(b for stamp,b in recent),remaining_bytes=sum(x['bytes'] for x in left.values()),**FLAGS))
             next_status=t+5
-            if not planning and not plans and not active and not refresh and not need_post and not jobs() and (writer is None or writer.poll() is not None):
+            if not BASE_ONLY and not planning and not plans and not active and not refresh and not need_post and not jobs() and (writer is None or writer.poll() is not None):
                 # Include physical jobs not yet sealed. Release temporary
                 # operator bridges after all visible producers are quiet.
                 closed=True
