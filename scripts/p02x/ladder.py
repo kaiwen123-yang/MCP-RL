@@ -75,7 +75,10 @@ def diagnostics(raw,ref):
     frames=sorted((raw/'w55-f').glob('control-*.npz'))
     if frames:
         a=np.load(frames[-1])
-        info['tail_allowed_fz_N']=np.where(a['active_wbc_contact'][-13:],a['w62_caps_N'][-13:],0.).tolist()
+        cap=np.where(a['active_wbc_contact'][-13:],a['w62_caps_N'][-13:],0.)
+        if np.isnan(cap).any() or np.isneginf(cap).any():raise ValueError('invalid force boundary')
+        info['tail_allowed_fz_N']=[[None if np.isposinf(v) else float(v) for v in row] for row in cap]
+        info['tail_unbounded']=np.isposinf(cap).tolist()
         alarms=[]
         for f in frames:
             with np.load(f) as v:
@@ -87,7 +90,8 @@ def diagnostics(raw,ref):
     with np.load(last) as packet:
         y=packet['physical'][-130:,32:42:3]
         info['tail_impulse_Ns']=(.0002*y.sum(0)).tolist()
-    info['recovery_zyx']=np.c_[t[-100:],q[-100:,3],q[-100:,2],q[-100:,1]].tolist()
+        info['last_hold_impulse_Ns']=(.0002*y[-10:].sum(0)).tolist()
+    info['recovery_t_z_y_x']=np.c_[t[-100:],q[-100:,2],q[-100:,1],q[-100:,0]].tolist()
     return info
 
 def execute(series,level):
