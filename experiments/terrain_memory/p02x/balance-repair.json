@@ -1,0 +1,126 @@
+{
+  "tasks": {
+    "L7_searchNative80_E30": {
+      "mod": "ladder",
+      "args": [
+        "searchNative80",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": [],
+      "science_lane": 7,
+      "resource_note": "two CPU-only grants from idle L6, W61 controlled"
+    },
+    "L7_regress_searchNative80": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "searchNative80"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_searchNative80_E30"
+      ],
+      "gate": []
+    },
+    "L7_searchNative80_E60": {
+      "mod": "ladder",
+      "args": [
+        "searchNative80",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 11,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_searchNative80"
+      ],
+      "gate": [
+        "L7_regress_searchNative80"
+      ],
+      "science_lane": 7,
+      "resource_note": "two CPU-only grants from idle L6, W61 controlled"
+    },
+    "L7_searchDelayed80_E30": {
+      "mod": "ladder",
+      "args": [
+        "searchDelayed80",
+        "E30"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [],
+      "gate": [],
+      "science_lane": 7,
+      "resource_note": "two CPU-only grants from idle L6, W61 controlled"
+    },
+    "L7_regress_searchDelayed80": {
+      "mod": "ladder",
+      "args": [
+        "regress",
+        "searchDelayed80"
+      ],
+      "lane": 3,
+      "cores": 1,
+      "priority": -1,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_searchDelayed80_E30"
+      ],
+      "gate": []
+    },
+    "L7_searchDelayed80_E60": {
+      "mod": "ladder",
+      "args": [
+        "searchDelayed80",
+        "E60"
+      ],
+      "cores": 1,
+      "ram": 6,
+      "scratch": 6,
+      "lane": 7,
+      "priority": 11,
+      "kind": "science",
+      "gpu": 0,
+      "after": [
+        "L7_regress_searchDelayed80"
+      ],
+      "gate": [
+        "L7_regress_searchDelayed80"
+      ],
+      "science_lane": 7,
+      "resource_note": "two CPU-only grants from idle L6, W61 controlled"
+    }
+  },
+  "evidence": {
+    "assist40": "56b10016f8dea8b69089d3e45cb63dc879e01aaf",
+    "assist80": "56b10016f8dea8b69089d3e45cb63dc879e01aaf",
+    "brake40": "a6abc1fd87f685b2194be23a9af4804468299da6",
+    "brake80": "a6abc1fd87f685b2194be23a9af4804468299da6"
+  },
+  "scope": "Independent targeted repairs to actual post-swing search execution; separate E30 regressions before E60.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

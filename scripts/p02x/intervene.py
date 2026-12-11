@@ -21,12 +21,15 @@ class FController(Both if VARIANT.startswith(('brake','assist','search')) else L
         imminent = (self.preview>0 and data.qvel[2]<0 and
                     data.qpos[2]+self.preview*data.qvel[2] <= .12)
         self.probe_speed.fill(0.)
-        if VARIANT=='search80':
+        if VARIANT.startswith('search'):
             # The forecast's geometry alone cannot confirm load. Use only the
             # measured unconfirmed search after the actual committed swing end.
             for leg in range(4):
                 if self.event_mode[leg]!='search' or self.confirmed[leg] or observed[leg]:continue
                 since=t-self.swing[leg]['end']
+                if VARIANT=='searchNative80':
+                    self.probe_speed[leg]=self.cfg['contact_events']['search_speed_m_s']
+                    continue
                 if since<.040-1.e-9:continue
                 nominal=self.cfg['contact_events']['search_speed_m_s']
                 self.probe_speed[leg]=min(.09,nominal*(1.+min(2.,since/.040)))
@@ -43,6 +46,14 @@ class FController(Both if VARIANT.startswith(('brake','assist','search')) else L
 
     def contact_reference(self,t,leg,mode,pos,vel,acc,mq):
         pos,vel,acc=super().contact_reference(t,leg,mode,pos,vel,acc,mq)
+        if VARIANT in ('searchNative80','searchDelayed80') and mode in (0,2) and self.probe_speed[leg]>0:
+            # Ahead predicts a non-contact on a searching foot. Its QP
+            # mode is zero there, even beyond the end of the committed swing.
+            # Restore only the free foot z reference in that case. Never
+            # request a reaction or change planned/measured contact flags.
+            vel=vel.copy();acc=acc.copy()
+            vel[2]=-self.probe_speed[leg]
+            acc[2]=self.cfg['wbc']['stance_kd']*(vel[2]-mq['foot_velocity'][leg,2])
         if VARIANT=='search80' and mode==2 and self.probe_speed[leg]>0:
             # Request a bounded search velocity. Do not set the contact flag,
             # lower the floor, move the landing, or synthesize support force.
@@ -94,6 +105,6 @@ class FController(Both if VARIANT.startswith(('brake','assist','search')) else L
 
     def record_macro_force(self,row,grf):
         super().record_macro_force(row,grf)
-        if VARIANT=='search80':row['p02_search_speed']=self.probe_speed.copy()
+        if VARIANT.startswith('search'):row['p02_search_speed']=self.probe_speed.copy()
         row.update(p02_alarm=int(self.active_alarm),p02_count=self.alert_count,
                    p02_release_s=self.hold_until)

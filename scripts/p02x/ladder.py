@@ -9,7 +9,7 @@ FIXED={
  'delay-bias-A':'83352bd21c555ac34f6e310d806f30efa4e63aff5c325afd50efb0e903cfb876',
  'delay-bias-B':'70995f8c58802b9cdc264be03e47f257129864e8dbab393121ea3321b4aa4815',
  'combined-A':'615f9c49bbf3b96990b8a7933e37ed43055bdb3fafb2b72946c2b390940df879'}
-NEW={'search80','biasguard','brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
+NEW={'searchNative80','searchDelayed80','search80','biasguard','brake40','brake80','assist40','assist80','mirror','swap','bothmirror'}
 JOBS=ROOT/'work/w63/jobs'
 
 def sha(f):
