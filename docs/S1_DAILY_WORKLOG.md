@@ -25470,3 +25470,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.ladder brake80 E30，回执异常，保留原任务，停止本支晋级。租约 [6]，累计 81.00 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_brake80_E30-9fccb60007d2.json)。
 
+
+<!-- P02 d21d7e58161e3410c37ba7e4d2d228137ce16aad9316d8121e4b9ef1f8c7a374 -->
+
+### 2026-12-11 12:53:05 北京时间 · P02 L1_sensitivity_dx4_depth2_ppc8_phi30
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 4 --width-d 6 --diameter-mm 44 --phi-deg 30 --ppc-axis 2 --depth-d 2，已结算。substeps=6000。租约 [6]，累计 43.98 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_sensitivity_dx4_depth2_ppc8_phi30-d21d7e58161e.json)。
+
