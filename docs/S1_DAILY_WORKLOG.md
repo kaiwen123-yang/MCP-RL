@@ -27594,3 +27594,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 465c2db47fe1，执行 p02x.field TM02 loaded，已结算。passed=True，physics_steps=3347800，issued=240，closed=240，hits=0。租约 [0, 3]，累计 4061.47 秒（含排队）。[原件与判据](../results/terrain_memory/p02/465c2db47fe1/L4_TM02_loaded-0fce0b7b2ec4.json)。
 
 
+
+<!-- P02 43dca0cf8cc72b9d666aa26738574f0608d5e4d425a686606c3c79803d259507 -->
+<!-- P02 2ad16e1c3a2a18e75c76d55eb0e5bd1f1cef6478c93cbd69efeaafe8d047d06a -->
+
+### 2026-12-11 19:04:11 北京时间 · P02 L7_B3
+
+源码 a6abc1fd87f6，执行 p02x.gates B3，已结算。passed=True，physics_steps=148680，reason=task_complete。租约 [2]，累计 22474.17 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_B3-2ad16e1c3a2a.json)。
+
+<!-- P02 550a4badbc6f390e0e63b5d75b99230f039cdc6c314a939341389092530c6712 -->
+
+### 2026-12-11 19:37:05 北京时间 · P02 L7_swap_E30
+
+源码 56b10016f8de，执行 p02x.ladder swap E30，已结算。passed=True，physics_steps=150000，reason=stage_passed，stage_status=passed，completed_round_trips=0。租约 [2]，累计 693.64 秒（含排队）。[原件与判据](../results/terrain_memory/p02/56b10016f8de/L7_swap_E30-550a4badbc6f.json)。
+
+
