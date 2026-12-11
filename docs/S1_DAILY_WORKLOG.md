@@ -25281,3 +25281,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.extract jobs rr5k.npz，已结算。租约 [1]，累计 30.68 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L3_extraction-568e86d0643d.json)。
 
+
+<!-- P02 fafce682381c36a0a34ecd4f73ec6d6da2508625383efb1886a3f9c0b983aae7 -->
+
+### 2026-12-11 12:49:21 北京时间 · P02 L4_inverse
+
+源码 a6abc1fd87f6，执行 p02x.footprints inverse，已结算。passed=True。租约 [1]，累计 41.21 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L4_inverse-fafce682381c.json)。
+
