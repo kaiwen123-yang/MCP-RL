@@ -4,7 +4,7 @@ set -eo pipefail
 export CODEX_HOOK=0
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 series=$1
-case "$series" in controls|bed|placement|recount|evaluation|contact|vector|bounded|crossing|search|early|clock|slab|balance|phase5|domain5|support5|contact5|coupling5|path5|focus6|tail6|strain7|stride7|return7|chart7|footlog7) ;; *) exit 2;; esac
+case "$series" in controls|bed|placement|recount|evaluation|contact|vector|bounded|crossing|search|early|clock|slab|balance|phase5|domain5|support5|contact5|coupling5|path5|focus6|tail6|strain7|stride7|return7|chart7|footlog7|native7) ;; *) exit 2;; esac
 sha=$(git rev-parse HEAD)
 [[ "$PWD" == "/root/autodl-tmp/MCP-RL-p02x-$(git rev-parse --short=12 HEAD)" ]]
 [[ -z "$(git status --porcelain --untracked-files=no)" ]]

@@ -47,23 +47,26 @@ def original_return(job):
     for j,(mf,af) in enumerate(packets):
         # Packets are labelled by cumulative physics count. Include 1 s
         # before reversal to distinguish new force edges from existing stance.
-        if int(mf.stem.split('-')[-1])<81000:continue
+        if int(af.stem.split('-')[-1])<81000:continue
         with np.load(mf) as m,np.load(af) as a:
             sig=a['signal'];ft,n=registered_samples(m['foot'],sig,j==len(packets)-1)
             unpaired+=n
             tail.append(np.c_[np.rint(ft[:,1].astype(float)*5000)*.0002,ft[:,15:17],sig[:,36],ft[:,5]])
-    if not tail:return dict(row,return_flights=0,closest_mm=None,matched=False)
+    if not tail:
+        check(not terminal['returned'],'missing return actuation in a completed trip')
+        return dict(row,return_flights=0,closest_mm=None,matched=False)
     z=np.vstack(tail);t,xy,F,soft=z[:,0],z[:,1:3],z[:,3],z[:,4]>0
     sw=d/'b0-swings.json'
     if not sw.exists():return dict(row,return_flights=0,closest_mm=None,matched=False,unpaired_terminal=unpaired)
     lifts=[s for s in read(sw) if s['leg']==3 and s['time_s']>=17.2]
+    fractions=overlap(xy,rect)
     rr=[]
     for j,s in enumerate(lifts):
         end=lifts[j+1]['time_s'] if j+1<len(lifts) else t[-1]+.0002
         i0=first_contact(t,F,.5*(s['time_s']+s['planned_touchdown_s']),end)
         if i0 is None:continue
         q=(t>=t[i0])&(t<end)
-        valid=q&(F>=1.)&soft&(overlap(xy,rect)>=.0002)
+        valid=q&(F>=1.)&soft&(fractions>=.0002)
         rr.append(dict(onset_s=float(t[i0]),dx_mm=float((xy[i0,0]-mark[0])*1000),
             dy_mm=float((xy[i0,1]-mark[1])*1000),error_mm=float(1000*np.linalg.norm(xy[i0]-mark)),
             clock_ms=float(1000*(t[i0]-stamp)),held=int(max([b-a for a,b in runs(valid)],default=0))))
