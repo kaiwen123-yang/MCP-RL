@@ -12,7 +12,7 @@ from .fast_http import Client,LinkError,route
 SPEC=read(PLAN/'upload-pool.json')
 STORE=q.STORE
 COHORT=os.getenv('P02_UPLOADS')
-FOCUS=COHORT in ('focus6','tail6')
+FOCUS=COHORT in ('focus6','tail6','strain7','stride7')
 BASE_ONLY=os.getenv('P02_UPLOADS')=='base'
 OWNER=ROOT.parent/('MCP-RL-p02x-'+SPEC['newer_pool'][:12])
 GROUPS={k:v for k,v in q.PARENTS.items() if not BASE_ONLY or k not in newer}

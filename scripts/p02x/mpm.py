@@ -95,11 +95,16 @@ def scatter(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
             mass: wp.array(dtype=float), grid: wp.array(dtype=wp.vec3),
             status: wp.array(dtype=int), dx: float, dt: float, nx: int,
             density: float, volume: float, alpha: float, mu: float, lam: float,
-            prior: wp.array(dtype=wp.vec3), blend: float):
+            prior: wp.array(dtype=wp.vec3), blend: float, compensated: int,
+            residual_F: wp.array(dtype=wp.mat33)):
     p = wp.tid()
     if status[0] != 0:
         return
     trial = (wp.identity(n=3,dtype=float)+dt*C[p])*F[p]
+    old_F=F[p]
+    increment=dt*(C[p]*old_F)
+    if compensated!=0:
+        trial=old_F+(increment-residual_F[p])
     U, sigma, V = wp.svd3(trial)
     if (not wp.isfinite(sigma)) or wp.min(sigma)<0.001 or wp.determinant(trial)<=0.0:
         wp.atomic_max(status,0,1)
@@ -107,6 +112,16 @@ def scatter(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
     strain = project(wp.vec3(wp.log(sigma[0]),wp.log(sigma[1]),wp.log(sigma[2])),alpha,mu,lam)
     sv = wp.vec3(wp.exp(strain[0]),wp.exp(strain[1]),wp.exp(strain[2]))
     F[p] = U*wp.diag(sv)*wp.transpose(V)
+    if compensated!=0:
+        # Reconstruct only the plastic change, so a purely elastic SVD
+        # round trip cannot introduce a new strain each integration step.
+        elastic=wp.vec3(wp.log(sigma[0]),wp.log(sigma[1]),wp.log(sigma[2]))
+        if wp.length(strain-elastic)>0.0:
+            increment=increment+U*wp.diag(sv-sigma)*wp.transpose(V)
+        y=increment-residual_F[p]
+        new_F=old_F+y
+        residual_F[p]=(new_F-old_F)-y
+        F[p]=new_F
     tau = 2.0*mu*strain + wp.vec3(lam*(strain[0]+strain[1]+strain[2]))
     kirchhoff = U*wp.diag(tau)*wp.transpose(U)
     m = volume*density
@@ -215,7 +230,8 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
            status: wp.array(dtype=int), vmax: wp.array(dtype=float), step: int,
            sphere_next: wp.vec3, exclusion: float, particle_mass: float,
            reaction: wp.array(dtype=float), dv_grid: wp.array(dtype=wp.vec3), blend: float,
-           mid_center: wp.vec3, spring: float, approach: wp.array(dtype=float), affine_blend: float):
+           mid_center: wp.vec3, spring: float, approach: wp.array(dtype=float), affine_blend: float,
+           compensated: int, residual_x: wp.array(dtype=wp.vec3)):
     p = wp.tid()
     if status[0] != 0:
         return
@@ -247,7 +263,10 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
         # Incremental velocity retains the unresolved particle motion.
         # The PIC residual decays in physical time, not per transfer count.
         vel = vel+blend*(v[p]+increment-vel)
-    pos_next = x[p]+dt*vel
+    moved=dt*vel
+    if compensated!=0:
+        moved=moved-residual_x[p]
+    pos_next = x[p]+moved
     # The optional particle law is the only probe reaction in this branch.
     # Project the unconstrained endpoint on the end-of-step exclusion sphere.
     # Apply the same increment to linear momentum and position. The affine
@@ -269,6 +288,8 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
             wp.atomic_max(approach,step,penetration)
     elif exclusion>0.0:
         radial = pos_next-sphere_next
+        if compensated!=0:
+            radial=(x[p]-sphere_next)+moved
         distance = wp.length(radial)
         if distance<exclusion:
             if distance<=0.0:
@@ -278,6 +299,9 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
             dv = dr/dt
             vel = vel+dv
             pos_next = pos_next+dr
+            if compensated!=0:
+                moved=moved+dr
+                pos_next=x[p]+moved
             wp.atomic_add(reaction,step,-particle_mass*dv[2]/dt)
     cell = pos_next/dx
     if not wp.isfinite(cell) or wp.min(cell)<1.0 or cell[0]>=float(nx-2) or cell[1]>=float(nx-2) or cell[2]>=float(nz-2):
@@ -291,13 +315,18 @@ def gather(x: wp.array(dtype=wp.vec3), v: wp.array(dtype=wp.vec3),
         # relaxation time as the translational velocity. F uses it next step.
         update = update+affine_blend*(C[p]+dB*(4.0/dx)-update)
     C[p] = update
+    if compensated!=0:
+        residual_x[p]=(pos_next-x[p])-moved
     x[p] = pos_next
 
 
 def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1, depth_d=2,
         shift=0., dt_scale=1., instrument=None,
         initial="virgin", coverage="nearest", datum="fixed", contact="grid",
-        remap="apic", boundary="wall"):
+        remap="apic", boundary="wall", integrator="standard"):
+    compensated=int(integrator=="compensated")
+    if compensated and (contact!="particle" or initial!="geostatic" or instrument):
+        raise ValueError("compensated hard-particle cycle")
     if (remap!="apic" or boundary!="wall") and (contact=="grid" or initial!="geostatic" or instrument):
         raise ValueError("incremental panel uses the dry geostatic particle law")
     if contact not in ("grid","particle","cell_normal") or (contact!="grid" and (instrument or datum=="relative")):
@@ -338,6 +367,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     # For a normally incident longitudinal wave, integrate the quadratic
     # velocity sink over an out-and-back trip through a one-D buffer.
     rate=3.*math.log(10.)*cp/(2.*D) if boundary in ("layer","sides") else 0.
+    if compensated:resident+=48*n
     if blend:resident+=12*nodes
     if resident>34*2**30:raise ValueError('increment field exceeds memory allowance')
     if dt*cp/dx>.15:
@@ -367,6 +397,8 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
     mass,grid = zeros(nodes),zeros(nodes,wp.vec3)
     fz,base,peak_v = zeros(steps),zeros(steps),zeros(steps)
     status = zeros(1,int)
+    residual_F=zeros(n if compensated else 1,wp.mat33)
+    residual_x=zeros(n if compensated else 1,wp.vec3)
     prior=zeros(nodes if blend else 1,wp.vec3)
     loss=zeros(steps,wp.vec3)
     height=zeros(nx*nx)
@@ -398,7 +430,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
         mass.zero_()
         grid.zero_()
         if blend:prior.zero_()
-        wp.launch(scatter,dim=n,inputs=[x,v,F,C,mass,grid,status,dx,dt,nx,rho,vol,alpha,mu,lam,prior,blend],device=dev)
+        wp.launch(scatter,dim=n,inputs=[x,v,F,C,mass,grid,status,dx,dt,nx,rho,vol,alpha,mu,lam,prior,blend,compensated,residual_F],device=dev)
         height.zero_()
         wp.launch(measure_surface,dim=n,inputs=[x,height,dx,nx,.5*dx/ppc_axis],device=dev)
         wp.launch(surface_offset,dim=span*span,inputs=[height,htrace,i,nx,surface,origin,dx,radius,span],device=dev)
@@ -415,7 +447,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
             torque,area,float((lateral[i+1]-lateral[i])/dt),prior,blend,loss,D,rate,int(boundary=="sides")],device=dev)
         sphere_next=wp.vec3(origin,origin,surface+float(z[i+1])+radius)
         wp.launch(gather,dim=n,inputs=[x,v,C,grid,dx,dt,nx,nz,status,peak_v,i,
-                  sphere_next,exclusion,rho*vol,fz,prior,blend,wp.vec3(origin,origin,surface+float((z[i]+z[i+1])*.5)+radius),spring,approach,affine_blend],device=dev)
+                  sphere_next,exclusion,rho*vol,fz,prior,blend,wp.vec3(origin,origin,surface+float((z[i]+z[i+1])*.5)+radius),spring,approach,affine_blend,compensated,residual_x],device=dev)
         if params.get('servo') and (i+1)%params['stride']==0:
             params['servo'](z,planned,i,dt,fz.numpy()[i+1-params['stride']:i+1])
         if i%100==99 or i==steps-1:
@@ -458,7 +490,7 @@ def run(device='cpu', dx_mm=4, width_d=6, diameter_mm=44, phi_deg=30, ppc_axis=1
             last4ms_surface_span_mm=float(np.ptp(h[tail])*1000),
             reaction_samples=int(ti.size)))
     return dict(ok=True,initial=initial,coverage=coverage,datum=datum,metrology=trace,contact=contact,
-                remap=remap,boundary=boundary,increment_fraction=blend,affine_increment_fraction=affine_blend,buffer_rate_s_inv=rate,
+                remap=remap,boundary=boundary,integrator=integrator,increment_fraction=blend,affine_increment_fraction=affine_blend,buffer_rate_s_inv=rate,
                 buffer_thickness_m=D if rate else 0.,buffer_vertical_impulse_Ns=float(layer[:,0].sum()),
                 buffer_dissipated_J=float(layer[:,1].sum()),buffer_absolute_impulse_Ns=float(layer[:,2].sum()),
                 wall_vertical_impulse_Ns=float(bottom.sum()*dt),tool_work_J=float(-np.dot(force,np.diff(z))),
@@ -493,6 +525,7 @@ if __name__=='__main__':
     p.add_argument('--contact',choices=('grid','particle','cell_normal'),default='grid')
     p.add_argument('--remap',choices=('apic','increment','affine_increment'),default='apic')
     p.add_argument('--boundary',choices=('wall','layer','sides'),default='wall')
+    p.add_argument('--integrator',choices=('standard','compensated'),default='standard')
     result = run(**vars(p.parse_args()))
     print(json.dumps(result,allow_nan=False))
 
