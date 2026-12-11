@@ -86,6 +86,16 @@ class Deployment(unittest.TestCase):
         self.assertNotIn('L4_rigid_loaded',q)
         self.assertTrue(all(name in q for name in HELD))
 
+    def test_unloaded_second_press(self):
+        from .follow import depth_ratios
+        x=dict(raw_peak_N=[1.,2.],peak_N=[1.,2.],impulse_Ns=[.04,.06],curve_N=[[1.,1.],[2.,2.]],loaded=True)
+        y=dict(raw_peak_N=[1.,0.],peak_N=[1.,0.],impulse_Ns=[.04,0.],curve_N=[[1.,1.],[0.,0.]],loaded=False)
+        d=depth_ratios(x,y)
+        self.assertFalse(d['passed'])
+        self.assertIsNone(d['relative']['impulse_Ns'][1])
+        self.assertEqual(d['reference_unloaded'],[2])
+        json.dumps(d,allow_nan=False)
+
     def test_material(self):
         self.assertTrue(soil.cycles()['passed'])
         self.assertFalse(soil.cycles()['m2'])

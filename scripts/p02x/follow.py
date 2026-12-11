@@ -121,18 +121,26 @@ def admit():
         a[name]=result
     return a
 
-def deep():
+def depth_ratios(x,y):
+    from .m1 import errors
     import numpy as np
+    fields=('raw_peak_N','peak_N','impulse_Ns','curve_N')
+    values=errors({k:np.asarray(x[k]) for k in fields},{k:np.asarray(y[k]) for k in fields})
+    ok=bool(x['loaded'] and y['loaded'] and all(v is not None and v<=.05 for pair in values.values() for v in pair))
+    return dict(relative=values,passed=ok,reference_unloaded=[i+1 for i,q in enumerate(y['impulse_Ns']) if q<=1.e-5])
+
+def deep(folder=DATA):
     cases=[]
     for dx in (4,2):
-        z=[old(f'L1_sensitivity_dx{dx}_depth4_ppc1_phi30')]+[read(DATA/f'L1_deep_{dx}_{h}.json') for h in (6,8)]
+        z=[old(f'L1_sensitivity_dx{dx}_depth4_ppc1_phi30')]
+        state=read(folder/'state.json')['tasks']
+        for h in (6,8):
+            k=f'L1_deep_{dx}_{h}'
+            f=folder/(k+'.json')
+            check(state[k]['state']=='done' and sha(f)==state[k]['sha256'],'coupled depth source')
+            z.append(read(f))
         for x,y in zip(z,z[1:]):
-            delta={}
-            for k in ('raw_peak_N','peak_N','impulse_Ns','curve_N'):
-                a,b=[np.asarray(v[k]).reshape(2,-1) for v in (x,y)]
-                delta[k]=(np.linalg.norm(a-b,axis=1)/np.linalg.norm(b,axis=1)).tolist()
-            cases.append(dict(dx=dx,depths=[x['depth_d'],y['depth_d']],relative=delta,
-                   passed=x['loaded'] and y['loaded'] and max(map(max,delta.values()))<=.05))
+            cases.append(dict(dx=dx,depths=[x['depth_d'],y['depth_d']],**depth_ratios(x,y)))
     return dict(ok=True,passed=all(r['passed'] for r in cases),comparisons=cases,original_M1_unchanged=True)
 
 if __name__=='__main__':
