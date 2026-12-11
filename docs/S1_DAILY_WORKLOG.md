@@ -27723,3 +27723,12 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 d8dd077a5008，执行 p02x.step_repair paired loaded，已结算。physics_steps=190000，issued=4，closed=4，hits=4。租约 [7, 8]，累计 167.35 秒（含排队）。[原件与判据](../results/terrain_memory/p02/d8dd077a5008/L4F_TM02_loaded-4cf06e03c55f.json)。
 
 
+
+<!-- P02 13b930b7c765967633b1354f9c8429867221d67366e947d46eada1ada71034b2 -->
+<!-- P02 42f87eb58097403742f3ba48813ec1354f0cee7bde25ac8ba5955a029ece4f4c -->
+
+### 2026-12-11 20:37:16 北京时间 · P02 L5T_ownership
+
+源码 0b5e5053d0d1，执行 p02x.tail6 ownership，已结算。passed=True，physics_steps=0。租约 [12]，累计 1.06 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0b5e5053d0d1/L5T_ownership-42f87eb58097.json)。
+
+
