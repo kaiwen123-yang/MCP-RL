@@ -25722,3 +25722,10 @@ H 盘从已写完的过程原件和发布中转件逐项回读，GitHub Release 
 
 源码 a6abc1fd87f6，执行 p02x.ladder delay-bias-A E300，已结算。passed=False，physics_steps=255480，reason=execution_error，stage_status=technical_interruption，completed_round_trips=1。租约 [6]，累计 1108.80 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_delay_bias_A_E300-55e3b9bff7ee.json)。
 
+
+<!-- P02 c1e03e41cf3fa43a5beaa32612a59bf1566af3a9f6cfb933adb496295f2f961c -->
+
+### 2026-12-11 13:17:34 北京时间 · P02 L1_dx1_w16
+
+源码 a6abc1fd87f6，执行 p02x.mpm --device cuda:0 --dx-mm 1 --width-d 16 --diameter-mm 44 --phi-deg 30，已结算。substeps=24000。租约 [0]，累计 750.12 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L1_dx1_w16-c1e03e41cf3f.json)。
+
