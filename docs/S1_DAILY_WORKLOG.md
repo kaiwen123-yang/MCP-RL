@@ -26909,3 +26909,18 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 
 源码 f3f19f51fc17，执行 p02x.mpm --device cpu --dx-mm 8 --width-d 4 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact cell_normal --remap affine_increment --boundary wall --dt-scale 1.0，已结算。substeps=3000。租约 [13]，累计 207.63 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f3f19f51fc17/L1Y_d8_w4_h2_t1_iw-de1df52fb3f6.json)。
 
+
+<!-- P02 ee2eb45be2df805451620946d150873be55d845af53f907efff9ea746bf84360 -->
+<!-- P02 24d702aae43a9bc5ca9838cb9e49dbe27cb01a0af0b025d1d4714d28e0e53ccb -->
+
+### 2026-12-11 18:19:55 北京时间 · P02 L1F_d4_w6_h2_t1_is
+
+源码 cb0bcbe9afa5，执行 p02x.mpm --device cpu --dx-mm 4 --width-d 6 --depth-d 2 --ppc-axis 1 --phi-deg 30 --initial geostatic --coverage cell --datum fixed --contact particle --remap increment --boundary layer --dt-scale 1.0，已结算。substeps=6000。租约 [13]，累计 815.28 秒（含排队）。[原件与判据](../results/terrain_memory/p02/cb0bcbe9afa5/L1F_d4_w6_h2_t1_is-24d702aae43a.json)。
+
+<!-- P02 3fc11425c273ea34368d0e982becf5afcac3797f5ebd5c479762b406f7e0934f -->
+
+### 2026-12-11 18:20:17 北京时间 · P02 L1Q_wall_8_domain
+
+源码 f8fec7bf70e8，执行 p02x.bed_series wall_8_domain，已结算。passed=False。租约 [10]，累计 171.89 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f8fec7bf70e8/L1Q_wall_8_domain-3fc11425c273.json)。
+
+
