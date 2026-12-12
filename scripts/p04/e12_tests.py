@@ -116,6 +116,25 @@ class Gate(unittest.TestCase):
         self.assertAlmostEqual(r['post_position_m']['average']['mean'],.1)
         json.dumps(r,allow_nan=False)
 
+    def test_seed_summary(self):
+        from p04 import e12_seeds as aggregate
+        rows = []
+        for idx in range(3):
+            cells = {a:{k:v.copy() for k,v in self.orig.items()} for a in tr.ARMS}
+            cells['drop_avg']['post_position_m'] += .1*(idx+1)
+            cells['drop_avg']['post_J_m'][90:] = np.nan
+            panel = dict(factorial=comp.factorial(cells),
+                         edges={a+'__'+b:comp.pair(cells[a],cells[b]) for a,b in comp.EDGES},
+                         counts={a:{'n':320} for a in comp.ARMS})
+            rows.append({'panels':{p:panel for p in comp.PANELS}})
+        summary = aggregate.summarize(rows)
+        self.assertTrue(summary['now']['factorial']['post_position_m']['interaction']['same_nonzero_all'])
+        self.assertEqual(summary['now']['factorial']['post_J_m']['drop']['missing'],3)
+        self.assertEqual(summary['now']['edges']['keep_avg__drop_avg']['post_J_m']['n'],0)
+        self.assertTrue(aggregate.describe([None,-.1,-.2])['later_pair_same_nonzero'])
+        self.assertNotIn('median',aggregate.describe([None,-.1,-.2]))
+        json.dumps(summary,allow_nan=False)
+
 
 if __name__=='__main__':
     unittest.main()

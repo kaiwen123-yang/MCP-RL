@@ -39,7 +39,7 @@ def closed(f):
             check(k=='P04-dev-force-summary' and a.is_dir() and a.resolve().is_relative_to(BASE),'unexpected symlink')
             continue
         if a.is_file():
-            check(a.resolve()==a and not a.name.startswith('.') and a.suffix in ('.json','.jsonl','.npz','.npy','.pt','.xml','.csv','.tsv','.txt','.md','.gz','.parquet'), 'unclassified member '+a.name)
+            check(a.resolve()==a and not a.name.startswith('.') and (a.name in ('r60-current-call.bin','r60-python-stacks.log') or a.suffix in ('.json','.jsonl','.npz','.npy','.pt','.xml','.csv','.tsv','.txt','.md','.gz','.parquet')), 'unclassified member '+a.name)
             paths.append(a)
     return rev,paths
 def push(c,rev,tag,rid,name,files):
@@ -110,6 +110,7 @@ def main():
         check(len({a['id'] for a in completed})==len(completed),'duplicate ID')
         put(D/'delivery.json',dict(at=tx.now(),verified=len(completed),bytes=sum(a['size'] for a in completed),
             active=pending,issues={**issues,**fail},assets=completed))
+        if (D/'retire-service').exists():break
         if (D/'finish').exists() and not pending and not fail:break
         time.sleep(15)
 if __name__=='__main__':main()
