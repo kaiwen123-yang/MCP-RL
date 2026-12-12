@@ -85,7 +85,7 @@ def censor(m,e):
 
 
 def event_rows(m,tag,rule,pred,owners):
-    ids = dict(parent=m['parent'],branch=m['branch'],method=tag,rule=rule)
+    ids = dict(parent=m['parent'],branch=m['branch'],method=tag)
     for e,old in zip(m['events'],timing(m,pred,ids,rule)):
         reason = censor(m,e)
         yield dict(old, owner=owners[e['ordinal']-1], followup_samples=e['end']-e['lift'],
@@ -265,12 +265,19 @@ def run():
     parents = list(sources())
     cache = verify_job('prepare','cache/manifest.json')/'cache'
     runs = bindings(cache)
-    out = ROOT/'work/p04'/job('negative')
+    out = ROOT/'work/p04'/job('negative-r1')
     out.mkdir(parents=True,exist_ok=False)
     meta = dict(id=out.name,source=head(),driver_sha=sha(Path(__file__)),started=now(),rules=RULES,
                 offline=True,updates=0,new_physics=0,manifest=sha(cache/'manifest.json'),
                 methods={tag:dict(scores_sha=sha(p/'scores.json'),weight_sha=s.get('weight_sha'))
                          for tag,(_,_,s,p) in runs.items()})
+    prior=POOL/'jobs'/(job('negative')+'.json')
+    old=read(prior)
+    require(old['state']=='ended' and old['exit_code']!=0,'old ticket not closed')
+    log=(Path(old['runtime'])/'work/p04'/(job('negative')+'.log')).read_text()
+    require("multiple values for keyword argument 'rule'" in log,'failure mismatch')
+    save(out/'recovery.json',dict(original=old,original_sha=sha(prior),error=log[-1250:],
+         remedy='Pass rule once to timing(). Original score call failed on the first branch.',new_training=0))
     save(out/'issued.json',meta)
     corrected = r2_recount(cache,runs,out)
     print('R2 administrative censoring verified for',len(corrected),'readouts',flush=True)

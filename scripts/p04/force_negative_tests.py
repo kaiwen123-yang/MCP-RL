@@ -6,6 +6,13 @@ from force_data import sustained
 
 
 class TestNegative(unittest.TestCase):
+    def test_rule_is_bound_once(self):
+        from p04.force_negative import event_rows
+        event=dict(ordinal=1,lift=31,end=70,truth_ms=42.,lift_ms=2.,last_touch_ms=2.,pair=[0,3],censored=False)
+        meta=dict(parent='P1-00',branch='probe',release=30,events=[event],threshold=10.)
+        r,=event_rows(meta,'pd1','median',np.full((70,4),20.),['new_commit'])
+        self.assertEqual((r['rule'],r['state'],r['owner']),('median','within10','new_commit'))
+
     def test_administrative_tail(self):
         meta = dict(release=850)
         e = dict(lift=2835,end=2850,truth_ms=None,last_touch_ms=None,censored=False)
