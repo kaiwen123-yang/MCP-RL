@@ -8,6 +8,18 @@ def sample():
                 mpc_times=np.array([0,10]),mpc_contacts=np.ones((2,14,4),bool),mpc_f0=np.zeros((2,4,3)))
 
 class ReceiptTests(unittest.TestCase):
+    def test_zero_column_inclusion(self):
+        from first_scenario import inclusion
+        p=np.eye(348);q=np.zeros(348);m=np.zeros((572,348));force=np.concatenate([np.arange(12)+40+40*k for k in range(14)])
+        m[force,180:]=np.eye(168)
+        l=-np.ones(572);h=np.ones(572);u=l.copy();v=h.copy()
+        l[40]=h[40]=0.;hold=m.copy();hold[7,180]=12
+        go=(p,q,m,l,h,None);wait=(p,q,hold,u,v,None)
+        self.assertTrue(inclusion(go,wait)['minimax_reduces_to_go'])
+        hold[7,181]=1.e-20
+        self.assertFalse(inclusion(go,wait)['go_subset_wait'])
+        hold[7,181]=0.;v[55]=.9
+        self.assertFalse(inclusion(go,wait)['go_subset_wait'])
     def test_threshold_endpoints(self):
         self.assertIsNone(a.confirm(np.ones(200,bool),201))
         self.assertEqual(a.confirm(np.r_[False,np.ones(201,bool)],201),201)

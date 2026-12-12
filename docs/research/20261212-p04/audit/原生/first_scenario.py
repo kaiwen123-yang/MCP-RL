@@ -31,6 +31,28 @@ print(json.dumps(d))
         cases[key]=p,q,a,l,h,x
     return raw,cases
 
+def inclusion(go,wait):
+    """Exact sufficient containment check on the stored IEEE coefficient values.
+    All columns that differ must be fixed to zero by the go equality rows;
+    wait must relax every corresponding bound. Equality of costs is separate.
+    """
+    p,q,A,l,h,_=go
+    P,Q,B,u,v,_=wait
+    force=np.concatenate([np.arange(12)+40+40*k for k in range(14)])
+    assert np.array_equal(A[force,180:],np.eye(168)) and not np.count_nonzero(A[force,:180])
+    zero=np.flatnonzero((l[force]==0.)&(h[force]==0.))+180
+    kept=np.setdiff1d(np.arange(A.shape[1]),zero)
+    gap=(B-A)[:,kept]
+    bad_bound=(u>l)|(v<h)
+    identical=np.array_equal(p,P) and np.array_equal(q,Q)
+    included=not bad_bound.any() and np.array_equal(B[:,kept],A[:,kept])
+    return dict(shape=A.shape,go_fixed_zero_columns=zero,go_fixed_zero_count=len(zero),
+          objective_identical=identical,wait_bounds_stricter_rows=np.flatnonzero(bad_bound),
+          raw_nonzero_difference_count=np.count_nonzero(B!=A),
+          max_raw_diff=np.max(abs(B-A)),nonzero_after_zeros=np.count_nonzero(B[:,kept]!=A[:,kept]),
+          max_diff_after_zeros=np.max(abs(gap)),go_subset_wait=included,
+          minimax_reduces_to_go=bool(identical and included))
+
 def reduced(problem,fixed=None):
     p,q,a,l,h,orig=problem
     dynamics=np.r_[np.arange(12),np.concatenate([np.arange(12)+12+40*k for k in range(14)])]
@@ -98,6 +120,7 @@ def main():
     record,qp=fetch(a.parent,a.card)
     assert np.array_equal(qp['go'][0],qp['wait'][0]) and np.array_equal(qp['go'][1],qp['wait'][1])
     assert np.array_equal(qp['go'][-1][180:192],qp['wait'][-1][180:192])
+    record['inclusion']=inclusion(qp['go'],qp['wait'])
     go=reduced(qp['go']);hold=reduced(qp['wait']);matched=reduced(qp['wait'],go['shared_f0_at_solution'])
     upper=max(go['cost'],matched['cost']);lower=max(go['dual_lower'],hold['dual_lower'])
     assert abs(record['record'][1]-hold['original_selected_cost'])<1e-6 and abs(record['record'][2]-go['original_selected_cost'])<1e-6
@@ -107,5 +130,5 @@ def main():
     j=json.dumps(record,indent=2,allow_nan=False,default=lambda v:v.tolist())
     Path(__file__).with_name(f"C首QP-{a.parent:02d}-{a.card}.json").write_text(j+'\n',encoding='utf8')
     for k in ['go_only','hold_only','hold_matching_go']:print(k,{n:v for n,v in record[k].items() if not isinstance(v,np.ndarray)})
-    print('upper-minus-lower',record['matched_gap'],'go only sufficient',record['go_only_suffices'])
+    print('upper-minus-lower',record['matched_gap'],'go only sufficient',record['go_only_suffices'],'dominance',record['inclusion']['minimax_reduces_to_go'])
 if __name__=='__main__':main()

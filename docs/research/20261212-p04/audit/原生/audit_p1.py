@@ -78,7 +78,7 @@ def parent_state(p,y):
         directed_at_entry_mps=sign*y['velocity'][0],reference_at_entry_mps=sign*y['ref'][0],
         direction_rule=prior.mean()>=.10 and sign*y['velocity'][0]>0 and
             ((s['yaw_sign']*y['yaw_rate']>=.44 and s['yaw_sign']*y['velocity'][5]>=.32)
-             if s.get('group') in ('P3','P3U') else sign*y['ref'][0]>=.15),
+             if s.get('group') in ('P3','P3U','P3F') else sign*y['ref'][0]>=.15),
         medium=s.get('medium',s.get('footprint')),entry_mask=y['material_mask'],
         mask_ok=exp==[int(k) for k in y['material_mask']] if exp is not None else None,
         unlanded=[LEGS[i] for i,k in enumerate(y['pending_touch']) if k is not None],
@@ -207,6 +207,23 @@ def compare(u,v,same_arm):
         applied_equal_full=bool(np.array_equal(u['actual_ctrl'],v['actual_ctrl'])),
         fz_equal_full=bool(np.array_equal(u['Fz'],v['Fz'])))
 
+def disturbance_pair(ref,push,sp):
+    start=sp['impulse_tick'];stop=start+round(sp['impulse_s']*500);release=sp['cards']['hidden_hold']
+    end=min(release,len(ref['body']),len(push['body']),len(ref['Fz'])//10,len(push['Fz'])//10)
+    out=dict(complete_hold=end==release,pulse_observed=end>=stop,start_ms=2*start,observed_ms=max(0,end-start)*2)
+    if end<=start:return out
+    a,b=ref['body'][start:end],push['body'][start:end]
+    xyz=b[:,3:6]-a[:,3:6]
+    vel=norm(b[:,6:8]);dist=norm(xyz[:,:2]);err=push['rpy'][start:end]-ref['rpy'][start:end]
+    angles=np.degrees(np.abs(np.arctan2(np.sin(err),np.cos(err))))
+    angular=norm(push['omega'][start:end]);stable=(vel<=.05)&(angular<=.35)
+    recovery=confirm(stable[stop-start:],101)
+    out.update(peak_displacement_mm=dist.max()*1000.,peak_abs_y_offset_mm=1000*np.max(abs(xyz[:,1])),
+          terminal_displacement_mm=dist[-1]*1000.,peak_roll_pitch_deg=angles[:,:2].max(),peak_yaw_deg=angles[:,2].max(),
+          peak_v_mps=vel.max(),peak_omega_rps=angular.max(),post_pulse_still_confirmation_ms=None if recovery is None else recovery*2,
+          reaction_peak_N=np.max(push['Fz'][10*start:10*end]))
+    return out
+
 def schedule_test(a,arm,o,ext,pending_end):
     if arm not in FACTORS:return {}
     t=np.arange(len(a))+o
@@ -258,7 +275,7 @@ def turn_diagnostics(tr,raw,w,ww,rpy,sp,b,chain):
     return out
 
 def p2_inputs(f,x,y,signals,arrays,arm,card,origin,raw,chains):
-    spec=y['spec'];out=dict(group='P4' if arm=='notice50' else 'P2')
+    spec=y['spec'];out=dict(group='P4' if arm=='notice50' else x.get('group',spec['group']))
     pulse_tick=spec['impulse_tick']
     # The trigger is exogenous. Include the disturbance, not its future label.
     at=np.arange(len(signals));push=card in ('hidden_hold_impulse','same_impulse_never_release')
@@ -296,11 +313,16 @@ def p2_inputs(f,x,y,signals,arrays,arm,card,origin,raw,chains):
         require(np.array_equal(arrays['mpc_contacts'][idx],hold) and np.array_equal(arrays['mpc_f'][idx],a),'published plan not selected hold')
         gaps=np.array([v['mixture_gap'] for v in rows])
         selected=[r['trace'][r['used']] for r in rows]
+        attempts=np.array([q for r in rows for q in r['trace']])
+        last=np.array([r['trace'][-1] for r in rows])
         require(np.allclose(gaps,[max(u,v)-w*u-(1-w)*v for w,u,v,*_ in selected],rtol=0,atol=1.e-8),'reported mixture gap')
         capr=np.array([v['original_max_fraction'] for v in rows])
         times=np.array([v['elapsed_s']*1000 for v in rows])
         out.update(common_force_equal=True,plans_with_different_contacts=(hold!=go).any((1,2)).sum(),
             max_original_ratio=capr.max(),max_mixture_gap=gaps.max(),gap_gt_1e_minus4=(gaps>1.e-4).sum(),
+            attempts=len(attempts),go_worse_attempts=(attempts[:,2]>attempts[:,1]).sum(),
+            go_worse_final=(last[:,2]>last[:,1]).sum(),final_go_minus_hold_cost=np.percentile(last[:,2]-last[:,1],[0,50,100]),
+            final_weight_in_1_over_1024=(last[:,0]==1./1024).sum(),
             mixture_hold_min_median_max=np.percentile([q[0] for q in selected],[0,50,100]),
             solve_ms_p50_p95_p99=np.percentile(times,[50,95,99]),solver_gt20ms=(times>20.).sum(),
             solver_gt2ms=(times>2.).sum())
@@ -339,9 +361,9 @@ def inspect_branch(f,y,ph,source,legacy):
         result_sha=sha((f/'result.json').read_bytes()),signals_sha=sha(blob),
         input_margin=x.get('input_margin_rad'),first_command_ms=first_cmd,first_lift_ms=lifts[0]['lift_ms'] if lifts else None,
         hard_ticks=hard.get('bad_ticks'),hard_samples=hard.get('samples'),schedule=scheduling,chain=chain)
-    arrays=dict(bits=bits,body=tr,actual_ctrl=ctrl,Fz=raw,omega=omega,gate=gate,measured=measured,
+    arrays=dict(bits=bits,body=tr,actual_ctrl=ctrl,Fz=raw,omega=omega,rpy=rpy,gate=gate,measured=measured,
                 physical_state=traj[:,:-1],reference=tr[:,9:15])
-    if sp.get('group') in ('P3','P3U') and len(tr)>1:
+    if sp.get('group') in ('P3','P3U','P3F') and len(tr)>1:
         r['turn']=turn_diagnostics(tr,raw,omega,world,rpy,sp,b,chain)
         for label in ('fixed4','full'):
             if label not in x:continue
@@ -366,12 +388,12 @@ def inspect_branch(f,y,ph,source,legacy):
         require(np.array_equal(np.rint(ts*500),np.arange(len(ts))+o),'WBC clock')
         bias=np.zeros(12);bias[[0,3]]=[sp['bias_rad'],-sp['bias_rad']]
         issued=u+bias
-        if sp.get('group')=='P3U':
+        if sp.get('group') in ('P3U','P3F','P2R'):
             edits=read(f/'precision.json')['changes'] if (f/'precision.json').is_file() else []
             max_dist=0
             require(len(edits)==x['precision_changes'],'encoded change count')
             for item in edits:
-                ix=item['index']
+                ix=item.get('index',item['tick']-o)
                 require(np.array_equal(issued[ix],item['proposed']),'unencoded candidate differs')
                 for touch in item['edits']:
                     j=touch['column'];limit=touch['bound']
@@ -383,7 +405,7 @@ def inspect_branch(f,y,ph,source,legacy):
                     issued[ix,j]=limit;max_dist=max(max_dist,touch['ulps'])
                 require(item['verified_rows']==190 and item['max_encoded_ratio']<=1.,'encoded row mismatch')
             r['port_changes']=len(edits);r['max_ulp_check']=max_dist
-            if f.name==sp['original_failed']:
+            if f.name==sp.get('original_failed'):
                 old=Path(sp['original_root'])/f.name
                 require(sha((old.parent/'result.json').read_bytes())==sp['original_result_sha256'],'original parent record')
                 with np.load(old/'signals.npz') as previous:
@@ -412,6 +434,17 @@ def inspect_branch(f,y,ph,source,legacy):
         j=first(ok[b:]) if release else None
         r['first_b0_ready_ms']=None if j is None else 2*j
         r['admission_to_command_ms']=None if first_cmd is None or j is None else first_cmd-2*j
+        if release and len(ctrl)>b:
+            end=min(len(ctrl),len(ok),len(transfer))
+            start=max(b,end-2000)
+            if end>start:
+                wind=slice(start,end);sl=slice(10*start,min(len(raw),end*10))
+                after=[round(e['time_s']*500)-o for e in x['contacts'] if e['kind']=='liftoff_committed' and round(e['time_s']*500)>=o+b]
+                r['terminal_window']=dict(control_ticks=end-start,observed_four=int(on[wind].all(1).sum()),
+                    stance_confirmed_four=int(prev[wind].sum()),opportunities=int(ok[wind].sum()),
+                    no_active_ticks=int((tr[wind,15]==0).sum()),ramp_complete_ticks=int((transfer[wind]>=1.-1.e-10).sum()),
+                    reference_xy=tr[wind,9:11].mean(0),observed_xy=tr[wind,6:8].mean(0),mean_force_N=raw[sl].mean(0),
+                    last_lift_ms=(after[-1]-b)*2 if after else None,lifts_in_window=sum(start<=j<end for j in after))
     plans=packet(f/'w55-f','w62-horizons-*.npz',['time','contact','planned_force','feet','normal_upper_N','reference'])
     if plans:
         tm,ct,force,feet,limits,refplan=plans
@@ -424,7 +457,7 @@ def inspect_branch(f,y,ph,source,legacy):
         r['predicted_lift_opportunities']=int(j.sum())
         r['planned_two_real_four']=sum(bool(np.all(raw[q*10+374:q*10+500]>=.1*y['mass']*9.81)) for q in t[j])
         r['plan_count']=len(tm)
-    if sp.get('group')=='P2':
+    if sp.get('group') in ('P2','P2R'):
         r['coupled']=p2_inputs(f,x,y,bits,arrays,arm,card,o,raw,chain)
         r['passed_entry_gate']=bool(y['pre200_moving'])
         r['registered_restart']=x.get('restart') if release else None
@@ -466,7 +499,7 @@ def inspect_branch(f,y,ph,source,legacy):
             r['end200_soft']=mask[10*end-1000:10*end].mean(0)
         if release and n>b:
             r['still_including_release']=bool(np.all(norm(tr[b-100:b+1,6:8])<=.05) and np.all(norm(omega[b-100:b+1])<=.35))
-    if release and n>b and sp.get('group') not in ('P3','P3U'):
+    if release and n>b and sp.get('group') not in ('P3','P3U','P3F'):
         sign=-1 if sp['route']=='reverse' else 1
         speed=sign*tr[b:,6];delta=sign*(tr[-1,3]-tr[b,3])
         slow=confirm(speed>=.05,51)
@@ -531,10 +564,13 @@ def assess(folder,legacy=False):
     for l,r in itertools.combinations(cache,2):
         a,b=out['rows'][l],out['rows'][r]
         same_arm=a['arm']==b['arm']
-        if same_arm and status['spec'].get('group') in ('P3','P3U'):continue # yaw commands differ from onset
+        if same_arm and status['spec'].get('group') in ('P3','P3U','P3F'):continue # yaw commands differ from onset
         if same_arm or a['card']==b['card']:
             notice_pair={a['arm'],b['arm']}=={'notice50','edge'}
             rel=compare(cache[l],cache[r],same_arm or notice_pair)
+            if same_arm and {a['card'],b['card']}=={'hidden_hold','hidden_hold_impulse'}:
+                base,disturbed=(l,r) if a['card']=='hidden_hold' else (r,l)
+                rel['disturbance']=disturbance_pair(cache[base],cache[disturbed],status['spec'])
             out['comparisons'].append(dict(left=l,right=r,same_arm=same_arm,notice_vs_edge=notice_pair,**rel))
     return out
 
@@ -553,11 +589,11 @@ def main():
     inp.add_argument('--remote',help='12-hex D57 frozen source prefix')
     inp.add_argument('--local',type=Path)
     inp.add_argument('--r2-reference',action='store_true')
-    parser.add_argument('--group',choices=['P1','P2','P3','P3U','P4'],default='P1')
+    parser.add_argument('--group',choices=['P1','P2','P2R','P3','P3U','P3F','P4'],default='P1')
     parser.add_argument('--parents',nargs='+',type=int)
     parser.add_argument('--output',type=Path)
     arg=parser.parse_args()
-    ids=arg.parents or list(range(12 if arg.r2_reference else 16 if arg.group in ('P2','P4') else 8))
+    ids=arg.parents or (list(range(1,15)) if arg.group=='P2R' else list(range(12 if arg.r2_reference else 16 if arg.group in ('P2','P4') else 8)))
     source=Path(__file__).read_bytes()
     if arg.local:out=collect(arg.local,ids,False)
     else:
