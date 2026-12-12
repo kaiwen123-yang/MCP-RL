@@ -23,7 +23,10 @@ def panel(arm,seed,p,hashes):
     return q,report
 def pair(a,b,i):
     end=int(a['restart'][i]);stop=end>=0
-    until=end if stop else 600
+    # lag30 and straight remain command-matched another 30 decisions.
+    changes=np.flatnonzero(a['omega'][:,i]!=b['omega'][:,i])
+    until=int(changes[0]) if len(changes) else 600
+    assert (stop and until in (end,end+30)) or (not stop and until==600)
     assert all(np.array_equal(a[k][:until,i],b[k][:until,i]) for k in ('omega','request','cue','bias','down_N'))
     trunc=int(min(a['first'][i],b['first'][i],until))
     row=dict(world=i,group=str(a['groups'][i//32]),stop=stop,possible=until,reached=trunc==until,ticks=trunc,
@@ -32,12 +35,12 @@ def pair(a,b,i):
         k='pose' if name=='xyz' else name
         delta=a[k][:trunc,i]-b[k][:trunc,i]
         gap=np.linalg.norm(delta[:,:3],axis=1) if name=='xyz' else abs(delta).max(1)
-        row.update({name+'_exact':bool(not np.any(gap)),name+'_first_diff_tick':first_jump(gap,0.),
+        row.update({name+'_exact':bool(trunc and not np.any(gap)),name+'_first_diff_tick':first_jump(gap,0.),
              name+'_first_above_tick':first_jump(gap,tol),name+'_initial_diff':float(gap[0]) if trunc else None,
              name+'_max':float(gap.max()) if trunc else None})
     return row
 def pack(rows):
-    out=dict(n=len(rows),reached=sum(r['reached'] for r in rows),only_left_fail=sum(r['only_left_failed'] for r in rows),
+    out=dict(n=len(rows),observed=sum(r['ticks']>0 for r in rows),reached=sum(r['reached'] for r in rows),only_left_fail=sum(r['only_left_failed'] for r in rows),
              only_right_fail=sum(r['only_right_failed'] for r in rows))
     for k in ('ctrl','vel','pose','xyz'):
         def col(s):return [r[k+s] for r in rows if r[k+s]!=None]
@@ -64,10 +67,10 @@ def main(seed):
             key=arm+'__'+l+'__'+r
             data=[pair(a,b,i) for i in range(384)]
             pairs[key]={k:pack([v for v in data if v['stop']==flag]) for k,flag in [('scheduled',True),('unchanged',False)]}
-            traces.extend(dict(r,arm=arm,left=l,right_panel=r) for r in data)
+            traces.extend(dict(item,arm=arm,left=l,right_panel=r) for item in data)
     write_csv(dest/'prefix.csv',traces);write_csv(dest/'strata.csv',groups)
     put(dest/'summary.json',dict(id=dest.name,source=head(),seed=seed,comparison_sha=sha(src),pairs=pairs,
         files={p.name:sha(p) for p in dest.iterdir()},observations=len(traces),simulation_steps=0,
-        scope='Tick j uses the decision input at 20*j ms and the resulting state at 20*(j+1) ms. Compare only before either first failure and the first permitted yaw change. Same initial state and commands do not imply paired dynamics. Max absolute control >0.01 rad; XYZ norm >1 mm. Pose and velocity component maxima mix units. Quantiles P05,50,95,max.'))
+        scope='Tick j uses the decision input at 20*j ms and the resulting state at 20*(j+1) ms. Compare only before either first failure and the first actual yaw command difference. Empty histories never count as exact. Same initial state and commands do not imply paired dynamics. Max absolute control >0.01 rad; XYZ norm >1 mm. Pose and velocity component maxima mix units. Quantiles P05,50,95,max.'))
     print(seed,len(groups),len(traces))
 if __name__=='__main__':main(int(sys.argv[1]))
