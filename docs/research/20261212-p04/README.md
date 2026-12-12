@@ -21,7 +21,7 @@
 
 [65 拍同窗对比](../../../results/terrain_memory/p04/medium/README.md) · [随机域实测](../../../results/terrain_memory/p04/domains/README.md) · [已核高层策略动作](policy/README.md)
 
-[双足连续承重研究设计与文献](LF/研究设计与文献.md) · [LF65 模型](../../../scripts/p04/large/large_model.py) · [独立传感扰动评分](../../../scripts/p04/large/large_eval.py)
+[力觉与步态交互复核](LF/力觉与步态复核.html) · [双足连续承重研究设计与文献](LF/研究设计与文献.md) · [LF65 模型](../../../scripts/p04/large/large_model.py) · [独立传感扰动评分](../../../scripts/p04/large/large_eval.py)
 
 ## 如何核验
 
