@@ -227,8 +227,8 @@ def evaluate(arm,seed,epoch,training,out):
     import torch
     from p02x.rigid_train import qualification
     cfg = check_job(arm,seed)
-    pilot = seed==7320 and arm=='mirror'
-    check((epoch==32 if pilot else epoch in EVAL) and qualification()['passed'],'frozen evaluation gate')
+    pilot = seed==7324 and arm=='recover'
+    check((epoch==24 if pilot else epoch in EVAL) and qualification()['passed'],'frozen evaluation gate')
     prefix = 'E09pilot' if pilot else 'E09'
     base = training/'work/p03'/f'P03-dev-{prefix}-{arm}-{seed}'
     start = read(base/'start.json')
@@ -274,11 +274,11 @@ if __name__=='__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('arm')
     parser.add_argument('seed',type=int)
-    parser.add_argument('epoch',type=int,choices=(32,*EVAL))
+    parser.add_argument('epoch',type=int,choices=(24,*EVAL))
     parser.add_argument('--train-root',type=Path,required=True)
     args = parser.parse_args()
     check_job(args.arm,args.seed)
-    check(args.epoch==32 if args.seed==7320 else args.epoch in EVAL,'wrong pilot or main checkpoint')
+    check(args.epoch==24 if args.seed==7324 else args.epoch in EVAL,'wrong pilot or main checkpoint')
     out = ROOT/'work/p03'/f'P03-dev-E09eval-{args.arm}-{args.seed}-{args.epoch}'
     out.mkdir(exist_ok=False,parents=True)
     try:

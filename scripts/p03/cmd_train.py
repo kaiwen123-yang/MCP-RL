@@ -21,7 +21,7 @@ def train(arm,seed,out):
     from torch.distributions import Normal
     gate = qualification()
     cfg = check_job(arm,seed)
-    count = 32 if seed == 7320 else UPDATES
+    total_updates = 24 if seed == 7324 else UPDATES
     torch.set_num_threads(1)
     sim = Plant(N,cfg)
     q,v = sim.q,sim.v
@@ -47,7 +47,7 @@ def train(arm,seed,out):
     reference = q[:,:2].clone()
     last = torch.zeros(N,12,device='cuda')
     ix,sign = mirror_indices('cuda')
-    start = dict(id=out.name,seed=seed,arm=arm,spec=dict(SPEC,updates=count),pilot=seed==7320,initial_sha256=initial_weights,optimizer_start=0,
+    start = dict(id=out.name,seed=seed,arm=arm,spec=dict(SPEC,updates=total_updates),pilot=seed==7324,initial_sha256=initial_weights,optimizer_start=0,
                  schedule_sha256=digest(plan), distinct_initial_timeouts=int(horizon.unique().numel()),
                  driver=sha(Path(__file__)),source_files=provenance(),device=torch.cuda.get_device_name(),
                  rigid_gate=gate,at=now(),pid=os.getpid(),slots=os.environ['W61_SLOTS'],**FLAGS)
@@ -92,7 +92,7 @@ def train(arm,seed,out):
     t0 = time.perf_counter()
     totals = {}
     first_warning = None
-    for update in range(1,count+1):
+    for update in range(1,total_updates+1):
         begin = time.perf_counter()
         transitions = []
         with torch.no_grad():
@@ -180,8 +180,8 @@ def train(arm,seed,out):
         stat = dict(falls=int(falls.sum()),joint_limit_events=int(violations.sum()),complete=int(complete.sum()),
              partial=int(partial.sum()),stop=int(stop.sum()),recovery=int(restart_mask.sum()),cue=int(pulse.sum()),
              left=int(left.sum()),right=int(right.sum()),**{'warn_'+k:v for k,v in flags_count.items()})
-        for k,count in stat.items():
-            totals[k] = totals.get(k,0)+count
+        for k,window_count in stat.items():
+            totals[k] = totals.get(k,0)+window_count
         decisions = update*N*cfg['rollout']
         elapsed = time.perf_counter()-t0
         row = dict(id=out.name,source=start['source_files']['source'],update=update,at=now(),policy_decisions=decisions,
@@ -193,7 +193,7 @@ def train(arm,seed,out):
             elapsed_s=elapsed,decisions_s=decisions/elapsed,last_update_s=time.perf_counter()-begin,
             torch_peak_mib=torch.cuda.max_memory_allocated()/2**20)
         check(row['actor_delta']>0 and row['optimizer_steps']==32*update,'missing update')
-        if update==1 or update%64==0 or update==count:
+        if update==1 or update%64==0 or update==total_updates:
             row['checkpoint'] = checkpoint(update)
         with (out/'progress.jsonl').open('a') as f:
             f.write(json.dumps(row,allow_nan=False)+'\n')
@@ -201,6 +201,7 @@ def train(arm,seed,out):
             os.fsync(f.fileno())
         save(out/'live.json',row)
         print(json.dumps(row,allow_nan=False),flush=True)
+    check(update==total_updates and 'checkpoint' in row and row['checkpoint']['name']==f'update-{total_updates:06d}.pt' and sha(out/row['checkpoint']['name'])==row['checkpoint']['sha256'],'terminal checkpoint not recorded')
     result = dict(row,ok=True,passed=False,training_complete=True,initial_sha256=initial_weights,
              schedule_sha256=start['schedule_sha256'],scope='rigid command PPO, numerical warning windows retained',**FLAGS)
     save(out/'receipt.json',result)
@@ -209,7 +210,7 @@ def train(arm,seed,out):
 if __name__=='__main__':
     name,number = sys.argv[1],int(sys.argv[2])
     check_job(name,number)
-    prefix='E09pilot' if number==7320 else 'E09'
+    prefix='E09pilot' if number==7324 else 'E09'
     path = ROOT/'work/p03'/f'P03-dev-{prefix}-{name}-{number}'
     path.mkdir(parents=True,exist_ok=False)
     try:

@@ -34,7 +34,7 @@ SPEC = dict(id='P03-dev-E09', arms=ARMS, seeds=SEEDS, worlds=N, updates=UPDATES,
 
 
 def check_job(arm,seed):
-    check(arm in ARMS and (seed in SEEDS or (seed==7320 and arm=='mirror')) and os.environ.get('CODEX_HOOK')=='0'
+    check(arm in ARMS and (seed in SEEDS or (seed==7324 and arm=='recover')) and os.environ.get('CODEX_HOOK')=='0'
           and os.getenv('W61_SLOTS'),'unregistered E09 job')
     cfg = read(PLAN/'rigid.json')
     check((cfg['rollout'],cfg['epochs'],cfg['minibatch'],cfg['episode_decisions'])==(32,4,2048,600),'budget')
