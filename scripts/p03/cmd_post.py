@@ -5,6 +5,7 @@ evaluations create CPU tickets. Existing tickets and uncertain dispatches are
 adopted or marked for review, never replaced.
 """
 from pathlib import Path
+from collections import Counter
 import fcntl
 import hashlib
 import json
