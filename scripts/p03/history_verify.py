@@ -1,13 +1,14 @@
 """Independent B03 audit of stored signals and constitutive identities, no new physics."""
 import hashlib
 import itertools
+import json
 import os
 from pathlib import Path
 import time
 import numpy as np
 from p02x.resident import FLAGS,head,put,read
 
-ID="P03-dev-B03-verify"
+ID="P03-dev-B03-verify-r1"
 OUT=Path.cwd()/"work/p03"/ID
 BASE=Path("/root/autodl-tmp")
 P=BASE/"MCP-RL-p03-7f4f168049d4/work/p03/P03-dev-B03"
