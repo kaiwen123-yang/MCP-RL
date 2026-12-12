@@ -178,7 +178,7 @@ def permit():
     print(k,'submitted',rev)
 def main():
     a=argparse.ArgumentParser(description=__doc__)
-    a.add_argument('action',choices=('plan','status','run','audit','permit','serve'),nargs='?',default='status')
+    a.add_argument('action',choices=('plan','status','run','audit','permit','domains','domain-audit','serve'),nargs='?',default='status')
     action=a.parse_args().action
     c=recipe();g=graph(c)
     if action=='plan':result=dict(contract=c,jobs=g)
@@ -191,6 +191,21 @@ def main():
             result=read(path)
         else:
             return sp.run(['bash','-c','source scripts/autodl_d57_env.sh && export CODEX_HOOK=0 PYTHONPATH="$PWD/scripts:$PYTHONPATH" && python -B -m p04.closed_audit --quick'],cwd=ROOT,check=True)
+    elif action=='domain-audit':
+        if not JOBS.exists():result=read(OUT/'domains/audit.json')
+        else:
+            return sp.run(['bash','-c','source scripts/autodl_d57_env.sh && export CODEX_HOOK=0 PYTHONPATH="$PWD/scripts:$PYTHONPATH" && python -B -m p04.closed_domain_audit'],cwd=ROOT,check=True)
+    elif action=='domains':
+        if not JOBS.exists():result=read(ROOT/'scripts/p04/closed_domains.json')
+        else:
+            dr=BASE/'MCP-RL-p04-106940d4227a'
+            ensure(sha(ROOT/'scripts/p04/closed_domains.json')==sha(dr/'scripts/p04/closed_domains.json'),'different DR study')
+            f=dr/'work/p04/domains/status.json'
+            if f.exists():result=read(f)
+            else:
+                cmd='export CODEX_HOOK=0; source scripts/autodl_d57_env.sh && export PYTHONPATH="$PWD/scripts:$PYTHONPATH" && python -B -m p04.domain_queue >> work/p04/dr.log 2>&1'
+                sp.run(['tmux','new-session','-d','-s','p04-dr','-c',str(dr),cmd],check=True)
+                result=dict(submitted=True,source=dr.name)
     elif action=='permit':return permit()
     elif action=='run':
         ensure(ROOT.parent==BASE and JOBS.is_dir(),'simulation only on the frozen D57 tree with W61')
