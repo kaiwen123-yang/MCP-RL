@@ -231,7 +231,7 @@ def branch(w,path,stamp,spec,card,arm,configure=None):
     j=len(runner.events);k=len(c.events);m=len(c.w62_decisions)
     tr,rates,world,rpy=r2.route(w,arm)
     c.schedule=[]
-    if configure:configure(w,spec,card,arm,tr,a,b)
+    review=configure(w,spec,card,arm,tr,a,b) if configure else None
     forces=[];signals=[];controls=[];soft=[]
     native=w.joint.after_physics
     def observe(dt,actual):
@@ -277,7 +277,8 @@ def branch(w,path,stamp,spec,card,arm,configure=None):
             require(np.array_equal(z["control"][:,38:50],ctrl.astype(np.float32)),"input mismatch")
     hard=f.hard_rows(path,w.model) if list((path/"w55-f").glob("control-*.npz")) else None
     doc.update(hard=hard,clock_sha256=sha(path/"signals.npz"))
-    doc.update(evaluate(w,spec,doc,raw,trace,omega,ctrl,masks,hard))
+    evaluator=review or evaluate
+    doc.update(evaluator(w,spec,doc,raw,trace,omega,ctrl,masks,hard))
     save(path/"result.json",doc)
 
 def fork(w,path,*args):
