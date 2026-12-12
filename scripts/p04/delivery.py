@@ -30,7 +30,7 @@ def closed(f):
     check(root.name=='MCP-RL-p04-'+rev[:12] and source(root)==rev,'runtime identity')
     check(rec['state']=='ended' and rec['exit_code']==0,'open or interrupted')
     d=out/k
-    q=re.fullmatch(r'P04-dev-(P[1-4]|P3U|P2R)-(\d\d)',k)
+    q=re.fullmatch(r'P04-dev-(P[1-4]|P3U|P3F|P2R)-(\d\d)',k)
     if q:d=out/q[1]/('parent-'+q[2])
     check(d.is_dir() and d.resolve()==d and any((d/h).exists() for h in ('result.json','receipt.json','summary.json','ledger.json')),'missing receipt '+k)
     paths=[f,out/(k+'.issued')]
@@ -89,7 +89,7 @@ def main():
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     cache={};fail={};next_try={};tries={};c=None;expiry=0.
     while True:
-        completed=[];pending=[];issues={}
+        completed=[];pending=[];issues={};recovered={}
         for f in sorted(POOL.glob('P04-dev-*.json')):
             if read(f)['state']!='ended':pending.append(f.stem);continue
             if read(f)['exit_code']!=0:issues[f.stem]='failed W61 ticket';continue
@@ -108,7 +108,12 @@ def main():
                     print(tx.now(),f.stem,fail[f.stem],flush=True)
             if plan.exists():completed.extend(read(plan)['assets'])
         check(len({a['id'] for a in completed})==len(completed),'duplicate ID')
-        put(D/'delivery.json',dict(at=tx.now(),verified=len(completed),bytes=sum(a['size'] for a in completed),
+        if 'P04-dev-B09' in issues and (D/'complete/P04-dev-B09rank.json').exists():
+            fix=read(POOL/'P04-dev-B09rank.json')
+            rec=read(Path(fix['runtime'])/'work/p04/P04-dev-B09rank/recovery.json')
+            check(rec['original_sha']==sha(POOL/'P04-dev-B09.json'),'B09 changed')
+            recovered['P04-dev-B09']=dict(original=issues.pop('P04-dev-B09'),via='P04-dev-B09rank',new_integrations=0)
+        put(D/'delivery.json',dict(at=tx.now(),verified=len(completed),bytes=sum(a['size'] for a in completed),recovered=recovered,
             active=pending,issues={**issues,**fail},assets=completed))
         if (D/('retire-'+Path(__file__).resolve().parents[2].name)).exists():break
         if (D/'finish').exists() and not pending and not fail:break

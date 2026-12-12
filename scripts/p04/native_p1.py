@@ -152,7 +152,8 @@ def approach(w,spec):
         current=w.joint.soft.astype(int).tolist()
         if len(history)>=100 and (not reverse and x>=x0 or reverse and w.mission.phase=="return"):
             prior=np.asarray(history[-100:])
-            if prior[:,1].mean()>=.10 and sign*w.mission.v[0]>=.15 and v>0.:
+            speed_ok=not spec.get("require_moving_prior",False) or np.all(prior[:,1]>=.05)
+            if speed_ok and prior[:,1].mean()>=.10 and sign*w.mission.v[0]>=.15 and v>0.:
                 counts["direction"]+=1
                 if current==wanted:
                     counts["mask"]+=1
@@ -316,7 +317,7 @@ def compare(x,y):
                     mismatch=complete and not all(checks.values()),passed=bool(len(diff) and complete and all(checks.values())))
 
 
-def execute(spec,path,control=Factorial,configure=None,select=approach,setup=build,verify=None):
+def execute(spec,path,control=Factorial,configure=None,select=approach,setup=build,verify=None,isolate=None):
     require(all(sha(ROOT/k)==v for k,v in PIN.items()),"execution identity")
     i=spec["parent"]
     status=dict(id=f"{spec['protocol']}-{i:02d}",spec=spec,pid=os.getpid(),status="acquisition",
@@ -357,7 +358,13 @@ def execute(spec,path,control=Factorial,configure=None,select=approach,setup=bui
             status["successes"]+=int(bool(row.get("success")))
             status["rows"][name]={k:v for k,v in row.items() if k not in ("decisions","commits","contacts")}
             print(name,row.get("steps"),row.get("success"),row.get("stop"),flush=True)
-            if row.get("technical_error") or row.get("stop")=="technical_interruption":
+            if row.get("technical_error"):
+                return dict(status,status="reconcile")
+            if row.get("stop")=="technical_interruption":
+                if isolate and isolate(status,path/name,row):
+                    status.setdefault("isolated",[]).append(name)
+                    save(path/"status.json",status)
+                    continue
                 return dict(status,status="reconcile")
             if verify:
                 reason=verify(status,path,arm,card,row)
