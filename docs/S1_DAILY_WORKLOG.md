@@ -28089,3 +28089,46 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 f334773a0820，执行 p02x.return_score wide fresh，已结算。passed=False，closed=4。租约 [8]，累计 3.06 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f334773a0820/L3S_wide_fresh-bab0361027e8.json)。
 
 
+
+<!-- P02 231bfb3cf741e349c7c4913d0207c95e90afd6e043d63c7856193829a79f820f -->
+<!-- P02 31f85f98d02bce49b17252fdea99e48e053172d09d9a839cf1cc3adda5f7917e -->
+
+### 2026-12-12 02:20:37 北京时间 · P02 L5U_narrow_fresh
+
+源码 0b8f599a9453，执行 p02x.return7 narrow fresh，已结算。passed=False，physics_steps=604000，issued=4，closed=4。租约 [1, 5]，累计 793.25 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0b8f599a9453/L5U_narrow_fresh-31f85f98d02b.json)。
+
+<!-- P02 97399275ffd8d13c291ccdffa1d79800d6e35ddb7b49043ac1706025fa69010b -->
+
+### 2026-12-12 02:07:23 北京时间 · P02 L5U_narrow_loaded
+
+源码 0b8f599a9453，执行 p02x.return7 narrow loaded，已结算。passed=False，physics_steps=604000，issued=4，closed=4。租约 [1, 5]，累计 817.08 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0b8f599a9453/L5U_narrow_loaded-97399275ffd8.json)。
+
+<!-- P02 6d7db57e09e366c958ff547fff39616c100efa51daf87de8d44ab9496b7afd19 -->
+
+### 2026-12-12 01:53:42 北京时间 · P02 L5U_wide_fresh
+
+源码 0b8f599a9453，执行 p02x.return7 wide fresh，已结算。passed=False，physics_steps=453000，issued=4，closed=3。租约 [1, 5]，累计 1122.99 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0b8f599a9453/L5U_wide_fresh-6d7db57e09e3.json)。
+
+<!-- P02 918343d60b1a0da10d392f6f77bcac77f0ac433d95932c942a467aa75b017024 -->
+
+### 2026-12-12 02:10:23 北京时间 · P02 L4S_wide_fresh
+
+源码 f334773a0820，执行 p02x.return7 pair wide fresh，已结算。passed=False，physics_steps=604000，issued=4，closed=4。租约 [2, 7]，累计 1124.34 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f334773a0820/L4S_wide_fresh-918343d60b1a.json)。
+
+<!-- P02 0b275d51ff0a8ea0da21d6c26029c5a961e1cbe58b1a9dc20907114acab71067 -->
+
+### 2026-12-12 01:51:37 北京时间 · P02 L4S_wide_loaded
+
+源码 f334773a0820，执行 p02x.return7 pair wide loaded，已结算。passed=False，physics_steps=604000，issued=4，closed=4。租约 [7, 8]，累计 1124.87 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f334773a0820/L4S_wide_loaded-0b275d51ff0a.json)。
+
+<!-- P02 7b9fb27983e9a722123a0beb71a68984ed7b981588df5ae60dc0065453ba56f4 -->
+
+### 2026-12-11 20:58:39 北京时间 · P02 L5T_noiseWide_fresh
+
+源码 0b5e5053d0d1，执行 p02x.tail6 fill，已结算。passed=True，physics_steps=391000，issued=3，closed=3，hits=0。租约 [12]，累计 1279.98 秒（含排队）。[原件与判据](../results/terrain_memory/p02/0b5e5053d0d1/L5T_noiseWide_fresh-7b9fb27983e9.json)。
+
+
+### 2026-12-12 09:52 北京时间　P02 GitHub 缺件补传
+
+按本次授权仅续传已结算的原件和回执。原 SSH 转发链路断开后，D57 通过直连并发恢复三组 Release。六项原件缺 173 卷，净载荷 5,461,375,183 B，其中旧宽带新地任务有 12 卷。实际新传 173 卷，含归档头共 5,466,572,800 B，另从远端找回 0 卷。连同此前已签收的 14 卷，共 187 卷。按原分卷边界重算大小及 SHA-256，核对 GitHub 的上传状态、资产 ID、名称、下载地址和摘要。遇到未完成的占位卷时按原卷摘要定位恢复卷。另五项纯结果记录已在 0fc668db7fb7 读回。新增物理回合 0，训练更新 0，本次清理 0 B。
+
