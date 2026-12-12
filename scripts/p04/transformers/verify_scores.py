@@ -80,6 +80,35 @@ def main():
                 values.extend(series(k) for k in ('within10','within10_confirmed_and_sustained','detected_without_sustained','miss'))
                 lines.append('| '+' | '.join(values)+' |')
             lines.append('')
+    lines+=['## P1 同窗困难样本','',
+        '保留先前选择的 96 个困难阴性与 106 个困难阳性。三种子按同一窗口分别计算。困难窗口按真值回选，不能把误认比例用作部署误放行概率。影子门仅替换候选对合力阈值，其他条件固定，549 次候选均是已有真实起摆，新增否决不等于真实闭环动作。','',
+        '| 模型与种子 | 读出 | 误认 / 96 | 漏认 / 106 | 影子否决 / 549 |',
+        '|---|---|---:|---:|---:|']
+    elapsed=[]
+    for seed in seeds:
+        fp=dest/f'FTp1-{seed}.json';ft=dest/f'FTtiming-{seed}.json'
+        for f in (fp,ft):
+            if not f.exists():continue
+            s=read(f)
+            assert s['first_tick']==33 and s['seed']==seed and s['manifest']==manifest and s['ok']
+            for method in models:
+                model=s['models'][method];ticket=read(dest/f'FT-{method}-{seed}.json')
+                assert model['weight_sha']==ticket['checkpoint'] and model['sampling']==ticket['sample_sha256']
+                if f==fp:
+                    assert s['branches']==64 and s['prefix']['excluded_probes']==s['prefix']['excluded_gate_candidates']==0
+                    for rule in ('median','lower_q10'):
+                        r=s['results'][method+'/'+rule]
+                        a=r['probes']['hard_negative'];b=r['probes']['hard_positive'];g=r['gate']
+                        assert a['n']==96 and b['n']==106 and g['recorded']==g['candidates']==549
+                        lines.append(f"| {method}-{seed} | {rule} | {a['fp']} | {b['fn']} | {g['would_veto']} |")
+                else:
+                    r=s['methods'][method];a=r['stages']['end_to_end']
+                    assert a['n']==11264
+                    elapsed.append(f"| {method}-{seed} | {a['median_us']/1000:.3f} | {a['p95_us']/1000:.3f} | {a['p99_us']/1000:.3f} | {a['max_us']/1000:.3f} | {a['over_2ms']} | {r['load_disagreement']} / {r['support_disagreement']} |")
+    lines+=['','## 单核逐拍耗时','',
+        '在 D57 以单线程、批量 1、FP32 读取同一批 R2 的 22 条轨迹。每条 512 拍，另有 64 拍预热。覆盖特征重建、推理、回读和阈值计算，不含硬件采集、总线与控制器求解。表中分歧按单足载荷与持续承重分别计数。列出每个已测模型的原始延迟，不把批量训练吞吐当作逐拍性能。','',
+        '| 模型与种子 | 中位 ms | P95 ms | P99 ms | 最大 ms | 超 2 ms / 11264 | 单拍与批量分歧 |',
+        '|---|---:|---:|---:|---:|---:|---:|',*elapsed,'']
     lines+=['[逐种子对比](comparison.csv) · [权重与恢复点摘要](identities.json) · [GitHub 原件 ID 与链接](../delivery.json) · [评分代码](../../../../scripts/p04/transformers/transformer_eval.py)']
     (dest/'README.md').write_bytes(('\n'.join(lines)+'\n').encode())
     (dest/'identities.json').write_bytes((json.dumps(dict(roster=roster,manifest=manifest,runs=runs,comparison_sha256=sha(dest/'comparison.csv')),indent=2)+'\n').encode())
