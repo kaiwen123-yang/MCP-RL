@@ -118,6 +118,26 @@ def main():
             rec=read(Path(fix['runtime'])/'work/p04/P04-dev-force-negative-r1/recovery.json')
             check(rec['original_sha']==sha(POOL/'P04-dev-force-negative.json'),'force predecessor changed')
             recovered['P04-dev-force-negative']=dict(original=issues.pop('P04-dev-force-negative'),via='P04-dev-force-negative-r1',new_training=0)
+        old='P04-dev-X5-bench'
+        retry=old+'-r1'
+        if old in issues and (D/'complete'/(retry+'.json')).exists():
+            # A refused preflight is kept as failed in W61. Resolve delivery only
+            # when the exact failed ticket was included in the verified R1 asset.
+            try:
+                fixed=read(POOL/(retry+'.json'))
+                proof=read(D/'complete'/(retry+'.json'))
+                target=Path(fixed['runtime'])/'work/p04'/retry
+                rc=read(target/'receipt.json');history=read(target/'recovery.json')
+                check(fixed['state']=='ended' and fixed['exit_code']==0 and rc['ok'] and len(rc['rows'])==8,'incomplete benchmark')
+                check(proof['ticket_sha256']==sha(POOL/(retry+'.json')) and
+                      rc['files']['recovery.json']==sha(target/'recovery.json'),'unverified R1')
+                check(history['original_sha']==sha(POOL/(old+'.json')) and history['old_samples']==0 and
+                      history['error']['message']=='four cores required' and history['original']==read(POOL/(old+'.json')),'preflight changed')
+                check(proof['assets'] and all(a['state']=='uploaded' for a in proof['assets']),'no posted proof')
+                recovered[old]=dict(original=issues.pop(old),via=retry,original_samples=0,
+                    recovered_samples=len(rc['rows']),asset_ids=[a['id']for a in proof['assets']])
+            except Exception as exc:
+                issues[old]='recovery mismatch '+type(exc).__name__
         put(D/'delivery.json',dict(at=tx.now(),verified=len(completed),bytes=sum(a['size'] for a in completed),recovered=recovered,
             active=pending,issues={**issues,**fail},assets=completed))
         if (D/('retire-'+Path(__file__).resolve().parents[2].name)).exists():break
