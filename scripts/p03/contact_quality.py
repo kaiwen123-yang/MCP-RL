@@ -111,7 +111,7 @@ class Kinematics:
     """Only kinematic transforms from the G1 XML. No mj_step or contacts inferred from FK."""
     def __init__(self):
         import mujoco as mj
-        from p02x.gpu import XML,LEGS
+        from p03.feet_motion import XML,LEGS
         from p02x.resident import PLAN
         self.mj=mj
         m=self.m=mj.MjModel.from_xml_path(str(XML))
@@ -144,6 +144,7 @@ class Kinematics:
         md=self.md
         for k,row in enumerate(q):
             md.qpos[:]=row
+            self.mj.mj_normalizeQuat(self.m,md.qpos)
             self.mj.mj_kinematics(self.m,md)
             R[k]=md.xmat[self.bodies].reshape(4,3,3)
             origin[k]=md.xpos[self.bodies]
@@ -544,7 +545,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("epoch",type=int,choices=(128,512))
     epoch=p.parse_args().epoch
-    base=ROOT/"work/p03"/f"P03-dev-contact-7321-{epoch}"
+    base=ROOT/"work/p03"/f"P03-dev-contactFix-7321-{epoch}"
     base.mkdir(parents=True,exist_ok=False)
     try:
         run(epoch,base)
