@@ -1,0 +1,1100 @@
+{
+ "busy": {
+  "P04-dev-E12-drop_raw-7523": {
+   "gpu_mib_requested": 23376,
+   "pid": 503723
+  },
+  "P04-dev-E12-keep_raw-7523": {
+   "gpu_mib_requested": 23376,
+   "pid": 503222
+  },
+  "P04-dev-X5-fit-base-7661": {
+   "gpu_mib_requested": 20992,
+   "pid": 505463
+  },
+  "P04-dev-X5-fit-both-7661": {
+   "gpu_mib_requested": 20992,
+   "pid": 505395
+  },
+  "P04-dev-X5-fit-clock-7661": {
+   "gpu_mib_requested": 20992,
+   "pid": 505603
+  },
+  "P04-dev-X5-fit-wide-7661": {
+   "gpu_mib_requested": 20992,
+   "pid": 505854
+  },
+  "P04-dev-XDR-01": {
+   "gpu_mib_requested": 0,
+   "pid": 508297
+  },
+  "P04-dev-XDR-03": {
+   "gpu_mib_requested": 0,
+   "pid": 508541
+  },
+  "P04-dev-XDR-07": {
+   "gpu_mib_requested": 0,
+   "pid": 509106
+  },
+  "P04-dev-XDR-09": {
+   "gpu_mib_requested": 0,
+   "pid": 509827
+  },
+  "P04-dev-XDR-10": {
+   "gpu_mib_requested": 0,
+   "pid": 510667
+  },
+  "P04-dev-XDR-11": {
+   "gpu_mib_requested": 0,
+   "pid": 510670
+  }
+ },
+ "errors": [
+  {
+   "id": "P04-dev-X5-bench",
+   "original": {
+    "at": "2026-12-13T01:08:43+08:00",
+    "id": "P04-dev-X5-bench",
+    "message": "four cores required",
+    "source": "1425cd3bbc35bea384be7e5c1fae95b8248c1988",
+    "traceback": "Traceback (most recent call last):\n  File \"/root/autodl-tmp/MCP-RL-p04-1425cd3bbc35/scripts/p05/common.py\", line 49, in run\n    result=fn(path,rev,*args)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p04-1425cd3bbc35/scripts/p05/bench.py\", line 18, in compare\n    check(len(os.sched_getaffinity(0))>=4,'four cores required')\n  File \"/root/autodl-tmp/MCP-RL-p04-1425cd3bbc35/scripts/p05/common.py\", line 16, in check\n    if not ok:raise ValueError(why)\n              ^^^^^^^^^^^^^^^^^^^^^\nValueError: four cores required\n"
+   }
+  }
+ ],
+ "gpu": "76439 MiB, 97887 MiB, 100 %, 354.57 W",
+ "jobs": {
+  "P04-dev-X5-bench": {
+   "end": "2026-12-13T01:08:43+08:00",
+   "exit": 1,
+   "source": "1425cd3bbc35",
+   "start": "2026-12-13T01:08:41+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-bench-r1": {
+   "end": "2026-12-13T01:10:21+08:00",
+   "exit": 0,
+   "receipt": "86b41b05d59ec82a660c8040a17c8f285f551ed610a8712c51dad864c54ffb7e",
+   "source": "4641657150e2",
+   "start": "2026-12-13T01:10:01+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-choice": {
+   "end": "2026-12-13T01:13:28+08:00",
+   "exit": 0,
+   "receipt": "d10d759c3e29141e6b0003705516eccfce5c699224fe94cf9ad6695f8c0145dd",
+   "source": "13444f90d099",
+   "start": "2026-12-13T01:13:12+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-fit-base-7661": {
+   "cfg": {
+    "architecture": "LF65-free",
+    "arm": "base",
+    "baseline_sha": "c865e86aecbfad4673aef5083751a06339440c5a14d57aef55af07805911a9d2",
+    "batch": 2048,
+    "closed_loop": false,
+    "deadline": null,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "driver_sha": "00ecbf96d64233a7d0156330dfe270c1a06712abba2616ce676acd9accbe9088",
+    "examples": 8388608,
+    "fit_sha": "dac064b50229b9a3454ac858c4ee8694fb43a6e57db3679b2b2ee1873afc53e6",
+    "grid_sha": "d76df097aebc6e0de78e544da89a97e6418d0045cf25713c015467f68ae02957",
+    "id": "P04-dev-X5-fit-base-7661",
+    "initial": "3dcbf791485e9e9dbb845c10a9c513a47522bd284f9851a855fadbff9ece50f7",
+    "input_sha": "368fe3bd278bbd777094c65e0dcfc8da95193c9d5e6004e469a52052673e2698",
+    "lr_peak": 0.00018,
+    "manifest": "ae165fc6a86974e511efeb4ccba1b3fb49680c718aa713ca00bb9a30e98e403e",
+    "micro": 1024,
+    "model_sha": "5c65f7f81f5d99f2e76c31bf11c469aca9d7a04a382b0b1505de10fcfdd4cc91",
+    "optimizer": "AdamW",
+    "packed_mib": 341.9892120361328,
+    "parameters": 72679405,
+    "precision": "BF16 forward, FP32 losses",
+    "seed": 7661,
+    "slots": "3",
+    "source": "b739cfaa183e854572fad4a33e0237aea75497f3",
+    "started": "2026-12-13T00:57:49+08:00",
+    "steps": 4096,
+    "streams_sha": "c865e86aecbfad4673aef5083751a06339440c5a14d57aef55af07805911a9d2",
+    "timing_loss_weight": 0.0,
+    "training_endpoints": 545534,
+    "training_parents": [
+     "R1-00",
+     "R1-02",
+     "R1-03",
+     "R1-04",
+     "R1-05",
+     "R1-06",
+     "R1-09",
+     "R1-10",
+     "R1-14",
+     "R1-15",
+     "R1-16",
+     "R1-17",
+     "R1-18",
+     "R1-20",
+     "R1-23"
+    ],
+    "version": "X5.1",
+    "view_counts": [
+     4195377,
+     2096825,
+     2096406
+    ],
+    "views": [
+     "clean",
+     "sensor",
+     "link"
+    ],
+    "views_sha": "1df7dd59a3e82b191634abbdfc52474fbe4eedfbe72cea1a1f9bc8749587dfb3"
+   },
+   "end": null,
+   "exit": null,
+   "source": "b739cfaa183e",
+   "start": "2026-12-13T00:57:38+08:00",
+   "state": "running"
+  },
+  "P04-dev-X5-fit-both-7661": {
+   "cfg": {
+    "architecture": "LF65-free",
+    "arm": "both",
+    "baseline_sha": "c865e86aecbfad4673aef5083751a06339440c5a14d57aef55af07805911a9d2",
+    "batch": 2048,
+    "closed_loop": false,
+    "deadline": null,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "driver_sha": "00ecbf96d64233a7d0156330dfe270c1a06712abba2616ce676acd9accbe9088",
+    "examples": 8388608,
+    "fit_sha": "dac064b50229b9a3454ac858c4ee8694fb43a6e57db3679b2b2ee1873afc53e6",
+    "grid_sha": "d76df097aebc6e0de78e544da89a97e6418d0045cf25713c015467f68ae02957",
+    "id": "P04-dev-X5-fit-both-7661",
+    "initial": "3dcbf791485e9e9dbb845c10a9c513a47522bd284f9851a855fadbff9ece50f7",
+    "input_sha": "368fe3bd278bbd777094c65e0dcfc8da95193c9d5e6004e469a52052673e2698",
+    "lr_peak": 0.00018,
+    "manifest": "ae165fc6a86974e511efeb4ccba1b3fb49680c718aa713ca00bb9a30e98e403e",
+    "micro": 1024,
+    "model_sha": "5c65f7f81f5d99f2e76c31bf11c469aca9d7a04a382b0b1505de10fcfdd4cc91",
+    "optimizer": "AdamW",
+    "packed_mib": 645.4790534973145,
+    "parameters": 72679405,
+    "precision": "BF16 forward, FP32 losses",
+    "seed": 7661,
+    "slots": "1",
+    "source": "b739cfaa183e854572fad4a33e0237aea75497f3",
+    "started": "2026-12-13T00:57:30+08:00",
+    "steps": 4096,
+    "streams_sha": "a18c425cf02336e4ff4f1f9d6a3b7174d0e8b88af5dd0fd8703d1527f614299c",
+    "timing_loss_weight": 0.12,
+    "training_endpoints": 545534,
+    "training_parents": [
+     "R1-00",
+     "R1-02",
+     "R1-03",
+     "R1-04",
+     "R1-05",
+     "R1-06",
+     "R1-09",
+     "R1-10",
+     "R1-14",
+     "R1-15",
+     "R1-16",
+     "R1-17",
+     "R1-18",
+     "R1-20",
+     "R1-23"
+    ],
+    "version": "X5.1",
+    "view_counts": [
+     3146616,
+     1048761,
+     1048968,
+     1047857,
+     1046800,
+     1049606
+    ],
+    "views": [
+     "clean",
+     "sensor",
+     "link",
+     "combined",
+     "jitter",
+     "drift"
+    ],
+    "views_sha": "385e3cc655862ff41ad3eeea4e88151801e063c87a458b3620f1026790cf5b02"
+   },
+   "end": null,
+   "exit": null,
+   "source": "b739cfaa183e",
+   "start": "2026-12-13T00:57:14+08:00",
+   "state": "running"
+  },
+  "P04-dev-X5-fit-clock-7661": {
+   "cfg": {
+    "architecture": "LF65-free",
+    "arm": "clock",
+    "baseline_sha": "c865e86aecbfad4673aef5083751a06339440c5a14d57aef55af07805911a9d2",
+    "batch": 2048,
+    "closed_loop": false,
+    "deadline": null,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "driver_sha": "00ecbf96d64233a7d0156330dfe270c1a06712abba2616ce676acd9accbe9088",
+    "examples": 8388608,
+    "fit_sha": "dac064b50229b9a3454ac858c4ee8694fb43a6e57db3679b2b2ee1873afc53e6",
+    "grid_sha": "d76df097aebc6e0de78e544da89a97e6418d0045cf25713c015467f68ae02957",
+    "id": "P04-dev-X5-fit-clock-7661",
+    "initial": "3dcbf791485e9e9dbb845c10a9c513a47522bd284f9851a855fadbff9ece50f7",
+    "input_sha": "368fe3bd278bbd777094c65e0dcfc8da95193c9d5e6004e469a52052673e2698",
+    "lr_peak": 0.00018,
+    "manifest": "ae165fc6a86974e511efeb4ccba1b3fb49680c718aa713ca00bb9a30e98e403e",
+    "micro": 1024,
+    "model_sha": "5c65f7f81f5d99f2e76c31bf11c469aca9d7a04a382b0b1505de10fcfdd4cc91",
+    "optimizer": "AdamW",
+    "packed_mib": 341.9892120361328,
+    "parameters": 72679405,
+    "precision": "BF16 forward, FP32 losses",
+    "seed": 7661,
+    "slots": "4",
+    "source": "b739cfaa183e854572fad4a33e0237aea75497f3",
+    "started": "2026-12-13T00:57:57+08:00",
+    "steps": 4096,
+    "streams_sha": "c865e86aecbfad4673aef5083751a06339440c5a14d57aef55af07805911a9d2",
+    "timing_loss_weight": 0.12,
+    "training_endpoints": 545534,
+    "training_parents": [
+     "R1-00",
+     "R1-02",
+     "R1-03",
+     "R1-04",
+     "R1-05",
+     "R1-06",
+     "R1-09",
+     "R1-10",
+     "R1-14",
+     "R1-15",
+     "R1-16",
+     "R1-17",
+     "R1-18",
+     "R1-20",
+     "R1-23"
+    ],
+    "version": "X5.1",
+    "view_counts": [
+     4195377,
+     2096825,
+     2096406
+    ],
+    "views": [
+     "clean",
+     "sensor",
+     "link"
+    ],
+    "views_sha": "1df7dd59a3e82b191634abbdfc52474fbe4eedfbe72cea1a1f9bc8749587dfb3"
+   },
+   "end": null,
+   "exit": null,
+   "source": "b739cfaa183e",
+   "start": "2026-12-13T00:57:46+08:00",
+   "state": "running"
+  },
+  "P04-dev-X5-fit-wide-7661": {
+   "cfg": {
+    "architecture": "LF65-free",
+    "arm": "wide",
+    "baseline_sha": "c865e86aecbfad4673aef5083751a06339440c5a14d57aef55af07805911a9d2",
+    "batch": 2048,
+    "closed_loop": false,
+    "deadline": null,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "driver_sha": "00ecbf96d64233a7d0156330dfe270c1a06712abba2616ce676acd9accbe9088",
+    "examples": 8388608,
+    "fit_sha": "dac064b50229b9a3454ac858c4ee8694fb43a6e57db3679b2b2ee1873afc53e6",
+    "grid_sha": "d76df097aebc6e0de78e544da89a97e6418d0045cf25713c015467f68ae02957",
+    "id": "P04-dev-X5-fit-wide-7661",
+    "initial": "3dcbf791485e9e9dbb845c10a9c513a47522bd284f9851a855fadbff9ece50f7",
+    "input_sha": "368fe3bd278bbd777094c65e0dcfc8da95193c9d5e6004e469a52052673e2698",
+    "lr_peak": 0.00018,
+    "manifest": "ae165fc6a86974e511efeb4ccba1b3fb49680c718aa713ca00bb9a30e98e403e",
+    "micro": 1024,
+    "model_sha": "5c65f7f81f5d99f2e76c31bf11c469aca9d7a04a382b0b1505de10fcfdd4cc91",
+    "optimizer": "AdamW",
+    "packed_mib": 645.4790534973145,
+    "parameters": 72679405,
+    "precision": "BF16 forward, FP32 losses",
+    "seed": 7661,
+    "slots": "5",
+    "source": "b739cfaa183e854572fad4a33e0237aea75497f3",
+    "started": "2026-12-13T00:59:19+08:00",
+    "steps": 4096,
+    "streams_sha": "a18c425cf02336e4ff4f1f9d6a3b7174d0e8b88af5dd0fd8703d1527f614299c",
+    "timing_loss_weight": 0.0,
+    "training_endpoints": 545534,
+    "training_parents": [
+     "R1-00",
+     "R1-02",
+     "R1-03",
+     "R1-04",
+     "R1-05",
+     "R1-06",
+     "R1-09",
+     "R1-10",
+     "R1-14",
+     "R1-15",
+     "R1-16",
+     "R1-17",
+     "R1-18",
+     "R1-20",
+     "R1-23"
+    ],
+    "version": "X5.1",
+    "view_counts": [
+     3146616,
+     1048761,
+     1048968,
+     1047857,
+     1046800,
+     1049606
+    ],
+    "views": [
+     "clean",
+     "sensor",
+     "link",
+     "combined",
+     "jitter",
+     "drift"
+    ],
+    "views_sha": "385e3cc655862ff41ad3eeea4e88151801e063c87a458b3620f1026790cf5b02"
+   },
+   "end": null,
+   "exit": null,
+   "source": "b739cfaa183e",
+   "start": "2026-12-13T00:58:58+08:00",
+   "state": "running"
+  },
+  "P04-dev-X5-matched": {
+   "end": "2026-12-13T01:15:11+08:00",
+   "exit": 0,
+   "receipt": "2af96c106b2fea9a41597a29198c81f52e56426302eca781e005af8c21c2f1e0",
+   "source": "fbe88de28e36",
+   "start": "2026-12-13T01:14:50+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-age-8411": {
+   "end": "2026-12-13T01:04:19+08:00",
+   "exit": 0,
+   "receipt": "59ad5073c5282d5d3ba45e1bd0f6ba7cacb46b40418abf0c3b9ba1551bd84c42",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:03:52+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-age-8412": {
+   "end": "2026-12-13T01:05:26+08:00",
+   "exit": 0,
+   "receipt": "3a8fc2f0068012d2aa3d4cc05e6e8ff8712b9ff08559835e1fe6e27946445e65",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:04:57+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-age-8413": {
+   "end": "2026-12-13T01:06:30+08:00",
+   "exit": 0,
+   "receipt": "176dbc132d79b0ce057c8b2aa3bae77aedf5c378bd149c2faea17dcd84f4b6be",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:06:01+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-geo-8411": {
+   "end": "2026-12-13T01:04:52+08:00",
+   "exit": 0,
+   "receipt": "932dac50e35dd277f7776c6f6a6797b5412fa7fb46a1d55bdc5b456cb2b5a3dd",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:04:24+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-geo-8412": {
+   "end": "2026-12-13T01:05:57+08:00",
+   "exit": 0,
+   "receipt": "d173ddc02a2f14f8724dba0aeb6814b803ed292ddce89d63d26b4c5bf4e83dc4",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:05:28+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-geo-8413": {
+   "end": "2026-12-13T01:07:03+08:00",
+   "exit": 0,
+   "receipt": "659bed7332dad3710ad50ebf5b5467d36c7f1d4897a3722380a617321ce07cdb",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:06:33+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-stats-8411": {
+   "end": "2026-12-13T01:05:01+08:00",
+   "exit": 0,
+   "receipt": "666ec615d70edd6edd50a52f369868ff50cc0a8746dc11a9a7374d95226f6dd1",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:04:32+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-stats-8412": {
+   "end": "2026-12-13T01:06:05+08:00",
+   "exit": 0,
+   "receipt": "10407202988d8321711d9f7eb6a443d7bad2ad4ec41e8513bb7bcc08199fd505",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:05:37+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-stats-8413": {
+   "end": "2026-12-13T01:07:09+08:00",
+   "exit": 0,
+   "receipt": "54f1c09037ee595ab61b48769a18420c6f105a78a21917c85adfe0f7a6ff04f3",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:06:41+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-trace-8411": {
+   "end": "2026-12-13T01:04:30+08:00",
+   "exit": 0,
+   "receipt": "9c8f53e69ea7127dc1948209eec600a95af6964eb8dae29352b1eb9f8177abf3",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:04:00+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-trace-8412": {
+   "end": "2026-12-13T01:05:33+08:00",
+   "exit": 0,
+   "receipt": "42bb17940f91f5f5827aba788bc4f8851d1e6ba92cd2f45cf9cf3be6b8acfc16",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:05:04+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-mem-trace-8413": {
+   "end": "2026-12-13T01:06:37+08:00",
+   "exit": 0,
+   "receipt": "a72fecb7889c56742359a84dd38637eea645d1af34968fd45d3b60d341d0fab8",
+   "source": "3155af55b8ac",
+   "start": "2026-12-13T01:06:09+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-soil-check": {
+   "end": "2026-12-13T01:00:27+08:00",
+   "exit": 0,
+   "receipt": "62cc09434000051f360c4262f69520f7d86e73f2cae2849933bee2b0b68895bd",
+   "source": "cccdbcc344f8",
+   "start": "2026-12-13T01:00:19+08:00",
+   "state": "ended"
+  },
+  "P04-dev-X5-soil-data": {
+   "end": "2026-12-13T01:01:46+08:00",
+   "exit": 0,
+   "receipt": "a97f2015c8ee7aec2ed46a57c2316a569ad968dc97d8948a03b0998168118925",
+   "source": "cccdbcc344f8",
+   "start": "2026-12-13T01:01:14+08:00",
+   "state": "ended"
+  }
+ },
+ "queues": {
+  "X5-bench": {
+   "held": false,
+   "issues": {
+    "bench": "1"
+   },
+   "path": "MCP-RL-p04-1425cd3bbc35/work/p04/X5-bench/status.json",
+   "source": "1425cd3bbc35bea384be7e5c1fae95b8248c1988",
+   "stamp": "2026-12-13T01:08:49+08:00",
+   "states": {
+    "failed": 1
+   }
+  },
+  "X5-bench-r1": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-4641657150e2/work/p04/X5-bench-r1/status.json",
+   "source": "4641657150e2b1d6e73e65390c6c93ed6aaca229",
+   "stamp": "2026-12-13T01:10:24+08:00",
+   "states": {
+    "done": 1
+   }
+  },
+  "X5-choice": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-13444f90d099/work/p04/X5-choice/status.json",
+   "source": "13444f90d099646ae52bdc0c83e25a1cc01f053e",
+   "stamp": "2026-12-13T01:13:35+08:00",
+   "states": {
+    "done": 1
+   }
+  },
+  "X5-cross": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-0a0342a63da3/work/p04/X5-cross/status.json",
+   "source": "0a0342a63da364dd7667161373f15f51fe6ddade",
+   "stamp": "2026-12-13T01:17:51+08:00",
+   "states": {
+    "pending": 42
+   }
+  },
+  "X5-fit": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-b739cfaa183e/work/p04/X5-fit/status.json",
+   "source": "b739cfaa183e854572fad4a33e0237aea75497f3",
+   "stamp": "2026-12-13T01:17:46+08:00",
+   "states": {
+    "pending": 8,
+    "running": 4
+   }
+  },
+  "X5-matched": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-fbe88de28e36/work/p04/X5-matched/status.json",
+   "source": "fbe88de28e3697bdf19c6f79a25b5aa133c31e61",
+   "stamp": "2026-12-13T01:15:13+08:00",
+   "states": {
+    "done": 1
+   }
+  },
+  "X5-memory": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-3155af55b8ac/work/p04/X5-memory/status.json",
+   "source": "3155af55b8ace496f31016fb048d4dd6df236b91",
+   "stamp": "2026-12-13T01:07:12+08:00",
+   "states": {
+    "done": 12
+   }
+  },
+  "X5-soil": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-cccdbcc344f8/work/p04/X5-soil/status.json",
+   "source": "cccdbcc344f82dc3aed93e63e973a0f2299afc60",
+   "stamp": "2026-12-13T01:01:46+08:00",
+   "states": {
+    "done": 2
+   }
+  },
+  "X5-test": {
+   "held": false,
+   "issues": {},
+   "path": "MCP-RL-p04-3155af55b8ac/work/p04/X5-test/status.json",
+   "source": "3155af55b8ace496f31016fb048d4dd6df236b91",
+   "stamp": "2026-12-13T01:17:48+08:00",
+   "states": {
+    "pending": 12
+   }
+  }
+ },
+ "training": {
+  "P04-dev-E12-drop_raw-7523": {
+   "at": "2026-12-13T01:17:41+08:00",
+   "elapsed_s": 2335.564264891669,
+   "update": 207
+  },
+  "P04-dev-E12-keep_raw-7523": {
+   "at": "2026-12-13T01:17:41+08:00",
+   "elapsed_s": 2622.8492838907987,
+   "update": 234
+  },
+  "P04-dev-X5-fit-base-7661": {
+   "at": "2026-12-13T01:16:20+08:00",
+   "elapsed_s": 1109.0561903342605,
+   "reserved": 17740.0,
+   "samples_s": 1073.5696376393253,
+   "step": 576
+  },
+  "P04-dev-X5-fit-both-7661": {
+   "at": "2026-12-13T01:17:40+08:00",
+   "elapsed_s": 1208.363462595269,
+   "reserved": 18044.0,
+   "samples_s": 1071.6861259948982,
+   "step": 640
+  },
+  "P04-dev-X5-fit-clock-7661": {
+   "at": "2026-12-13T01:16:33+08:00",
+   "elapsed_s": 1114.4538263864815,
+   "reserved": 17740.0,
+   "samples_s": 1067.4076218050411,
+   "step": 576
+  },
+  "P04-dev-X5-fit-wide-7661": {
+   "at": "2026-12-13T01:16:09+08:00",
+   "elapsed_s": 1008.7028751559556,
+   "reserved": 18044.0,
+   "samples_s": 1083.1586263171898,
+   "step": 512
+  }
+ },
+ "when": "2026-12-13T01:17:53+08:00",
+ "xdr": [
+  {
+   "blocked": false,
+   "cause": null,
+   "closed": true,
+   "eligible": true,
+   "id": "P04-dev-XDR-00",
+   "n": 4,
+   "rejected": 0,
+   "stage": "complete",
+   "state": "ended",
+   "tier": "nominal"
+  },
+  {
+   "blocked": null,
+   "cause": null,
+   "closed": false,
+   "eligible": null,
+   "id": "P04-dev-XDR-01",
+   "n": 3,
+   "rejected": null,
+   "stage": "issued",
+   "state": "running",
+   "tier": "low_friction"
+  },
+  {
+   "blocked": false,
+   "cause": null,
+   "closed": true,
+   "eligible": true,
+   "id": "P04-dev-XDR-02",
+   "n": 4,
+   "rejected": 0,
+   "stage": "complete",
+   "state": "ended",
+   "tier": "lateral_speed"
+  },
+  {
+   "blocked": null,
+   "cause": null,
+   "closed": false,
+   "eligible": null,
+   "id": "P04-dev-XDR-03",
+   "n": 2,
+   "rejected": null,
+   "stage": "issued",
+   "state": "running",
+   "tier": "yaw_angle"
+  },
+  {
+   "blocked": false,
+   "cause": null,
+   "closed": true,
+   "eligible": true,
+   "id": "P04-dev-XDR-04",
+   "n": 4,
+   "rejected": 0,
+   "stage": "complete",
+   "state": "ended",
+   "tier": "low_friction"
+  },
+  {
+   "blocked": false,
+   "cause": "known_branch_stop",
+   "closed": true,
+   "eligible": true,
+   "id": "P04-dev-XDR-05",
+   "n": 4,
+   "rejected": 0,
+   "stage": "complete",
+   "state": "ended",
+   "tier": "eccentric_load"
+  },
+  {
+   "blocked": false,
+   "cause": null,
+   "closed": true,
+   "eligible": true,
+   "id": "P04-dev-XDR-06",
+   "n": 4,
+   "rejected": 0,
+   "stage": "complete",
+   "state": "ended",
+   "tier": "yaw_angle"
+  },
+  {
+   "blocked": null,
+   "cause": null,
+   "closed": false,
+   "eligible": null,
+   "id": "P04-dev-XDR-07",
+   "n": 1,
+   "rejected": null,
+   "stage": "issued",
+   "state": "running",
+   "tier": "combination_holdout"
+  },
+  {
+   "blocked": false,
+   "cause": null,
+   "closed": true,
+   "eligible": true,
+   "id": "P04-dev-XDR-08",
+   "n": 4,
+   "rejected": 0,
+   "stage": "complete",
+   "state": "ended",
+   "tier": "eccentric_load"
+  },
+  {
+   "blocked": null,
+   "cause": null,
+   "closed": false,
+   "eligible": null,
+   "id": "P04-dev-XDR-09",
+   "n": 1,
+   "rejected": null,
+   "stage": "issued",
+   "state": "running",
+   "tier": "lateral_speed"
+  },
+  {
+   "blocked": null,
+   "cause": null,
+   "closed": false,
+   "eligible": null,
+   "id": "P04-dev-XDR-10",
+   "n": 0,
+   "rejected": null,
+   "stage": "issued",
+   "state": "running",
+   "tier": "combination_holdout"
+  },
+  {
+   "blocked": null,
+   "cause": null,
+   "closed": false,
+   "eligible": null,
+   "id": "P04-dev-XDR-11",
+   "n": 0,
+   "rejected": null,
+   "stage": "approach",
+   "state": "running",
+   "tier": "nominal"
+  }
+ ],
+ "xdr_detail": [
+  {
+   "directed_progress_m": 0.7792936454820298,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-00",
+   "key": "short_brake-ppo_pd9_prep",
+   "peak_force_N": 134.90162444131155,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "nominal"
+  },
+  {
+   "directed_progress_m": 0.7810505448888106,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-00",
+   "key": "hidden_hold-ppo_pd9_prep",
+   "peak_force_N": 134.5640768662009,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "nominal"
+  },
+  {
+   "directed_progress_m": 0.7821875155698201,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-00",
+   "key": "short_brake-ppo_student_prep",
+   "peak_force_N": 144.27706444174356,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "nominal"
+  },
+  {
+   "directed_progress_m": 0.7852309815574618,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-00",
+   "key": "hidden_hold-ppo_student_prep",
+   "peak_force_N": 163.18511810755214,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "nominal"
+  },
+  {
+   "directed_progress_m": 0.7622711436771162,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-02",
+   "key": "short_brake-ppo_pd9_prep",
+   "peak_force_N": 116.83147175924472,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "lateral_speed"
+  },
+  {
+   "directed_progress_m": 0.7594286716864702,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-02",
+   "key": "hidden_hold-ppo_pd9_prep",
+   "peak_force_N": 115.93500479605777,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "lateral_speed"
+  },
+  {
+   "directed_progress_m": 0.7686605640849778,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-02",
+   "key": "short_brake-ppo_student_prep",
+   "peak_force_N": 115.95252438846893,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "lateral_speed"
+  },
+  {
+   "directed_progress_m": 0.7654336682121154,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-02",
+   "key": "hidden_hold-ppo_student_prep",
+   "peak_force_N": 115.66256057114549,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "lateral_speed"
+  },
+  {
+   "directed_progress_m": 0.7707127272094969,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-04",
+   "key": "short_brake-ppo_pd9_prep",
+   "peak_force_N": 131.12777190430103,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "low_friction"
+  },
+  {
+   "directed_progress_m": 0.7692804480828004,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-04",
+   "key": "hidden_hold-ppo_pd9_prep",
+   "peak_force_N": 129.00337130570014,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "low_friction"
+  },
+  {
+   "directed_progress_m": 0.7674032525351395,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-04",
+   "key": "short_brake-ppo_student_prep",
+   "peak_force_N": 130.4157017789238,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "low_friction"
+  },
+  {
+   "directed_progress_m": 0.7674810778523657,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-04",
+   "key": "hidden_hold-ppo_student_prep",
+   "peak_force_N": 130.0169513983995,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "low_friction"
+  },
+  {
+   "directed_progress_m": 0.5920067596981851,
+   "failure_class": "physical_fall/nonfoot",
+   "hold_violation": false,
+   "id": "P04-dev-XDR-05",
+   "key": "short_brake-ppo_pd9_prep",
+   "peak_force_N": 395.12384922606486,
+   "restart": false,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": false,
+   "tier": "eccentric_load"
+  },
+  {
+   "directed_progress_m": 0.5227199082646807,
+   "failure_class": "numerical_iteration_failure",
+   "hold_violation": false,
+   "id": "P04-dev-XDR-05",
+   "key": "hidden_hold-ppo_pd9_prep",
+   "peak_force_N": 398.31155900017046,
+   "restart": false,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": false,
+   "tier": "eccentric_load"
+  },
+  {
+   "directed_progress_m": 0.5879795162999648,
+   "failure_class": "physical_fall/nonfoot",
+   "hold_violation": false,
+   "id": "P04-dev-XDR-05",
+   "key": "short_brake-ppo_student_prep",
+   "peak_force_N": 394.7444346582829,
+   "restart": false,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": false,
+   "tier": "eccentric_load"
+  },
+  {
+   "directed_progress_m": 0.8838896337898732,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-05",
+   "key": "hidden_hold-ppo_student_prep",
+   "peak_force_N": 594.5015772314774,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "eccentric_load"
+  },
+  {
+   "directed_progress_m": 0.7593690737753381,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-06",
+   "key": "short_brake-ppo_pd9_prep",
+   "peak_force_N": 115.07083721636403,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "yaw_angle"
+  },
+  {
+   "directed_progress_m": 0.7559858638107391,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-06",
+   "key": "hidden_hold-ppo_pd9_prep",
+   "peak_force_N": 116.49218660812211,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "yaw_angle"
+  },
+  {
+   "directed_progress_m": 0.7556588949051264,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-06",
+   "key": "short_brake-ppo_student_prep",
+   "peak_force_N": 117.06699056022856,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "yaw_angle"
+  },
+  {
+   "directed_progress_m": 0.7571207171396647,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-06",
+   "key": "hidden_hold-ppo_student_prep",
+   "peak_force_N": 117.58593943522268,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "yaw_angle"
+  },
+  {
+   "directed_progress_m": 0.9135538565464112,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-08",
+   "key": "short_brake-ppo_pd9_prep",
+   "peak_force_N": 350.8331542054211,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "eccentric_load"
+  },
+  {
+   "directed_progress_m": 0.9068699143619161,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-08",
+   "key": "hidden_hold-ppo_pd9_prep",
+   "peak_force_N": 346.7757529111783,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "eccentric_load"
+  },
+  {
+   "directed_progress_m": 0.9100219382641535,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-08",
+   "key": "short_brake-ppo_student_prep",
+   "peak_force_N": 345.6175879072533,
+   "restart": true,
+   "still200": false,
+   "strict_brake_eligible": false,
+   "success": true,
+   "tier": "eccentric_load"
+  },
+  {
+   "directed_progress_m": 0.9135560832477949,
+   "failure_class": null,
+   "hold_violation": false,
+   "id": "P04-dev-XDR-08",
+   "key": "hidden_hold-ppo_student_prep",
+   "peak_force_N": 352.8810542071245,
+   "restart": true,
+   "still200": true,
+   "strict_brake_eligible": true,
+   "success": true,
+   "tier": "eccentric_load"
+  }
+ ],
+ "xdr_queue": {
+  "active": 6,
+  "closed": 31,
+  "done": 6,
+  "hold": false,
+  "issues": [],
+  "opened_through": 23,
+  "planned": 288,
+  "updated": 1797095867.0885143
+ }
+}
