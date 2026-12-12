@@ -13,7 +13,7 @@ from p02x.resident import POOL
 JOBS=POOL/"jobs"
 TICK=lambda t:round(float(t)*500)
 COLUMNS=(63,66,69,72)
-PATTERN=re.compile(r"^P04-dev-CL(?:shadowR?|closedR?|transferR?|mpcR|joint)(?:-T9)?-\d\d$")
+PATTERN=re.compile(r"^P04-dev-CL(?:(?:shadowR?|closedR?|transferR?|mpcR|joint)(?:-T9)?-\d\d|variant-(?:temporal9|teacher|distill)-7651)$")
 LEGS=("FL","FR","RL","RR")
 
 def digest(x):return hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()
@@ -31,7 +31,7 @@ def delta(a,b,dt=2.,offset=0.):
         first_ms=round(float(ix[0]*dt+offset),6) if len(ix) else None,
         first_abs=err[ix[0]] if len(ix) else None)
 
-def replay_force(history,plant,u,origin,fb,model):
+def replay_force(history,plant,u,origin,fb,model,input_evidence=None):
     from p04.closed_force import ClosedForce,load
     binding=model["binding"]
     method=binding.get("analytic") or ("temporal9" if binding["history"]==9 else "student")
@@ -44,9 +44,13 @@ def replay_force(history,plant,u,origin,fb,model):
     d=SimpleNamespace()
     w=SimpleNamespace(data=d)
     peak=0.;n=0
+    frames=hashlib.sha256();pd=hashlib.sha256()
     for k,x in enumerate(plant):
         w.ticks=origin+k;d.time=float(x[0]);d.qpos=x[1:20];d.qvel=x[20:38]
         d.ctrl=history[-1,38:50] if k==0 else u[k-1]
+        if input_evidence:
+            frames.update(np.ascontiguousarray(predictor.window).tobytes())
+            pd.update(np.ascontiguousarray(predictor.pd).tobytes())
         out=predictor.step(w)
         check(bool(fb["ready"][k])==bool(out["ready"] and out["fresh"]),"input readiness")
         if not out["ready"]:continue
@@ -57,7 +61,23 @@ def replay_force(history,plant,u,origin,fb,model):
                 peak=max(peak,diff)
                 check(diff==0.,"force replay differs: "+name+" at "+str(k))
         n+=1
-    return dict(method=method,replayed=n,maximum_absolute_error=peak,
+    evidence=None
+    if input_evidence:
+        from force_data import sensor_history
+        check((input_evidence["verified"],input_evidence["initial"],input_evidence["history"])==
+            (len(plant),len(history),model["history"]),"retained input coverage")
+        check(input_evidence["newest_observation_offset"]==-1 and input_evidence["newest_command_offset"]==-2,
+            "retained input causal offsets")
+        check(frames.hexdigest()==input_evidence["input_sha"] and pd.hexdigest()==input_evidence["pd_sha"],
+            "retained model inputs changed")
+        raw=np.vstack((history[:,:50],plant[:,:50]))
+        x,prior,_=sensor_history(raw[:,8:20],raw[:,26:38],raw[:,38:50],raw[:,23:26])
+        ix=len(history)+np.arange(len(plant))
+        expected=x[ix[:,None]+np.arange(-model["history"],0)]
+        check(digest(expected)==frames.hexdigest(),"independent contiguous sensor history")
+        evidence=dict(input_sha256=frames.hexdigest(),pd_sha256=pd.hexdigest(),exact=True,
+                      contiguous_history=True)
+    return dict(method=method,replayed=n,maximum_absolute_error=peak,retained_inputs=evidence,
         previous_command_used_through=origin+len(plant)-3)
 
 def verify_policy(folder,r,fb,measured,plant,replay):
@@ -105,6 +125,7 @@ def verify_transfer(folder,r,fb,controls,measured,u):
         data=z["rows"];fields=str(z["fields"]).split();mapped=z["mapped"];mask=z["applied_mask"]
     a,b=r["window"]
     count=0
+    coeff=-2.*read(folder/"w55-f/manifest.json")["config"]["wbc"]["force_weight"]
     for j,x in enumerate(data):
         rec=dict(zip(fields,x));k=int(rec["tick"])-a;pair=[int(rec["i"]),int(rec["j"])]
         check(0<=k<b-a and fb["ready"][k],"transfer clock")
@@ -115,6 +136,13 @@ def verify_transfer(folder,r,fb,controls,measured,u):
         check(np.array_equal(controls["force"][k,pair,2],[rec["solved_i"],rec["solved_j"]]),"WBC solved")
         check(abs(rec["old_i"]+rec["old_j"]-rec["new_i"]-rec["new_j"])<1e-9 and
               abs(rec["new_i"]-rec["old_i"]-rec["delta"])<1e-9,"pair force balance")
+        raw=.25*((rec["old_i"]-rec["old_j"])-(rec["estimate_i"]-rec["estimate_j"]))
+        check(abs(raw-rec["raw_delta"])<1e-11 and
+              np.allclose([rec["gradient_i"],rec["gradient_j"]],
+                          coeff*np.array([rec["new_i"],rec["new_j"]]),atol=1e-11,rtol=0.),
+              "differential force or WBC objective")
+        if rec["delta"]!=0.:
+            check(rec["delta"]==min(rec["upper"],max(rec["lower"],raw)),"force correction envelope")
         if mask[j]:
             check(np.array_equal(mapped[j],u[k]),"transfer command application")
             count+=int(abs(rec["delta"])>0.)
@@ -204,6 +232,7 @@ def verify_branch(folder,parent,summary,replay):
         check(TICK(x["time_s"])==TICK(e["t"])>=b and x["mode"]==e["b0_mode"] and
              x["pair"]==e["pair"] and x["action"]==e["action"],"B0 application")
     consumed=[];unbound=[];loaded_ids={e["target_event_id"] for e in r["contacts"] if e["kind"]=="actual_touchdown"}
+    verified_offsets=0;peak_offset_error=0.
     landed=0
     for e in lifts:
         cid=e["commit_id"];t=TICK(e["time_s"]);legs=[LEGS.index(k) for k in e["legs"]]
@@ -215,6 +244,23 @@ def verify_branch(folder,parent,summary,replay):
         check(cid not in consumed and x["mode"]!=1 and x["pair"]==legs and e["handover"]["ready"]
             and t>=TICK(x["time_s"]+x["action"][3]) and TICK(x["time_s"])==e["commit_tick"],
             "committed launch identity")
+        if t-a<len(plant):
+            # Reconstruct the command-to-landing map independently from the FP32
+            # body quaternion. CL parents have no registered world target.
+            quat=plant[t-a,4:8].astype(float)
+            w,qx,qy,qz=quat/np.linalg.norm(quat)
+            forward=np.array([1-2*(qy*qy+qz*qz),2*(qx*qy+w*qz)])
+            forward/=np.linalg.norm(forward)
+            lateral=np.array([-forward[1],forward[0]])
+            dx,dy,apex,_=x["action"]
+            for swing in strokes:
+                check(swing["target_xy"] is None and not swing["guided"],"unexpected target guidance")
+                move=np.r_[forward*dx+lateral*dy*(1 if swing["leg"] in (0,2) else -1),0.]
+                err=float(abs(move-swing["delta_m"]).max())
+                check(err<1.e-8 and apex==swing["apex_change_m"] and
+                    np.allclose(np.asarray(swing["nominal"])+swing["delta_m"],swing["landing"],rtol=0.,atol=1.e-12),
+                    "command did not reach physical swing")
+                verified_offsets+=1;peak_offset_error=max(peak_offset_error,err)
         consumed.append(cid)
         landed+=int(set(e["target_event_ids"])<=loaded_ids)
     check(unbound==r["unbound_lift_ticks"],"default swing mismatch")
@@ -228,7 +274,12 @@ def verify_branch(folder,parent,summary,replay):
     check(np.array_equal(np.rint(act[:,0]*5000),a*10+np.arange(1,len(act)+1)),"substep timestamps")
     keys=["time","planned_force","contact"]
     plans=dict(zip(keys,packet(folder/"w55-f","w62-horizons-*.npz",keys)))
-    model=replay_force(history,plant,u,a,fb,r["model"]) if replay and r["model"] else None
+    if r["model"]:
+        meta=r["model"]
+        check(meta["origin_tick"]==a and meta["input_lag"]==1 and meta["command_lag"]==2 and
+              meta["initial_observations"]==len(history)==66,"real feedback history")
+    if parent["spec"].get("group")=="CLvariant":check(r.get("feedback_input"),"variant input provenance")
+    model=replay_force(history,plant,u,a,fb,r["model"],r.get("feedback_input")) if replay and r["model"] else None
     policy,events=verify_policy(folder,r,fb,measured,plant,replay)
     transfer=verify_transfer(folder,r,fb,controls,measured,u)
     mpc=verify_mpc(folder,r,fb,controls,plans)
@@ -236,13 +287,16 @@ def verify_branch(folder,parent,summary,replay):
         received_ticks=n,physical_steps=len(raw),held_substeps_verified=len(act),native_allowed=len(authorized),
         veto_requests=int(c[:,8].sum()),veto_applied=int(applied.sum()),first_veto=r["first_veto"],
         lift_count=len(lifts),commits=len(fresh),consumed=consumed,landed_pairs=landed,
+        verified_swing_offsets=verified_offsets,peak_reconstructed_offset_error_m=peak_offset_error,
         waits=sum(e["b0_mode"]==1 for e in fresh.values()),default_lift_ticks=unbound,
         pending_commits=[i for i,v in fresh.items() if i not in consumed and v["b0_mode"]!=1],
-        model=r["model"],replay=model,policy=policy,transfer=transfer,direct_mpc=mpc,windows=risks,
+        model=r["model"],feedback_input=r.get("feedback_input"),replay=model,policy=policy,
+        transfer=transfer,direct_mpc=mpc,windows=risks,
         **{k:r.get(k) for k in ("success","completed","stop","error","hard","input_margin_rad",
             "post_release_pair_events","first_lift_ms","directed_progress_m","end200_mean_v_m_s",
             "work_J","slip_m","peak_force_N","pair_ok","hold_violation")})
     series=dict(origin=a,release=b,u=u,force=raw,sensor=plant[:n,np.r_[8:20,23:38]],
+        history=digest(history[:,:50]),hold=external,
         measured=measured,estimate=fb["median"][:n],schedule=schedule,body=trace[:,3:8],rpy=rpy,
         gate=gate,requested=controls["redistributed_force_target"],solved=controls["force"],
         plan_ticks=np.rint(plans["time"]*500).astype(int)-a,mpc=plans["planned_force"],
@@ -253,6 +307,9 @@ def verify_branch(folder,parent,summary,replay):
 def compare(name,x,y,a,b):
     """Relative times from hold onset. Report a feedback chain, not independent causes."""
     check(x["origin"]==y["origin"] and x["release"]==y["release"],"pair clock")
+    check(x["history"]==y["history"],"pair sensor history")
+    n=min(len(x["hold"]),len(y["hold"]))
+    check(np.array_equal(x["hold"][:n],y["hold"][:n]),"pair operator signals")
     p=dict(pair=name,left=a["path"],right=b["path"],release_ms=(x["release"]-x["origin"])*2,
         progress_delta_m=None if any(k.get("directed_progress_m") is None for k in (a,b))
             else b["directed_progress_m"]-a["directed_progress_m"])
@@ -313,7 +370,13 @@ def audit(ids=None,replay=True):
             check(d["id"]==job,"job receipt")
             parent_record.update(status=d["status"],planned=d["planned"],closed=len(d["rows"]),
                 unissued=d["unissued"],common_steps=d.get("common_plant_steps",d.get("prefix_steps")),
-                reason=d.get("reason"),error=d.get("error"),result_sha=sha(folder/"result.json"))
+                reason=d.get("reason") or d.get("skipped_joint"),error=d.get("error"),result_sha=sha(folder/"result.json"))
+            if d["status"]=="no_joint_effect":
+                witness=d["rows"].get("short_brake-ppo_student_prep",{})
+                parent_record["joint_omission"]=dict(completed=witness.get("completed"),
+                    first_would_veto=witness.get("first_would_veto"),would_veto=witness.get("would_veto"),
+                    skip_reason="no observed veto" if witness.get("completed") and witness.get("would_veto")==0
+                                else "incomplete reference")
             if not d["rows"]:continue
             parent=read(folder/"parent.json")
             stamp=parent["stamp"];group=(stamp["robot"],stamp["queue"],stamp["ticks"],stamp["source"])
@@ -323,7 +386,11 @@ def audit(ids=None,replay=True):
                 try:
                     row,series=verify_branch(folder/name,parent,receipt,replay)
                     role=row["arm"]
-                    if role in ("shadow","closed"):role+="_t9" if "-T9-" in job else "_student"
+                    if "-CLvariant-" in job:
+                        label=d["spec"]["method"]
+                        role={"shadow":"shadow_"+label,"learned_transfer":"transfer_"+label,
+                              "ppo_prep":"ppo_prep_"+label}[role]
+                    elif role in ("shadow","closed"):role+="_t9" if "-T9-" in job else "_student"
                     check(role not in arms,"duplicate role in one parent")
                     row.update(job=job,role=role,parent=d["spec"]["parent"])
                     report["branches"].append(row)
@@ -335,6 +402,9 @@ def audit(ids=None,replay=True):
     for group,arms in store.items():
         requested=[("native",x) for x in arms if x!="native"]
         requested.extend([
+            ("shadow_student","learned_transfer"),("shadow_student","ppo_student"),
+            ("shadow_student","mpc_student"),("shadow_student","closed_student"),
+            ("shadow_t9","closed_t9"),
             ("analytic_transfer","learned_transfer"),("mpc_pd9","mpc_student"),
             ("ppo_native","ppo_student"),("ppo_native","ppo_pd9"),("ppo_pd9","ppo_student"),
             ("ppo_pd9","ppo_pd9_prep"),("ppo_student","ppo_student_prep"),
@@ -342,6 +412,10 @@ def audit(ids=None,replay=True):
             ("fixed_pd9_prep","fixed_student_prep"),("fixed_pd9_prep","ppo_pd9_prep"),
             ("fixed_student_prep","ppo_student_prep"),("analytic_transfer","ppo_pd9_prep"),
             ("learned_transfer","ppo_student_prep")])
+        for label in ("temporal9","teacher","distill"):
+            prep="transfer_"+label;actor="ppo_prep_"+label
+            shadow="shadow_t9" if label=="temporal9" else "shadow_"+label
+            requested.extend([(shadow,prep),(prep,actor),("learned_transfer",prep),("ppo_student_prep",actor)])
         for left,right in requested:
             if left not in arms or right not in arms:continue
             a,x=arms[left];b,y=arms[right]

@@ -1,0 +1,12 @@
+{
+  "version": "P04-joint-1",
+  "parents": [0, 2, 5, 7],
+  "base_parents": [0, 5],
+  "parallel_parents": 4,
+  "clock": {"control_hz": 500, "plant_hz": 5000, "mpc_period_ticks": 10, "force_horizon_nodes": 14, "node_ms": 25, "initial_rows": 66, "blocked_ticks": 250, "after_ticks": 2000},
+  "sensors": {"columns": ["q12", "dq12", "previous_applied_target12", "gyro3"], "last_state_offset_ticks": -1, "last_control_offset_ticks": -2, "foot_order": ["FL", "FR", "RL", "RR"], "analytic": "pd9", "network_channel": "median"},
+  "estimation": {"seed": 7651, "method": "student", "history": {"student": 65, "temporal9": 9, "teacher": 65, "distill": 65}, "frozen_variants": ["temporal9", "teacher", "distill"]},
+  "policy": {"seed": 6201, "method": "ppo", "actor_size": 217, "normal_force_features": [63,66,69,72], "b0": "experiments/terrain_memory/w62/motion/b0.json", "checkpoint": "policy-032.pt", "updates_here": 0},
+  "control": {"interlock": "reset_transfer_only", "risk_fraction": 0.20, "risk_samples": 21, "transfer_gain": 0.25, "pair_cap_bodyweight": 0.03, "direct_mpc_stages": 2, "keep_native_contact_checks": true, "allow_new_commit_during_hold": false, "honor_bound_actions": true, "latency_is_gate": false},
+  "data": {"manifest_sha256": "ae165fc6a86974e511efeb4ccba1b3fb49680c718aa713ca00bb9a30e98e403e", "force_seed_scope": "P04-dev-MF and P04-dev-FT", "profile": "development", "real_hardware": false}
+}

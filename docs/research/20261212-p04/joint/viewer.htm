@@ -1,0 +1,48 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>联合算法 · 一次停步与复起</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#153238;background:#f6f7f3;font:16px/1.75 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1080px,94%);margin:auto;padding:24px 1.4%}header{background:#113a40;color:white}h1{font-size:clamp(23px,3.7vw,39px);margin:5px 0}h2{font-size:22px;line-height:1.4;margin:8px 0 14px}p{margin:8px 0 12px}header small{color:#a4d8c9}section{background:white;border:1px solid #d5e1df;padding:20px 24px;margin:0 0 18px;border-radius:9px}a,b{color:#006e65}a{text-underline-offset:4px}.note,small{font-size:14px;color:#516869}.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:15px;margin:14px 0}.flow span{padding:5px 11px;background:#e6f3ee;color:#0f574f;border-radius:3px}.flow i{color:#527478;font-style:normal}.line,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav{margin:16px 0}select,button{padding:6px 10px;font:inherit;font-size:15px;border:1px solid #9bb8b5;background:#fff;color:#0d5351;border-radius:5px;cursor:pointer}button:hover,button:focus{background:#dbefe8}input{flex:1;accent-color:#007669}output{min-width:88px;font-size:21px;color:#066d64;font-weight:bold}.foot{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:17px 0}.foot>div{padding:12px 14px;background:#f3f7f6;border-radius:7px}.track{height:9px;background:#dbe5e2;margin:4px 0 7px}.track i{display:block;height:100%}.foot .two{display:flex;justify-content:space-between;align-items:center;font-size:14px}.f{font-size:18px;font-weight:bold}.a{color:#046e69}.b{color:#a4501c}.aBar{background:#00766e}.bBar{background:#c67337}svg{display:block;width:100%}#info{padding:11px 15px;border-left:3px solid #208975;background:#eff8f4}.wide{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{white-space:nowrap;text-align:right;padding:9px;border-bottom:1px solid #d8e2e0}th{background:#22464d;color:white}td:first-child,th:first-child{text-align:left}tr.selected{background:#e3f3ec;font-weight:600}strong{color:#075b55}footer{font-size:14px;padding:4px 0 30px}details{margin-top:16px}summary{color:#07635c;cursor:pointer}
+@media(max-width:720px){.foot{grid-template-columns:repeat(2,1fr);gap:8px}.foot>div{padding:8px}section{padding:15px}select{max-width:100%}nav{gap:7px}button{font-size:14px}.flow{font-size:14px}.line{font-size:14px}output{font-size:17px}}
+</style><header><div><small>MPC + RL　·　2026 年 12 月 12 日　·　同一起点的四组仿真</small><h1>脚下的力，怎样改变机器狗的下一步？</h1>
+<p>机器狗前进中收到半秒禁步指令。已在半空的脚允许落下，等待时不能新迈步。放行后观察 4 秒。拖动时间线可以看每只脚的受力，并比较四套控制方案。</p></div></header>
+<main><section><h2>一个控制过程，四个可以查验的环节</h2>
+<div class=flow><span>① 读取关节与陀螺</span><i>→</i><span>② 估计四脚载荷</span><i>→</i><span>③ 分配载荷、选择下一步</span><i>→</i><span>④ 规划、下发、测量</span><i>↺ 回到①</i></div>
+<p>选择“学习估力 + PPO 选步”时，模型从最近 65 帧信息估计每只脚向下承担的力。等待期间，全身控制器调整两只支撑脚的受力分配。放行后，强化学习策略在允许时选择脚步，MPC 规划接触力，全身控制器将其变成关节目标。机器人运动后产生下一次观测。</p>
+<small>原生接触确认、水平力和硬约束仍在工作。这里的力觉只替换了部分输入。各模块使用冻结权重在同一次仿真中共同控制，尚未端到端联合训练。</small></section>
+<section><h2>看一次真实的仿真过程</h2>
+<div class=line><label>控制方案 <select id=arm></select></label><label>看哪只脚 <select id=leg><option>左前</option><option selected>右前</option><option>左后</option><option>右后</option></select></label></div>
+<nav id=marks></nav>
+<div class=line>放行前后<input aria-label="相对放行时刻" id=t type=range min=-500 max=3998 step=2 value=-200><output id=time></output></div>
+<svg id=chart viewBox="0 0 920 222" role=img aria-label="观测力与估计力按时间比较"></svg>
+<div class=line><b class=a>━ 仿真观测值</b>　<b class=b>━ 力觉估计值</b>　<small>纵轴为牛顿，横轴为放行后的毫秒，灰色表示禁步。</small></div>
+<div class=foot id=feet></div><p id=info></p>
+<small>柱条是同一时刻的竖直受力，长度按 120 N 封顶，数字保留实际读数。下方调整值表示此刻额外分给这一脚的目标力。瞬间碰到地面不等于持续踩稳，承重时间另用高频记录确认。</small></section>
+<section><h2>走完了以后，学习估力是否值得用？</h2>
+<div class=wide><table><thead><tr><th>同起点方案</th><th>4 秒净进度</th><th>机械功</th><th>新增起摆</th><th>第二次承重</th></tr></thead><tbody id=rows></tbody></table></div>
+<p>这四组都通过了本次任务。固定选步时换成学习估力，多推进约 3.3 毫米，多做 0.82 焦耳机械功。PPO 选步时换成学习估力，少推进约 5.4 毫米，少做 1.09 焦耳机械功。现有差异还不足以判断哪一种更优。</p>
+<details><summary>触发顺序和证据范围</summary>
+<p>这是起点 02 的短停记录。四组共享相同初始状态。等候开始 126 ms 后两种估力方式产生了不同的实际关节目标，126.2 ms 出现足力差异，128 ms 出现新的传感差异，134 ms 后 MPC 给出的力也发生变化。比较相同学习估力和不同选步方式时，首次关节目标差在放行后 14 ms。图中时间是仿真时钟。</p>
+<p>每组 2,250 次控制、22,500 个物理子步，禁止新增动作 0.5 秒。每次受载要求脚步事件对得上，两个目标足各持续承受至少 10% 自重达 40 ms。图中力为 500 Hz 记录，受载验算用 5 kHz 原信号。机械功是整条分支上各关节绝对功率积分，不等于电池耗电。</p></details></section>
+<footer><a href="联合执行证据.json">原始比较统计</a>　·　<a href="https://github.com/kaiwen123-yang/MCP-RL/blob/p04-dev-20261212/scripts/p04/closed_joint.py">联合控制源码</a>　·　<a href="https://github.com/kaiwen123-yang/MCP-RL/blob/p04-dev-20261212/docs/S1_DAILY_WORKLOG.md">工作日志</a>　·　<a href="../P04审核/一页看懂.html">研究目标</a></footer></main>
+<script>
+const data=__DATA__, names=['左前','右前','左后','右后'],ids=['fixed_pd9_prep','fixed_student_prep','ppo_pd9_prep','ppo_student_prep'],titles=['公式估力 + 固定选步','学习估力 + 固定选步','公式估力 + PPO 选步','学习估力 + PPO 选步'],el=k=>document.getElementById(k),arm=el('arm'),leg=el('leg'),slider=el('t')
+titles.forEach((v,i)=>arm.add(new Option(v,i)));arm.value=3;
+const num=a=>a>0?'+'+a:a
+function render(){
+ const n=+arm.value,q=data.rows[ids[n]],l=leg.selectedIndex,v=+slider.value,i=250+v/2
+ el('time').textContent=num(v)+' ms'
+ const maxN=Math.max(120,...q.mean_load_N.map(a=>a[l]),...q.estimate_N.map(a=>a[l])),cap=Math.ceil(maxN/20)*20
+ const X=m=>52+(m+500)*844/4500,Y=f=>185-f*150/cap
+ let s='<g font-family="Segoe UI,Microsoft YaHei" font-size="14" fill="#496169"><rect fill="#e8ebec" x="52" y="25" width="'+(X(0)-52)+'" height="160"/>'
+ for(let f=0;f<=cap;f+=cap/4)s+='<path stroke="#dce6e3" d="M52 '+Y(f)+'H896"/><text x="45" text-anchor="end" y="'+(Y(f)+5)+'">'+f+'</text>'
+ for(let k=-500;k<=4000;k+=500)s+='<text x="'+X(k)+'" y="211" text-anchor="middle">'+k+'</text>';
+ for(let [k,col] of [['mean_load_N','#077468'],['estimate_N','#ce6f31']]){s+='<polyline stroke="'+col+'" fill="none" stroke-width="1.7" points="'+q[k].map((a,j)=>X(j*2-500).toFixed(2)+','+Y(a[l]).toFixed(2)).join(' ')+'"/>';s+='<circle r="4" fill="'+col+'" cx="'+X(v)+'" cy="'+Y(q[k][i][l])+'"/>'}
+ el('chart').innerHTML=s+'<path stroke="#223d45" stroke-dasharray="4 4" d="M'+X(v)+' 20 V186"/><text x="52" y="16">'+names[l]+'足　N</text></g>'
+ el('feet').innerHTML=names.map((a,j)=>{let m=q.mean_load_N[i][j],p=q.estimate_N[i][j],c=q.adjust_N[i][j];return '<div><span class="f">'+a+'足</span>'+[[m,'a','观测'],[p,'b','估计']].map(([h,cl,t])=>'<div class="two '+cl+'">'+t+'<b class="'+cl+'">'+h.toFixed(1)+' N</b></div><div class=track><i class="'+cl+'Bar" style="width:'+Math.min(100,h*100/120)+'%"></i></div>').join('')+'<small>调整 '+num(+c.toFixed(2))+' N</small></div>'}).join('')
+ let status=v<0?'仍在禁步，允许已在途的脚落下。':v<q.loaded[0].lift_ms?'已经放行，正在准备起步。':v<q.loaded[0].confirmed_load_ms?'第一对脚已开始摆动，还在等它们踩稳。':v<q.loaded[1].confirmed_load_ms?'第一对脚已持续承重。':'两对脚都已先后稳定承重。'
+ el('info').textContent=status+'到这一刻新起摆 '+q.timeline.filter(x=>x.lift!=null&&x.lift<=v).length+' 次。'
+ el('rows').innerHTML=ids.map((id,j)=>{let a=data.rows[id];return '<tr class="'+(n===j?'selected':'')+'"><td>'+titles[j]+'</td><td>'+(100*a.net_m).toFixed(2)+' cm</td><td>'+a.work.toFixed(2)+' J</td><td>'+a.calls+'</td><td>'+a.loaded[1].confirmed_load_ms+' ms</td></tr>'}).join('')
+}
+function setup(){let a=data.rows[ids[arm.value]];el('marks').innerHTML='';for(let [t,m] of [['调整载荷',-200],['放行',0],['首次起摆',a.loaded[0].lift_ms],['第一次承重',Math.ceil(a.loaded[0].confirmed_load_ms/2)*2],['第二次承重',Math.ceil(a.loaded[1].confirmed_load_ms/2)*2],['末段',3900]]){let b=document.createElement('button');b.textContent=t;b.onclick=()=>{slider.value=m;render()};el('marks').appendChild(b)}render()}
+arm.onchange=setup;leg.onchange=render;slider.oninput=render;setup()
+</script></html>
