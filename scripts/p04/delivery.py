@@ -113,6 +113,11 @@ def main():
             rec=read(Path(fix['runtime'])/'work/p04/P04-dev-B09rank/recovery.json')
             check(rec['original_sha']==sha(POOL/'P04-dev-B09.json'),'B09 changed')
             recovered['P04-dev-B09']=dict(original=issues.pop('P04-dev-B09'),via='P04-dev-B09rank',new_integrations=0)
+        if 'P04-dev-force-negative' in issues and (D/'complete/P04-dev-force-negative-r1.json').exists():
+            fix=read(POOL/'P04-dev-force-negative-r1.json')
+            rec=read(Path(fix['runtime'])/'work/p04/P04-dev-force-negative-r1/recovery.json')
+            check(rec['original_sha']==sha(POOL/'P04-dev-force-negative.json'),'force predecessor changed')
+            recovered['P04-dev-force-negative']=dict(original=issues.pop('P04-dev-force-negative'),via='P04-dev-force-negative-r1',new_training=0)
         put(D/'delivery.json',dict(at=tx.now(),verified=len(completed),bytes=sum(a['size'] for a in completed),recovered=recovered,
             active=pending,issues={**issues,**fail},assets=completed))
         if (D/('retire-'+Path(__file__).resolve().parents[2].name)).exists():break
