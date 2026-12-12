@@ -1,0 +1,810 @@
+{
+  "deadline": null,
+  "failures": [
+    {
+      "branch": "plant-external500-lateral",
+      "error": null,
+      "parent": 0,
+      "reason": null,
+      "violations": [
+        "unobserved_recovery"
+      ]
+    },
+    {
+      "branch": "plant-external500-protect",
+      "error": null,
+      "parent": 1,
+      "reason": null,
+      "violations": [
+        "unobserved_recovery"
+      ]
+    },
+    {
+      "branch": "plant-external500-quick",
+      "error": null,
+      "parent": 2,
+      "reason": "physical_fall/nonfoot",
+      "violations": [
+        "unobserved_recovery"
+      ]
+    },
+    {
+      "branch": "plant-external500-protect",
+      "error": null,
+      "parent": 2,
+      "reason": null,
+      "violations": [
+        "unobserved_recovery"
+      ]
+    },
+    {
+      "branch": "plant-external500-protect",
+      "error": null,
+      "parent": 3,
+      "reason": null,
+      "violations": [
+        "unobserved_recovery"
+      ]
+    },
+    {
+      "branch": "plant-external500-lateral",
+      "error": "Traceback (most recent call last):\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/p03/f_return.py\", line 164, in branch\n    w.step(False)\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/w62/motion/world.py\", line 163, in step\n    d.ctrl[:] = ctl.update(t,d,mission,contact,grf,joint.soft.copy(),info,replan)\n                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/w62_common.py\", line 83, in update\n    return super().update(t,data,mission,contact,grf,soft,material_info,replan)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/s1_w59_f_backend.py\", line 45, in update\n    return super().update(t,data,mission,contact,grf,soft,material_info,replan)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/s1_w54_f_r52_backend.py\", line 775, in update\n    return self.wbc(t,data,mq,mission,scheduled,observed,np.asarray(grf),np.asarray(soft),material_info)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/w62_common.py\", line 206, in wbc\n    return super().wbc(t,data,mq,mission,scheduled,observed,grf,soft,material_info)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/w62_reduced.py\", line 77, in wbc\n    return super().wbc(t, data, mq, mission, scheduled, observed, grf, soft, material_info)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/s1_w57_f_backend.py\", line 162, in wbc\n    action = super().wbc(t, data, mq, mission, scheduled, observed, grf, soft, material_info)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/s1_w54_f_r52_backend.py\", line 707, in wbc\n    z,status=self._solve(P,q,A,lo,hi,'wbc',t)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/w63/cd_projection.py\", line 78, in _solve\n    x,stats=super()._solve(P,q,A,lo,hi,kind,t,warm)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/w62_common.py\", line 187, in _solve\n    return super()._solve(P,q,A,lo,hi,kind,t,warm)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/root/autodl-tmp/MCP-RL-p03-c1c33731894c/scripts/w62_reduced.py\", line 109, in _solve\n    raise ControllerNumericalFailure(f\"W62 WBC {stats['status']}, original residual {stats['physical_max_row_violation']:.6g} at {t:.6f}\")\ns1_w54_f_r52_backend.ControllerNumericalFailure: W62 WBC maximum iterations reached, original residual 0.00739653 at 18.428000\n",
+      "parent": 3,
+      "reason": "numerical_iteration_failure",
+      "violations": [
+        "unobserved_recovery"
+      ]
+    }
+  ],
+  "id": "P03-dev-E07-outcome",
+  "issued": 24,
+  "kill_on_conversation_end": false,
+  "missing": {},
+  "new_physics": 0,
+  "passed": false,
+  "planned": 24,
+  "protocol": {
+    "arms": [
+      "full",
+      "no_load",
+      "encoder_history",
+      "no_action"
+    ],
+    "audit": "Check first command difference, parent digest and seal time versus earliest native result and branch start.",
+    "controls": {
+      "announced_lateral": [
+        0,
+        2
+      ],
+      "announced_protect": [
+        0,
+        1
+      ],
+      "fixed_lateral": [
+        2,
+        2
+      ],
+      "fixed_protect": [
+        1,
+        1
+      ],
+      "fixed_quick": [
+        0,
+        0
+      ]
+    },
+    "eligible": "all 3 proposals in both free and external500. No schedule flag reaches the network.",
+    "primary": "full",
+    "score": "2.4s original native cost regret by schedule. Tie 0.001. Require three valid per menu, report missing and failures.",
+    "selection": "minimum equal-mean time over 4 held folds x 3 seeds; within 2 ms prioritize quick, protect, lateral; also exact",
+    "timing": "input at T0-2ms or earlier plus each of three proposals"
+  },
+  "receipts": [
+    {
+      "before_outcome": true,
+      "before_start": false,
+      "first_result": 1797050154.102374,
+      "parent": 0,
+      "seal": 1797050042.9888096,
+      "seconds_before_result": 111.11356449127197,
+      "sha256": "02a12c12eecd81aa5faca3af3c859e14c84dfa0f656f7fb44f90c19fbcfccb50",
+      "start": 1797050040.0367796,
+      "t0": 16.88799999998732
+    },
+    {
+      "before_outcome": true,
+      "before_start": false,
+      "first_result": 1797050117.49633,
+      "parent": 1,
+      "seal": 1797050016.097047,
+      "seconds_before_result": 101.3992829322815,
+      "sha256": "3e3dbcdb278ed2d8ca4784568067ae780caf6cbc79b2ba83dadbe38f354372d7",
+      "start": 1797050011.7465198,
+      "t0": 16.32999999998862
+    },
+    {
+      "before_outcome": true,
+      "before_start": false,
+      "first_result": 1797050188.7845993,
+      "parent": 2,
+      "seal": 1797050084.8422313,
+      "seconds_before_result": 103.9423680305481,
+      "sha256": "4cd5b3240be6232ee03e582e4a8f1d499fdd1dae967ac894f1d56ab1eda833a6",
+      "start": 1797050080.4944005,
+      "t0": 16.909999999987267
+    },
+    {
+      "before_outcome": true,
+      "before_start": false,
+      "first_result": 1797050216.395238,
+      "parent": 3,
+      "seal": 1797050106.0024927,
+      "seconds_before_result": 110.39274525642395,
+      "sha256": "f027f3542bdbd55b03c0e2e584bc68a7c372453816d03cc54660844eab839021",
+      "start": 1797050103.4171064,
+      "t0": 16.305999999988675
+    }
+  ],
+  "rows": [
+    {
+      "before_outcome": true,
+      "comparable": true,
+      "controls": {
+        "announced_lateral": 0.011230863826561799,
+        "announced_protect": 0.011230863826561799,
+        "fixed_lateral": 0.0,
+        "fixed_protect": 0.02131283381182586,
+        "fixed_quick": 0.011230863826561799
+      },
+      "cost": [
+        -0.3572410269156325,
+        -0.3471590569303684,
+        -0.3684718907421943
+      ],
+      "first_difference_ms": {
+        "protect-lateral": {
+          "actual_N": 21.6,
+          "command_rad": 12.0,
+          "radial_m": 408.0
+        },
+        "quick-lateral": {
+          "actual_N": 126.8,
+          "command_rad": 12.0,
+          "radial_m": 942.0
+        },
+        "quick-protect": {
+          "actual_N": 21.6,
+          "command_rad": 12.0,
+          "radial_m": 394.0
+        }
+      },
+      "methods": {
+        "encoder_history": {
+          "exact": "lateral",
+          "load_mae_ms": 6.920858764648453,
+          "possible": [
+            0.0,
+            0.011230863826561799
+          ],
+          "priority": "quick",
+          "priority_regret": 0.011230863826561799,
+          "regret": 0.0,
+          "times_ms": [
+            336.6204477945964,
+            350.0949198404948,
+            334.8472086588542
+          ]
+        },
+        "full": {
+          "exact": "lateral",
+          "load_mae_ms": 5.6525041368272655,
+          "possible": [
+            0.0,
+            0.0
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.0,
+          "regret": 0.0,
+          "times_ms": [
+            335.4870147705078,
+            346.8497365315755,
+            333.1202341715495
+          ]
+        },
+        "no_action": {
+          "exact": "protect",
+          "load_mae_ms": 10.442212592230911,
+          "possible": [
+            0.0,
+            0.02131283381182586
+          ],
+          "priority": "quick",
+          "priority_regret": 0.011230863826561799,
+          "regret": 0.02131283381182586,
+          "times_ms": [
+            336.1266352335612,
+            336.1266326904297,
+            336.1266352335612
+          ]
+        },
+        "no_load": {
+          "exact": "lateral",
+          "load_mae_ms": 9.136024644639747,
+          "possible": [
+            0.0,
+            0.0
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.0,
+          "regret": 0.0,
+          "times_ms": [
+            339.5241190592448,
+            351.67374928792316,
+            337.0102055867513
+          ]
+        }
+      },
+      "observed_load_ms": [
+        324.6,
+        348.0,
+        328.2
+      ],
+      "parent": 0,
+      "regret": [
+        0.011230863826561799,
+        0.02131283381182586,
+        0.0
+      ],
+      "rule": "free",
+      "task_ties": [
+        "lateral"
+      ]
+    },
+    {
+      "before_outcome": true,
+      "comparable": false,
+      "missing_or_invalid": {
+        "complete": false,
+        "failed": [
+          "lateral"
+        ],
+        "missing": []
+      },
+      "parent": 0,
+      "rule": "external500"
+    },
+    {
+      "before_outcome": true,
+      "comparable": true,
+      "controls": {
+        "announced_lateral": 0.0,
+        "announced_protect": 0.0,
+        "fixed_lateral": 0.02062716637452544,
+        "fixed_protect": 0.01808645943101278,
+        "fixed_quick": 0.0
+      },
+      "cost": [
+        -0.373709499582298,
+        -0.3556230401512852,
+        -0.35308233320777255
+      ],
+      "first_difference_ms": {
+        "protect-lateral": {
+          "actual_N": 25.6,
+          "command_rad": 10.0,
+          "radial_m": 332.0
+        },
+        "quick-lateral": {
+          "actual_N": 112.0,
+          "command_rad": 10.0,
+          "radial_m": 368.0
+        },
+        "quick-protect": {
+          "actual_N": 26.2,
+          "command_rad": 10.0,
+          "radial_m": 454.0
+        }
+      },
+      "methods": {
+        "encoder_history": {
+          "exact": "lateral",
+          "load_mae_ms": 4.757786390516496,
+          "possible": [
+            0.0,
+            0.02062716637452544
+          ],
+          "priority": "quick",
+          "priority_regret": 0.0,
+          "regret": 0.02062716637452544,
+          "times_ms": [
+            336.57114664713544,
+            350.9283981323242,
+            334.57381439208984
+          ]
+        },
+        "full": {
+          "exact": "lateral",
+          "load_mae_ms": 4.480154418945308,
+          "possible": [
+            0.02062716637452544,
+            0.02062716637452544
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.02062716637452544,
+          "regret": 0.02062716637452544,
+          "times_ms": [
+            336.4072570800781,
+            348.80125427246094,
+            333.63446044921875
+          ]
+        },
+        "no_action": {
+          "exact": "quick",
+          "load_mae_ms": 9.626682027180985,
+          "possible": [
+            0.0,
+            0.02062716637452544
+          ],
+          "priority": "quick",
+          "priority_regret": 0.0,
+          "regret": 0.0,
+          "times_ms": [
+            336.68004608154297,
+            336.68004608154297,
+            336.68004608154297
+          ]
+        },
+        "no_load": {
+          "exact": "lateral",
+          "load_mae_ms": 5.095619371202247,
+          "possible": [
+            0.02062716637452544,
+            0.02062716637452544
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.02062716637452544,
+          "regret": 0.02062716637452544,
+          "times_ms": [
+            337.70413462320965,
+            350.10104115804035,
+            335.28168233235675
+          ]
+        }
+      },
+      "observed_load_ms": [
+        327.6,
+        350.0,
+        330.2
+      ],
+      "parent": 1,
+      "regret": [
+        0.0,
+        0.01808645943101278,
+        0.02062716637452544
+      ],
+      "rule": "free",
+      "task_ties": [
+        "quick"
+      ]
+    },
+    {
+      "before_outcome": true,
+      "comparable": false,
+      "missing_or_invalid": {
+        "complete": false,
+        "failed": [
+          "protect"
+        ],
+        "missing": []
+      },
+      "parent": 1,
+      "rule": "external500"
+    },
+    {
+      "before_outcome": true,
+      "comparable": true,
+      "controls": {
+        "announced_lateral": 0.018611178693655084,
+        "announced_protect": 0.018611178693655084,
+        "fixed_lateral": 0.0,
+        "fixed_protect": 0.05268513733501301,
+        "fixed_quick": 0.018611178693655084
+      },
+      "cost": [
+        -0.38616194099612633,
+        -0.3520879823547684,
+        -0.4047731196897814
+      ],
+      "first_difference_ms": {
+        "protect-lateral": {
+          "actual_N": 27.2,
+          "command_rad": 10.0,
+          "radial_m": 394.0
+        },
+        "quick-lateral": {
+          "actual_N": 109.2,
+          "command_rad": 10.0,
+          "radial_m": 948.0
+        },
+        "quick-protect": {
+          "actual_N": 27.2,
+          "command_rad": 10.0,
+          "radial_m": 380.0
+        }
+      },
+      "methods": {
+        "encoder_history": {
+          "exact": "lateral",
+          "load_mae_ms": 5.077133517795157,
+          "possible": [
+            0.0,
+            0.018611178693655084
+          ],
+          "priority": "quick",
+          "priority_regret": 0.018611178693655084,
+          "regret": 0.0,
+          "times_ms": [
+            334.8916931152344,
+            348.28397369384766,
+            333.2236811319987
+          ]
+        },
+        "full": {
+          "exact": "lateral",
+          "load_mae_ms": 4.802870347764762,
+          "possible": [
+            0.0,
+            0.0
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.0,
+          "regret": 0.0,
+          "times_ms": [
+            332.8206787109375,
+            344.2778778076172,
+            330.46581013997394
+          ]
+        },
+        "no_action": {
+          "exact": "protect",
+          "load_mae_ms": 9.593861389160148,
+          "possible": [
+            0.0,
+            0.05268513733501301
+          ],
+          "priority": "quick",
+          "priority_regret": 0.018611178693655084,
+          "regret": 0.05268513733501301,
+          "times_ms": [
+            333.38158162434894,
+            333.38157908121747,
+            333.38158162434894
+          ]
+        },
+        "no_load": {
+          "exact": "lateral",
+          "load_mae_ms": 6.54089677598741,
+          "possible": [
+            0.0,
+            0.0
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.0,
+          "regret": 0.0,
+          "times_ms": [
+            337.3808415730794,
+            349.47633361816406,
+            334.96551513671875
+          ]
+        }
+      },
+      "observed_load_ms": [
+        325.0,
+        348.8,
+        328.4
+      ],
+      "parent": 2,
+      "regret": [
+        0.018611178693655084,
+        0.05268513733501301,
+        0.0
+      ],
+      "rule": "free",
+      "task_ties": [
+        "lateral"
+      ]
+    },
+    {
+      "before_outcome": true,
+      "comparable": false,
+      "missing_or_invalid": {
+        "complete": false,
+        "failed": [
+          "quick",
+          "protect"
+        ],
+        "missing": []
+      },
+      "parent": 2,
+      "rule": "external500"
+    },
+    {
+      "before_outcome": true,
+      "comparable": true,
+      "controls": {
+        "announced_lateral": 0.008769470409088376,
+        "announced_protect": 0.008769470409088376,
+        "fixed_lateral": 0.008074927257256226,
+        "fixed_protect": 0.0,
+        "fixed_quick": 0.008769470409088376
+      },
+      "cost": [
+        -0.349098322642048,
+        -0.35786779305113636,
+        -0.34979286579388014
+      ],
+      "first_difference_ms": {
+        "protect-lateral": {
+          "actual_N": 26.6,
+          "command_rad": 14.0,
+          "radial_m": 418.0
+        },
+        "quick-lateral": {
+          "actual_N": 67.2,
+          "command_rad": 14.0,
+          "radial_m": 614.0
+        },
+        "quick-protect": {
+          "actual_N": 26.8,
+          "command_rad": 14.0,
+          "radial_m": 392.0
+        }
+      },
+      "methods": {
+        "encoder_history": {
+          "exact": "lateral",
+          "load_mae_ms": 4.494942220052072,
+          "possible": [
+            0.008074927257256226,
+            0.008769470409088376
+          ],
+          "priority": "quick",
+          "priority_regret": 0.008769470409088376,
+          "regret": 0.008074927257256226,
+          "times_ms": [
+            337.0281626383464,
+            350.73766326904297,
+            335.1190007527669
+          ]
+        },
+        "full": {
+          "exact": "lateral",
+          "load_mae_ms": 3.287923685709624,
+          "possible": [
+            0.008074927257256226,
+            0.008074927257256226
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.008074927257256226,
+          "regret": 0.008074927257256226,
+          "times_ms": [
+            336.5853780110677,
+            348.8072001139323,
+            333.8711929321289
+          ]
+        },
+        "no_action": {
+          "exact": "protect",
+          "load_mae_ms": 8.270330641004762,
+          "possible": [
+            0.0,
+            0.008769470409088376
+          ],
+          "priority": "quick",
+          "priority_regret": 0.008769470409088376,
+          "regret": 0.0,
+          "times_ms": [
+            337.8109893798828,
+            337.8109868367513,
+            337.8109893798828
+          ]
+        },
+        "no_load": {
+          "exact": "lateral",
+          "load_mae_ms": 5.3309034559461566,
+          "possible": [
+            0.008074927257256226,
+            0.008074927257256226
+          ],
+          "priority": "lateral",
+          "priority_regret": 0.008074927257256226,
+          "regret": 0.008074927257256226,
+          "times_ms": [
+            338.5612538655599,
+            350.6189651489258,
+            336.21249135335285
+          ]
+        }
+      },
+      "observed_load_ms": [
+        330.6,
+        348.2,
+        330.6
+      ],
+      "parent": 3,
+      "regret": [
+        0.008769470409088376,
+        0.0,
+        0.008074927257256226
+      ],
+      "rule": "free",
+      "task_ties": [
+        "protect"
+      ]
+    },
+    {
+      "before_outcome": true,
+      "comparable": false,
+      "missing_or_invalid": {
+        "complete": false,
+        "failed": [
+          "protect",
+          "lateral"
+        ],
+        "missing": []
+      },
+      "parent": 3,
+      "rule": "external500"
+    }
+  ],
+  "scope": "Prefix prediction sealed before outcomes where proved. No actual policy intervention, no access to external pause at forecast time.",
+  "source": "3b6148b1d8e860287b482530f3e9be02401dc91e",
+  "summary": {
+    "both": {
+      "controls": {
+        "announced_lateral": 0.009652878232326315,
+        "announced_protect": 0.009652878232326315,
+        "fixed_lateral": 0.007175523407945417,
+        "fixed_protect": 0.023021107644462913,
+        "fixed_quick": 0.009652878232326315
+      },
+      "methods": {
+        "encoder_history": {
+          "chosen": [
+            "quick",
+            "quick",
+            "quick",
+            "quick"
+          ],
+          "priority_regret": 0.009652878232326315,
+          "range": [
+            0.0020187318143140565,
+            0.014809669825957675
+          ],
+          "regret": 0.007175523407945417,
+          "within_task_tie": 1
+        },
+        "full": {
+          "chosen": [
+            "lateral",
+            "lateral",
+            "lateral",
+            "lateral"
+          ],
+          "priority_regret": 0.007175523407945417,
+          "range": [
+            0.007175523407945417,
+            0.007175523407945417
+          ],
+          "regret": 0.007175523407945417,
+          "within_task_tie": 2
+        },
+        "no_action": {
+          "chosen": [
+            "quick",
+            "quick",
+            "quick",
+            "quick"
+          ],
+          "priority_regret": 0.009652878232326315,
+          "range": [
+            0.0,
+            0.02584865198261317
+          ],
+          "regret": 0.018499492786709718,
+          "within_task_tie": 1
+        },
+        "no_load": {
+          "chosen": [
+            "lateral",
+            "lateral",
+            "lateral",
+            "lateral"
+          ],
+          "priority_regret": 0.007175523407945417,
+          "range": [
+            0.007175523407945417,
+            0.007175523407945417
+          ],
+          "regret": 0.007175523407945417,
+          "within_task_tie": 2
+        }
+      },
+      "n": 4
+    },
+    "free": {
+      "controls": {
+        "announced_lateral": 0.009652878232326315,
+        "announced_protect": 0.009652878232326315,
+        "fixed_lateral": 0.007175523407945417,
+        "fixed_protect": 0.023021107644462913,
+        "fixed_quick": 0.009652878232326315
+      },
+      "methods": {
+        "encoder_history": {
+          "chosen": [
+            "quick",
+            "quick",
+            "quick",
+            "quick"
+          ],
+          "priority_regret": 0.009652878232326315,
+          "range": [
+            0.0020187318143140565,
+            0.014809669825957675
+          ],
+          "regret": 0.007175523407945417,
+          "within_task_tie": 1
+        },
+        "full": {
+          "chosen": [
+            "lateral",
+            "lateral",
+            "lateral",
+            "lateral"
+          ],
+          "priority_regret": 0.007175523407945417,
+          "range": [
+            0.007175523407945417,
+            0.007175523407945417
+          ],
+          "regret": 0.007175523407945417,
+          "within_task_tie": 2
+        },
+        "no_action": {
+          "chosen": [
+            "quick",
+            "quick",
+            "quick",
+            "quick"
+          ],
+          "priority_regret": 0.009652878232326315,
+          "range": [
+            0.0,
+            0.02584865198261317
+          ],
+          "regret": 0.018499492786709718,
+          "within_task_tie": 1
+        },
+        "no_load": {
+          "chosen": [
+            "lateral",
+            "lateral",
+            "lateral",
+            "lateral"
+          ],
+          "priority_regret": 0.007175523407945417,
+          "range": [
+            0.007175523407945417,
+            0.007175523407945417
+          ],
+          "regret": 0.007175523407945417,
+          "within_task_tie": 2
+        }
+      },
+      "n": 4
+    }
+  },
+  "valid": 18,
+  "wall_deadline_enabled": false
+}
