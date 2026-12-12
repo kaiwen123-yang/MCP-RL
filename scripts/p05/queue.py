@@ -7,6 +7,11 @@ def plan(line):
                  'args':[a,str(k)],'needs':[] if line=='fit' else [f'fit-{a}-{k}'],
                  'resources':[1,4,20992,3] if line=='fit' else [1,3,6300,1]}
                 for k in (7661,7662,7663) for a in ('both','base','clock','wide')]
+    if line=='cross':
+        models=[('free',7651),('ordered',7651)]+[(a,s) for s in (7661,7662,7663)for a in ('both','base','clock','wide')]
+        return [dict(id=f'cross-{a}-{s}-{block}',module='p05.cross',args=[a,str(s),str(block)],
+            resources=[1,3,4800,1],needs=[]if s==7651 else [f'fit-{a}-{s}'],
+            physical=[f'P04-dev-XDR-{i:02d}'for i in range(24*block,24*(block+1))])for block in range(3)for a,s in models]
     return read(HERE/(line+'.json'))
 def update(row):
     task=PREFIX+row['id'];lease=POOL/(task+'.json')
@@ -54,11 +59,15 @@ def main(line):
             for key,row in rows.items():
                 if row['state']!='pending':continue
                 dep=[POOL/(PREFIX+k+'.json') for k in row['needs']]
+                dep.extend(POOL/(j+'.json')for j in row.get('physical',[]))
                 if any(f.exists() and read(f)['state']=='ended' and read(f).get('exit_code')!=0 for f in dep):
                     row.update(state='blocked',reason='terminal prerequisite');continue
                 if not all(f.exists()and read(f)['state']=='ended' for f in dep):continue
                 try:
                     for k in row['needs']:complete(PREFIX+k)
+                    for ticket in row.get('physical',[]):
+                        v=read(POOL/(ticket+'.json'))
+                        check(not read(Path(v['runtime'])/'work/p04'/ticket/'result.json')['blocked'],'blocked physical input')
                     name=PREFIX+key
                     check(not (POOL/(name+'.json')).exists()and not list(BASE.glob('MCP-RL-p04-*/work/p04/'+name+'.issued')),'duplicate ticket')
                     row.update(state='issued',issued=now());put(status,doc)
