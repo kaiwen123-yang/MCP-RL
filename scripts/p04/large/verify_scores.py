@@ -86,15 +86,19 @@ def reduce(arm):
    check(all(v['sum_'+field]==v['sum_projected_'+field] for v in ws))
  roster=hashlib.sha256()
  groups=collections.defaultdict(collections.Counter)
- pairs={}
+ pairs={};projection_changes=collections.Counter()
  for n,count in [('events',8262),('probes',22356)]:
   for v in table(n,count):
    rule=v['rule']
    key=v['parent'],v['branch'],v['ordinal'],v['domain'],v.get('probe'),v.get('pair'),v.get('k')
    roster.update(repr((key,rule,v.get('censor'),v.get('truth_ms'),v.get('target_sha'),v.get('label'))).encode())
-   if arm=='ordered' and rule.startswith(('pair','cal')):
+   if rule.startswith(('pair','cal')):
     cmp=(n,key,rule[-2:]);value=tuple((k,x) for k,x in v.items() if k!='rule')
-    check(pairs.setdefault(cmp,value)==value)
+    previous=pairs.setdefault(cmp,value)
+    if arm=='ordered':check(previous==value)
+    if rule.startswith('cal'):
+     metric='passed' if n=='probes' else 'detected_ms'
+     projection_changes[n+'_'+rule]+=int(dict(previous)[metric]!=v[metric])
    g=groups[v['domain'],rule,v['parent']]
    if n=='events':
     if v['censor']:g['censored']+=1;continue
@@ -109,7 +113,10 @@ def reduce(arm):
     if truth(label):g['positive']+=1;g['fn']+=int(not p)
     else:g['negative']+=1;g['fp']+=int(p);g[bucket]+=int(p);g['n_'+bucket]+=1
  rows=[dict(domain=u,rule=r,parent=p,**v) for (u,r,p),v in sorted(groups.items())]
- return dict(receipt=sha(d/'receipt.json'),roster=roster.hexdigest(),ages=ages,rows=rows)
+ for v in gs:
+  for thresh in ('50','90'):
+   projection_changes['gates_cal'+thresh]+=int(v['would_veto'+thresh]!=v['projected_veto'+thresh])
+ return dict(projection_changes=projection_changes,receipt=sha(d/'receipt.json'),roster=roster.hexdigest(),ages=ages,rows=rows)
 print(json.dumps({a:reduce(a) for a in ('free','ordered')}))
 """
 def fetch():
@@ -157,6 +164,13 @@ def audit():
                     original_illegal_mass=m['illegitimate_mass'],gate_veto=g[('projected_veto' if projected else 'would_veto')+rule[-2:]] if use_joint else None,
                     **t,**u,fp_hidden=total('hidden'),fp_visible=total('visible'),fp_deep=total('deep')))
     dump('readouts.csv',rows)
+    for arm in ARMS:
+        classic=load(DIR/f'LFeval-{arm}-7651-common.json')['stress']
+        for rule in ('median','lower_q10'):
+            t=classic['events'][rule]
+            x=next(q for q in rows if q['arm']==arm and q['rule']==rule and q['domain']=='clean')
+            require([t[k] for k in ('positive','within10','within10_confirmed_and_sustained','detected_without_sustained','miss')]==
+                    [x[k] for k in ('n','match10','strict','not_sustained','miss')],'shared protocol discrepancy')
     avg=[];byid={}
     for arm,rule in methods+[(a,v) for a in ARMS for v in ('median','lower_q10')]:
         for group,doms in REGIMES.items():
