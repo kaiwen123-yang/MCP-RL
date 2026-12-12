@@ -78,22 +78,24 @@ def check_prefix(old,new):
     check(all(z.values()),"old prefix changed")
     return dict(verified=z,cloned_ticks=n,cloned_physical_samples=10*n)
 
-def build():
+def build(snapshot=False):
     rows=[];parents=[];pairs=[];slots=[];issues=[]
     for i in range(8):
         key=f"parent-{i:02d}"
         ref=SOURCES["P3"]/key
-        if not (ref/"result.json").exists():raise ValueError("original P3 gate is not closed")
+        if not snapshot and not (ref/"result.json").exists():raise ValueError("original P3 gate is not closed")
         exposures={};arrays={}
         for name,src in SOURCES.items():
             folder=src/key
             if not folder.exists():continue
-            check((folder/"result.json").is_file(),"still running "+str(folder))
-            d=read(folder/"result.json")
+            source=folder/"result.json"
+            if snapshot and not source.is_file():source=folder/"status.json"
+            check(source.is_file(),"still running "+str(folder))
+            d=read(source)
             check(d["id"]==f"P04-dev-{name}-{i:02d}","parent identity")
             parents.append(dict(parent=i,group=name,status=d["status"],planned=d["planned"],
                 issued=len(d["rows"]),branch_steps=d["branch_steps"],common_steps=d.get("common_plant_steps",0),
-                sha256=sha(folder/"result.json")))
+                sha256=sha(source),receipt=source.name))
             if not d["rows"]:continue
             parent=read(folder/"parent.json")
             check(parent["stamp"]==read(ref/"parent.json")["stamp"],"original stamp")
@@ -132,7 +134,7 @@ def build():
                     pairs.append(dict(parent=i,card=card,arm=arm,cut=500,
                         **compare(arrays[card+"-guard"],arrays[name],500)))
     check(len(slots)==48,"design denominator")
-    return dict(id="P04-dev-P3U-review",planned=48,issues=issues,parents=parents,rows=rows,slots=slots,
+    return dict(id="P04-dev-P3U-review",snapshot=snapshot,planned=48,issues=issues,parents=parents,rows=rows,slots=slots,
         original_issued=sum(r["physical_group"]=="P3" for r in rows),
         original_success=sum(bool(s["original"]) for s in slots),issued_positions=sum(bool(s["attempts"]) for s in slots),
         missing=[s for s in slots if not s["attempts"]],replayed_prefixes=sum("prefix" in r for r in rows),

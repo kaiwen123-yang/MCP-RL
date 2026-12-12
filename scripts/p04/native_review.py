@@ -191,7 +191,7 @@ def summarize(src,group,pilots=None):
         arrays={}
         for name,r in status["rows"].items():
             try:
-                row,z=audit(path/name,parent,r)
+                row,series=audit(path/name,parent,r)
                 role="P4" if group=="P2" and r["arm"]=="notice50" else group
                 if group=="P2" and r["arm"]=="reset_transfer_only":
                     role="P2B"
@@ -204,7 +204,7 @@ def summarize(src,group,pilots=None):
                     row.update(go_replans=r["go_replans"],go_vs_guard=r["go_vs_guard"])
                 if pilots and not original:check(r["arm"]!="shared_control_two_outcomes","retired C")
                 if group=="P2" and r["duration"] in ("hidden_hold_impulse","same_impulse_never_release"):
-                    with np.load(path/name/"pulse.npz") as z:pulse=z["data"]
+                    with np.load(path/name/"pulse.npz") as pulse_file:pulse=pulse_file["data"]
                     check(len(pulse)==r["pulse_samples"],"pulse length")
                     if len(pulse):
                         check(np.allclose(pulse[:,0],(parent["stamp"]["ticks"]+spec["impulse_tick"])*.002+
@@ -215,7 +215,7 @@ def summarize(src,group,pilots=None):
                 rows.append(dict(parent=i,name=name,group=role,revision=spec["group"],mechanism_only=original,
                     logical_id=r.get("logical_id"),precision_changes=r.get("precision_changes"),
                     port_verified=r.get("port_verified"),**row))
-                arrays[r["duration"],r["arm"]]=z
+                arrays[r["duration"],r["arm"]]=series
             except Exception as exc:
                 issues.append(dict(parent=i,name=name,error=repr(exc)))
         for card,n in spec["cards"].items():
@@ -231,7 +231,7 @@ def summarize(src,group,pilots=None):
                     pairs.append(dict(parent=i,card=card,baseline=baseline,candidate=candidate,cut=n,
                                 **compare(arrays[card,baseline],arrays[card,candidate],n)))
         if group=="P2":
-            for arm in spec["arms"]+["notice50","reset_transfer_only"]:
+            for arm in dict.fromkeys(spec["arms"]+["notice50","reset_transfer_only"]):
                 clean=arrays.get(("hidden_hold",arm))
                 pushed=arrays.get(("hidden_hold_impulse",arm))
                 if clean is None or pushed is None:continue

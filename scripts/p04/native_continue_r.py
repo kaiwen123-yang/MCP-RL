@@ -5,6 +5,7 @@ from p04 import native_continue as base
 
 REVIEW_R="P04-dev-P2R-review"
 OLD_QUEUE=base.ROOT.parent/"MCP-RL-p04-ee9bbbbf1dd9/work/p04/native-continuation"
+RETIRED=base.ROOT.parent/"MCP-RL-p04-8f3b9cf3534d"
 PILOT_TREE=base.ROOT.parent/("MCP-RL-p04-"+base.P2_SHA[:12])
 BASELINE="reset_transfer_only"
 
@@ -46,11 +47,24 @@ def revised_decision(pilots):
 def legacy_guard(target):
     base.check(target==PILOT_TREE,"unexpected pilot root")
     base.check((OLD_QUEUE/"HOLD").is_file(),"superseded queue must stay held")
+    base.check((RETIRED/"work/p04/native-continuation-r/HOLD").is_file(),"prior P2R must remain held")
+    base.check(base.ROOT!=RETIRED,"P2R source was retired")
+    current=base.stamp(base.ROOT)
     for i in range(1,15):
         k=base.key(i)
         base.check(not (base.JOBS/(k+".json")).exists() and
             not (target/"work/p04"/(k+".issued")).exists() and
             not (target/"work/p04/P2"/f"parent-{i:02d}").exists(),"P2 identity occupied "+k)
+        k=f"P04-dev-P2R-{i:02d}"
+        base.check(not (RETIRED/"work/p04"/(k+".issued")).exists() and
+            not (RETIRED/"work/p04/P2R"/f"parent-{i:02d}").exists(),"retired P2R identity occupied "+k)
+        f=base.JOBS/(k+".json")
+        if f.is_file():
+            t=base.read(f)
+            base.check(t["job"]==k and t["runtime"]==str(base.ROOT) and
+                t["command"][1:]==["-B","-u","-m","p04.native_p2r",str(i)] and
+                (base.OUT/(k+".issued")).read_text().strip()==current,
+                "foreign P2R lease "+k)
 
 def revised_plan(target,rev):
     graph={}

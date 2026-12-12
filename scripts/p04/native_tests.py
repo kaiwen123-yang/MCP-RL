@@ -2,6 +2,7 @@
 import ast
 import copy
 import unittest
+from unittest.mock import patch
 from types import SimpleNamespace
 from pathlib import Path
 import numpy as np
@@ -131,6 +132,38 @@ class NativeChecks(unittest.TestCase):
         obj.w62_mode=None;obj.r2_blocked=False
         self.assertEqual(obj.replan(1,None,None,None),1.07)
         self.assertEqual(len(obj.go_edits),1)
+    def test_old_hold_and_own_leases(self):
+        b=module("native_continue",["key","check"])
+        t=dict(job="P04-dev-P2R-01",runtime="current",command=["python","-B","-u","-m","p04.native_p2r","1"])
+        base=SimpleNamespace(**b,JOBS=Path("jobs"),OUT=Path("current/work/p04"),ROOT=Path("current"),
+                            read=lambda f:t,stamp=lambda root:"frozen")
+        s=module("native_continue_r",["legacy_guard"])
+        s.update(base=base,PILOT_TREE=Path("pilot"),RETIRED=Path("retired"),OLD_QUEUE=Path("old"))
+        def exists(f):return str(f).endswith("HOLD") or f.name==t["job"]+".json"
+        with patch.object(Path,"is_file",exists),patch.object(Path,"exists",exists),patch.object(Path,"read_text",return_value="frozen"):
+            s["legacy_guard"](Path("pilot"))
+            t["runtime"]="foreign"
+            with self.assertRaises(ValueError):s["legacy_guard"](Path("pilot"))
+        with patch.object(Path,"is_file",return_value=False):
+            with self.assertRaises(ValueError):s["legacy_guard"](Path("pilot"))
+    def test_branch_local_refusal_only(self):
+        s=module("native_p2r",["isolate"])
+        fixture=module("native_precision",["encode"])
+        fixture.update(np=np,require=module("native_continue",["check"])["check"])
+        u=np.full(12,-1.);u[2]=-.83776+1e-8
+        item=dict(mapped=u,raw=u,bounds=np.array([[-2.,-.83776]]*12))
+        s.update(p=SimpleNamespace(read=lambda path:item),np=np,encode=fixture["encode"],
+            isolated_port=lambda *args:True,verify=lambda *args:None)
+        args=({},Path("test/arm"),dict(arm="guard",duration="short_brake"))
+        self.assertTrue(s["isolate"](*args))
+        s.update(verify=lambda *args:"causal_prefix_mismatch")
+        self.assertFalse(s["isolate"](*args))
+        s.update(verify=lambda *args:None)
+        u[2]=-.8377599999999998
+        self.assertFalse(s["isolate"](*args))
+        u[2]=-.83776+1e-8
+        s.update(isolated_port=lambda *args:False)
+        self.assertFalse(s["isolate"](*args))
     def test_entry_uses_first_complete_prior(self):
         s=module("native_p1",["approach"])
         s.update(np=np,MASKS=dict(rigid=[0]*4),phase=lambda c:"uncommitted")

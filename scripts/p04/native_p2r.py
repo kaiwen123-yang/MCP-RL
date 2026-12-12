@@ -8,6 +8,7 @@ import numpy as np
 from p04 import native_p1 as p, native_p2 as pilot, native_continue as dispatch
 from p04.native_continue_r import PILOT_TREE,legacy_guard,revised_decision,BASELINE
 from p04.native_precision import encode,row_proof
+from p04.native_follow import isolate as isolated_port
 from p03.f_clock import require,tick,sha
 from p04.native_review import packet
 
@@ -149,11 +150,49 @@ def evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard):
     if doc["arm"]==BASELINE:
         result.update(group="P2B",logical_id=spec["baseline_ids"][doc["duration"]])
     if doc["arm"]==GO:
+        changes=[at for at,prior,hyp in w.ctl.go_edits if prior is None or prior!=hyp]
         result.update(group="P2GO",logical_id=spec["go_ids"][doc["duration"]],
-            go_replans=len(w.ctl.go_edits),go_vs_guard=compare_go(w.out,doc,spec))
+            go_replans=len(w.ctl.go_edits),go_vs_guard=compare_go(w.out,doc,spec),
+            first_changed_forecast_tick=min(changes) if changes else None)
         np.savez_compressed(w.out/"go-forecast.npz",edits=np.array(w.ctl.go_edits,float).reshape(-1,3),
             fields="tick live_due_s hypothetical_due_s")
     return result
+
+def common_prefix(left,right,cut):
+    """Strictly before the first visible signal or legal hypothetical edit.
+    Preserve paired early stops and mark incomplete prefixes separately.
+    """
+    require(cut>=0,"prefix cutoff")
+    x=p.read(left/"result.json");y=p.read(right/"result.json")
+    require(x["parent_sha256"]==y["parent_sha256"]==sha(left.parent/"parent.json") and
+            x["window"][0]==y["window"][0],"same parent")
+    origin=x["window"][0]
+    fields={}
+    def equal(name,u,v):
+        fields[name]=bool(np.array_equal(u,v))
+    with np.load(left/"signals.npz") as u,np.load(right/"signals.npz") as v:
+        for name in ("trace","external","measured","schedule","omega","omega_world","rpy",
+                     "applied_ctrl","raw_fz","material_soft"):
+            n=cut*(10 if name in ("raw_fz","material_soft") else 1)
+            equal(name,u[name][:n],v[name][:n])
+        for name in ("gate",):
+            a=u[name];b=v[name]
+            equal(name,a[np.rint(a[:,0]*500)<origin+cut] if len(a) else a,
+                       b[np.rint(b[:,0]*500)<origin+cut] if len(b) else b)
+    with np.load(left/"trajectory.npz") as u,np.load(right/"trajectory.npz") as v:
+        a=u["control"];b=v["control"]
+        equal("plant",a[:cut,:-1] if len(a) else a,b[:cut,:-1] if len(b) else b)
+    for glob,keys in (
+        ("control-*.npz",("time","mapped_u","force","qacc","planned_contact")),
+        ("w62-horizons-*.npz",("time","feet","contact","normal_upper_N","planned_force","reference","state"))):
+        a=packet(left/"w55-f",glob,keys);b=packet(right/"w55-f",glob,keys)
+        i=np.rint(a[0]*500)<origin+cut;j=np.rint(b[0]*500)<origin+cut
+        for name,l,r in zip(keys,a,b):equal(glob+"."+name,l[i],r[j])
+    covered=min(x["steps"],y["steps"])>=cut*10
+    if not covered:
+        fields["same_censor"]=x["steps"]==y["steps"] and x["stop"]==y["stop"]
+    return dict(cut=cut,covered=covered,observed=min(x["steps"],y["steps"],cut*10),
+        equal=fields,matched=all(fields.values()),passed=bool(cut>0 and covered and all(fields.values())))
 
 def verify(status,path,arm,card,row):
     if arm==GO:
@@ -164,16 +203,39 @@ def verify(status,path,arm,card,row):
         status["p2_issued"]=len(status["rows"])-status["p4_issued"]
         if row.get("hold_violation") or row.get("unbound_lift_ticks"):return "permission_mismatch"
         if row.get("completed") and not row.get("inherited_fulfilled"):return "commitment_mismatch"
+        a,b=row["window"]
+        cut=(row["first_changed_forecast_tick"] or b)-a
+        location=path/(card+"-"+GO)
+        common=common_prefix(path/(card+"-guard"),location,cut)
+        status["checks"][card+"-go_before_forecast_vs_guard"]=common
+        if not common["matched"]:return "causal_prefix_mismatch"
         if card==pilot.PUSH:
-            d=pilot.diff(path/(pilot.SHORT+"-"+GO),path/(card+"-"+GO),250)
-            status["checks"]["go_short_vs_impulse"]=dict(cut=250,metrics=d)
-            if any(v["covered"] and not v["identical"] for v in d.values()):return "causal_prefix_mismatch"
+            common=common_prefix(path/(pilot.SHORT+"-"+GO),location,250)
+            status["checks"]["go_short_vs_impulse"]=common
+            if not common["matched"]:return "causal_prefix_mismatch"
     else:reason=pilot.verify(status,path,arm,card,row)
     status["p2b_issued"]=sum(k.endswith("-"+BASELINE) for k in status["rows"])
     status["p2go_issued"]=sum(k.endswith("-"+GO) for k in status["rows"])
     status["p2_issued"]-=status["p2b_issued"]+status["p2go_issued"]
     if row.get("completed") and not row.get("port_verified"):return "precision_verification_failure"
     return reason
+
+def isolate(status,path,row):
+    # Only the exact same, verified pre-application port rejection may
+    # close one arm without abandoning its independent COW siblings.
+    if not isolated_port(status,path,row):return False
+    refused=p.read(path/"precision-rejected.json")
+    raw=np.asarray(refused["raw"])
+    if not np.array_equal(raw,refused["mapped"]):return False
+    try:encode(raw,np.zeros(12),np.asarray(refused["bounds"]))
+    except ValueError as error:
+        if str(error)!="port error exceeds 16 neighboring FP64 values":return False
+    else:return False
+    reason=verify(status,path.parent,row["arm"],row["duration"],row)
+    if reason:
+        status["rejection_verification_error"]=reason
+        return False
+    return True
 
 def design(i):
     require(1<=i<=14,"P2R excludes pilots")
@@ -204,8 +266,10 @@ def design(i):
         spec["batches"].insert(3,(GO,cards))
     spec["batches"].append((BASELINE,list(spec["cards"])))
     require(not any(arm==pilot.C for arm,cards in spec["batches"]),"retired C")
+    spec["registration_arms"]=spec["arms"]
+    spec["arms"]=list(dict.fromkeys(arm for arm,cards in spec["batches"]))
     return spec
 
 if __name__=="__main__":
-    p.run(design(int(sys.argv[1])),control=Revised,configure=configure,select=select,verify=verify)
+    p.run(design(int(sys.argv[1])),control=Revised,configure=configure,select=select,verify=verify,isolate=isolate)
 
