@@ -13,6 +13,12 @@
 | 力觉权限 | [单次任务入口](../../../scripts/p04/force_job.py)、[留出计分表](../../../results/terrain_memory/p04/force/comparison.csv)、[CPU 计时](../../../results/terrain_memory/p04/force/timing.json)、[困难否例](../../../scripts/p04/force_negative.py)。仅影子判定。原始表中 R2 末次仅剩 30 ms 的记录应另列右删失。 |
 | 同址材料 | [压力积分](../../../scripts/p04/material_pulses.py)、[只读排名修复](../../../scripts/p04/material_rank.py)、[按父留出的 B10](../../../scripts/p04/B10.md)、[自然剪切配对](../../../scripts/p04/material_shear.py)。观察到时龄效应，当前四父没有同龄、同高压力历史引起的动作翻转。 |
 
+## 同一窗口下的力觉 Transformer
+
+[实时汇总与三种子表](../../../results/terrain_memory/p04/transformer/README.md) · [模型与训练程序](../../../scripts/p04/transformers/transformer_train.py) · [旧模型同窗复算](../../../scripts/p04/transformers/legacy_readout.py) · [核验脚本](../../../scripts/p04/transformers/verify_scores.py)
+
+每个模型固定 3,072 次 AdamW 更新，每次 2,048 窗。时间注意力分 9、33 拍两组，按腿编码的 33 拍模型再比较直接估计与物理残差。R1 和 R2 均从第 33 拍开始评分。旧网络沿用各自固定权重，训练量和模型参数量不同。中位数和 10% 分位数单列，报告计时命中、严格命中、报告当拍未持续和漏报。未以 R2 选模型。
+
 ## 如何核验
 
 [小件快照](../../../results/terrain_memory/p04/snapshot.json)按 W61 作业列出路径、状态、物理与训练进度及回执摘要。[GitHub 大件目录](../../../results/terrain_memory/p04/delivery.json)按 D57 往 GitHub 直传时的资产 ID、标签、文件名、字节数及 SHA-256 记录。未做大卷全量回读。取证步骤见[发布源码](../../../scripts/p04/delivery.py)，不重发已执行的身份。B09 在原始积分完成后因排序索引错误退出，B09rank 绑定同一批输入、能量和多分辨率结果，原错误与新回执均保留。
