@@ -166,21 +166,25 @@ def compare(x,y,cut):
     return result
 
 
-def summarize(src,group):
+def summarize(src,group,pilots=None):
     limit=dict(P1=8,P2=16,P3=8)[group]
-    planned=dict(P1=64,P2=16*23,P3=48)[group]
+    planned=dict(P1=64,P2=16*23+(60 if pilots else 0),P3=48)[group]
     rows=[];parents=[];pairs=[];issues=[]
     for i in range(limit):
-        path=src/f"parent-{i:02d}"
+        original=bool(pilots and i in (0,15))
+        path=(pilots if original else src)/f"parent-{i:02d}"
         if not (path/"status.json").exists():continue
         status=read(path/"status.json")
         spec=status["spec"]
-        if group=="P2":planned=limit*status["planned"]
+        if pilots:
+            check(spec["group"]==("P2" if original else "P2R") and spec["parent"]==i,"P2R source")
         info=dict(parent=i,status=status["status"],spec=spec,branches=len(status["rows"]),
             steps=status.get("common_plant_steps",status.get("prefix_steps",0)),checks=status["checks"])
         parents.append(info)
         if not (path/"parent.json").exists():continue
         parent=read(path/"parent.json")
+        if pilots and not original:
+            check(parent["pre200_moving"] and parent["directed_pre200_min_m_s"]>=.05,"P2R qualification")
         info.update({k:parent.get(k) for k in ("material_mask","entry","pre200_moving",
             "live_commit_id","directed_pre200_mean_m_s","directed_pre200_min_m_s","yaw_rate")})
         check(parent["entry"]==spec["entry"],"entry mismatch")
@@ -189,6 +193,16 @@ def summarize(src,group):
             try:
                 row,z=audit(path/name,parent,r)
                 role="P4" if group=="P2" and r["arm"]=="notice50" else group
+                if group=="P2" and r["arm"]=="reset_transfer_only":
+                    role="P2B"
+                    check(r["logical_id"]==f"P04-dev-P2B-{i:02d}-{r['duration']}","baseline ID")
+                if group=="P2" and r["arm"]=="go_only":
+                    role="P2GO"
+                    check(i in (1,14) and r["duration"] in ("short_brake","hidden_hold_impulse"),
+                          "out-of-scope GO intervention")
+                    check(r["logical_id"]==f"P04-dev-P2GO-{i:02d}-{r['duration']}","GO ID")
+                    row.update(go_replans=r["go_replans"],go_vs_guard=r["go_vs_guard"])
+                if pilots and not original:check(r["arm"]!="shared_control_two_outcomes","retired C")
                 if group=="P2" and r["duration"] in ("hidden_hold_impulse","same_impulse_never_release"):
                     with np.load(path/name/"pulse.npz") as z:pulse=z["data"]
                     check(len(pulse)==r["pulse_samples"],"pulse length")
@@ -198,7 +212,9 @@ def summarize(src,group):
                         check(np.allclose(pulse[:,1],spec["lateral_force_N"],rtol=0.,atol=1.e-10),
                               "applied lateral impulse")
                         check(abs(.0002*pulse[:,1].sum()-r["lateral_impulse_Ns"])<1.e-9,"pulse integral")
-                rows.append(dict(parent=i,name=name,group=role,**row))
+                rows.append(dict(parent=i,name=name,group=role,revision=spec["group"],mechanism_only=original,
+                    logical_id=r.get("logical_id"),precision_changes=r.get("precision_changes"),
+                    port_verified=r.get("port_verified"),**row))
                 arrays[r["duration"],r["arm"]]=z
             except Exception as exc:
                 issues.append(dict(parent=i,name=name,error=repr(exc)))
@@ -206,7 +222,7 @@ def summarize(src,group):
             ref=arrays.get((card,"guard"))
             if ref is None:continue
             for (k,arm),other in arrays.items():
-                if k!=card or arm=="guard":continue
+                if k!=card or arm in ("guard","go_only"):continue
                 pairs.append(dict(parent=i,card=k,vs_guard=arm,cut=n,**compare(ref,other,n)))
             if group=="P2":
                 for baseline,candidate in (("hold_horizon","shared_control_two_outcomes"),("edge","notice50"),
@@ -215,7 +231,7 @@ def summarize(src,group):
                     pairs.append(dict(parent=i,card=card,baseline=baseline,candidate=candidate,cut=n,
                                 **compare(arrays[card,baseline],arrays[card,candidate],n)))
         if group=="P2":
-            for arm in spec["arms"]+["notice50"]:
+            for arm in spec["arms"]+["notice50","reset_transfer_only"]:
                 clean=arrays.get(("hidden_hold",arm))
                 pushed=arrays.get(("hidden_hold_impulse",arm))
                 if clean is None or pushed is None:continue
@@ -236,7 +252,9 @@ def summarize(src,group):
                   "strict_brake_eligible","still200","hold_success"):
             c[k]+=int(bool(row[k]))
     by_group={}
-    for role,limit in ({"P2":320,"P4":48} if group=="P2" else {group:planned}).items():
+    budgets={"P2":320,"P4":48} if group=="P2" else {group:planned}
+    if pilots:budgets.update(P2B=56,P2GO=4)
+    for role,limit in budgets.items():
         part=[r for r in rows if r["group"]==role]
         by_group[role]=dict(planned=limit,verified=len(part),remaining_or_invalid=limit-len(part),
             completed=sum(bool(r["completed"]) for r in part),
@@ -244,7 +262,19 @@ def summarize(src,group):
             release_success=sum(bool(r["success"]) for r in part),
             no_release=sum(r["duration"]=="same_impulse_never_release" for r in part),
             hold_success=sum(bool(r["hold_success"]) for r in part))
-    return dict(group=group,by_group=by_group,source=str(src),planned=planned,issued=sum(p["branches"] for p in parents),
+    by_stage={}
+    if pilots:
+        for label,old,limit in (("pilot",True,2),("revised",False,14)):
+            for role,n in (("P2",20),("P4",3),("P2B",0 if old else 4)):
+                part=[r for r in rows if r["mechanism_only"]==old and r["group"]==role]
+                by_stage[label+"_"+role]=dict(planned=n*limit,verified=len(part),
+                    completed=sum(bool(r["completed"]) for r in part),remaining_or_invalid=n*limit-len(part),
+                    release_success=sum(bool(r["success"]) for r in part),
+                    release_cards=sum(r["duration"]!="same_impulse_never_release" for r in part),
+                    hold_success=sum(bool(r["hold_success"]) for r in part))
+        by_stage["revised_P2GO"]=by_group["P2GO"]
+    return dict(group=group,by_group=by_group,by_stage=by_stage,pilot_source=str(pilots) if pilots else None,
+        source=str(src),planned=planned,issued=sum(p["branches"] for p in parents),
         closed=len(rows),unissued_or_open=planned-sum(p["branches"] for p in parents),issues=issues,
         complete_parents=sum(p["status"]=="complete" for p in parents),
         common_steps=sum(p["steps"] for p in parents),branch_steps=sum(row["steps"] for row in rows),
@@ -255,7 +285,7 @@ def summarize(src,group):
 def main():
     group=sys.argv[1]
     src=Path(sys.argv[2]).resolve()
-    d=summarize(src,group)
+    d=summarize(src,"P2",Path(sys.argv[4]).resolve()) if group=="P2R" else summarize(src,group)
     if len(sys.argv)==3:
         print(json.dumps({k:v for k,v in d.items() if k not in ("parents","rows","paired_during_hold")}))
         return

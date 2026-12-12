@@ -2,6 +2,7 @@
 import ast
 import copy
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 import numpy as np
 from scipy import sparse
@@ -69,5 +70,80 @@ class NativeChecks(unittest.TestCase):
         s,d=fixture()
         d["rows"][2]["inherited_fulfilled"]=False
         with self.assertRaises(ValueError):s["decision"]([d,d])
+    def test_precision_boundaries(self):
+        s=module("native_precision",["encode"])
+        s.update(np=np,require=module("native_continue",["check"])["check"])
+        box=np.array([[-2.,-.83776]]*12)
+        for i in range(18):
+            u=np.full(12,-1.)
+            u[8]=box[8,1]
+            for _ in range(i):u[8]=np.nextafter(u[8],0.)
+            if i==17:
+                with self.assertRaises(ValueError):s["encode"](u,np.zeros(12),box)
+            else:
+                _,v,edits=s["encode"](u,np.zeros(12),box)
+                self.assertEqual(v[8],box[8,1])
+                if i:self.assertEqual(edits[0]["ulps"],i)
+        u[8]=box[8,1]
+        bias=np.zeros(12);bias[8]=1.e-16
+        with self.assertRaises(ValueError):s["encode"](u,bias,box)
+    def test_revision_identity(self):
+        b=module("native_continue",["plan","key","check"])
+        b.update(ROOT=Path("new"),P2_SHA="old",PILOTS=(0,15),REVIEW="review")
+        s=module("native_continue_r",["revised_plan"])
+        s.update(base=SimpleNamespace(**b,OUT=Path("new/work/p04")),REVIEW_R="reviewR")
+        graph=s["revised_plan"](Path("old"),"new")
+        self.assertEqual({k for k,t in graph.items() if t["external"]},{"P04-dev-P2-00","P04-dev-P2-15"})
+        self.assertEqual({k for k,t in graph.items() if t["module"]=="p04.native_p2r"},
+                         {f"P04-dev-P2R-{i:02d}" for i in range(1,15)})
+        self.assertEqual(graph["reviewR"]["args"],["P2R",str(Path("new/work/p04/P2R")),
+                                                     "reviewR",str(Path("old/work/p04/P2"))])
+    def test_retired_c_never_blocks_others(self):
+        b,d=fixture()
+        s=module("native_continue_r",["revised_decision"])
+        s.update(base=SimpleNamespace(**b))
+        d.update(spec=dict(parent=0),active="short_brake-"+b["C"],status="reconcile",rows={})
+        d["checks"]={}
+        result=s["revised_decision"]([d,d])
+        self.assertEqual(result["stopped_arms"],[b["C"]])
+        self.assertEqual(result["kept_p2_per_parent"],16)
+        self.assertEqual(result["kept_p2b_per_parent"],4)
+        for k,v in d["effects"].items():
+            if k.endswith((b["S"],b["N"])):v["metrics"]["applied_ctrl"]["max_abs"]=0.
+        reduced=s["revised_decision"]([d,d])
+        self.assertEqual((reduced["kept_p2_per_parent"],reduced["kept_p4_per_parent"]),(12,0))
+    def test_go_scope_and_rollback(self):
+        code=ast.parse(Path(__file__).with_name("native_p2r.py").read_text())
+        cls=next(n for n in code.body if isinstance(n,ast.ClassDef) and n.name=="Revised")
+        cls.body=[n for n in cls.body if isinstance(n,ast.FunctionDef) and n.name in ("replan","_forecast_events")]
+        code.body=[cls]
+        class Base:
+            def replan(self,t,*args):return self._forecast_events(t,None,None,None)
+            def _forecast_events(self,*args):return self.next_liftoff
+        s=dict(pilot=SimpleNamespace(Coupled=Base),GO="go_only",tick=lambda t:round(t*500))
+        exec(compile(code,"model","exec"),s)
+        obj=s["Revised"]();obj.go_edits=[];obj.r2_method="go_only";obj.r2_blocked=True
+        obj.w62_mode=None;obj.next_liftoff=1.07
+        self.assertEqual(obj.replan(1,None,None,None),1.072)
+        self.assertEqual(obj.next_liftoff,1.07)
+        obj.w62_mode=0
+        self.assertEqual(obj.replan(1,None,None,None),1.07)
+        obj.w62_mode=None;obj.r2_blocked=False
+        self.assertEqual(obj.replan(1,None,None,None),1.07)
+        self.assertEqual(len(obj.go_edits),1)
+    def test_entry_uses_first_complete_prior(self):
+        s=module("native_p1",["approach"])
+        s.update(np=np,MASKS=dict(rigid=[0]*4),phase=lambda c:"uncommitted")
+        v=np.zeros(6);v[0]=.2
+        w=SimpleNamespace(ticks=0,stop=False,data=SimpleNamespace(qpos=[.25],qvel=v),
+            ctl=SimpleNamespace(w63_runner=SimpleNamespace(pending=False)),
+            joint=SimpleNamespace(soft=np.zeros(4)),mission=SimpleNamespace(v=[.215,0.],w=np.zeros(3)))
+        def step(_):
+            w.ticks+=1
+            v[0]=.042939 if w.ticks==65 else .2
+        w.step=step
+        h,c=s["approach"](w,dict(medium="rigid",route="forward",entry="uncommitted",require_moving_prior=True))
+        self.assertEqual(len(h),166)
+        self.assertTrue(c["phase"]==1 and min(row[1] for row in h[-100:])>=.05)
 if __name__=="__main__":unittest.main()
 

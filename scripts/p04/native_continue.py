@@ -42,7 +42,7 @@ def plan(target,rev):
 def occupancy():
     extra=0
     ready=True
-    for group in (1,3):
+    for group in (1,3,"3U","3F"):
         for i in range(8):
             f=JOBS/f"P04-dev-P{group}-{i:02d}.json"
             if not f.is_file():
@@ -82,17 +82,24 @@ def observe(k,task,r,process):
             r.update(active=doc.get("active"),closed=len(doc["rows"]),status=doc["status"])
         return
     check(d.get("exit_code")==0,"nonzero lease exit")
-    rec=dest/("summary.json" if k==REVIEW else "result.json")
+    review=task["module"]=="p04.native_review"
+    rec=dest/("summary.json" if review else "result.json")
     doc=read(rec)
-    if k==REVIEW:
-        check(doc["planned"]==368 and doc["by_group"]["P2"]["planned"]==320 and
+    if review:
+        revised=task["args"][0]=="P2R"
+        check(doc["planned"]==(428 if revised else 368) and doc["by_group"]["P2"]["planned"]==320 and
               doc["by_group"]["P4"]["planned"]==48,"review denominator")
+        if revised:check(doc["by_group"]["P2B"]["planned"]==56 and
+                         doc["by_group"]["P2GO"]["planned"]==4,"additional denominator")
         r.update(groups=doc["by_group"],issues=doc["issues"])
         check(not doc["issues"],"audit inconsistencies")
     else:
-        check(doc["id"]==k and doc["planned"]==23,"parent identity")
+        expected=27+2*int(int(task["args"][0]) in (1,14)) if task["module"]=="p04.native_p2r" else 23
+        check(doc["id"]==k and doc["planned"]==expected,"parent identity")
         r.update(status=doc["status"],closed=len(doc["rows"]),active=None,unissued=doc["unissued"],
-                 p2_closed=sum(a["arm"]!=N for a in doc["rows"].values()),
+                 p2_closed=sum(a["arm"] not in (N,"reset_transfer_only","go_only") for a in doc["rows"].values()),
+                 p2go_closed=sum(a["arm"]=="go_only" for a in doc["rows"].values()),
+                 p2b_closed=sum(a["arm"]=="reset_transfer_only" for a in doc["rows"].values()),
                  p4_closed=sum(a["arm"]==N for a in doc["rows"].values()))
     r.update(state="done",receipt=str(rec),sha256=sha(rec),lease_sha=sha(f))
 
@@ -154,20 +161,26 @@ def start(k,task,row,doc,status):
     return child
 
 
-def main():
+def main(revised=False):
     check(os.getenv("TMUX") and os.getenv("CODEX_HOOK")=="0","frozen tmux only")
     target=Path(sys.argv[1])
     check(target.is_absolute() and target.parent==ROOT.parent and stamp(target)==P2_SHA,"wrong physics root")
     rev=stamp(ROOT)
-    PLACE.mkdir(parents=True,exist_ok=True)
-    lock=(PLACE/"writer.lock").open("a")
+    if revised:
+        from p04.native_continue_r import revised_plan, legacy_guard, revised_decision, REVIEW_R
+        place=OUT/"native-continuation-r";review=REVIEW_R
+        graph=revised_plan(target,rev)
+    else:
+        place=PLACE;review=REVIEW;graph=plan(target,rev)
+    place.mkdir(parents=True,exist_ok=True)
+    lock=(place/"writer.lock").open("a")
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    graph=plan(target,rev)
-    spec=PLACE/"plan.json";status=PLACE/"status.json"
+    spec=place/"plan.json";status=place/"status.json"
     if not spec.exists():put(spec,graph)
     check(read(spec)==graph,"dispatch plan drift")
-    doc=read(status) if status.exists() else dict(source=rev,physics=P2_SHA,plan_sha=sha(spec),
-        planned=dict(P2=320,P4=48),rows={k:dict(state="pending") for k in graph},**FLAGS)
+    doc=read(status) if status.exists() else dict(source=rev,physics=rev if revised else P2_SHA,pilot_physics=P2_SHA,plan_sha=sha(spec),
+        planned=dict(P2=320,P4=48,P2B=56 if revised else 0,P2GO=4 if revised else 0),
+        rows={k:dict(state="pending") for k in graph},**FLAGS)
     check(doc["source"]==rev and doc["plan_sha"]==sha(spec),"resume source drift")
     rows=doc["rows"];processes={}
     while True:
@@ -178,14 +191,16 @@ def main():
             try:observe(k,task,r,processes.get(k))
             except Exception as e:r.update(state="reconcile",error=repr(e))
         try:
+            if revised:legacy_guard(target)
             extra,ready=occupancy()
             for k,r in rows.items():
-                if k==REVIEW:continue
+                if k==review:continue
                 if r["state"]=="reconcile":raise ValueError("reconcile "+k)
+                if revised and graph[k]["external"]:continue
                 if r["state"]=="done" and r["status"] not in ("complete","no_decision","no_source"):
                     raise ValueError("protocol closure "+k+" "+r["status"])
             pilots=[rows[key(i)] for i in PILOTS]
-            if any(r["state"]=="done" and r["status"]!="complete" for r in pilots):
+            if not revised and any(r["state"]=="done" and r["status"]!="complete" for r in pilots):
                 raise ValueError("pilot source unavailable")
             if all(r["state"]=="done" for r in pilots) and "decision" not in doc:
                 receipts=[]
@@ -193,16 +208,16 @@ def main():
                     q=Path(r["receipt"])
                     check(sha(q)==r["sha256"],"pilot changed")
                     receipts.append(read(q))
-                doc["decision"]=decision(receipts)
+                doc["decision"]=(revised_decision if revised else decision)(receipts)
         except Exception as e:
             doc.setdefault("closure",repr(e));extra=LIMIT;ready=False
-        held=(PLACE/"HOLD").exists()
-        busy=sum(r["state"] in LIVE for k,r in rows.items() if k!=REVIEW)
+        held=(place/"HOLD").exists()
+        busy=sum(r["state"] in LIVE for k,r in rows.items() if k!=review)
         for k,task in graph.items():
             r=rows[k]
             if r["state"]!="pending" or task["external"]:continue
-            if k==REVIEW:
-                if not all(v["state"] in END for j,v in rows.items() if j!=REVIEW):continue
+            if k==review:
+                if not all(v["state"] in END for j,v in rows.items() if j!=review):continue
             elif "closure" in doc:
                 r.update(state="blocked",reason=doc["closure"])
                 continue
@@ -210,10 +225,10 @@ def main():
             if held:continue
             try:
                 processes[k]=start(k,task,r,doc,status)
-                if k!=REVIEW:busy+=1
+                if k!=review:busy+=1
             except Exception as e:
                 r.update(state="reconcile",error=repr(e))
-                if k!=REVIEW:doc.setdefault("closure","dispatch reconciliation "+k)
+                if k!=review:doc.setdefault("closure","dispatch reconciliation "+k)
         doc.update(updated=time.time(),hold=held,other_active=extra,p2_active=busy,
             blocked=[k for k,r in rows.items() if r["state"]=="blocked"],
             issues=[k for k,r in rows.items() if r["state"]=="reconcile"],
