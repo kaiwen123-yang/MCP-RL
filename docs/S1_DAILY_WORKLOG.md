@@ -1,5 +1,23 @@
 # S1 每日工作日志
 
+### 2026-12-12 北京时间 · P03 刚地 PPO 首对与多命令接力
+
+事件 ID `20261212/p03/ledger/handoff`。D57 上海时间 2026-12-12 17:37:36。本截面追加 [元数据](../results/terrain_memory/p03/resume/increments/handoff/metadata.json) 4 卷，逐件按 GitHub Release API 与上传前清单核对，保留原件。累计发现已验 95 个唯一资产，共 30,371,512,320 字节，其中 14 卷有早期完整回读，其余仅元数据。当前任务状态和未发项见[交付分项](../results/terrain_memory/p03/resume/increments/handoff/delivery-status.json)。
+
+|首对 7313 | 轮次 | 完整世界数 | 标称平均推进 (m) | 标称横漂绝对值 P95 (m) | 全窗速度 MAE (m/s) | 去除首秒 MAE (m/s) |
+|---|---:|---:|---:|---:|---:|---:|
+|[straight](../results/terrain_memory/p03/resume/increments/handoff/E08-straight-7313-assessment.json) | 512 | 384/384 | 2.44394 | 0.03710 | 0.01629 | 0.01440 |
+|[speed](../results/terrain_memory/p03/resume/increments/handoff/E08-speed-7313-assessment.json) | 512 | 384/384 | 2.48835 | 0.57092 | 0.02019 | 0.00929 |
+|[straight](../results/terrain_memory/p03/resume/increments/handoff/E08eval-straight-7313-128-summary.json) | 128 | 384/384 | 0.06231 | 0.00129 | 0.18440 | 0.18925 |
+|[speed](../results/terrain_memory/p03/resume/increments/handoff/E08eval-speed-7313-128-summary.json) | 128 | 384/384 | 2.34703 | 0.65506 | 0.03713 | 0.03498 |
+
+初始航向偏转 +5° 和 −5° 各有 64 个匹配场景。straight 末轮的世界横漂 P95 为 267.4 和 279.6 mm。仅在离线评分中撤销已知初始旋转后，对应横漂为 36.4 和 38.3 mm，终点相对匹配标称场景的残差中位为 4.93 和 5.20 mm。策略观测没有初始绝对航向，结果支持沿初始方向走直，未证明能回到世界路线。保留原始指标及[坐标系复核](../results/terrain_memory/p03/resume/increments/handoff/frames.json)。
+
+标称 64 个世界的平均请求进度为 2.274 m。第 128 轮 straight 仅推进 0.062 m，横漂低不能单独视作跟踪改善。第 512 轮 straight 的横漂和全窗速度误差较低，去除首秒后 speed 的速度误差较低。训练期跌倒数依次为 26、3。两训练含末评和两早期评估的线搜索告警日志行数按表顺序为 [18, 9, 0, 0]，没有据此筛选结果。
+
+该训练种子两臂各 512 轮，分别完成 838,860,800 个物理子步。保留 128 与 512 轮全部分母。上述标称指标限走满的世界。E09 由现有队列自动切至 [track-7321](../results/terrain_memory/p03/resume/increments/handoff/track-7321-start.json)。记录时已完成 11 轮、352 次优化、18,022,400 子步，策略输出层参数变化量 0.367822。本次只核自动接力。旧基线、异步启动和后续评估不变。
+
+
 ### 2026-12-12 北京时间 · P03 原件交付、IROS 恢复时钟与刚地步态训练
 
 事件 ID `20261212/p03/release-r1`。D57 直接交 GitHub，未经过个人电脑或 H 盘中转。上海时间 17:28:09 记录本次研究截面。保留原 W61 锁池、原分母和所有恢复点，所有后继按独立有限实验集合执行，无墙钟终止条件，旧 E3/F3 仍暂停。

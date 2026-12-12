@@ -1,0 +1,193 @@
+{
+  "start": {
+    "arm": "track",
+    "at": "2026-12-12T17:36:57+08:00",
+    "deadline": null,
+    "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "distinct_initial_timeouts": 175,
+    "driver": "2778c44a6978f233f9cf1c958884c7563bcf3c39bedbc1c4f8c2e6e999dbfdb5",
+    "id": "P03-dev-E09-track-7321",
+    "initial_sha256": "a287269bb385c99e941a8f0a50c4b07036f0efdefddbc1114e08a8751da58c82",
+    "kill_on_conversation_end": false,
+    "optimizer_start": 0,
+    "pid": 278822,
+    "pilot": false,
+    "rigid_gate": {
+      "coupled": {
+        "command_sha256": "33c318b58e9a5bfb2426447463e9ca5ecaad35115b7307ece69df37c900dce11",
+        "cpu_physics_steps": 10000,
+        "event_p95_ms": 0.0,
+        "feedback_ticks": 1000,
+        "gpu_physics_steps": 20000,
+        "gpu_sha256": "4306c030c37476dd60fd11679bac0410adfb4ca57454498fb1f22722923c2e68",
+        "impulse_abs_Ns": [
+          0.0005699093656517107,
+          0.002147881263340423,
+          0.0007840730692549869,
+          0.0005488767570085429
+        ],
+        "impulse_relative": [
+          7.712993096775516e-06,
+          2.8347882974941144e-05,
+          1.052918900283909e-05,
+          7.392536345501383e-06
+        ],
+        "joint_limit_ticks": 0,
+        "matched": true,
+        "missing_transitions": 0,
+        "native_sha256": "c31bcc026de9619ea511f2f7e5c6ff51f8d3bcc95b2283e60ab6644f27883d05",
+        "ok": true,
+        "orientation_rms_deg": 0.007034965963946305,
+        "passed": true,
+        "physical_s": 2.0,
+        "position_rms_mm": 0.020748579343048874,
+        "reference_impulse_Ns": [
+          73.88952103301716,
+          75.7686655204235,
+          74.46661552409871,
+          74.2474208249992
+        ],
+        "reset_isolated": true,
+        "scope": "identical numerical contact law; independent of soil calibration",
+        "surface_max_error_mm": 0.008390675888734296
+      },
+      "feedback_steps_s": 158303.2014440163,
+      "ok": true,
+      "original_full_R1": false,
+      "passed": true,
+      "reference": "300fffbf3efc0bc1003c2c4d1f35155f7a27ae4d0d9c0fc17eb60a6bcfe4ce7c",
+      "scope": "rigid PPO only, numerical coupling checked, no TM-P or memory-guided training",
+      "source_graph": "104c61e91e66bab25671804ca5289f49146af947db58327bd056d189ef357b93"
+    },
+    "schedule_sha256": "82ae48b121229060a418270c5b0acd148a2b325a307273786ff5ae2dcd20e474",
+    "seed": 7321,
+    "slots": "2",
+    "source_files": {
+      "common": "4d9aa4aae22fa7b56c37977d738fbc5f909af815e65c012e983d04cca5af78ff",
+      "gpu": "54c4556c03a2c0abdb1a36ee8810c01c37b70d12333a7b429873782fc98fde6f",
+      "rigid_sha": "8d3ee021a54548133bc728fd14b223197c64197f3ad18d71607963c53203b2cd",
+      "source": "339f26553b459efa67700b8da4f29adf2c37d5fd"
+    },
+    "spec": {
+      "action_steps": 100,
+      "arms": [
+        "track",
+        "recover",
+        "mirror",
+        "nocue",
+        "sync"
+      ],
+      "controls": "track includes speed/yaw/heading/lateral. recover adds stop and restart rewards. mirror adds symmetry. nocue and sync modify mirror only.",
+      "cue": "binary during first 160 ms after commanded stop ends, never anticipates release",
+      "deadline": null,
+      "eval": [
+        128,
+        512
+      ],
+      "first_truncation": "300-599 decisions async; sync arm 600; later all 600. Falls and joint stops reset individually.",
+      "formal": false,
+      "frame": "integrated gyro-z minus commanded yaw",
+      "hidden_at_inference": [
+        "pose",
+        "linear_velocity",
+        "contact",
+        "load",
+        "bias",
+        "episode_clock",
+        "schedule",
+        "seed"
+      ],
+      "id": "P03-dev-E09",
+      "inputs": [
+        "joint-minus-neutral:12",
+        "joint_rate_x0.1:12",
+        "gyro_xyz:3",
+        "heading_integral:1",
+        "previous_action:12",
+        "command_speed:1",
+        "command_yaw_rate:1",
+        "phase_sin_cos:2",
+        "restart_pulse:1"
+      ],
+      "kill_on_conversation_end": false,
+      "perturbation": "one of nominal, downward trunk COM 2-6 N, abduction command bias +/-4-10 mrad",
+      "physics_hz": 5000,
+      "policy_hz": 50,
+      "seeds": [
+        7321,
+        7322,
+        7323
+      ],
+      "train_speed_m_s": [
+        0.12,
+        0.25
+      ],
+      "train_stop_s": [
+        0.5,
+        1.7
+      ],
+      "train_turn_rad_s": [
+        0.12,
+        0.32
+      ],
+      "updates": 512,
+      "wall_deadline_enabled": false,
+      "worlds": 512
+    },
+    "wall_deadline_enabled": false
+  },
+  "step": {
+    "abs_lateral": 0.05190425366163254,
+    "actor_delta": 0.36782190203666687,
+    "actor_loss": 0.01013620663434267,
+    "at": "2026-12-12T17:37:33+08:00",
+    "counts": {
+      "complete": 0,
+      "cue": 150,
+      "falls": 0,
+      "joint_limit_events": 0,
+      "left": 6240,
+      "partial": 34,
+      "recovery": 1710,
+      "right": 6240,
+      "stop": 122,
+      "warn_any": 0,
+      "warn_linesearch": 0,
+      "warn_other": 0,
+      "warn_solver": 0
+    },
+    "critic_loss": 85.52821350097656,
+    "decisions_s": 4964.990077711018,
+    "elapsed_s": 36.2989647872746,
+    "feedback_steps": 1802240,
+    "first_warning": null,
+    "grad_norm": 33.1766357421875,
+    "heading_mae": 0.3964463174343109,
+    "id": "P03-dev-E09-track-7321",
+    "last_update_s": 3.3539811838418245,
+    "mean_reward": 1.402751088142395,
+    "mirror_residual": 0.0006563378847204149,
+    "optimizer_steps": 352,
+    "physics_steps": 18022400,
+    "policy_decisions": 180224,
+    "source": "339f26553b459efa67700b8da4f29adf2c37d5fd",
+    "speed_mae": 0.17769134044647217,
+    "torch_peak_mib": 41.96044921875,
+    "totals": {
+      "complete": 0,
+      "cue": 4080,
+      "falls": 0,
+      "joint_limit_events": 0,
+      "left": 52176,
+      "partial": 66,
+      "recovery": 15132,
+      "right": 52176,
+      "stop": 27668,
+      "warn_any": 0,
+      "warn_linesearch": 0,
+      "warn_other": 0,
+      "warn_solver": 0
+    },
+    "update": 11
+  }
+}
