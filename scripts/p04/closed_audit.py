@@ -13,7 +13,7 @@ from p02x.resident import POOL
 JOBS=POOL/"jobs"
 TICK=lambda t:round(float(t)*500)
 COLUMNS=(63,66,69,72)
-PATTERN=re.compile(r"^P04-dev-CL(?:(?:shadowR?|closedR?|transferR?|mpcR|joint)(?:-T9)?-\d\d|variant-(?:temporal9|teacher|distill)-7651)$")
+PATTERN=re.compile(r"^P04-dev-CL(?:(?:shadowR?|closedR?|transferR?|mpcR|joint|permit)(?:-T9)?-\d\d|variant-(?:temporal9|teacher|distill)-7651)$")
 LEGS=("FL","FR","RL","RR")
 
 def digest(x):return hashlib.sha256(np.ascontiguousarray(x).tobytes()).hexdigest()
@@ -56,7 +56,7 @@ def replay_force(history,plant,u,origin,fb,model,input_evidence=None):
         if not out["ready"]:continue
         check(out["obs_tick"]==w.ticks-1 and out["command_tick"]==w.ticks-2,"causal force clock")
         for name in ("median","lo","hi","contact_prob","sustained_prob"):
-            if out[name] is not None:
+            if out[name] is not None and name in fb:
                 diff=float(abs(out[name]-fb[name][k]).max())
                 peak=max(peak,diff)
                 check(diff==0.,"force replay differs: "+name+" at "+str(k))
@@ -172,6 +172,35 @@ def verify_mpc(folder,r,fb,controls,plans):
                 active+=int(z["delta"][j].any())
     return dict(verified=n,active=active,first_tick=r["direct_mpc"]["first_nonzero"])
 
+def verify_permission(folder,r,fb,history,plant,u,replay):
+    if "permission" not in r:return None
+    pin=r["permission"];a,b=r["window"]
+    check(sha(folder/"permissions.json")==pin["order_sha"] and sha(folder/"permissions.npz")==pin["trace_sha"],
+          "permission ledger")
+    orders=read(folder/"permissions.json")
+    with np.load(folder/"permissions.npz") as z:log=z["log"]
+    check(len(orders["orders"])==len(r["commits"]) and len(orders["launches"])==r["actual_launches"],
+          "permission counts")
+    check(not r["unbound_lift_ticks"] and np.all(log[:,15]<=log[:,14]),"uncommitted step")
+    active=log[:,3].astype(bool)
+    check(np.all(log[active,1]==-1) and np.all(log[active,0]>=b),"active commitment touched")
+    check(np.allclose(log[active,8],np.maximum(log[active,5],log[active,0]/500.+.002),rtol=0.,atol=1e-8)
+          and np.all(log[active,9:11]==[-1.,0.]),"rolling protection or ramp")
+    check(np.array_equal(log[~active,5:8],log[~active,8:11]),"unauthorized edit")
+    check(np.array_equal(np.any(log[:,5:8]!=log[:,8:11],axis=1),log[:,4]),"changed-tick identity")
+    result=dict(pin)
+    if "screen" in r:
+        f=folder/"permit-shadow.npz"
+        check(sha(f)==r["screen"]["digest"],"screen digest")
+        with np.load(f) as z:med=z["median"];tests=z["tests"]
+        at=fb["candidates"];eligible=at[(at[:,0]>=b)&(at[:,5]==1)]
+        check(np.array_equal(tests[:,:3],eligible[:,:3]) and
+              int(tests[:,4].sum())==r["screen"]["would_veto"],"screen authorization")
+        if replay:
+            result["screen_replay"]=replay_force(history,plant,u,a,
+                dict(median=med,ready=np.ones(len(med),bool)),r["screen"]["model"])
+    return result
+
 
 def verify_branch(folder,parent,summary,replay):
     r=read(folder/"result.json");a,b=r["window"]
@@ -283,6 +312,7 @@ def verify_branch(folder,parent,summary,replay):
     policy,events=verify_policy(folder,r,fb,measured,plant,replay)
     transfer=verify_transfer(folder,r,fb,controls,measured,u)
     mpc=verify_mpc(folder,r,fb,controls,plans)
+    permission=verify_permission(folder,r,fb,history,plant,u,replay)
     report=dict(arm=r["arm"],sha256=sha(folder/"result.json"),path=str(folder),
         received_ticks=n,physical_steps=len(raw),held_substeps_verified=len(act),native_allowed=len(authorized),
         veto_requests=int(c[:,8].sum()),veto_applied=int(applied.sum()),first_veto=r["first_veto"],
@@ -291,7 +321,7 @@ def verify_branch(folder,parent,summary,replay):
         waits=sum(e["b0_mode"]==1 for e in fresh.values()),default_lift_ticks=unbound,
         pending_commits=[i for i,v in fresh.items() if i not in consumed and v["b0_mode"]!=1],
         model=r["model"],feedback_input=r.get("feedback_input"),replay=model,policy=policy,
-        transfer=transfer,direct_mpc=mpc,windows=risks,
+        transfer=transfer,direct_mpc=mpc,permission=permission,windows=risks,
         **{k:r.get(k) for k in ("success","completed","stop","error","hard","input_margin_rad",
             "post_release_pair_events","first_lift_ms","directed_progress_m","end200_mean_v_m_s",
             "work_J","slip_m","peak_force_N","pair_ok","hold_violation")})
@@ -386,7 +416,8 @@ def audit(ids=None,replay=True):
                 try:
                     row,series=verify_branch(folder/name,parent,receipt,replay)
                     role=row["arm"]
-                    if "-CLvariant-" in job:
+                    if "-CLpermit-" in job:role="permit_"+role
+                    elif "-CLvariant-" in job:
                         label=d["spec"]["method"]
                         role={"shadow":"shadow_"+label,"learned_transfer":"transfer_"+label,
                               "ppo_prep":"ppo_prep_"+label}[role]
@@ -402,6 +433,8 @@ def audit(ids=None,replay=True):
     for group,arms in store.items():
         requested=[("native",x) for x in arms if x!="native"]
         requested.extend([
+            ("closed_student","permit_closed"),("permit_native","permit_closed"),
+            ("permit_native","permit_ppo_student_prep"),("ppo_student_prep","permit_ppo_student_prep"),
             ("shadow_student","learned_transfer"),("shadow_student","ppo_student"),
             ("shadow_student","mpc_student"),("shadow_student","closed_student"),
             ("shadow_t9","closed_t9"),
