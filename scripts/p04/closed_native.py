@@ -291,7 +291,21 @@ def verify(status,path,arm,card,row):
         with np.load(shadow/"feedback.npz") as x,np.load(path/name/"feedback.npz") as y:
             for k in ("median","lo","hi","sustained_prob","contact_prob","ready"):
                 require(np.array_equal(x[k][:cut+1],y[k][:cut+1],equal_nan=True),"model prefix "+k)
-    if arm.endswith("_transfer"):cut=0
+    if arm.endswith("_transfer"):
+        start=row["transfer"]["first_nonzero"]
+        cut=row["ticks"] if start is None else start-row["window"][0]
+        require(0<=cut<=row["ticks"],"transfer activation clock")
+        if start is not None:
+            with np.load(old/"signals.npz") as z,np.load(path/name/"signals.npz") as q:
+                delta=abs(z["applied_ctrl"][cut]-q["applied_ctrl"][cut])
+            status.setdefault("activation",{})[arm]=dict(first_reference_tick=start,
+                pre_intervention_ticks=cut,ctrl_delta_at_first_N_change_rad=float(delta.max()),
+                actual_at_first_changed=bool(np.any(delta>1.e-9)),same_parent_verified=True)
+        with np.load(reference/(card+"-shadow")/"feedback.npz") as left,np.load(path/name/"feedback.npz") as right:
+            if arm=="learned_transfer":
+                for k in ("median","lo","hi","sustained_prob","contact_prob","ready"):
+                    require(np.array_equal(left[k][:cut+1],right[k][:cut+1],equal_nan=True),
+                        "transfer matched student history "+k)
     status["checks"][name]=compare(old,path/name,cut)
     if not status["checks"][name]["passed"]:return "prefix_mismatch"
     if arm=="shadow":
@@ -309,6 +323,7 @@ def source(id):
 
 def design(mode,i,method):
     require(method in ("student","temporal9") and mode in ("shadow","closed","transfer"),"mode")
+    require(mode!="transfer" or method=="student","one matched PD9 and student transfer comparison")
     spec=p.design(i)
     common=f"P04-dev-CLshadowR-{i:02d}"
     extra="" if method=="student" else "-T9"
