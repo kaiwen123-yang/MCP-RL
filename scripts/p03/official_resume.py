@@ -59,8 +59,9 @@ def config(bind, append_only):
         dest=dest or "P03-dev-"+key
         require(sep and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,80}",key)
                 and key not in reserved and re.fullmatch(r"[0-9a-f]{12}(?:[0-9a-f]{28})?",src))
+        special=(re.fullmatch(r"F07-[0-3]",key) and dest=="F07/parent-"+key[-1])
         require(re.fullmatch(r"(?:P03-dev-)?[A-Za-z0-9][A-Za-z0-9_-]*(?:/[A-Za-z0-9_-]+)*",dest)
-                and dest.removeprefix("P03-dev-").replace("/","-")==key)
+                and (dest.removeprefix("P03-dev-").replace("/","-")==key or special))
         bound=source(e.BASE/("MCP-RL-p03-"+src[:12]))
         require(bound.startswith(src))
         out["new-"+key]=dict(parent=None,store=None,sources=[bound],plan={key:(0,dest)})
