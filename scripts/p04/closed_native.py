@@ -97,7 +97,7 @@ def timings(rows):
     return groups
 
 class Closed(p.Factorial):
-    timing=False
+    feedback_active=False
     saved_due=None
 
     def begin_tick(self,w):
@@ -110,11 +110,11 @@ class Closed(p.Factorial):
         else:
             row=self.engine.step(w)
             require(int(row["tick"])==w.ticks,"prediction clock")
-            self.ready=bool(row["ready"])
+            self.ready=bool(row["ready"] and row["fresh"])
             if self.ready:
                 j=w.ticks-self.origin
                 for channel in self.outputs:
-                    self.outputs[channel][j]=row[channel]
+                    if row[channel] is not None:self.outputs[channel][j]=row[channel]
                 require(np.isfinite(self.outputs["median"][j]).all(),"invalid force estimate")
                 self.ready_mask[j]=True
             self.infer_ns=clock()-start
@@ -125,7 +125,7 @@ class Closed(p.Factorial):
             prepared-ctrl,self.schedule_ns,self.gate_ns,self.plan_ns,self.wbc_ns,sent-prepared,sent-start])
 
     def _record_handover_gate(self,t,all_ground,support,measured,solved,released):
-        if not self.timing:
+        if not self.feedback_active:
             return super()._record_handover_gate(t,all_ground,support,measured,solved,released)
         started=clock()
         super()._record_handover_gate(t,all_ground,support,measured,solved,released)
@@ -149,7 +149,7 @@ class Closed(p.Factorial):
         self.gate_ns=clock()-started
 
     def _update_schedule(self,t,*args):
-        if not self.timing:return super()._update_schedule(t,*args)
+        if not self.feedback_active:return super()._update_schedule(t,*args)
         start=clock()
         try:return super()._update_schedule(t,*args)
         finally:
@@ -188,14 +188,15 @@ def configure(w,spec,card,arm,tr,a,b):
     c.r2_method=METHOD
     c.mode=arm;c.origin=a
     c.candidates=[];c.costs=[]
-    c.timing=True
+    c.feedback_active=True
     c.engine=None
     n=b-a+spec["after_ticks"]
     c.outputs={k:np.full((n,4),np.nan) for k in ("median","lo","hi","contact_prob","sustained_prob")}
     c.ready_mask=np.zeros(n,bool)
     if arm!="native":
         from p04.closed_force import create
-        c.engine=create(w,seed=MODEL_SEED,history=w.closed_history.copy(),method=spec["method"])
+        reader="pd9" if arm=="analytic_transfer" else spec["method"]
+        c.engine=create(w,seed=MODEL_SEED,history=w.closed_history.copy(),method=reader)
     if arm.endswith("_transfer"):
         from p04.closed_transfer import setup
         setup(w)
@@ -242,7 +243,8 @@ def evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard):
             if len(raw)>=10*k+201:
                 future.append(bool((raw[10*k:10*k+201,pair]>=th).all()))
                 if not applied[k]:future10.append(future[-1])
-        result["observed_window"][str(limit)]=dict(median=confusion(truth,med),q10=confusion(truth,low),
+        result["observed_window"][str(limit)]=dict(median=confusion(truth,med),
+            q10=confusion(truth,low) if c.mode!="analytic_transfer" else None,
             permitted_without_past_support=sum(ok and not t for t,ok in zip(truth,allowed)),
             complete_forward_windows=len(future),future_failures=len(future)-sum(future),
             launches_observed_forward=len(future10),launched_without_forward_support=len(future10)-sum(future10))
@@ -308,14 +310,14 @@ def source(id):
 def design(mode,i,method):
     require(method in ("student","temporal9") and mode in ("shadow","closed","transfer"),"mode")
     spec=p.design(i)
-    common=f"P04-dev-CLshadow-{i:02d}"
+    common=f"P04-dev-CLshadowR-{i:02d}"
     extra="" if method=="student" else "-T9"
-    label="CL"+mode+extra
+    label="CL"+mode+"R"+extra
     reference=None;shadow=None
     if mode!="shadow" or extra:
         reference,_=source(common)
     if mode=="closed":
-        shadow,gate=source(f"P04-dev-CLshadow{extra}-{i:02d}")
+        shadow,gate=source(f"P04-dev-CLshadowR{extra}-{i:02d}")
         require(gate["spec"]["method"]==method,"wrong model")
     arms=(("native","shadow") if not extra else ("shadow",)) if mode=="shadow" else (mode,)
     if mode=="transfer":arms=("analytic_transfer","learned_transfer")
