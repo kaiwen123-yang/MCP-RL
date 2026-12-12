@@ -155,9 +155,30 @@ def run_loop():
             hold=held.exists(),deadline=None,issues=[k for k,z in rows.items() if z['state'] in ('reconcile','blocked')]))
         if complete:break
         time.sleep(10)
+def permit():
+    # Extension to the same launcher, retaining the earlier immutable parent and veto histories.
+    import fcntl
+    rev=sp.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()
+    ensure(ROOT.parent==BASE and JOBS.exists() and ROOT.name=='MCP-RL-p04-'+rev[:12],'frozen D57 only')
+    k=PREFIX+'CLpermit-05'
+    lock=(JOBS.parent/'p04-permit05-authority.lock').open('a')
+    fcntl.flock(lock,fcntl.LOCK_EX)
+    live=JOBS/(k+'.json')
+    if live.exists():
+        t=read(live)
+        ensure(t['command'][1:]==['-B','-u','-m','p04.closed_permission','5'],'permit identity')
+        print(k,t['runtime'],t['state']);return
+    ensure(not list(BASE.glob('MCP-RL-p04-*/work/p04/'+k+'.issued')),'uncertain permit dispatch')
+    g=graph(recipe())
+    for dep in (PREFIX+'CLshadowR-05',PREFIX+'CLclosedR-05'):
+        r=inspect(dep,g[dep])
+        ensure(r['state']=='done' and r['status']=='complete' and r.get('parity',True),'requires verified '+dep)
+    cmd=f'export CODEX_HOOK=0 P04_SHA={rev}; bash scripts/p04/launch.sh {k} 1 5 0 6 p04.closed_permission 5 >>work/p04/{k}.launch 2>&1'
+    sp.run(['tmux','new-session','-d','-s','p04-permit-05','-c',str(ROOT),cmd],check=True)
+    print(k,'submitted',rev)
 def main():
     a=argparse.ArgumentParser(description=__doc__)
-    a.add_argument('action',choices=('plan','status','run','audit','serve'),nargs='?',default='status')
+    a.add_argument('action',choices=('plan','status','run','audit','permit','serve'),nargs='?',default='status')
     action=a.parse_args().action
     c=recipe();g=graph(c)
     if action=='plan':result=dict(contract=c,jobs=g)
@@ -170,6 +191,7 @@ def main():
             result=read(path)
         else:
             return sp.run(['bash','-c','source scripts/autodl_d57_env.sh && export CODEX_HOOK=0 PYTHONPATH="$PWD/scripts:$PYTHONPATH" && python -B -m p04.closed_audit --quick'],cwd=ROOT,check=True)
+    elif action=='permit':return permit()
     elif action=='run':
         ensure(ROOT.parent==BASE and JOBS.is_dir(),'simulation only on the frozen D57 tree with W61')
         if sp.run(['tmux','has-session','-t','=p04-joint'],stderr=sp.DEVNULL).returncode==0:
