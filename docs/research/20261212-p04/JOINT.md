@@ -54,3 +54,18 @@ work/envs/d57/bin/python -B scripts/p04/closed_loop.py permit
 
 [逐步许可实现](../../../scripts/p04/closed_permission.py) · [原始 05 号门控](../../../results/terrain_memory/p04/joint/CLclosedR-05.json) · [真实传感器重建](joint/校验/闭环力觉输入复核.md)
 本次修正原生通过，13 个实际起摆均有对应命令。学生预备与 PPO 臂也通过，全部 13 次起摆有对应命令。原生修正版的额外否决筛查为零，未发条件等价的第三支。[核验结果](../../../results/terrain_memory/p04/joint/CLpermit-05.json)
+
+## 抽样域与未见组合
+
+[物理参数表](../../../scripts/p04/closed_domains.json) 使用固定种子 202612122225。每个试验位置给两条同父分支相同初始姿态、速度、偏置重力和力矩、足地接触、材料参数与禁步事件。两臂都是 PPO 和非对称力预备，分别读 PD9 与直接监督学生。全程逐次查验 B0 许可，保留已在途摆动。执行时只输入当前外部状态，不给剩余时长或随机化标签。
+
+四个名义位置共享一个确定性起点，四个内插位置只在 R1 的指定单项数值范围内抽样，四个新组合位置额外引入不同的法向力、偏心、接触摩擦、偏航和侧速组合。R1 训练掩码没有四足全刚时点，不能把内插中的全刚情景称为联合系统的分布内测试。偏载以重力及力臂形成的外部力矩实现，机体惯量未变。硬地检查实际受载接触摩擦，软地检查施加的足端力和广义力，原控制器摩擦棱锥及硬约束固定。
+
+在本机使用 domains 查看分组，domain-audit 查已交付结果。在冻结执行树查同一批 W61 身份与物理原件。实际域程序位于 106940d4227a。独立审计 d865ea9c38ef 按 5 kHz 原始步对齐进场时钟，保留最初十个未施加扰动的初始站立样本，实验分叉内要求完整时间轴。
+
+~~~sh
+python -B scripts/p04/closed_loop.py domains
+python -B scripts/p04/closed_loop.py domain-audit
+~~~
+
+[训练分布核查](../../../scripts/p04/DOMAIN_EVIDENCE.md) · [抽样、施力与配对源码](../../../scripts/p04/closed_domain.py) · [独立物理审计](../../../results/terrain_memory/p04/domains/audit.json)
