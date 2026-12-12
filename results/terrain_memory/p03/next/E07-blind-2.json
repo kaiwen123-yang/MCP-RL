@@ -1,0 +1,193 @@
+{
+  "proof": {
+    "ticket": "/root/autodl-tmp/MCP-RL-w61-joint/work/w61/pool/jobs/P03-dev-E07-blind-2.json",
+    "sha256": "2f4618619c86ee86d6ff42640fdb732ba4fdf88d9170638789fcbe993b3142de",
+    "summary": "4cd5b3240be6232ee03e582e4a8f1d499fdd1dae967ac894f1d56ab1eda833a6",
+    "facts": {
+      "job": "P03-dev-E07-blind-2",
+      "runtime": "/root/autodl-tmp/MCP-RL-p03-59ce67b97b8e",
+      "pid": 929124,
+      "slots": [
+        16
+      ],
+      "started": "2026-12-12T12:34:43+08:00",
+      "ended": "2026-12-12T12:34:45+08:00",
+      "exit_code": 0,
+      "command": [
+        "python",
+        "-B",
+        "-u",
+        "-m",
+        "p03.e07_blind",
+        "2"
+      ]
+    }
+  },
+  "forecast": {
+    "deadline": null,
+    "fields": [
+      "p350",
+      "p400",
+      "time_ms"
+    ],
+    "fixed_choice": 0,
+    "forecasts": {
+      "encoder_history": {
+        "exact": 2,
+        "priority": 0,
+        "values": [
+          [
+            0.8989091167847315,
+            0.9997403621673584,
+            334.8916931152344
+          ],
+          [
+            0.5805632372697195,
+            0.9979028503100077,
+            348.28397369384766
+          ],
+          [
+            0.9425116827090582,
+            0.9998733053604761,
+            333.2236811319987
+          ]
+        ]
+      },
+      "full": {
+        "exact": 2,
+        "priority": 2,
+        "values": [
+          [
+            0.8180953214565913,
+            0.999373733997345,
+            332.8206787109375
+          ],
+          [
+            0.49820274114608765,
+            0.9977877090374628,
+            344.2778778076172
+          ],
+          [
+            0.8771533668041229,
+            0.9996385474999746,
+            330.46581013997394
+          ]
+        ]
+      },
+      "no_action": {
+        "exact": 1,
+        "priority": 0,
+        "values": [
+          [
+            0.8148408681154251,
+            0.999329537153244,
+            333.38158162434894
+          ],
+          [
+            0.8148408631483713,
+            0.999329537153244,
+            333.38157908121747
+          ],
+          [
+            0.8148408681154251,
+            0.999329537153244,
+            333.38158162434894
+          ]
+        ]
+      },
+      "no_load": {
+        "exact": 2,
+        "priority": 2,
+        "values": [
+          [
+            0.781676267584165,
+            0.9990051686763763,
+            337.3808415730794
+          ],
+          [
+            0.41600504020849866,
+            0.9958766102790833,
+            349.47633361816406
+          ],
+          [
+            0.8609569569428762,
+            0.9994871119658152,
+            334.96551513671875
+          ]
+        ]
+      }
+    },
+    "id": "P03-dev-E07-blind-2",
+    "issued_before_readout": true,
+    "kill_on_conversation_end": false,
+    "models_sha": "6d2681620cb578a567fb4003105dbacefdd8ffad1898e2a4c7f2e180fddec371",
+    "moves": [
+      "quick",
+      "protect",
+      "lateral"
+    ],
+    "new_physics": 0,
+    "new_updates": 0,
+    "parent_index": 2,
+    "passed": false,
+    "prefix": {
+      "issue_tick": 8455,
+      "last_input_tick": 8454,
+      "parent": "d3171303eb16086450ce020e735407c93d9e2c7363a400d8aa2b378d9f1363d7",
+      "trajectory": "858348eba6a26f2c29ed3053d118aebee3d1263bfb4f3812c4664fa7a4edf642"
+    },
+    "primary": "full",
+    "prior_check_ms": {
+      "encoder_history": 1.52587890625e-05,
+      "full": 5.086263058728946e-06,
+      "no_action": 5.086263001885527e-06,
+      "no_load": 5.086263058728946e-06
+    },
+    "priority": [
+      "quick",
+      "protect",
+      "lateral"
+    ],
+    "protocol": {
+      "arms": [
+        "full",
+        "no_load",
+        "encoder_history",
+        "no_action"
+      ],
+      "audit": "Check first command difference, parent digest and seal time versus earliest native result and branch start.",
+      "controls": {
+        "announced_lateral": [
+          0,
+          2
+        ],
+        "announced_protect": [
+          0,
+          1
+        ],
+        "fixed_lateral": [
+          2,
+          2
+        ],
+        "fixed_protect": [
+          1,
+          1
+        ],
+        "fixed_quick": [
+          0,
+          0
+        ]
+      },
+      "eligible": "all 3 proposals in both free and external500. No schedule flag reaches the network.",
+      "primary": "full",
+      "score": "2.4s original native cost regret by schedule. Tie 0.001. Require three valid per menu, report missing and failures.",
+      "selection": "minimum equal-mean time over 4 held folds x 3 seeds; within 2 ms prioritize quick, protect, lateral; also exact",
+      "timing": "input at T0-2ms or earlier plus each of three proposals"
+    },
+    "scope": "Replay from a causal prefix; pre-outcome timing requires independent receipt check.",
+    "sealed_unix": 1797050084.8422313,
+    "source": "59ce67b97b8e1801be51d526275c9be2588a7af8",
+    "tie_ms": 2.0,
+    "wall_deadline_enabled": false
+  }
+}
