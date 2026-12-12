@@ -1,5 +1,19 @@
 # S1 每日工作日志
 
+### 2026-12-12 北京时间 · P03 原件交付、IROS 恢复时钟与刚地步态训练
+
+事件 ID `20261212/p03/release-r1`。D57 直接交 GitHub，未经过个人电脑或 H 盘中转。上海时间 17:28:09 记录本次研究截面。保留原 W61 锁池、原分母和所有恢复点，所有后继按独立有限实验集合执行，无墙钟终止条件，旧 E3/F3 仍暂停。
+
+- 交付在 AutoDL 官方学术加速连接失败后改由 D57 公网直连 GitHub 官方服务，保持证书核验。17:11:26 既有 67 卷和 E600 增量 12 卷共 [79 卷](../results/terrain_memory/p03/resume/delivery/all-metadata.json) 全部完成，60 组、30 个 Release、29,946,193,920 字节、15,622 个计划文件。E600 第 4 卷 POST 返回超时，按资产 ID 869360534 和摘要找回，无需重传。17:16:19 [新研究 12 卷](../results/terrain_memory/p03/resume/delivery/research-12.json)另核 248,104,960 字节。两批共 [91 卷逐项表](../results/terrain_memory/p03/resume/delivery/volumes-91.tsv)，40 个 Release、30,194,298,880 字节，各 ID 唯一。对账检查原始打包清单、来源提交和标签、上传状态、ID、名称、大小与 SHA-256。最初 14 卷另有 391 个成员完整回读证明，后续 77 卷按用户要求只核元数据。卷内清单为 members.json，共享模型按[路径表](../results/terrain_memory/p03/resume/delivery/model-map.json)及摘要恢复。终核没有新增整卷下载。
+- [portB E600](../results/terrain_memory/p03/resume/observed/portB-E600.json) 沿用原始票据跑满 600 秒，300 万物理子步、10 次往返，按原判据通过。保留旧失败。此结果限该刚地组合条件。原件位于 [Release](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p03-dev-3db40070633b)。本次未新增视频或实机操作。
+- [IROS-R1](../results/terrain_memory/p03/resume/observed/iros-queue-at-snapshot.json) 已登记 24 个父、3 个首动作、9 个控制分支，最多 648 个位置。当前 166 支已结束。原控制 01 父有数值中断，按冻结依赖阻断 07，继而阻断 13 和 19，保留 81 个未发位置。未改 MPC、WBC 和硬约束。实际禁新起摆窗为 0.3、0.5、0.7 秒。观察解禁后 4 秒，检查两个不同对角的实际起摆、对应触地、每足至少 10% 体重连续 40 ms、首次新起摆后的额外推进至少 100 mm 和安全性。旧 1.65 秒口径单列。高偏航返程和低偏航前行、倒行分开。
+- 在[早期固定十父](../results/terrain_memory/p03/resume/observed/IROS-paired-01.json)的 quick 首动作上，原控制、仅改恢复时钟、仅改参考、同时改两项分别为 4、10、4、10 次成功。实际控制首差都比解禁早 48 ms。仅有 6 对双方都在解禁前 100 ms 连续 50 拍实速不超过 0.05 m/s，原控制 2/6、改时钟 6/6。[功耗复核](../results/terrain_memory/p03/resume/observed/IROS-cost-preview.json)在均走完的 8 对中，改时钟后全分支绝对机械功全部增加，中位增加 45.68 J。分母为解禁后 4 秒有向净进度，两边都达到 0.10 m 时才比较单位进度成本，5 对中 4 降 1 升。[同父信号](../results/terrain_memory/p03/resume/observed/quick-10.json)中同时修正、载荷、因果线性外推和延迟 40 ms 的四臂逐父信号哈希相同，10/10 组完整，30 次追加判断均无推迟或回退。未观察到预测改变行为的证据。该开发截面不能外推为随机场景成功率。
+- [刚地队列](../results/terrain_memory/p03/resume/plans/rigid.json) 23 个训练、38 个外评和 1 个汇总。E08 复用 E02 原实现，7313 至 7316 各配对两臂。7313 的[初值和实测](../results/terrain_memory/p03/resume/observed/paired-7313.json)显示独立空优化器、初始参数、命令、相位、世界、首观测和目标一致。当前 straight 为 467/512，speed 为 446/512，两者合计 1495859200 个子步，策略参数变化量 1.92156 与 1.72289。单路、双路总吞吐比约 1.0014，保留首对，后续长训练逐头接力、短评估穿插。E09 三个种子 7321 至 7323 分别训练 track、recover、mirror、nocue、sync，128 和 512 轮各测两面板，并独立[复核入停和恢复](../results/terrain_memory/p03/resume/plans/post.json)。
+- E09 工程试验 7320 完成 32 轮，循环计数被覆盖导致末轮未保存，评估在读权重时报错。保留原失败，不借用首轮权重。独立 7324 修复后，24 轮、768 次优化步，39,321,600 物理子步，第 12 轮有线搜索警告。末轮复载后两面板 768/768 跑满。[320 个停启条件](../results/terrain_memory/p03/resume/observed/E09post-recover-7324-24.json)的入停前推进、最后 11 拍稳定、重启速度、重启推进与四项交集分别为 0、320、0、0、0。策略主要停留原地。第一次评估等待器在租约出现前退出，查重后只发一票。追加计数器初版缺少导入，未发票即退出，修复版已接力。上述结果只证明工程流程可用。
+- [材料 B05](../results/terrain_memory/p03/resume/observed/B05.json) 至 [B08](../results/terrain_memory/p03/resume/observed/B08.json) 已完成。15 种去重脉冲在 7 个合成本构下制备出 420 对，匹配高度、时龄、恢复速度及短史，5,040 个目标条件无最优动作翻转。16 个留父与留材料折、288 个模型、92,160 次单模型更新，304 项重算。共同可用动作上的配对冲量差父均 MAE 为恒零、几何和短史 0.002768 N·s，共享载荷 0.197623 N·s。压力和测距是合成通道，剪切没有反向耦合到法向强度。缺真实材料标定，未放行软地 PPO 和正式科学门。
+- 现场目录为 /root/autodl-tmp/P03-release-20261212-d57。science-release-api-r2 在 17:25:12 接管空闲上传器，原有 131 项登记只加一项 IROS-strata 只读交叉核验，保留 3 项未发阻断。按[登记清单](../results/terrain_memory/p03/resume/plans/release.json)等待各自正常结束后再申请 W61 低优先级上传槽，已有回执不重发，异常和缺摘要单列。分层终核先用 68 个分支与 77 对完成自测，等待 IROS-cost-final 后接力。后续实际交付数以追加回执为准。
+
+
 ### 2026-12-12 北京时间 · B03/B04、E07、F07 和 P03 上一批续接
 
 事件 ID `20261212/p03/next`。按用户要求先核对在跑任务预计完成时间，再把方案送母对话审核，收到修正后继续。D57 从本机 SSH 统一派发，原 W61 池和旧任务保留。详见[本轮结果](../results/terrain_memory/p03/next/README.md)、[租约和摘要](../results/terrain_memory/p03/next/receipts.json)及[验证回执](../results/terrain_memory/p03/next/verify_receipts.json)。上海 12:19 估算 CD01/02 12:35–12:42，刚地第二臂约 12:33–12:37，portB E300 约 12:52–13:08。估时不是终止条件。
