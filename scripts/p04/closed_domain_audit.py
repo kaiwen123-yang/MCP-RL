@@ -25,7 +25,16 @@ def physics(folder,d,branch=False):
     act,=packet(folder,"actuation-*.npz",["signal"])
     mat,=packet(folder,"material-*.npz",["foot"])
     n=len(log)
-    check(n>0 and n==len(mat)==len(act)==rec["samples"],"physical stream lengths")
+    check(n>0 and len(act)==len(mat) and n==rec["samples"],"physical stream lengths")
+    # The first approach tick can still be initial_stand (t rounds just under 2).
+    # Its plant rows exist; no force intervention is armed for these ten substeps.
+    # Full experimental branches must start at exactly the same substep.
+    offset=len(mat)-n
+    check(offset==0 or (not branch and folder.name=="approach" and offset==10 and
+          abs(mat[0,0]-2.)<1.e-9 and abs(log[0,0]-2.002)<1.e-9),"unexpected domain start")
+    check(np.array_equal(mat[:,1].astype("f4"),act[:,0]) and
+          np.allclose(np.diff(mat[:,0]),.0002,rtol=0.,atol=1.e-9),"complete original time grid")
+    mat,act=mat[offset:],act[offset:]
     check(np.allclose(log[:,0],mat[:,0],rtol=0.,atol=1.e-9) and
           np.array_equal(mat[:,1].astype("f4"),act[:,0]) and
           np.allclose(np.diff(log[:,0]),.0002,rtol=0.,atol=1.e-9),"physical time grid")
@@ -70,7 +79,7 @@ def physics(folder,d,branch=False):
             soft_loaded_ms=loaded_soft[sl].sum(0)*.2,rigid_loaded_ms=loaded_hard[sl].sum(0)*.2,
             soft_normal_impulse_Ns=np.sum(actual[sl,:,2]*loaded_soft[sl],axis=0,dtype=float)*.0002,
             rigid_normal_impulse_Ns=np.sum(actual[sl,:,2]*loaded_hard[sl],axis=0,dtype=float)*.0002)
-    return dict(samples=n,exposure=exposure,assigned_medium_observed=bool(eligible),
+    return dict(samples=n,raw_samples=n+offset,unarmed_initial_substeps=offset,exposure=exposure,assigned_medium_observed=bool(eligible),
         force_error_N=force_err,torque_error_Nm=moment_err,lever_length_error_m=lever_err,
         actual_hard_contacts=int(log[:,10].sum()),hard_contact_mu_error=maximum(log[:,11]),
         hard_tangential_ratio_peak=float(utilization[loaded_hard].max()) if np.any(loaded_hard) else None,
