@@ -1,0 +1,91 @@
+{
+  "panels": [
+    {
+      "panel": "now",
+      "command_sha": "9750298efe7a12802ca586be2a00b7dd0c378d12f9edd0e1a6b20c3d6fd5de52",
+      "cases_sha": "2cb1bb3c774436f5b043935e39ac1ca15a886e6c4694581fc0e3ffd9cd973996",
+      "directed_dense": 301,
+      "post_switch": 45,
+      "exchange_joint": 40
+    },
+    {
+      "panel": "lag30",
+      "command_sha": "dc047604a5df66ad1c4f96afda38eef8f215970c70371a3443006e55df3ca584",
+      "cases_sha": "7c3fb869a7df2be89ca99f3f9459a55ce563b1381ac5b09f2d261ed4b2f94e49",
+      "directed_dense": 300,
+      "post_switch": 198,
+      "exchange_joint": 187
+    },
+    {
+      "panel": "straight",
+      "command_sha": "3dffd10ff9a01b0372c6e17ca43bc5c8f1ac1325e613723f6f4ed6c6e940a3d1",
+      "cases_sha": "f3992cd22390592698c1699dcfaa7fcadbe5e7dbf02304b089c409d2ec134f34",
+      "directed_dense": 299,
+      "post_switch": 198,
+      "exchange_joint": 190
+    }
+  ],
+  "pairs": [
+    {
+      "names": [
+        "now",
+        "lag30"
+      ],
+      "matching_commands_until_release_plus_ms": 0,
+      "pre_release_any_xyz_diff": 320,
+      "pre_release_xyz_gt_1mm": 315,
+      "final_tick_before_release_mm_p50_p95_max": [
+        3.538820505142212,
+        9.959381818771368,
+        27.929676055908203
+      ],
+      "different_pre_switch": 6
+    },
+    {
+      "names": [
+        "now",
+        "straight"
+      ],
+      "matching_commands_until_release_plus_ms": 0,
+      "pre_release_any_xyz_diff": 320,
+      "pre_release_xyz_gt_1mm": 315,
+      "final_tick_before_release_mm_p50_p95_max": [
+        3.7728291749954224,
+        10.86037673950196,
+        19.644119262695312
+      ],
+      "different_pre_switch": 7
+    },
+    {
+      "names": [
+        "lag30",
+        "straight"
+      ],
+      "matching_commands_until_release_plus_ms": 600,
+      "pre_release_any_xyz_diff": 320,
+      "pre_release_xyz_gt_1mm": 316,
+      "final_tick_before_release_mm_p50_p95_max": [
+        3.238212823867798,
+        11.077518272399903,
+        29.274669647216797
+      ],
+      "different_pre_switch": 8,
+      "switch_in_first_600ms": [
+        164,
+        154
+      ],
+      "different_first600ms": 48
+    }
+  ],
+  "exchange_joint_now_lag_straight": {
+    "100": 18,
+    "000": 82,
+    "011": 141,
+    "001": 30,
+    "110": 3,
+    "111": 16,
+    "010": 27,
+    "101": 3
+  },
+  "meaning": "Commands and starting states match before the intervention. Realized pre-release states are not identical. Descriptive only."
+}
