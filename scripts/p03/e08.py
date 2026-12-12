@@ -209,15 +209,16 @@ def train(name,seed):
         scope='PPO engineering baseline on rigid Go2, no material action-value claim',**row,**FLAGS)
     put(base/'receipt.json',result)
     return result
-def evaluate(name,seed_number,rec):
+def evaluate(name,seed_number,rec,*,early_path=None,early_out=None):
     import torch
     from torch import nn
     from p02x.gpu import inputs,make,wp,mw,XML
     cfg=read(PLAN/'rigid.json')
     plan=read(PLAN/'evaluation-repair.json')
-    base=output(name,seed_number)
+    expected=128 if early_path is not None else 512
+    base=early_path if early_path is not None else output(name,seed_number)
     path=base/rec['checkpoint']['name']
-    check(rec['update']==512 and sha(path)==rec['checkpoint']['sha256'],'frozen actor')
+    check(rec['update']==expected and sha(path)==rec['checkpoint']['sha256'],'frozen actor')
     check(sha(XML)==cfg['xml_sha256'] and os.getenv('W61_SLOTS'),'environment')
     torch.set_num_threads(1);wp.init();wp.set_device('cuda:0')
     stream=wp.get_stream();torch.cuda.set_stream(wp.stream_to_torch(stream))
@@ -229,7 +230,7 @@ def evaluate(name,seed_number,rec):
     q,v,u=[wp.to_torch(z) for z in (d.qpos,d.qvel,d.ctrl)]
     net=nn.Sequential(nn.Linear(43,128),nn.ELU(),nn.Linear(128,128),nn.ELU(),nn.Linear(128,12)).cuda()
     saved=torch.load(path,map_location='cpu',weights_only=True)
-    check(saved['source']==rec['source'] and saved['updates']==512 and saved['name']==name and saved['seed']==seed_number,'checkpoint identity')
+    check(saved['source']==rec['source'] and saved['updates']==expected and saved['name']==name and saved['seed']==seed_number,'checkpoint identity')
     net.load_state_dict(saved['actor']);net.eval()
     neutral=T(seed[7:19]);scale=T(cfg['action_scale']);lower,upper=T(m.actuator_ctrlrange.T)
     lo,hi=T(m.jnt_range[m.actuator_trnid[:,0]].T)
@@ -252,7 +253,8 @@ def evaluate(name,seed_number,rec):
             c,s=math.cos(a),math.sin(a);qw,qx,qy,qz=seed[3:7]
             q[span,3:7]=T([c*qw-s*qz,c*qx-s*qy,c*qy+s*qx,c*qz+s*qw])
         if g.startswith('vy'):v[span,1]+=float(g[2:])
-    out=base/'evaluation';out.mkdir(parents=True,exist_ok=False)
+    out=early_out if early_out is not None else base/'evaluation'
+    out.mkdir(parents=True,exist_ok=False)
     put(out/'issued.json',dict(source=head(),checkpoint=sha(path),at=now(),N=N,groups=groups,**FLAGS))
     gyro_z=torch.zeros((N,1),device="cuda")
     initial=q.clone();last=torch.zeros((N,12),device='cuda')
