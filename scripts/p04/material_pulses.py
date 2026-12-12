@@ -134,6 +134,9 @@ def main():
     for j,(f,z) in enumerate(traces):force[j,:len(f)]=f
     np.savez_compressed(D/'trace.npz',force_N=force,lengths=sizes,free_m=np.array([t[1] for t in traces]),dt_s=DT)
     np.savez_compressed(D/'metrology.npz',levels=grids,force_800us=signals,energy=books)
+    summarize(D,rows,grids,sources,checks)
+
+def summarize(D,rows,grids,sources,checks):
     ranks=[]
     for offset in range(0,480,10):
         block=rows[offset:offset+10]
@@ -141,7 +144,7 @@ def main():
         for goal,col in ((60,4),(100,5)):
             r=dict(parent=block[0]['parent'],law=block[0]['law'],age_s=block[0]['age_s'],goal=goal,n=len(both))
             if len(both)>=2:
-                costs=np.array(grids[offset:offset+10]).reshape(2,5,3,7)[:,both,:,col]
+                costs=np.array(grids[offset:offset+10]).reshape(2,5,3,7)[:,:,:,col][:,both,:]
                 top=costs.argmin(1)
                 u,v=top[:,-1]
                 margins=[costs[0,v]-costs[0,u],costs[1,u]-costs[1,v]]

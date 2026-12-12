@@ -118,7 +118,9 @@ def audit(path,parent,receipt):
     row={k:d.get(k) for k in ("arm","duration","steps","completed","stop","hard","input_margin_rad",
          "post_lifts","first_lift_ms","first_recommit_ms","pair_ok","still200","strict_brake_eligible",
          "directed_progress_m","mask_end200_fraction","hold_peak_drift_m","ref_last101_max_m_s","restart",
-         "success","fixed4","full","turn_settled_ms","terminal_yaw_deg","hold_success")}
+         "success","fixed4","full","turn_settled_ms","terminal_yaw_deg","hold_success",
+         "inherited_fulfilled","pre_pulse_still","lateral_impulse_Ns","pulse_start_s",
+         "pulse_end_exclusive_s","coupled_solves","distinct_plans","max_mixture_gap","worst_row_fraction")}
     row.update(sha256=sha(path/"result.json"),pre200_moving=parent["pre200_moving"],defaults=defaults,
        inherited=inherited,markers=markers,fresh=fresh,recovery100_after_load_ms=recov,motion=motion,
        strong_restart=bool(d.get("success") and fresh and recov is not None and parent["pre200_moving"]),
@@ -166,7 +168,7 @@ def compare(x,y,cut):
 
 def summarize(src,group):
     limit=dict(P1=8,P2=16,P3=8)[group]
-    planned=dict(P1=64,P2=16*19,P3=48)[group]
+    planned=dict(P1=64,P2=16*23,P3=48)[group]
     rows=[];parents=[];pairs=[];issues=[]
     for i in range(limit):
         path=src/f"parent-{i:02d}"
@@ -186,7 +188,17 @@ def summarize(src,group):
         for name,r in status["rows"].items():
             try:
                 row,z=audit(path/name,parent,r)
-                rows.append(dict(parent=i,name=name,**row))
+                role="P4" if group=="P2" and r["arm"]=="notice50" else group
+                if group=="P2" and r["duration"] in ("hidden_hold_impulse","same_impulse_never_release"):
+                    with np.load(path/name/"pulse.npz") as z:pulse=z["data"]
+                    check(len(pulse)==r["pulse_samples"],"pulse length")
+                    if len(pulse):
+                        check(np.allclose(pulse[:,0],(parent["stamp"]["ticks"]+spec["impulse_tick"])*.002+
+                                np.arange(len(pulse))*.0002,atol=1.e-8,rtol=0.),"pulse onset")
+                        check(np.allclose(pulse[:,1],spec["lateral_force_N"],rtol=0.,atol=1.e-10),
+                              "applied lateral impulse")
+                        check(abs(.0002*pulse[:,1].sum()-r["lateral_impulse_Ns"])<1.e-9,"pulse integral")
+                rows.append(dict(parent=i,name=name,group=role,**row))
                 arrays[r["duration"],r["arm"]]=z
             except Exception as exc:
                 issues.append(dict(parent=i,name=name,error=repr(exc)))
@@ -196,6 +208,25 @@ def summarize(src,group):
             for (k,arm),other in arrays.items():
                 if k!=card or arm=="guard":continue
                 pairs.append(dict(parent=i,card=k,vs_guard=arm,cut=n,**compare(ref,other,n)))
+            if group=="P2":
+                for baseline,candidate in (("hold_horizon","shared_control_two_outcomes"),("edge","notice50"),
+                                            ("hold_horizon","stand_restart")):
+                    if (card,baseline) not in arrays or (card,candidate) not in arrays:continue
+                    pairs.append(dict(parent=i,card=card,baseline=baseline,candidate=candidate,cut=n,
+                                **compare(arrays[card,baseline],arrays[card,candidate],n)))
+        if group=="P2":
+            for arm in spec["arms"]+["notice50"]:
+                clean=arrays.get(("hidden_hold",arm))
+                pushed=arrays.get(("hidden_hold_impulse",arm))
+                if clean is None or pushed is None:continue
+                m=min(len(clean["pose"]),len(pushed["pose"]))
+                t=spec["impulse_tick"]
+                if m<=t:continue
+                xy=np.linalg.norm(pushed["pose"][t:m,:2]-clean["pose"][t:m,:2],axis=1)
+                rpy=np.max(abs(pushed["rpy"][t:m]-clean["rpy"][t:m]),axis=1)
+                pairs.append(dict(parent=i,arm=arm,comparison="impulse vs clean",ticks=m-t,
+                    peak_xy_m=float(xy.max()),peak_angle_rad=float(rpy.max()),
+                    both_full=m==spec["cards"]["hidden_hold"]+spec["after_ticks"]))
     counts={}
     for row in rows:
         key=row["duration"]+"-"+row["arm"]
@@ -204,7 +235,16 @@ def summarize(src,group):
         for k in ("completed","success","pre200_moving","fresh","restart","strong_restart","defaults","stop",
                   "strict_brake_eligible","still200","hold_success"):
             c[k]+=int(bool(row[k]))
-    return dict(group=group,source=str(src),planned=planned,issued=sum(p["branches"] for p in parents),
+    by_group={}
+    for role,limit in ({"P2":320,"P4":48} if group=="P2" else {group:planned}).items():
+        part=[r for r in rows if r["group"]==role]
+        by_group[role]=dict(planned=limit,verified=len(part),remaining_or_invalid=limit-len(part),
+            completed=sum(bool(r["completed"]) for r in part),
+            release_cards=sum(r["duration"]!="same_impulse_never_release" for r in part),
+            release_success=sum(bool(r["success"]) for r in part),
+            no_release=sum(r["duration"]=="same_impulse_never_release" for r in part),
+            hold_success=sum(bool(r["hold_success"]) for r in part))
+    return dict(group=group,by_group=by_group,source=str(src),planned=planned,issued=sum(p["branches"] for p in parents),
         closed=len(rows),unissued_or_open=planned-sum(p["branches"] for p in parents),issues=issues,
         complete_parents=sum(p["status"]=="complete" for p in parents),
         common_steps=sum(p["steps"] for p in parents),branch_steps=sum(row["steps"] for row in rows),
