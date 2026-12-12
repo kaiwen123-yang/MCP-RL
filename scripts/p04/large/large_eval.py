@@ -3,7 +3,7 @@ All durations end at the decision endpoint; event matches additionally require
 a genuine touchdown-bound ID and sustained support at the reported time.
 """
 from pathlib import Path
-import sys,os,time,json,hashlib,traceback
+import sys,os,time,json,hashlib,traceback,subprocess
 from collections import Counter,defaultdict
 for k in ('OMP_NUM_THREADS','OPENBLAS_NUM_THREADS','MKL_NUM_THREADS','NUMEXPR_NUM_THREADS'):os.environ[k]='1'
 HERE=Path(__file__).resolve().parent
@@ -11,7 +11,7 @@ ROOT=HERE.parents[2]
 sys.path[:0]=[str(HERE),str(HERE.parent/'force'),str(HERE.parent/'transformers'),str(HERE.parent/'medium'),str(ROOT/'scripts')]
 import numpy as np
 import torch
-from force_data import read,sha,require,save,table,cache_rows,native
+from force_data import read,sha,require,save,table,cache_rows,native,report
 from large_model import HISTORY,PAIRS,tails,probabilities
 from large_data import DESIGN,DOMAINS,labels,corrupt
 from large_train import PIN,CACHE,load_net,name,now,BASE,METHODS,SEED
@@ -42,14 +42,15 @@ def prep(method,seed):
     return net,r
 
 @torch.inference_mode()
-def infer(net,x,pd,ids,device):
+def infer(net,x,pd,ids,device,*,all_projected=False):
     require(np.all(np.diff(ids)>0) and ids.min()>=FIRST and ids.max()<len(x),'clock')
     seq=torch.as_tensor(x,dtype=torch.float32,device=device).unfold(0,HISTORY,1).transpose(1,2)
     proxy=torch.as_tensor(pd,dtype=torch.float32,device=device)
     # rows outside the specified evaluation set stay missing, never zeros
     y=np.full((len(x),4,5),np.nan,dtype=np.float32)
     duty=np.full((len(x),2,2,21),np.nan,dtype=np.float32)
-    projected=np.full((len(x),2,2),np.nan,dtype=np.float32)
+    projected_full=np.full_like(duty,np.nan)
+    projected=projected_full[...,-1]
     mass=np.full((len(x),2),np.nan,dtype=np.float32)
     for j in range(0,len(ids),BATCH):
         take=ids[j:j+BATCH];k=torch.as_tensor(take,device=device,dtype=torch.long)
@@ -59,11 +60,14 @@ def infer(net,x,pd,ids,device):
         duty[take]=tails(p).cpu().numpy()
         mass[take]=p[...,net.impossible].sum(-1).cpu().numpy()
         pp=probabilities(logits,True) if net.method=='free' else p
-        projected[take]=tails(pp)[...,-1].cpu().numpy()
+        projected_full[take]=tails(pp).cpu().numpy()
     require(all(np.isfinite(a[ids]).all() for a in (y,duty,projected,mass)),'nonfinite predictions')
     require(np.max(np.diff(duty[ids],axis=-1))<1.e-5,'duration reversed')
     if net.method=='ordered':
         require(mass[ids].max()==0. and (duty[ids,:,1]<=duty[ids,:,0]+1.e-5).all(),'ordered support')
+    if all_projected:
+        require(np.isfinite(projected_full[ids]).all(),"nonfinite projection")
+        return y,duty,projected,mass,projected_full
     return y,duty,projected,mass
 
 def event_records(m,tag_,classes,pred,duty,projected):
@@ -114,12 +118,15 @@ def macro(rows,keys):
             if denom:per.append(sum(r['sum_'+k]for r in q)/denom)
         out[k]=float(np.mean(per))if per else None
     return out
-POINTS=('force','switch','brier10','brier20','all_intervals','illegitimate_mass')
-def point(m,z,ids,classes,y,duty,mass,tag_):
+POINTS=('force','switch','brier10','brier20','all_intervals','illegitimate_mass',
+        'projected_brier10','projected_brier20','projected_all_intervals')
+def point(m,z,ids,classes,y,duty,mass,tag_,projected_full):
     truth=classes[ids,:,:,None]>=np.arange(1,22)
     se=(truth-duty[ids])**2
+    projected_se=(truth-projected_full[ids])**2
     force=np.abs(y[ids,:,1]-z['y'][ids])
-    arrays=[force,force[z['transition'][ids]],se[:,:,0,-1],se[:,:,1,-1],se,mass[ids]]
+    arrays=[force,force[z['transition'][ids]],se[:,:,0,-1],se[:,:,1,-1],se,mass[ids],
+            projected_se[:,:,0,-1],projected_se[:,:,1,-1],projected_se]
     r=dict(domain=tag_,parent=m['parent'],branch=m['branch'])
     for key,v in zip(POINTS,arrays):
         r['count_'+key]=v.size;r['sum_'+key]=float(np.sum(v,dtype=np.float64))
@@ -183,8 +190,8 @@ def run(method,seed,dest,rev):
         classes=labels(m,z);ids=np.arange(FIRST,m['n'])
         for v,rpt in CASES:
             x,pd,p=corrupt(m,z,v,rpt);t=tag(v,rpt)
-            y,duty,projected,mass=infer(net,x,pd,ids,'cuda')
-            points.append(point(m,z,ids,classes,y,duty,mass,t))
+            y,duty,projected,mass,full=infer(net,x,pd,ids,'cuda',all_projected=True)
+            points.append(point(m,z,ids,classes,y,duty,mass,t,full))
             events.extend(event_records(m,t,classes,y,duty,projected))
             checks.append(dict(split='R2',domain=t,parent=m['parent'],branch=m['branch'],seed_key=p['key'],
                  max_lag=p['max_lag'],held_ticks=p['held_ticks'],signal=digest([x,pd]),labels=digest([classes])))
@@ -200,15 +207,16 @@ def run(method,seed,dest,rev):
                  max_lag=p['max_lag'],held_ticks=p['held_ticks'],signal=digest([x,pd]),
                  labels=digest([np.asarray([a['label'] for a in truth],dtype=bool)])))
             for k in jj:
-                pair=which(legs[k]);score=duty[k,pair,1,-1]
+                pair=which(legs[k]);score=duty[k,pair,1,-1];cal=projected[k,pair,1]
                 gate_rows.append(dict(domain=t,parent=m['parent'],branch=m['branch'],tick=int(k),native=bool(allowed[k]),
-                        p20=float(score),would_veto50=bool(allowed[k]and score<.5),would_veto90=bool(allowed[k]and score<.9)))
+                        projected_p20=float(cal),projected_veto50=bool(allowed[k]and cal<.5),
+                        projected_veto90=bool(allowed[k]and cal<.9),p20=float(score),would_veto50=bool(allowed[k]and score<.5),would_veto90=bool(allowed[k]and score<.9)))
         progress('P1',i+1)
     results=summarize(points,events,tests)
     require(len(gate_rows)==549*len(CASES),'candidate identity')
     for t,v in results.items():
         subset=[r for r in gate_rows if r['domain']==t]
-        v.update(gate={k:sum(x[k] for x in subset)for k in ('native','would_veto50','would_veto90')})
+        v.update(gate={k:sum(x[k] for x in subset)for k in ('native','would_veto50','would_veto90','projected_veto50','projected_veto90')})
     for key,rows in [('windows',points),('events',events),('probes',tests),('gates',gate_rows),('input_hashes',checks)]:
         table(dest/(key+'.csv'),rows)
     save(dest/'summary.json',dict(meta,roster_sha=classic['roster_sha256'],obs_hash=sha(dest/'input_hashes.csv'),
