@@ -21,6 +21,8 @@
 
 [65 拍同窗对比](../../../results/terrain_memory/p04/medium/README.md) · [随机域实测](../../../results/terrain_memory/p04/domains/README.md) · [已核高层策略动作](policy/README.md)
 
+[双足连续承重研究设计与文献](LF/研究设计与文献.md) · [LF65 模型](../../../scripts/p04/large/large_model.py) · [独立传感扰动评分](../../../scripts/p04/large/large_eval.py)
+
 ## 如何核验
 
 [小件快照](../../../results/terrain_memory/p04/snapshot.json)按 W61 作业列出路径、状态、物理与训练进度及回执摘要。[GitHub 大件目录](../../../results/terrain_memory/p04/delivery.json)按 D57 往 GitHub 直传时的资产 ID、标签、文件名、字节数及 SHA-256 记录。未做大卷全量回读。取证步骤见[发布源码](../../../scripts/p04/delivery.py)，不重发已执行的身份。B09 在原始积分完成后因排序索引错误退出，B09rank 绑定同一批输入、能量和多分辨率结果，原错误与新回执均保留。
