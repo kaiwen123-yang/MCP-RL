@@ -127,7 +127,7 @@ def screening(w,doc):
         digest=sha(w.out/"permit-shadow.npz"))
 
 def evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard):
-    fn=joint.evaluate if doc["arm"]==PPO else cl.evaluate
+    fn=joint.evaluate if doc["arm"] in joint.ARMS else cl.evaluate
     result=fn(w,spec,doc,raw,tr,omega,ctrl,soft,hard)
     log=np.asarray(w.ctl.permissions,float).reshape(-1,16)
     if doc["completed"]:require(len(log)==len(tr),"permission count")
