@@ -16,7 +16,7 @@ SEEN={"1111","1100","1110","1101"}
 def maximum(x):
     return float(np.max(abs(x),initial=0.))
 
-def physics(folder,d,branch=False):
+def physics(folder,d,branch=False,hold_ticks=250):
     """Reconstruct exposure from independent material and actuation streams."""
     source=folder/"domain-physics.npz"
     rec=read(folder/"domain-physics.json")
@@ -69,7 +69,9 @@ def physics(folder,d,branch=False):
               np.any(moving) and (d["soft_mu"]==.5 or old>1.e-6))
     exposure={}
     spans={"full":slice(None)}
-    if branch:spans.update(hold=slice(0,2500),after=slice(2500,None))
+    if branch:
+        check(hold_ticks in (250,750),"recorded hold length")
+        spans.update(hold=slice(0,10*hold_ticks),after=slice(10*hold_ticks,None))
     for label,sl in spans.items():
         if not len(loaded[sl]):continue
         counts=Counter("".join(map(str,v)) for v in soft[sl].astype(int))
