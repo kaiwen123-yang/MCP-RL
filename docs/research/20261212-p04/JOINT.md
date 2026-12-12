@@ -53,3 +53,4 @@ work/envs/d57/bin/python -B scripts/p04/closed_loop.py permit
 ~~~
 
 [逐步许可实现](../../../scripts/p04/closed_permission.py) · [原始 05 号门控](../../../results/terrain_memory/p04/joint/CLclosedR-05.json) · [真实传感器重建](joint/校验/闭环力觉输入复核.md)
+本次修正原生通过，13 个实际起摆均有对应命令。学生预备与 PPO 臂也通过，全部 13 次起摆有对应命令。原生修正版的额外否决筛查为零，未发条件等价的第三支。[核验结果](../../../results/terrain_memory/p04/joint/CLpermit-05.json)

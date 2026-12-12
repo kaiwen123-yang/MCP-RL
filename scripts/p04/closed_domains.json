@@ -1,0 +1,602 @@
+{
+  "schema": "P04-DR-v1",
+  "seed": 202612122225,
+  "positions": 12,
+  "planned_branches": 24,
+  "arms": [
+    "ppo_pd9_prep",
+    "ppo_student_prep"
+  ],
+  "policy_seed": 6201,
+  "force_seed": 7651,
+  "release_after_ticks": 250,
+  "after_ticks": 2000,
+  "evidence": {
+    "ppo": "W62 collect.py trains from the XML home state. Curve perturbations are evaluation only. No PPO domain-randomization claim.",
+    "sensor": "R1 15 retained training parents from p04/force/force_data.py. Reconstructed with p03/iros_native.py and w63/ab_physics.py.",
+    "interpolation": "A yaw/vy, scalar load and lever marginals and four log multipliers within the R1 training envelope; the joint distribution was not fitted.",
+    "novel": "Deliberately new load, location, yaw, lateral speed and friction combination against those controls. No claim of global novelty.",
+    "nominal": "One deterministic initial state and reference material, four route/cut conditions; four positions are not four independent draws.",
+    "physics": "Offset gravity wrench only, not inertial mass. Hard friction and TM02 kinetic coefficient share the assigned value. Controller constraints unchanged.",
+    "masks": "Actual four-foot mask at entry. Count later exposure separately.",
+    "observation": "No sampled constants or card ID in the actor. Only actual dynamics, sensing and commands vary."
+  },
+  "training_reference": [
+    {
+      "parent": 0,
+      "case": "A",
+      "vy": 0.004775917810802624,
+      "yaw": 0.0012110523791170752,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        0.17749072018395584,
+        0.36208240436676065,
+        0.15425166579638816,
+        -0.013715715806607465
+      ]
+    },
+    {
+      "parent": 2,
+      "case": "A",
+      "vy": 0.009535089810793583,
+      "yaw": 0.0005053480584915303,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        0.1805070534643154,
+        -0.5369511080570935,
+        0.10693154588667075,
+        0.5438923137668564
+      ]
+    },
+    {
+      "parent": 3,
+      "case": "B",
+      "vy": 0.0031207304864822264,
+      "yaw": -0.09459279229762932,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.03586988488074472,
+        -0.6201169996077484,
+        0.2899459856998018,
+        -0.05895809856008072
+      ]
+    },
+    {
+      "parent": 4,
+      "case": "A",
+      "vy": -0.0061903433456729825,
+      "yaw": 0.007261559243841533,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.21124824979010348,
+        -0.10767516276916822,
+        -0.2644344008203784,
+        -0.5070415705715959
+      ]
+    },
+    {
+      "parent": 5,
+      "case": "B",
+      "vy": -0.0002027686082988686,
+      "yaw": -0.08132645221288008,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.47085086526461745,
+        0.5511684542025533,
+        0.5260426663531707,
+        -0.23053721799900606
+      ]
+    },
+    {
+      "parent": 6,
+      "case": "A",
+      "vy": -0.006261012563537822,
+      "yaw": -0.0015663012311932165,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.14297523688558633,
+        -0.23459937532277042,
+        0.45764697734391013,
+        -0.49861877959067713
+      ]
+    },
+    {
+      "parent": 9,
+      "case": "B",
+      "vy": 0.006412620249124515,
+      "yaw": -0.08803806826599514,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.11024425245140324,
+        0.5417733276412261,
+        0.2480648078169485,
+        0.5864233923208179
+      ]
+    },
+    {
+      "parent": 10,
+      "case": "A",
+      "vy": -0.0013403076121287771,
+      "yaw": -0.0010543307828248874,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        0.6016023277896964,
+        0.5691492911271402,
+        -0.2679051842434017,
+        -0.20392143742327085
+      ]
+    },
+    {
+      "parent": 14,
+      "case": "A",
+      "vy": -0.0011849038829246754,
+      "yaw": 0.006906176030142701,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.2536121933995975,
+        -0.5359357500773766,
+        -0.3893085862835405,
+        -0.0641590948777866
+      ]
+    },
+    {
+      "parent": 15,
+      "case": "B",
+      "vy": -0.0006914529378693659,
+      "yaw": -0.08760493906180448,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        0.3278954639240389,
+        -0.6463158631908092,
+        0.5417119649531027,
+        -0.2464302236186693
+      ]
+    },
+    {
+      "parent": 16,
+      "case": "A",
+      "vy": -0.009207287419201552,
+      "yaw": -0.006160002451695709,
+      "mass": 0.35,
+      "offset": [
+        0.05,
+        0.06,
+        0.03
+      ],
+      "logs": [
+        -0.3834944788082842,
+        -0.3634506039067598,
+        0.396293387408038,
+        -0.25771363946609044
+      ]
+    },
+    {
+      "parent": 17,
+      "case": "B",
+      "vy": 0.001145519885350164,
+      "yaw": -0.08523886539942713,
+      "mass": 0.35,
+      "offset": [
+        0.05,
+        -0.06,
+        0.03
+      ],
+      "logs": [
+        -0.5274958312813671,
+        0.6215326395665074,
+        0.556913474025129,
+        -0.07537357748853135
+      ]
+    },
+    {
+      "parent": 18,
+      "case": "A",
+      "vy": -0.0003337363511351516,
+      "yaw": 0.007740045385232722,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.4129504598492282,
+        0.3237508545726119,
+        0.15485516844559266,
+        -0.5178763378907003
+      ]
+    },
+    {
+      "parent": 20,
+      "case": "A",
+      "vy": -0.006857726309393724,
+      "yaw": 0.00516607898192111,
+      "mass": 0.35,
+      "offset": [
+        0.05,
+        0.06,
+        0.03
+      ],
+      "logs": [
+        -0.14631543734866193,
+        0.4983185936486657,
+        0.4331974401238544,
+        0.5531560977782132
+      ]
+    },
+    {
+      "parent": 23,
+      "case": "B",
+      "vy": 0.009356728408625217,
+      "yaw": -0.09263277650989542,
+      "mass": 0.0,
+      "offset": null,
+      "logs": [
+        -0.02233388331092001,
+        0.5695500012545672,
+        0.4178830951299991,
+        -0.07955323524787794
+      ]
+    }
+  ],
+  "parents": [
+    {
+      "parent": 0,
+      "id": "P04-dev-DR-00",
+      "tier": "nominal",
+      "case": "A",
+      "route": "forward",
+      "medium": "rigid",
+      "entry": "in_swing",
+      "yaw_rad": 0.0,
+      "vy_m_s": 0.0,
+      "load_kg": 0.0,
+      "load_offset_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": null,
+      "material_log_multipliers": null,
+      "random_key": [
+        202612122225,
+        0
+      ],
+      "source_group": "nominal-shared"
+    },
+    {
+      "parent": 1,
+      "id": "P04-dev-DR-01",
+      "tier": "nominal",
+      "case": "A",
+      "route": "forward",
+      "medium": "all_patch",
+      "entry": "in_swing",
+      "yaw_rad": 0.0,
+      "vy_m_s": 0.0,
+      "load_kg": 0.0,
+      "load_offset_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": null,
+      "material_log_multipliers": null,
+      "random_key": [
+        202612122225,
+        1
+      ],
+      "source_group": "nominal-shared"
+    },
+    {
+      "parent": 2,
+      "id": "P04-dev-DR-02",
+      "tier": "nominal",
+      "case": "A",
+      "route": "reverse",
+      "medium": "rigid",
+      "entry": "in_swing",
+      "yaw_rad": 0.0,
+      "vy_m_s": 0.0,
+      "load_kg": 0.0,
+      "load_offset_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": null,
+      "material_log_multipliers": null,
+      "random_key": [
+        202612122225,
+        2
+      ],
+      "source_group": "nominal-shared"
+    },
+    {
+      "parent": 3,
+      "id": "P04-dev-DR-03",
+      "tier": "nominal",
+      "case": "A",
+      "route": "reverse",
+      "medium": "all_patch",
+      "entry": "in_swing",
+      "yaw_rad": 0.0,
+      "vy_m_s": 0.0,
+      "load_kg": 0.0,
+      "load_offset_body_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": null,
+      "material_log_multipliers": null,
+      "random_key": [
+        202612122225,
+        3
+      ],
+      "source_group": "nominal-shared"
+    },
+    {
+      "parent": 4,
+      "id": "P04-dev-DR-04",
+      "tier": "marginal_interpolation",
+      "case": "A",
+      "route": "forward",
+      "medium": "rigid",
+      "entry": "in_swing",
+      "yaw_rad": 0.0003145167059394145,
+      "vy_m_s": 0.004384309275027783,
+      "load_kg": 0.25567946113851836,
+      "load_offset_body_m": [
+        0.05,
+        0.02543016382762813,
+        0.03
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": 1343081,
+      "material_log_multipliers": [
+        -0.17541444362999792,
+        -0.49941165571577845,
+        -0.24813817093228702,
+        -0.4201766248235458
+      ],
+      "random_key": [
+        202612122225,
+        4
+      ],
+      "source_group": "random-04"
+    },
+    {
+      "parent": 5,
+      "id": "P04-dev-DR-05",
+      "tier": "marginal_interpolation",
+      "case": "A",
+      "route": "forward",
+      "medium": "all_patch",
+      "entry": "in_swing",
+      "yaw_rad": 0.0014740490073579604,
+      "vy_m_s": -0.0008231766789290849,
+      "load_kg": 0.28907114731152034,
+      "load_offset_body_m": [
+        0.05,
+        -0.016717538386484397,
+        0.03
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": 1353659,
+      "material_log_multipliers": [
+        -0.27876629046387535,
+        0.14094221383290662,
+        -0.041323828110958805,
+        0.08242169682710876
+      ],
+      "random_key": [
+        202612122225,
+        5
+      ],
+      "source_group": "random-05"
+    },
+    {
+      "parent": 6,
+      "id": "P04-dev-DR-06",
+      "tier": "marginal_interpolation",
+      "case": "A",
+      "route": "reverse",
+      "medium": "rigid",
+      "entry": "in_swing",
+      "yaw_rad": -0.002965955076971718,
+      "vy_m_s": 0.000731072015957979,
+      "load_kg": 0.12287989247931466,
+      "load_offset_body_m": [
+        0.05,
+        0.04846377194501165,
+        0.03
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": 1364732,
+      "material_log_multipliers": [
+        -0.2435676936427716,
+        -0.27646032569166773,
+        0.431399230901225,
+        -0.43179179892195607
+      ],
+      "random_key": [
+        202612122225,
+        6
+      ],
+      "source_group": "random-06"
+    },
+    {
+      "parent": 7,
+      "id": "P04-dev-DR-07",
+      "tier": "marginal_interpolation",
+      "case": "A",
+      "route": "reverse",
+      "medium": "all_patch",
+      "entry": "in_swing",
+      "yaw_rad": 0.006253666730071006,
+      "vy_m_s": -0.0010549851876257097,
+      "load_kg": 0.13209209009835374,
+      "load_offset_body_m": [
+        0.05,
+        0.027619613159672894,
+        0.03
+      ],
+      "hard_mu": 0.5,
+      "soft_mu": 0.5,
+      "specimen": 1377547,
+      "material_log_multipliers": [
+        0.05860995487961873,
+        -0.15439731622255376,
+        -0.36959138654109036,
+        -0.3519997549804952
+      ],
+      "random_key": [
+        202612122225,
+        7
+      ],
+      "source_group": "random-07"
+    },
+    {
+      "parent": 8,
+      "id": "P04-dev-DR-08",
+      "tier": "novel_combination",
+      "case": "A",
+      "route": "forward",
+      "medium": "rigid",
+      "entry": "in_swing",
+      "yaw_rad": 0.11691694259548824,
+      "vy_m_s": 0.019722890670262328,
+      "load_kg": 0.5952380409116943,
+      "load_offset_body_m": [
+        0.08050661067387249,
+        -0.0683265414223243,
+        0.03
+      ],
+      "hard_mu": 0.41629043264003984,
+      "soft_mu": 0.41629043264003984,
+      "specimen": 1382595,
+      "material_log_multipliers": [
+        -0.24738393601490227,
+        -0.5873222277362915,
+        -0.23052203412970163,
+        -0.020225845574623924
+      ],
+      "random_key": [
+        202612122225,
+        8
+      ],
+      "source_group": "random-08"
+    },
+    {
+      "parent": 9,
+      "id": "P04-dev-DR-09",
+      "tier": "novel_combination",
+      "case": "A",
+      "route": "forward",
+      "medium": "all_patch",
+      "entry": "in_swing",
+      "yaw_rad": -0.10115363776501711,
+      "vy_m_s": -0.02914268534434766,
+      "load_kg": 0.4191303948532794,
+      "load_offset_body_m": [
+        0.07383637501573863,
+        0.06803483971061099,
+        0.03
+      ],
+      "hard_mu": 0.37977763035476997,
+      "soft_mu": 0.37977763035476997,
+      "specimen": 1397821,
+      "material_log_multipliers": [
+        -0.01051558807407127,
+        0.45120381878521043,
+        -0.08435391647988988,
+        0.16939701628737824
+      ],
+      "random_key": [
+        202612122225,
+        9
+      ],
+      "source_group": "random-09"
+    },
+    {
+      "parent": 10,
+      "id": "P04-dev-DR-10",
+      "tier": "novel_combination",
+      "case": "A",
+      "route": "reverse",
+      "medium": "rigid",
+      "entry": "in_swing",
+      "yaw_rad": -0.11815776377039378,
+      "vy_m_s": 0.019536900399013367,
+      "load_kg": 0.48865890385630795,
+      "load_offset_body_m": [
+        0.056494162332127854,
+        0.06794942327182298,
+        0.03
+      ],
+      "hard_mu": 0.4306009201388423,
+      "soft_mu": 0.4306009201388423,
+      "specimen": 1401881,
+      "material_log_multipliers": [
+        0.3000056857409411,
+        0.03567076924009849,
+        0.5315453003386154,
+        0.04056659779279281
+      ],
+      "random_key": [
+        202612122225,
+        10
+      ],
+      "source_group": "random-10"
+    },
+    {
+      "parent": 11,
+      "id": "P04-dev-DR-11",
+      "tier": "novel_combination",
+      "case": "A",
+      "route": "reverse",
+      "medium": "all_patch",
+      "entry": "in_swing",
+      "yaw_rad": 0.11382509375078466,
+      "vy_m_s": -0.022728345153218428,
+      "load_kg": 0.6116769870932062,
+      "load_offset_body_m": [
+        0.05513459349158512,
+        -0.06654858102173149,
+        0.03
+      ],
+      "hard_mu": 0.3943335640674396,
+      "soft_mu": 0.3943335640674396,
+      "specimen": 1413010,
+      "material_log_multipliers": [
+        0.48421884458616693,
+        0.20023475086623355,
+        0.2762023369569442,
+        0.3875040155095705
+      ],
+      "random_key": [
+        202612122225,
+        11
+      ],
+      "source_group": "random-11"
+    }
+  ]
+}
