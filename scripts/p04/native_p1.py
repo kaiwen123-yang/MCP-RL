@@ -316,11 +316,11 @@ def compare(x,y):
                     mismatch=complete and not all(checks.values()),passed=bool(len(diff) and complete and all(checks.values())))
 
 
-def execute(spec,path,control=Factorial,configure=None,select=approach,setup=build):
+def execute(spec,path,control=Factorial,configure=None,select=approach,setup=build,verify=None):
     require(all(sha(ROOT/k)==v for k,v in PIN.items()),"execution identity")
     i=spec["parent"]
     status=dict(id=f"{spec['protocol']}-{i:02d}",spec=spec,pid=os.getpid(),status="acquisition",
-        planned=len(spec["arms"])*len(spec["cards"]),rows={},branch_steps=0,successes=0,checks={},
+        planned=spec.get("planned",len(spec["arms"])*len(spec["cards"])),rows={},branch_steps=0,successes=0,checks={},
         slots=os.environ["W61_SLOTS"],deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False)
     save(path/"status.json",status)
     w=setup(path,spec,control)
@@ -346,9 +346,9 @@ def execute(spec,path,control=Factorial,configure=None,select=approach,setup=bui
          position=w.data.qpos[:3],velocity=w.data.qvel[:6],ref=w.mission.v,yaw_rate=w.mission.w[2],
          directed_pre200_mean_m_s=prior[:,1].mean(),directed_pre200_min_m_s=prior[:,1].min(),
          pre200_moving=bool(np.all(prior[:,1]>=.05)),entry_sha256=sha(path/"entry.npz")))
-    for arm in spec["arms"]:
+    for arm,cards in spec.get("batches",[(arm,spec["cards"]) for arm in spec["arms"]]):
         previous=None
-        for card in spec["cards"]:
+        for card in cards:
             name=card+"-"+arm
             status.update(status="issued",active=name)
             save(path/"status.json",status)
@@ -359,6 +359,9 @@ def execute(spec,path,control=Factorial,configure=None,select=approach,setup=bui
             print(name,row.get("steps"),row.get("success"),row.get("stop"),flush=True)
             if row.get("technical_error") or row.get("stop")=="technical_interruption":
                 return dict(status,status="reconcile")
+            if verify:
+                reason=verify(status,path,arm,card,row)
+                if reason:return dict(status,status=reason,active=None)
             if previous and spec["group"]=="P1":
                 check=compare(path/previous,path/name)
                 status["checks"][arm]=check
