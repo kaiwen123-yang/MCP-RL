@@ -28056,3 +28056,36 @@ L6 在 5150853f6861 上由 p02x.rigid_eval 固定第 2,048 次更新的均值策
 源码 a6abc1fd87f6，执行 p02x.ladder delay-bias-B E600，已结算。passed=True，physics_steps=3000000，reason=stage_passed，stage_status=passed，completed_round_trips=10。租约 [5]，累计 14063.39 秒（含排队）。[原件与判据](../results/terrain_memory/p02/a6abc1fd87f6/L7_delay_bias_B_E600-4dacbc44ddbc.json)。
 
 
+
+<!-- P02 3bb67e8ff0b0a290897f93f5a1d740a273dca8defcc248d42591e8f9610111bd -->
+<!-- P02 5883cb5602943ed08de65163010a90761583078e603cf49aa4d91878e1006801 -->
+
+### 2026-12-12 01:49:50 北京时间 · P02 L1I_d2_w16_s1
+
+源码 67a201f1c76a，执行 p02x.mpm --device cuda:0 --dx-mm 2 --width-d 16 --depth-d 2 --ppc-axis 2 --initial geostatic --coverage cell --datum fixed --contact particle --boundary sides --dt-scale 1.0 --integrator compensated --remap affine_increment，已结算。substeps=12000。租约 [2]，累计 539.53 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_d2_w16_s1-5883cb560294.json)。
+
+<!-- P02 1ba1e9473a1d39d04c7892f08fee49d2bf1abbb6c80abaee13c426964d390343 -->
+
+### 2026-12-12 01:49:52 北京时间 · P02 L1I_side2
+
+源码 67a201f1c76a，执行 p02x.bed_series side2，已结算。passed=False。租约 [2]，累计 1.13 秒（含排队）。[原件与判据](../results/terrain_memory/p02/67a201f1c76a/L1I_side2-1ba1e9473a1d.json)。
+
+<!-- P02 6b0cefdc8b819c658246efa5715567e1266754ded016664fd7a3ec2946c0d12b -->
+
+### 2026-12-12 02:20:44 北京时间 · P02 L3S_narrow_fresh
+
+源码 f334773a0820，执行 p02x.return_score narrow fresh，已结算。passed=False，closed=4。租约 [1]，累计 2.92 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f334773a0820/L3S_narrow_fresh-6b0cefdc8b81.json)。
+
+<!-- P02 acba65f1f047701e188e47c25f54243f0405a34fd3a92976b1c85746fc9ff88d -->
+
+### 2026-12-12 02:07:31 北京时间 · P02 L3S_narrow_loaded
+
+源码 f334773a0820，执行 p02x.return_score narrow loaded，已结算。passed=False，closed=4。租约 [8]，累计 2.96 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f334773a0820/L3S_narrow_loaded-acba65f1f047.json)。
+
+<!-- P02 bab0361027e827e47592d9ad4afd699ed90aeed100887db31d83fdd5a8b74281 -->
+
+### 2026-12-12 01:53:52 北京时间 · P02 L3S_wide_fresh
+
+源码 f334773a0820，执行 p02x.return_score wide fresh，已结算。passed=False，closed=4。租约 [8]，累计 3.06 秒（含排队）。[原件与判据](../results/terrain_memory/p02/f334773a0820/L3S_wide_fresh-bab0361027e8.json)。
+
+
