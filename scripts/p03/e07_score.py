@@ -1,12 +1,12 @@
 """Read out direct 5kHz load predictions with event, risk and opportunity denominators."""
-import os,csv
+import os,csv,json
 from collections import defaultdict
 from pathlib import Path
 from itertools import combinations
 import numpy as np
 from p03.e07_train import get,read,sha,put,head,B,SEEDS,FOLDS,ARMS,CUTS,FLAGS
 RUN=B/'MCP-RL-p03-f73acdfa1ff3/work/p03/P03-dev-E07'
-OUT=Path('work/p03/P03-dev-E07-score')
+OUT=Path('work/p03/P03-dev-E07-score-r1')
 def scores(y,p):
     if not len(y):return None
     result=dict(n=len(y),mae_ms=float(abs(y-p[:,2]).mean()),bias_ms=float((p[:,2]-y).mean()))
