@@ -11,7 +11,7 @@ def save(name,rows):
 d=read('snapshot.json');jobs=d['jobs'];z=read('delivery.json')
 reg={'gait':'步态 PPO 及辅助学习','panel':'步态固定考核','fusion':'包龄与解析融合微调','readout':'融合模型离线评测','ground':'材料记忆原生闭环','visits':'GPU 连续回访学习','j6-panel':'原联合队列（已接续，勿加总）','j6-rest':'联合后续分支','night':'夜间已承诺任务'}
 doc=['# P06　在何时换支，怎样利用足力和上次踩踏信息','',
-    '更新于 '+d['at']+'，北京时间。仅 D57 仿真。[试验设计](../../../docs/research/20261213-p06/README.md) · [每日记录](../../../docs/S1_DAILY_WORKLOG.md) · [原生控制专支](https://github.com/kaiwen123-yang/MCP-RL/tree/p06-joint-20261213/results/terrain_memory/p06j) · [逐项状态](snapshot.json)','',
+    '更新于 '+d['at']+'，北京时间。仅 D57 仿真。[试验设计](../../../docs/research/20261213-p06/README.md) · [每日记录](../../../docs/S1_DAILY_WORKLOG.md) · [原生控制专支](https://github.com/kaiwen123-yang/MCP-RL/tree/p06-joint-20261213/results/terrain_memory/p06j) · [逐项状态](snapshot.json) · [落脚减速独立复核，峰值、冲量、滑移与功](landing/README.md)','',
     '## 执行情况','',
     'GPU 本次瞬时测量为 '+d['gpu']+'，依次是已用显存、总显存、利用率和功耗。分支与作业分开计数，同一训练的三个测试面板不算三种独立权重。','',
     '| 问题 | 任务数 | 已结算 | 运行或已发 | 排队及等待依赖 | 需查 |',

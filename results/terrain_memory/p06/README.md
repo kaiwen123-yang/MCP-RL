@@ -1,6 +1,6 @@
 # P06　在何时换支，怎样利用足力和上次踩踏信息
 
-更新于 2026-12-13T21:56:00+08:00，北京时间。仅 D57 仿真。[试验设计](../../../docs/research/20261213-p06/README.md) · [每日记录](../../../docs/S1_DAILY_WORKLOG.md) · [原生控制专支](https://github.com/kaiwen123-yang/MCP-RL/tree/p06-joint-20261213/results/terrain_memory/p06j) · [逐项状态](snapshot.json)
+更新于 2026-12-13T21:56:00+08:00，北京时间。仅 D57 仿真。[试验设计](../../../docs/research/20261213-p06/README.md) · [每日记录](../../../docs/S1_DAILY_WORKLOG.md) · [原生控制专支](https://github.com/kaiwen123-yang/MCP-RL/tree/p06-joint-20261213/results/terrain_memory/p06j) · [逐项状态](snapshot.json) · [落脚减速独立复核，峰值、冲量、滑移与功](landing/README.md)
 
 ## 执行情况
 
