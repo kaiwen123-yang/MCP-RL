@@ -196,7 +196,7 @@ def configure(w,spec,card,arm,tr,a,b):
     if arm!="native":
         from p04.closed_force import create
         reader="pd9" if arm=="analytic_transfer" else spec["method"]
-        c.engine=create(w,seed=MODEL_SEED,history=w.closed_history.copy(),method=reader)
+        c.engine=getattr(w,"p06j_reader",create)(w,seed=MODEL_SEED,history=w.closed_history.copy(),method=reader)
     if arm.endswith("_transfer"):
         from p04.closed_transfer import setup
         setup(w)
