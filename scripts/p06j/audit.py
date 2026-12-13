@@ -97,10 +97,18 @@ def compare(left,right):
     n=min(x['steps'],y['steps'])//10
     if not n:return dict(available=False)
     cut=min(n,min(starts)-a if starts else n)
+    post=y.get('late_rule')=='bounded-j6'
+    if post:
+        late=y.get('late_rows',[])
+        cut=min(n,int(late[0][0])-a) if late else n
+        check(not late or cut>=min(b-a,n),'second transfer before release')
     proof=cl.compare(left,right,cut)
     with np.load(left/'trajectory.npz') as h,np.load(right/'trajectory.npz') as g:
         check(np.array_equal(h['control'][0,:38],g['control'][0,:38]),'initial state')
     check(proof['passed'],'prior state/control prefix')
+    if post:
+        with np.load(left/'signals.npz') as s,np.load(right/'signals.npz') as t:
+            check(np.array_equal(s['raw_fz'][:10*cut],t['raw_fz'][:10*cut]),'late treatment common force prefix')
     with np.load(left/'feedback.npz') as h,np.load(right/'feedback.npz') as g:
         err=ca.delta(h['median'][:n],g['median'][:n])
     diffs=proof['observed_differences']
