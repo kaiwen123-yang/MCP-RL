@@ -42,6 +42,8 @@ class Landing(prior.Combined):
         native_a=a+cfg['swing_kp']*(p-mq['feet'][leg])+cfg['swing_kd']*(v-vel)
         slip=mq['contact_velocity'][leg,:2]
         d=correction(h,vel[2],slip,native_a[2],nz,xy)
+        if d.any() and hasattr(self,'j6_brake'):
+            d=self.j6_brake(leg,d,h,vel[2],slip)
         if d.any():
             # WBC stores the complete task acceleration, including position and velocity feedback.
             adjusted=(a+d)+cfg['swing_kp']*(p-mq['feet'][leg])+cfg['swing_kd']*(v-vel)

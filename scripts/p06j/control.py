@@ -32,6 +32,10 @@ class Combined(permit.Permission):
         # Retain the original preload, cone and all upper limits. Only tighten the correction.
         if not delta:return f,wrench
         low=max(low,-.01*bw);high=min(high,.01*bw);delta=min(high,max(low,raw))
+        if hasattr(self,'j6_cap'):
+            cap=self.j6_cap(pair,delta)
+            require(0.<cap<=.01*bw,'only tighten transfer')
+            low=max(low,-cap);high=min(high,cap);delta=min(high,max(low,raw))
         new=f.copy();new[pair,2]+=[delta,-delta]
         base=np.maximum(floor,np.max(abs(new[pair,:2]),axis=1)/self.cfg['force_pyramid_slope'])
         if np.any(new[pair,2]<base) or np.any(new[pair,2]>np.asarray(self.w62_upper)[pair]):return f,wrench
