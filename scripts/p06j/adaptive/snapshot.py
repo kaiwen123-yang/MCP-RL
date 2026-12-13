@@ -57,6 +57,7 @@ def summarize(q):
     plan=json.loads((DEST/'plan.json').read_bytes())
     extra=json.loads((DEST/'addendum.json').read_bytes())
     amended={s['parent']:s for s in extra['positions'] if s['parent']>=92}
+    previous=json.loads((DEST/'anchors.json').read_bytes()) if (DEST/'anchors.json').is_file() else {}
     table=[];summary=[]
     for spec in plan['parents']:
         if spec['parent'] in amended:spec=amended[spec['parent']]
@@ -73,13 +74,16 @@ def summarize(q):
                 r=data.get('observed',{}).get(label,{})
                 if i<92 and arm=='early_fixed':
                     r=data.get('controls',{}).get(card+'-early_fixed',{})
+                    if not r:r=previous.get(str(i)+'-'+card,{}).get('early_fixed',{}).get('measurements',{})
                 if i<92 and arm in ('base','fixed'):r=controls.get(card if arm=='base' else card+'-fixed',{})
                 c=data.get('paired',{}).get(label,{})
                 aux=r.get('adaptive') or {};fourth=r.get('fourth') or {}
                 state='full' if r.get('completed') else ('interrupted' if r else 'entry_failed' if job.get('status') in ('no_source','no_decision') else 'pending')
                 activity='unavailable'
                 if c.get('common_valid'):activity='same_commands' if c['matches_base'] else 'active'
-                row=dict(parent=i,cohort='development' if i<92 else 'heldout',tier=domain['tier'],medium=domain['medium'],
+                row=dict(parent=i,registration='supplement' if arm in ('early','early_fixed') else 'primary',
+                    source='prior' if i in (5,49) and arm in ('base','fixed','early_fixed') else 'new',
+                    cohort='development' if i<92 else 'heldout',tier=domain['tier'],medium=domain['medium'],
                     direction=domain['route'],card=card,arm=arm,status=state,activity=activity,
                     fourth_ms=fourth.get('confirmed_ms'),fourth_span_ms=fourth.get('peak_interval_ms'),
                     **{key:r.get(key) for key in ('success','stop','failure','peak_N','peak_after_release_ms','max_4ms_Ns','max_20ms_Ns','max_60ms_Ns','excess_BW_Ns','impulse_Ns','work_J','post_absolute_J','post_positive_J','post_negative_J','post_work_per_m','slip_m','directed_progress_m','lifts','confirmed','port','cache_hits','new_forwards')},
