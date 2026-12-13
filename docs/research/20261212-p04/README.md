@@ -32,3 +32,9 @@
 ## 极端物理域与长短制动
 
 [XDR 的 72 个不同起点、同父四臂、实际分母与回执](../../../results/terrain_memory/p04/xdr/README.md)覆盖低摩擦、偏心载荷、初始侧速、偏航角和组合留出。沿用冻结 PPO 和原生保护，评估制动 500 ms 与隐蔽等待 1,500 ms 后的恢复。未进场和技术错误均在原分母中保留，按实际执行证据单列。
+
+## 本轮终局
+
+[三种子控制消融](../../../results/terrain_memory/p04/e12/README.md) · [72 个独立物理起点](../../../results/terrain_memory/p04/xdr/README.md) · [跨分支 X5 离线复核](../../../results/terrain_memory/p04/x5/README.md) · [完整实验快照](../../../results/terrain_memory/p04/README.md) · [393 个资产核验](../../../results/terrain_memory/p04/release-audit.json)
+
+P04 和 X5 共用的 D57 发布队列已在全数签收后正常退出。P05 原始训练、材料和评价记录保留在[独立研究分支](https://github.com/kaiwen123-yang/MCP-RL/tree/p05-scale-20261213/results/terrain_memory/p05)。本页只记录仿真和冻结轨迹的读数。
