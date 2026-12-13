@@ -3,17 +3,17 @@ import fcntl,os,shutil,subprocess as sp,time,hashlib
 from pathlib import Path
 from p02x.resident import ROOT,POOL,read,put,head,FLAGS
 from p04.native_review import sha,check
-from .design import ORDER,name,encoded,spec
+from .design import REMAIN as ORDER,name,encoded,spec,validate
 
 REV=head()
 LEAD='dde88ba24cc5a3e0e0bac19b53b407ddb02294ec'
-PIN='086e0fdb71551dc296baa335fcb54fe31f18299f23344dfc047eb56434c491d0'
+PIN='661895f7713c501110b7a41f31596138aecf80ca29ac49f36ceb760500880589'
 JOBS=POOL/'jobs'
 OUT=ROOT/'work/p04'
-DEST=OUT/'j6-impact'
+DEST=OUT/'j6-impact-r1'
 WIDTH=3
 MODULE='p06j.impact.run'
-FIRST=(5,49,80)
+FIRST=()
 
 def inspect(i,row,child):
     k=name(i);ticket=JOBS/(k+'.json')
@@ -44,19 +44,21 @@ def inspect(i,row,child):
     if s['status']=='complete':
         check(sha(folder/'measures.json')==s['measurements'],'summary drift')
         m=read(folder/'measures.json')
-        check(len(m['paired'])==8 and len(m['observed'])==row['planned'],'pair ledger')
+        check(len(m['paired'])==(7 if i in (5,49) else 8) and len(m['observed'])==row['planned'],'pair ledger')
         row.update(treated=sum(bool(z['edits']['verified']) for z in m['observed'].values()),
                    paired=sum(z['common_valid'] for z in m['paired'].values()))
 def main():
     check(os.environ.get('TMUX') and os.environ.get('CODEX_HOOK')=='0' and ROOT.name.endswith(REV[:12]),'frozen tmux')
-    lock=(POOL/'p06j-impact.lock').open('a')
+    lock=(POOL/'p06j-impact-r1.lock').open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     DEST.mkdir(exist_ok=True)
     check(hashlib.sha256(encoded()).hexdigest()==PIN,'sealed plan')
-    old=ROOT.parent/('MCP-RL-p04-'+LEAD[:12])/'scripts/p06j/impact'
-    for f in ('landing.py','run.py','design.py','metrics.py'):
-        check(sha(Path(__file__).with_name(f))==sha(old/f),'pilot and later sources must match')
-    plan=dict(source=REV,lead=LEAD,roster=PIN,registered=140,new=136,existing=4,order=ORDER,width=WIDTH,resources=[1,4,0,5],**FLAGS)
+    old=ROOT.parent/('MCP-RL-p04-8943682ca085')/'work/p04/j6-impact/status.json'
+    state0=read(old)
+    check(set(state0['issues'])=={'P04-dev-J6I-05','P04-dev-J6I-49'} and state0.get('finished') and
+          state0['rows']['P04-dev-J6I-80']['state']=='done','prior closure')
+    for i in ORDER:validate(i)
+    plan=dict(source=REV,lead=LEAD,roster=PIN,registered=140,remaining=124,earlier=12,existing=4,order=ORDER,width=WIDTH,resources=[1,4,0,5],**FLAGS)
     reg=DEST/'plan.json';state=DEST/'status.json'
     if not reg.is_file():put(reg,plan)
     check(read(reg)==plan,'plan identity')

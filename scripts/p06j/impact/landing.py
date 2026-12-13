@@ -43,8 +43,10 @@ class Landing(prior.Combined):
         slip=mq['contact_velocity'][leg,:2]
         d=correction(h,vel[2],slip,native_a[2],nz,xy)
         if d.any():
+            # WBC stores the complete task acceleration, including position and velocity feedback.
+            adjusted=(a+d)+cfg['swing_kp']*(p-mq['feet'][leg])+cfg['swing_kd']*(v-vel)
             self.impact_edits.append([self.start_tick,leg,self.j6_lifts,int(soft[leg]),h,vel[2],
-                                      *slip,*a,*d,*p,*v,*native_a])
+                                      *slip,*a,*d,*p,*v,*native_a,*adjusted])
             return p,v,a+d
         return p,v,a
 
@@ -106,10 +108,14 @@ def configure(w,spec,card,arm,tr,a,b):
 
 def evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard):
     result=prior.evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard)
-    edits=np.asarray(w.ctl.impact_edits,dtype=float).reshape(-1,23)
+    edits=np.asarray(w.ctl.impact_edits,dtype=float).reshape(-1,26)
     a,b=doc['window']
     times,target,pos,vel,mode,mapped=packet(w.out/'w55-f','control-*.npz',
         ['time','feet_acceleration_reference','feet_position_reference','feet_velocity_reference','mode','mapped_u'])
+    f=w.out/'impact.npz'
+    np.savez_compressed(f,edits=edits,fields='tick leg lifts soft clearance vz vt1 vt2 ax ay az dx dy dz px py pz vx vy vz_ref native_ax native_ay native_az target_ax target_ay target_az')
+    from w62.motion.world import save
+    save(w.out/'before-readback.json',result)
     confirmed=0
     for row in edits:
         k=int(row[0])-a;j=int(row[1]);d=row[11:14]
@@ -118,10 +124,8 @@ def evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard):
         if k>=len(ctrl):continue
         check(round(times[k]*500)==k+a and mode[k,j]==0 and np.array_equal(mapped[k],ctrl[k]) and
               np.array_equal(pos[k,j],row[14:17]) and np.array_equal(vel[k,j],row[17:20]) and
-              np.array_equal(target[k,j],row[8:11]+d),'WBC edit not applied')
+              np.array_equal(target[k,j],row[23:26]),'WBC edit not applied')
         confirmed+=1
-    f=w.out/'impact.npz'
-    np.savez_compressed(f,edits=edits,fields='tick leg lifts soft clearance vz vt1 vt2 ax ay az dx dy dz px py pz vx vy vz_ref native_ax native_ay native_az')
     result['impact']=dict(changes=len(edits),verified=confirmed,first_tick=int(edits[0,0]) if len(edits) else None,
         evidence=sha(f),method=doc['arm'],maximum_correction=np.abs(edits[:,11:14]).max(0,initial=0.))
     result['transfer']['scope']='All arms retain J6 later transfer after two lifts and full authorization.'

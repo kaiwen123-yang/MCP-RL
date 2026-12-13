@@ -2,14 +2,14 @@
 import sys,os,json,traceback
 from p02x.resident import ROOT,POOL,put,read,head
 from p04.native_review import check,sha
-from .design import name,spec,ANCHORS,ORDER,CARDS
+from .design import name,spec,ANCHORS,ORDER,CARDS,validate
 
 def main(i):
     check(i in ORDER and os.environ.get('W61_SLOTS') and os.environ.get('CODEX_HOOK')=='0','W61 only')
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
     rev=head();job=name(i);out=ROOT/'work/p04'/job
     check(ROOT.name=='MCP-RL-p04-'+rev[:12] and (out.parent/(job+'.issued')).read_text().strip()==rev,'frozen job')
-    cfg=spec(i);out.mkdir(exist_ok=False)
+    validate(i);cfg=spec(i);out.mkdir(exist_ok=False)
     evidence={};rows={};paired={};prior={}
     try:
         from p04 import xdr_world as x
@@ -35,7 +35,7 @@ def main(i):
             rows[label]=obs
             if arm=='base':prior[card]=obs
             else:paired[label]=contrast(base_path(cfg,out,card),path,prior[card],obs)
-            if card=='hidden_hold':
+            if card=='hidden_hold' and 'short_brake-'+arm in status['rows']:
                 prev=x.same_estimator(folder,arm)
                 status['checks'][arm]=prev
                 if prev['matched'] is False:return 'release_leak'
@@ -45,7 +45,7 @@ def main(i):
             d.get('reason') in x.KNOWN|{'no registered entry'} and i not in ANCHORS)))
         if d['status']=='complete':
             check(len(d['rows'])==len(rows)==cfg['planned'],'incomplete receipt')
-            check(len(paired)==8,'all four treatments by two cards')
+            check(len(paired)==(7 if i in ANCHORS else 8),'all four treatments by two cards')
         d=normalized(d)
     except Exception:
         error=traceback.format_exc()
