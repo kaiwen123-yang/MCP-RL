@@ -1,7 +1,7 @@
 {
- "at": "2026-12-13T21:43:48+08:00",
- "disk_gib": 518.6,
- "gpu": "80947 MiB, 97887 MiB, 100 %, 263.00 W",
+ "at": "2026-12-13T21:56:00+08:00",
+ "disk_gib": 514.1,
+ "gpu": "81847 MiB, 97887 MiB, 100 %, 326.05 W",
  "issues": [],
  "jobs": {
   "J6-cal-72": {
@@ -117,11 +117,27 @@
    "end": null,
    "lease": "304b144eed8106773c8c104b8da6173798d58c8415e896a988990b1614858b55",
    "physical": {
-    "active": "short_brake-later",
+    "active": "short_brake-wirepd",
     "blocked": null,
     "pilot_verified": null,
     "planned": 12,
     "rows": {
+     "hidden_hold-later": {
+      "actual_launches": 9,
+      "changed_force_inputs": 10,
+      "completed": true,
+      "directed_progress_m": 0.946447329185409,
+      "first_lift_ms": 72,
+      "memory": null,
+      "peak_force_N": 575.5543046182479,
+      "policy_force_verified": 10,
+      "slip_m": 0.10164770860170394,
+      "steps": 27500,
+      "still200": true,
+      "stop": null,
+      "success": true,
+      "work_J": 144.60058236999222
+     },
      "hidden_hold-lf": {
       "actual_launches": 6,
       "changed_force_inputs": 7,
@@ -137,6 +153,22 @@
       "stop": "numerical_iteration_failure",
       "success": false,
       "work_J": 87.19646272521051
+     },
+     "short_brake-later": {
+      "actual_launches": 9,
+      "changed_force_inputs": 10,
+      "completed": true,
+      "directed_progress_m": 0.8505257944811615,
+      "first_lift_ms": 72,
+      "memory": null,
+      "peak_force_N": 624.1311805725722,
+      "policy_force_verified": 10,
+      "slip_m": 0.09851819583163642,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 130.3976153621984
      },
      "short_brake-lf": {
       "actual_launches": 4,
@@ -156,7 +188,7 @@
      }
     },
     "status": "issued",
-    "success": 0
+    "success": 2
    },
    "pid": 561488,
    "rc": null,
@@ -214,6 +246,72 @@
    "started": "2026-12-13T21:30:25+08:00",
    "state": "ended"
   },
+  "J6-rest-49": {
+   "alive": true,
+   "cores": [
+    [
+     36
+    ]
+   ],
+   "end": null,
+   "lease": "01f670e7502bf3873bae32cc30bc0bd24c74e2b509a1b210ef89d868db4f7d51",
+   "physical": {
+    "active": "hidden_hold-later",
+    "blocked": null,
+    "pilot_verified": null,
+    "planned": 10,
+    "rows": {
+     "short_brake-later": {
+      "actual_launches": 12,
+      "changed_force_inputs": 12,
+      "completed": true,
+      "directed_progress_m": 0.9512040356802527,
+      "first_lift_ms": 70,
+      "memory": null,
+      "peak_force_N": 354.95929699622513,
+      "policy_force_verified": 12,
+      "slip_m": 0.050173808055508695,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 111.57653739159258
+     }
+    },
+    "status": "issued",
+    "success": 1
+   },
+   "pid": 564997,
+   "rc": null,
+   "source": "3612c374f0e4fe665af2a809a69996f9263e26fa",
+   "started": "2026-12-13T21:46:36+08:00",
+   "state": "running"
+  },
+  "S6-delay-prior-7661": {
+   "alive": true,
+   "cores": [
+    [
+     28,
+     29,
+     30
+    ]
+   ],
+   "end": null,
+   "lease": "4fd57d645ba209847849ede22fada190aac0a9b9cf3bf743856fc69559ee22ee",
+   "live": {
+    "at": "2026-12-13T21:55:25+08:00",
+    "elapsed_s": 220.3601559419185,
+    "phase": "prior",
+    "reserved": 1184.0,
+    "samples_s": 845.5249053695051,
+    "step": 72
+   },
+   "pid": 565681,
+   "rc": null,
+   "source": "e2492889a69aae1487dbd7ccb6530533bbdd8874",
+   "started": "2026-12-13T21:51:43+08:00",
+   "state": "running"
+  },
   "S6-fusion-age-7661": {
    "alive": true,
    "cores": [
@@ -228,18 +326,18 @@
    "init": "12fac1b671a9a51f03eea2d9c8f07c49eedf51900933b60936d33ce7c99b9fea",
    "lease": "d1537b0d6339ba0f18d73883779ae025e1242e1756bd377fd9a99cbb0f573eca",
    "live": {
-    "at": "2026-12-13T21:40:50+08:00",
-    "brier": 0.01110301073640585,
-    "elapsed_s": 831.8212636634707,
-    "grad": 0.28325924277305603,
-    "loss": 0.09970337897539139,
-    "neg": 0.030958596616983414,
-    "nll": 0.5959231853485107,
-    "perfoot": 0.044860757887363434,
-    "pos": 0.03325346112251282,
+    "at": "2026-12-13T21:55:14+08:00",
+    "brier": 0.009821522049605846,
+    "elapsed_s": 1696.050014840439,
+    "grad": 0.4106401801109314,
+    "loss": 0.09047769010066986,
+    "neg": 0.029142748564481735,
+    "nll": 0.5568103790283203,
+    "perfoot": 0.0416671484708786,
+    "pos": 0.01741258054971695,
     "reserved": 18264.0,
-    "samples_s": 695.7182164668087,
-    "step": 320,
+    "samples_s": 736.8179720765801,
+    "step": 640,
     "weight_event": 0.0,
     "weight_force": 0.0
    },
@@ -267,20 +365,20 @@
    "init": "12fac1b671a9a51f03eea2d9c8f07c49eedf51900933b60936d33ce7c99b9fea",
    "lease": "d9064ddd60aad311604017ca12faf62fb3c23c31e3ad2008c14aee1d7abd50f3",
    "live": {
-    "at": "2026-12-13T21:41:02+08:00",
-    "brier": 0.014296967536211014,
-    "elapsed_s": 834.6579852961004,
-    "grad": 0.2132798731327057,
-    "loss": 0.1210733950138092,
-    "neg": 0.04722387343645096,
-    "nll": 0.6564393639564514,
-    "perfoot": 0.050382260233163834,
-    "pos": 0.08246055990457535,
+    "at": "2026-12-13T21:55:26+08:00",
+    "brier": 0.013338282704353333,
+    "elapsed_s": 1698.8005393147469,
+    "grad": 0.2985105812549591,
+    "loss": 0.11812882125377655,
+    "neg": 0.04661037027835846,
+    "nll": 0.639291524887085,
+    "perfoot": 0.049191318452358246,
+    "pos": 0.08218036592006683,
     "reserved": 18264.0,
-    "samples_s": 698.8102111834178,
-    "step": 320,
-    "weight_event": 0.11235570162534714,
-    "weight_force": 0.11221040040254593
+    "samples_s": 736.4799241285217,
+    "step": 640,
+    "weight_event": 0.10413187742233276,
+    "weight_force": 0.10343257337808609
    },
    "parameters": 72729567,
    "parent": "4ce00381d8b0a33556b72c092c63379d06022257c519d3ecef05a1bd904ed8f4",
@@ -306,20 +404,20 @@
    "init": "12fac1b671a9a51f03eea2d9c8f07c49eedf51900933b60936d33ce7c99b9fea",
    "lease": "7c5cb3ed19dd0ea849e98353a468e4755080ff12b7ffcdc8fd0d10976661e4e2",
    "live": {
-    "at": "2026-12-13T21:41:45+08:00",
-    "brier": 0.011312099173665047,
-    "elapsed_s": 957.2690893579274,
-    "grad": 0.20732547342777252,
-    "loss": 0.09610123932361603,
-    "neg": 0.027423782274127007,
-    "nll": 0.5772236585617065,
-    "perfoot": 0.044313088059425354,
-    "pos": 0.02549751102924347,
+    "at": "2026-12-13T21:53:08+08:00",
+    "brier": 0.010713912546634674,
+    "elapsed_s": 1639.9438065625727,
+    "grad": 0.30299124121665955,
+    "loss": 0.0927356407046318,
+    "neg": 0.02819056808948517,
+    "nll": 0.5547041893005371,
+    "perfoot": 0.042831674218177795,
+    "pos": 0.024293938651680946,
     "reserved": 18264.0,
-    "samples_s": 693.7256510432491,
-    "step": 384,
-    "weight_event": 0.11074310541152954,
-    "weight_force": 0.11049707233905792
+    "samples_s": 811.1491300672673,
+    "step": 640,
+    "weight_event": 0.10424958169460297,
+    "weight_force": 0.10383696854114532
    },
    "parameters": 72729567,
    "parent": "4ce00381d8b0a33556b72c092c63379d06022257c519d3ecef05a1bd904ed8f4",
@@ -345,18 +443,18 @@
    "init": "12fac1b671a9a51f03eea2d9c8f07c49eedf51900933b60936d33ce7c99b9fea",
    "lease": "08ab5b7a58dd85d07ce0b9d5ad4a6e080e19fba77e75d9b22431f538d3e8385a",
    "live": {
-    "at": "2026-12-13T21:43:42+08:00",
-    "brier": 0.012547601014375687,
-    "elapsed_s": 1012.0080207511783,
-    "grad": 0.18564026057720184,
-    "loss": 0.1148194894194603,
-    "neg": 0.04361375421285629,
-    "nll": 0.6525000333786011,
-    "perfoot": 0.04819758981466293,
-    "pos": 0.06622743606567383,
+    "at": "2026-12-13T21:55:02+08:00",
+    "brier": 0.012289097532629967,
+    "elapsed_s": 1691.840859413147,
+    "grad": 0.2876182198524475,
+    "loss": 0.11578847467899323,
+    "neg": 0.049025047570466995,
+    "nll": 0.6392617225646973,
+    "perfoot": 0.04790759086608887,
+    "pos": 0.07569853216409683,
     "reserved": 18264.0,
-    "samples_s": 711.9432712981486,
-    "step": 384,
+    "samples_s": 737.3168042476451,
+    "step": 640,
     "weight_event": 0.0,
     "weight_force": 0.0
    },
@@ -384,70 +482,70 @@
    "init": "481e0aeda51fa2d352ada364cd6132c95eaf9c2a3a13526abd590df4dae5efe5",
    "lease": "aec708feded1a5bca25a176e0031468dc586b05c6df8ee2e91635bf5cf94f655",
    "live": {
-    "abs_lateral": 0.043597880750894547,
-    "actor_delta": 1.174362063407898,
-    "actor_loss": -0.030607372522354126,
-    "at": "2026-12-13T21:43:21+08:00",
-    "auxiliary_loss": 0.32120370864868164,
+    "abs_lateral": 0.043483324348926544,
+    "actor_delta": 1.3146685361862183,
+    "actor_loss": -0.02682005800306797,
+    "at": "2026-12-13T21:55:39+08:00",
+    "auxiliary_loss": 0.315726637840271,
     "bonus": 0.0,
-    "contrast": 0.2219626009464264,
+    "contrast": 0.17764118313789368,
     "counts": {
-     "complete": 62,
-     "cue": 0,
-     "exchange_events": 55,
+     "complete": 34,
+     "cue": 402,
+     "exchange_events": 15,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 2011,
+     "left": 4843,
      "partial": 0,
-     "recovery": 0,
-     "right": 2011,
-     "stop": 0,
-     "supported": 273,
+     "recovery": 1398,
+     "right": 4843,
+     "stop": 2478,
+     "supported": 194,
      "warn_any": 0,
      "warn_linesearch": 0,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "critic_loss": 6.868898391723633,
-    "decisions_s": 811.0174687390659,
-    "elapsed_s": 1414.1249038483948,
-    "feedback_steps": 11468800,
+    "critic_loss": 8.489216804504395,
+    "decisions_s": 715.8049247310786,
+    "elapsed_s": 2151.5582622997463,
+    "feedback_steps": 15400960,
     "first_warning": {
      "bits": 1024,
      "decision": 21,
      "update": 61,
      "world": 511
     },
-    "grad_norm": 66.16291809082031,
-    "heading_mae": 0.1085994765162468,
+    "grad_norm": 20.927284240722656,
+    "heading_mae": 0.17146030068397522,
     "id": "P04-dev-S6-gait-base-7811",
-    "last_update_s": 34.515884729102254,
-    "mean_reward": 2.318854808807373,
-    "mirror_residual": 0.03494618833065033,
-    "optimizer_steps": 2240,
-    "physics_steps": 114688000,
-    "policy_decisions": 1146880,
+    "last_update_s": 32.95881721563637,
+    "mean_reward": 2.3401482105255127,
+    "mirror_residual": 0.03102177008986473,
+    "optimizer_steps": 3008,
+    "physics_steps": 154009600,
+    "policy_decisions": 1540096,
     "source": "be0690138246d733ad9930a00de917d86a1c3431",
-    "speed_mae": 0.06887486577033997,
+    "speed_mae": 0.06848464161157608,
     "torch_peak_mib": 47.65283203125,
     "totals": {
-     "complete": 1266,
-     "cue": 16368,
-     "exchange_events": 1564,
+     "complete": 2048,
+     "cue": 21170,
+     "exchange_events": 2343,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 293088,
+     "left": 386190,
      "partial": 512,
-     "recovery": 61170,
-     "right": 293088,
-     "stop": 113504,
-     "supported": 8119,
-     "warn_any": 1,
-     "warn_linesearch": 1,
+     "recovery": 78698,
+     "right": 386190,
+     "stop": 150154,
+     "supported": 12630,
+     "warn_any": 3,
+     "warn_linesearch": 3,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "update": 70
+    "update": 94
    },
    "parameters": null,
    "parent": null,
@@ -473,70 +571,70 @@
    "init": "481e0aeda51fa2d352ada364cd6132c95eaf9c2a3a13526abd590df4dae5efe5",
    "lease": "fa2274b949e24b2a1faf599571e5a62b09546de7f7c0b5e5741dd93f7cf1d5f6",
    "live": {
-    "abs_lateral": 0.04647675156593323,
-    "actor_delta": 1.212936520576477,
-    "actor_loss": -0.008254055865108967,
-    "at": "2026-12-13T21:43:35+08:00",
-    "auxiliary_loss": 0.03966455161571503,
-    "bonus": 0.039259567856788635,
-    "contrast": 0.23471221327781677,
+    "abs_lateral": 0.04656069725751877,
+    "actor_delta": 1.370543122291565,
+    "actor_loss": -0.014037815853953362,
+    "at": "2026-12-13T21:55:53+08:00",
+    "auxiliary_loss": 0.037088822573423386,
+    "bonus": 0.035752587020397186,
+    "contrast": 0.21361100673675537,
     "counts": {
-     "complete": 46,
-     "cue": 198,
-     "exchange_events": 83,
+     "complete": 0,
+     "cue": 480,
+     "exchange_events": 76,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 4114,
+     "left": 5061,
      "partial": 0,
-     "recovery": 568,
-     "right": 4114,
-     "stop": 2050,
+     "recovery": 1834,
+     "right": 5061,
+     "stop": 2998,
      "supported": 375,
      "warn_any": 0,
      "warn_linesearch": 0,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "critic_loss": 19.78134536743164,
-    "decisions_s": 841.3323711923582,
-    "elapsed_s": 1441.066624218598,
-    "feedback_steps": 12124160,
+    "critic_loss": 8.611000061035156,
+    "decisions_s": 744.1660393714025,
+    "elapsed_s": 2179.6425988078117,
+    "feedback_steps": 16220160,
     "first_warning": {
      "bits": 1024,
      "decision": 1,
      "update": 5,
      "world": 383
     },
-    "grad_norm": 12.266936302185059,
-    "heading_mae": 0.18141110241413116,
+    "grad_norm": 11.330718040466309,
+    "heading_mae": 0.2099675089120865,
     "id": "P04-dev-S6-gait-both-7811",
-    "last_update_s": 33.76999484188855,
-    "mean_reward": 2.292649745941162,
-    "mirror_residual": 0.041641153395175934,
-    "optimizer_steps": 2368,
-    "physics_steps": 121241600,
-    "policy_decisions": 1212416,
+    "last_update_s": 28.93771083652973,
+    "mean_reward": 2.255540370941162,
+    "mirror_residual": 0.05733571946620941,
+    "optimizer_steps": 3168,
+    "physics_steps": 162201600,
+    "policy_decisions": 1622016,
     "source": "be0690138246d733ad9930a00de917d86a1c3431",
-    "speed_mae": 0.07544966042041779,
+    "speed_mae": 0.07621970772743225,
     "torch_peak_mib": 47.65283203125,
     "totals": {
-     "complete": 1484,
-     "cue": 16584,
-     "exchange_events": 2157,
+     "complete": 2048,
+     "cue": 23248,
+     "exchange_events": 4102,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 306828,
+     "left": 414978,
      "partial": 512,
-     "recovery": 61756,
-     "right": 306828,
-     "stop": 117338,
-     "supported": 10733,
+     "recovery": 86454,
+     "right": 414978,
+     "stop": 165418,
+     "supported": 19855,
      "warn_any": 3,
      "warn_linesearch": 3,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "update": 74
+    "update": 99
    },
    "parameters": null,
    "parent": null,
@@ -562,70 +660,70 @@
    "init": "481e0aeda51fa2d352ada364cd6132c95eaf9c2a3a13526abd590df4dae5efe5",
    "lease": "c40ab7ddea92de9ac3ce8551a60a3fdb118b1b0c0b068b47b6db2c0799ddf944",
    "live": {
-    "abs_lateral": 0.045131802558898926,
-    "actor_delta": 1.0563530921936035,
-    "actor_loss": -0.001728787086904049,
-    "at": "2026-12-13T21:43:29+08:00",
-    "auxiliary_loss": 0.33244967460632324,
-    "bonus": 0.024940654635429382,
-    "contrast": 0.15422675013542175,
+    "abs_lateral": 0.04547546058893204,
+    "actor_delta": 1.2489653825759888,
+    "actor_loss": -0.002399271121248603,
+    "at": "2026-12-13T21:55:40+08:00",
+    "auxiliary_loss": 0.31640443205833435,
+    "bonus": 0.04446643590927124,
+    "contrast": 0.2625887393951416,
     "counts": {
      "complete": 0,
-     "cue": 404,
-     "exchange_events": 37,
+     "cue": 192,
+     "exchange_events": 104,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 6118,
+     "left": 3195,
      "partial": 0,
-     "recovery": 1770,
-     "right": 6118,
-     "stop": 3114,
-     "supported": 253,
+     "recovery": 1054,
+     "right": 3195,
+     "stop": 680,
+     "supported": 396,
      "warn_any": 0,
      "warn_linesearch": 0,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "critic_loss": 24.0885009765625,
-    "decisions_s": 716.0265931314207,
-    "elapsed_s": 1350.0280705671757,
-    "feedback_steps": 9666560,
+    "critic_loss": 6.733394145965576,
+    "decisions_s": 661.200256296537,
+    "elapsed_s": 2081.451098807156,
+    "feedback_steps": 13762560,
     "first_warning": {
      "bits": 1024,
      "decision": 19,
      "update": 6,
      "world": 267
     },
-    "grad_norm": 10.47415828704834,
-    "heading_mae": 0.28000539541244507,
+    "grad_norm": 9.101273536682129,
+    "heading_mae": 0.14603522419929504,
     "id": "P04-dev-S6-gait-exchange-7811",
-    "last_update_s": 29.048634454607964,
-    "mean_reward": 2.046846389770508,
-    "mirror_residual": 0.03059382736682892,
-    "optimizer_steps": 1888,
-    "physics_steps": 96665600,
-    "policy_decisions": 966656,
+    "last_update_s": 28.601054610684514,
+    "mean_reward": 2.3686161041259766,
+    "mirror_residual": 0.044144511222839355,
+    "optimizer_steps": 2688,
+    "physics_steps": 137625600,
+    "policy_decisions": 1376256,
     "source": "be0690138246d733ad9930a00de917d86a1c3431",
-    "speed_mae": 0.10133044421672821,
+    "speed_mae": 0.06302399188280106,
     "torch_peak_mib": 47.65283203125,
     "totals": {
-     "complete": 1024,
-     "cue": 13942,
-     "exchange_events": 1292,
+     "complete": 1536,
+     "cue": 20330,
+     "exchange_events": 3218,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 253271,
+     "left": 356538,
      "partial": 512,
-     "recovery": 51628,
-     "right": 253271,
-     "stop": 99710,
-     "supported": 6463,
-     "warn_any": 4,
-     "warn_linesearch": 4,
+     "recovery": 75912,
+     "right": 356538,
+     "stop": 142926,
+     "supported": 15941,
+     "warn_any": 6,
+     "warn_linesearch": 6,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "update": 59
+    "update": 84
    },
    "parameters": null,
    "parent": null,
@@ -651,70 +749,70 @@
    "init": "481e0aeda51fa2d352ada364cd6132c95eaf9c2a3a13526abd590df4dae5efe5",
    "lease": "b61bb97124063e704b3c1de0be1352d422bbbfe985100cd08d2a1c1ad22c8dbe",
    "live": {
-    "abs_lateral": 0.043352603912353516,
-    "actor_delta": 1.0626064538955688,
-    "actor_loss": -0.004943139851093292,
-    "at": "2026-12-13T21:43:31+08:00",
-    "auxiliary_loss": 0.03156368434429169,
+    "abs_lateral": 0.045879922807216644,
+    "actor_delta": 1.280799150466919,
+    "actor_loss": -0.006118461489677429,
+    "at": "2026-12-13T21:55:54+08:00",
+    "auxiliary_loss": 0.035990774631500244,
     "bonus": 0.0,
-    "contrast": 0.12430460751056671,
+    "contrast": 0.1870194375514984,
     "counts": {
      "complete": 0,
-     "cue": 528,
-     "exchange_events": 20,
+     "cue": 250,
+     "exchange_events": 31,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 5569,
+     "left": 3915,
      "partial": 0,
-     "recovery": 1824,
-     "right": 5569,
-     "stop": 3344,
-     "supported": 148,
+     "recovery": 896,
+     "right": 3915,
+     "stop": 1648,
+     "supported": 210,
      "warn_any": 0,
      "warn_linesearch": 0,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "critic_loss": 24.58873748779297,
-    "decisions_s": 706.6361768117619,
-    "elapsed_s": 1344.7825503181666,
-    "feedback_steps": 9502720,
+    "critic_loss": 7.585094451904297,
+    "decisions_s": 651.3658191122298,
+    "elapsed_s": 2087.723918110132,
+    "feedback_steps": 13598720,
     "first_warning": {
      "bits": 1024,
      "decision": 20,
      "update": 25,
      "world": 411
     },
-    "grad_norm": 22.723705291748047,
-    "heading_mae": 0.2736077904701233,
+    "grad_norm": 5.915581226348877,
+    "heading_mae": 0.1637294590473175,
     "id": "P04-dev-S6-gait-predict-7811",
-    "last_update_s": 29.328288465738297,
-    "mean_reward": 2.0030055046081543,
-    "mirror_residual": 0.02926424890756607,
-    "optimizer_steps": 1856,
-    "physics_steps": 95027200,
-    "policy_decisions": 950272,
+    "last_update_s": 29.291439589112997,
+    "mean_reward": 2.252804756164551,
+    "mirror_residual": 0.04310452193021774,
+    "optimizer_steps": 2656,
+    "physics_steps": 135987200,
+    "policy_decisions": 1359872,
     "source": "be0690138246d733ad9930a00de917d86a1c3431",
-    "speed_mae": 0.1054420918226242,
+    "speed_mae": 0.07408693432807922,
     "torch_peak_mib": 47.65283203125,
     "totals": {
-     "complete": 1024,
-     "cue": 13538,
-     "exchange_events": 1033,
+     "complete": 1536,
+     "cue": 20138,
+     "exchange_events": 2208,
      "falls": 0,
      "joint_limit_events": 0,
-     "left": 247153,
+     "left": 353343,
      "partial": 512,
-     "recovery": 49858,
-     "right": 247153,
-     "stop": 96596,
-     "supported": 6178,
-     "warn_any": 2,
-     "warn_linesearch": 2,
+     "recovery": 74858,
+     "right": 353343,
+     "stop": 142246,
+     "supported": 12358,
+     "warn_any": 3,
+     "warn_linesearch": 3,
      "warn_other": 0,
      "warn_solver": 0
     },
-    "update": 58
+    "update": 83
    },
    "parameters": null,
    "parent": null,
@@ -869,13 +967,98 @@
    "end": null,
    "lease": "16227b7bb0bff96c5e330c69e0f1dfd68e77a197d25a69289559f5b3e9f6058c",
    "physical": {
-    "active": null,
+    "active": "short_brake-memory_current",
     "blocked": null,
     "pilot_verified": null,
     "planned": 4,
-    "rows": {},
-    "status": "approach",
-    "success": 0
+    "rows": {
+     "short_brake-memory_off": {
+      "actual_launches": 13,
+      "changed_force_inputs": 13,
+      "completed": true,
+      "directed_progress_m": 0.7886058208546757,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 49,
+       "clipped": 2258,
+       "corrections": 0,
+       "first": null,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.0,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 157,
+       "revisit_changes": 0,
+       "revisit_queries": 0,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 129.3682370407068,
+      "policy_force_verified": 13,
+      "slip_m": 0.04322175007826745,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 84.79930097365124
+     },
+     "short_brake-memory_stats": {
+      "actual_launches": 13,
+      "changed_force_inputs": 13,
+      "completed": true,
+      "directed_progress_m": 0.7930646318156588,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 49,
+       "clipped": 0,
+       "corrections": 152,
+       "first": 5678,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.4502789306640622,
+       "model": "82f1811917e4bcba701e260aa47f6a46647790d3babb08ebd0c7fc5fbf938812",
+       "queries": 157,
+       "revisit_changes": 0,
+       "revisit_queries": 0,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 136.10397492176372,
+      "policy_force_verified": 13,
+      "slip_m": 0.04238531711454285,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 85.26067244296203
+     },
+     "short_brake-memory_trace": {
+      "actual_launches": 13,
+      "changed_force_inputs": 14,
+      "completed": true,
+      "directed_progress_m": 0.7888303712938995,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 49,
+       "clipped": 2258,
+       "corrections": 153,
+       "first": 5678,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.6193498229980463,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 157,
+       "revisit_changes": 0,
+       "revisit_queries": 0,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 127.38207645996025,
+      "policy_force_verified": 14,
+      "slip_m": 0.04259938539628094,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 84.59950823011228
+     }
+    },
+    "status": "issued",
+    "success": 3
    },
    "pid": 563900,
    "rc": null,
@@ -893,13 +1076,98 @@
    "end": null,
    "lease": "8ad0e29a7607ed8e879c6aafdcc2e3e80e27f4cb844a7096c83a9cc7420878a9",
    "physical": {
-    "active": null,
+    "active": "hidden_hold-memory_current",
     "blocked": null,
     "pilot_verified": null,
     "planned": 4,
-    "rows": {},
-    "status": "approach",
-    "success": 0
+    "rows": {
+     "hidden_hold-memory_off": {
+      "actual_launches": 12,
+      "changed_force_inputs": 13,
+      "completed": true,
+      "directed_progress_m": 0.8346499870691177,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 38,
+       "clipped": 14620,
+       "corrections": 0,
+       "first": null,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.0,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 641,
+       "revisit_changes": 0,
+       "revisit_queries": 641,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 188.01587618525312,
+      "policy_force_verified": 13,
+      "slip_m": 0.05218881684627239,
+      "steps": 27500,
+      "still200": true,
+      "stop": null,
+      "success": true,
+      "work_J": 91.65141540186815
+     },
+     "hidden_hold-memory_stats": {
+      "actual_launches": 12,
+      "changed_force_inputs": 13,
+      "completed": true,
+      "directed_progress_m": 0.8400818142877173,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 35,
+       "clipped": 790,
+       "corrections": 637,
+       "first": 3965,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 2.237622937200001,
+       "model": "82f1811917e4bcba701e260aa47f6a46647790d3babb08ebd0c7fc5fbf938812",
+       "queries": 641,
+       "revisit_changes": 637,
+       "revisit_queries": 641,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 189.02046699085693,
+      "policy_force_verified": 13,
+      "slip_m": 0.05172613577694366,
+      "steps": 27500,
+      "still200": true,
+      "stop": null,
+      "success": true,
+      "work_J": 91.5602310599539
+     },
+     "hidden_hold-memory_trace": {
+      "actual_launches": 13,
+      "changed_force_inputs": 13,
+      "completed": true,
+      "directed_progress_m": 0.8376812179936357,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 34,
+       "clipped": 14618,
+       "corrections": 637,
+       "first": 3965,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 2.237622937200001,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 641,
+       "revisit_changes": 637,
+       "revisit_queries": 641,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 193.28648860814778,
+      "policy_force_verified": 13,
+      "slip_m": 0.050358964913139695,
+      "steps": 27500,
+      "still200": true,
+      "stop": null,
+      "success": true,
+      "work_J": 89.51693600148771
+     }
+    },
+    "status": "issued",
+    "success": 3
    },
    "pid": 564070,
    "rc": null,
@@ -919,13 +1187,70 @@
    "end": null,
    "lease": "d06e24a9ed8094f70dcfffce056f11e6760e68ec87978b3a6d01c3a2d0f0cba3",
    "physical": {
-    "active": null,
+    "active": "hidden_hold-memory_stats",
     "blocked": null,
     "pilot_verified": null,
     "planned": 4,
-    "rows": {},
-    "status": "approach",
-    "success": 0
+    "rows": {
+     "hidden_hold-memory_off": {
+      "actual_launches": 12,
+      "changed_force_inputs": 12,
+      "completed": true,
+      "directed_progress_m": 0.8043588468441621,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 58,
+       "clipped": 9831,
+       "corrections": 0,
+       "first": null,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.0,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 608,
+       "revisit_changes": 0,
+       "revisit_queries": 608,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 190.63783757329793,
+      "policy_force_verified": 12,
+      "slip_m": 0.0420318838133601,
+      "steps": 27500,
+      "still200": true,
+      "stop": null,
+      "success": true,
+      "work_J": 98.68501417765877
+     },
+     "hidden_hold-memory_trace": {
+      "actual_launches": 12,
+      "changed_force_inputs": 12,
+      "completed": true,
+      "directed_progress_m": 0.8020120994536797,
+      "first_lift_ms": 72,
+      "memory": {
+       "cells": 58,
+       "clipped": 9816,
+       "corrections": 608,
+       "first": 5234,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 2.2376229372000047,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 608,
+       "revisit_changes": 608,
+       "revisit_queries": 608,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 185.4160341650598,
+      "policy_force_verified": 12,
+      "slip_m": 0.041956190199940686,
+      "steps": 27500,
+      "still200": true,
+      "stop": null,
+      "success": true,
+      "work_J": 97.13002252999033
+     }
+    },
+    "status": "issued",
+    "success": 2
    },
    "pid": 564272,
    "rc": null,
@@ -934,12 +1259,159 @@
    "state": "running"
   },
   "S6-ground-04": {
+   "end": "2026-12-13T21:55:48+08:00",
+   "lease": "8663304eabf843108e20d5b1b32b5809e5101778e07c856582270051d115f3c1",
+   "physical": {
+    "active": null,
+    "blocked": null,
+    "pilot_verified": null,
+    "planned": 4,
+    "rows": {
+     "short_brake-memory_current": {
+      "actual_launches": 12,
+      "changed_force_inputs": 12,
+      "completed": true,
+      "directed_progress_m": 0.9041365547323392,
+      "first_lift_ms": 70,
+      "memory": {
+       "cells": 39,
+       "clipped": 0,
+       "corrections": 163,
+       "first": 3729,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.017169952392578125,
+       "model": "5bcccf391cf73bec2072740dda457334bb28574dfd25cc99c94a77720e626ee7",
+       "queries": 168,
+       "revisit_changes": 0,
+       "revisit_queries": 0,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 282.8959417108393,
+      "policy_force_verified": 12,
+      "slip_m": 0.05914850241866789,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 103.7448519809817
+     },
+     "short_brake-memory_off": {
+      "actual_launches": 12,
+      "changed_force_inputs": 12,
+      "completed": true,
+      "directed_progress_m": 0.9012821611359898,
+      "first_lift_ms": 70,
+      "memory": {
+       "cells": 41,
+       "clipped": 2423,
+       "corrections": 0,
+       "first": null,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.0,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 168,
+       "revisit_changes": 0,
+       "revisit_queries": 0,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 295.0310990883177,
+      "policy_force_verified": 12,
+      "slip_m": 0.057663133848459155,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 100.63385347579184
+     },
+     "short_brake-memory_stats": {
+      "actual_launches": 12,
+      "changed_force_inputs": 12,
+      "completed": true,
+      "directed_progress_m": 0.8944249357795211,
+      "first_lift_ms": 70,
+      "memory": {
+       "cells": 40,
+       "clipped": 0,
+       "corrections": 163,
+       "first": 3729,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.6212035369873021,
+       "model": "82f1811917e4bcba701e260aa47f6a46647790d3babb08ebd0c7fc5fbf938812",
+       "queries": 168,
+       "revisit_changes": 0,
+       "revisit_queries": 0,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 341.2349894848911,
+      "policy_force_verified": 12,
+      "slip_m": 0.055626950777376415,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 99.83638675620962
+     },
+     "short_brake-memory_trace": {
+      "actual_launches": 12,
+      "changed_force_inputs": 13,
+      "completed": true,
+      "directed_progress_m": 0.8989426947712371,
+      "first_lift_ms": 70,
+      "memory": {
+       "cells": 39,
+       "clipped": 2424,
+       "corrections": 166,
+       "first": 3729,
+       "history_proxy": "P03 cap observer, not simulator state",
+       "max_correction_N": 0.7152003479003923,
+       "model": "80f43149ff77c3fdc6dde46eddf2182268487aba3442e86639924bbe9daf2f39",
+       "queries": 168,
+       "revisit_changes": 0,
+       "revisit_queries": 0,
+       "simulated_force_and_position": true
+      },
+      "peak_force_N": 291.41914769364433,
+      "policy_force_verified": 13,
+      "slip_m": 0.05689432968161839,
+      "steps": 22500,
+      "still200": false,
+      "stop": null,
+      "success": true,
+      "work_J": 99.55845292967275
+     }
+    },
+    "status": "complete",
+    "success": 4
+   },
+   "rc": 0,
+   "receipt": "6de1411b0c34039a9627d68bccbf80dc53ab6bf4c73f819f1ed4cb3416cf3e07",
+   "source": "f3a869b494a0d9c6ace5e48d86313e1455f88b86",
+   "started": "2026-12-13T21:44:02+08:00",
+   "state": "ended"
+  },
+  "S6-ground-05": {
+   "alive": true,
+   "cores": [
+    [
+     37
+    ]
+   ],
    "end": null,
-   "lease": "4e6f64743fd1b2a44a1f8ca903dfb27fcb20ffcb44f9ead2943b842496bce841",
+   "lease": "d3a1e5377bc7e0c5c5f20ef1e7549c6fd1b5438e0fec04b30398ccc78daf2cef",
+   "physical": {
+    "active": null,
+    "blocked": null,
+    "pilot_verified": null,
+    "planned": 4,
+    "rows": {},
+    "status": "acquisition",
+    "success": 0
+   },
+   "pid": 566293,
    "rc": null,
    "source": "f3a869b494a0d9c6ace5e48d86313e1455f88b86",
-   "started": null,
-   "state": "waiting"
+   "started": "2026-12-13T21:55:54+08:00",
+   "state": "running"
   },
   "S6-visits-geometry-8531": {
    "end": "2026-12-13T21:38:23+08:00",
@@ -1002,12 +1474,34 @@
    "steps": null
   },
   "S6-visits-geometry-8533": {
-   "end": null,
-   "lease": "fa47f37e11f01f6d4d4c296963784c9220254b7668d8488e1f79adbba3d780d5",
-   "rc": null,
+   "end": "2026-12-13T21:46:07+08:00",
+   "grid": null,
+   "init": "add695efcedd613ac594f45b90cb29a2332ace86e40642fb51771e31ff78596d",
+   "lease": "dad6a931be53bcf1f668dc4c3a9b006429d4c903ee2cb3b21c3f18d947282b5b",
+   "live": {
+    "at": "2026-12-13T21:45:47+08:00",
+    "elapsed_s": 103.57570438086987,
+    "loss": 0.014280993491411209,
+    "max_error": 1.0864198429771932e-15,
+    "reserved": 254.0,
+    "samples_s": 40495.05649101505,
+    "step": 256,
+    "updates": 1024
+   },
+   "parameters": null,
+   "parent": null,
+   "parity": {
+    "candidate_decisions": 640,
+    "choice_disagreement": 0,
+    "histories": 128,
+    "max_score_error": 4.263256414560601e-14
+   },
+   "rc": 0,
+   "receipt": "209016308eb42e572bfd5fd5ba2e0b639105f85e2c663e1bbeb4d6413e35f281",
    "source": "a4314268fb1935dde752d677da987d40266f4288",
-   "started": null,
-   "state": "waiting"
+   "started": "2026-12-13T21:43:58+08:00",
+   "state": "ended",
+   "steps": null
   },
   "S6-visits-history-8531": {
    "end": "2026-12-13T21:38:27+08:00",
@@ -1070,27 +1564,19 @@
    "steps": null
   },
   "S6-visits-history-8533": {
-   "alive": true,
-   "cores": [
-    [
-     28,
-     29,
-     30
-    ]
-   ],
-   "end": null,
+   "end": "2026-12-13T21:45:15+08:00",
    "grid": null,
    "init": "add695efcedd613ac594f45b90cb29a2332ace86e40642fb51771e31ff78596d",
-   "lease": "34fb32e86177a6343285855493746441dfc8b58b47339eb131d9dada475b456e",
+   "lease": "bcde29098dc00a95afe6fdbead0735d1bd9ef928046d2a788fff56172503a425",
    "live": {
-    "at": "2026-12-13T21:43:46+08:00",
-    "elapsed_s": 47.55111055448651,
-    "loss": 0.009576750919222832,
-    "max_error": 1.1588952020247234e-15,
+    "at": "2026-12-13T21:44:35+08:00",
+    "elapsed_s": 97.01819059625268,
+    "loss": 0.007816138677299023,
+    "max_error": 1.0864198429771932e-15,
     "reserved": 254.0,
-    "samples_s": 44103.11295667796,
-    "step": 128,
-    "updates": 512
+    "samples_s": 43232.14001645177,
+    "step": 256,
+    "updates": 1024
    },
    "parameters": null,
    "parent": null,
@@ -1100,11 +1586,11 @@
     "histories": 128,
     "max_score_error": 4.263256414560601e-14
    },
-   "pid": 563934,
-   "rc": null,
+   "rc": 0,
+   "receipt": "a9dec15bc5fb18e21b5ee0c3ad9c062e828f3a542bf62a3533e783b052987ebc",
    "source": "a4314268fb1935dde752d677da987d40266f4288",
    "started": "2026-12-13T21:42:52+08:00",
-   "state": "running",
+   "state": "ended",
    "steps": null
   },
   "S6-visits-statistics-8531": {
@@ -1166,11 +1652,53 @@
    "started": "2026-12-13T21:41:00+08:00",
    "state": "ended",
    "steps": null
+  },
+  "S6-visits-statistics-8533": {
+   "end": "2026-12-13T21:47:23+08:00",
+   "grid": null,
+   "init": "add695efcedd613ac594f45b90cb29a2332ace86e40642fb51771e31ff78596d",
+   "lease": "cd6f2641725af5f72169c3d3d1af9f7f3530a1d75869c2cf2946304acf28012e",
+   "live": {
+    "at": "2026-12-13T21:47:04+08:00",
+    "elapsed_s": 99.07352665252984,
+    "loss": 0.010950726456940174,
+    "max_error": 1.0864198429771932e-15,
+    "reserved": 254.0,
+    "samples_s": 42335.26494630842,
+    "step": 256,
+    "updates": 1024
+   },
+   "parameters": null,
+   "parent": null,
+   "parity": {
+    "candidate_decisions": 640,
+    "choice_disagreement": 0,
+    "histories": 128,
+    "max_score_error": 4.263256414560601e-14
+   },
+   "rc": 0,
+   "receipt": "6bb1f87219ba6d82a7551d4ce48f89a5bed4227693274c9ef65a3c981d7b8e52",
+   "source": "a4314268fb1935dde752d677da987d40266f4288",
+   "started": "2026-12-13T21:45:20+08:00",
+   "state": "ended",
+   "steps": null
   }
+ },
+ "night": {
+  "admissions": [],
+  "fixed": {
+   "eval": 24,
+   "scan": 15,
+   "train": 8
+  },
+  "not_needed": 0,
+  "now": "2026-12-13T21:55:54+08:00",
+  "target": "2026-12-14T15:00:00+08:00",
+  "unopened": 88
  },
  "queues": {
   "1a7147be34cc/S6-panel": {
-   "at": "2026-12-13T21:43:47+08:00",
+   "at": "2026-12-13T21:55:55+08:00",
    "finished": null,
    "held": false,
    "issues": {},
@@ -1181,7 +1709,7 @@
    }
   },
   "20933f08877e/j6-panel": {
-   "at": 1797169424.0532782,
+   "at": 1797170154.5297906,
    "finished": null,
    "held": false,
    "issues": [
@@ -1210,8 +1738,35 @@
     "running": 1
    }
   },
+  "3612c374f0e4/j6-rest": {
+   "at": 1797170157.0007484,
+   "finished": null,
+   "held": false,
+   "issues": [],
+   "path": "/root/autodl-tmp/MCP-RL-p04-3612c374f0e4/work/p04/j6-rest/status.json",
+   "pilot": {
+    "command_ms": 112.0,
+    "forward": {
+     "max_ms": 101.784662,
+     "n": 2250,
+     "over20ms": 2250,
+     "over2ms": 2250,
+     "p50_ms": 85.52419599999999,
+     "p95_ms": 95.70073285,
+     "p99_ms": 98.24286247
+    },
+    "grf_ms": 112.2,
+    "job": "P04-dev-J6-live-72",
+    "lease": "4d5e27dcfff7d6df09656189e23cce85a7f42d56a1d3ab2ef5d277562813379f",
+    "receipt": "9e4e49fb18469416d58f9b7632d69437f77fd5eac7ca2586b2d2eb956f17f6c6"
+   },
+   "states": {
+    "pending": 8,
+    "running": 1
+   }
+  },
   "9f1fed2e257d/S6-readout": {
-   "at": "2026-12-13T21:43:44+08:00",
+   "at": "2026-12-13T21:55:59+08:00",
    "finished": null,
    "held": false,
    "issues": {},
@@ -1222,21 +1777,18 @@
    }
   },
   "a4314268fb19/S6-visits": {
-   "at": "2026-12-13T21:43:48+08:00",
-   "finished": null,
+   "at": "2026-12-13T21:47:25+08:00",
+   "finished": "2026-12-13T21:47:25+08:00",
    "held": false,
    "issues": {},
    "path": "/root/autodl-tmp/MCP-RL-p04-a4314268fb19/work/p04/S6-visits/status.json",
    "pilot": null,
    "states": {
-    "done": 6,
-    "pending": 1,
-    "running": 1,
-    "waiting": 1
+    "done": 9
    }
   },
   "be0690138246/S6-gait": {
-   "at": "2026-12-13T21:43:43+08:00",
+   "at": "2026-12-13T21:55:59+08:00",
    "finished": null,
    "held": false,
    "issues": {},
@@ -1247,8 +1799,21 @@
     "running": 4
    }
   },
+  "e2492889a69a/S6-night": {
+   "at": "2026-12-13T21:55:54+08:00",
+   "finished": null,
+   "held": false,
+   "issues": {},
+   "path": "/root/autodl-tmp/MCP-RL-p04-e2492889a69a/work/p04/S6-night/status.json",
+   "pilot": null,
+   "states": {
+    "pending": 46,
+    "running": 1,
+    "standby": 88
+   }
+  },
   "e2ed9bb7033f/S6-fusion": {
-   "at": "2026-12-13T21:43:42+08:00",
+   "at": "2026-12-13T21:55:58+08:00",
    "finished": null,
    "held": false,
    "issues": {},
@@ -1260,17 +1825,16 @@
    }
   },
   "f3a869b494a0/S6-ground": {
-   "at": "2026-12-13T21:43:45+08:00",
+   "at": "2026-12-13T21:56:00+08:00",
    "finished": null,
    "held": false,
    "issues": {},
    "path": "/root/autodl-tmp/MCP-RL-p04-f3a869b494a0/work/p04/S6-ground/status.json",
    "pilot": null,
    "states": {
-    "done": 1,
-    "pending": 7,
-    "running": 3,
-    "waiting": 1
+    "done": 2,
+    "pending": 6,
+    "running": 4
    }
   }
  },
@@ -1280,8 +1844,268 @@
   "p06-gait",
   "p06-ground",
   "p06-joint",
+  "p06-joint-rest",
+  "p06-night",
   "p06-panel",
   "p06-readout",
-  "p06-visits"
- ]
+  "p06-watch"
+ ],
+ "supervisor": {
+  "active": {
+   "P04-dev-J6-panel-05": {
+    "alive": true,
+    "branch": "short_brake-wirepd",
+    "count": 4,
+    "pid": 561488,
+    "state": "running"
+   },
+   "P04-dev-J6-rest-49": {
+    "alive": true,
+    "branch": "hidden_hold-later",
+    "count": 1,
+    "pid": 564997,
+    "state": "running"
+   },
+   "P04-dev-S6-delay-prior-7661": {
+    "alive": true,
+    "at": "2026-12-13T21:53:53+08:00",
+    "elapsed_s": 128.80052352882922,
+    "phase": "prior",
+    "pid": 565681,
+    "samples_s": 841.6114859636964,
+    "state": "running",
+    "step": 40
+   },
+   "P04-dev-S6-fusion-age-7661": {
+    "alive": true,
+    "at": "2026-12-13T21:52:16+08:00",
+    "elapsed_s": 1518.1607600077987,
+    "pid": 560878,
+    "samples_s": 843.0305128953468,
+    "state": "running",
+    "step": 576
+   },
+   "P04-dev-S6-fusion-blend-7661": {
+    "alive": true,
+    "at": "2026-12-13T21:52:28+08:00",
+    "elapsed_s": 1520.829632429406,
+    "pid": 560914,
+    "samples_s": 831.2908341276717,
+    "state": "running",
+    "step": 576
+   },
+   "P04-dev-S6-fusion-joint-7661": {
+    "alive": true,
+    "at": "2026-12-13T21:53:08+08:00",
+    "elapsed_s": 1639.9438065625727,
+    "pid": 560543,
+    "samples_s": 811.1491300672673,
+    "state": "running",
+    "step": 640
+   },
+   "P04-dev-S6-fusion-plain-7661": {
+    "alive": true,
+    "at": "2026-12-13T21:52:04+08:00",
+    "elapsed_s": 1514.0719556733966,
+    "pid": 560838,
+    "samples_s": 852.5896503535739,
+    "state": "running",
+    "step": 576
+   },
+   "P04-dev-S6-gait-base-7811": {
+    "alive": true,
+    "at": "2026-12-13T21:53:56+08:00",
+    "elapsed_s": 2049.367190591991,
+    "last_update_s": 35.309533620253205,
+    "pid": 559146,
+    "state": "running",
+    "update": 91
+   },
+   "P04-dev-S6-gait-both-7811": {
+    "alive": true,
+    "at": "2026-12-13T21:53:59+08:00",
+    "elapsed_s": 2065.5159413553774,
+    "last_update_s": 28.303820291534066,
+    "pid": 559047,
+    "state": "running",
+    "update": 95
+   },
+   "P04-dev-S6-gait-exchange-7811": {
+    "alive": true,
+    "at": "2026-12-13T21:53:46+08:00",
+    "elapsed_s": 1967.5230814032257,
+    "last_update_s": 28.25209640339017,
+    "pid": 559391,
+    "state": "running",
+    "update": 80
+   },
+   "P04-dev-S6-gait-predict-7811": {
+    "alive": true,
+    "at": "2026-12-13T21:53:58+08:00",
+    "elapsed_s": 1971.763488618657,
+    "last_update_s": 28.85448552854359,
+    "pid": 559442,
+    "state": "running",
+    "update": 79
+   },
+   "P04-dev-S6-ground-01": {
+    "alive": true,
+    "branch": "short_brake-memory_stats",
+    "count": 2,
+    "pid": 563900,
+    "state": "running"
+   },
+   "P04-dev-S6-ground-02": {
+    "alive": true,
+    "branch": "hidden_hold-memory_current",
+    "count": 3,
+    "pid": 564070,
+    "state": "running"
+   },
+   "P04-dev-S6-ground-03": {
+    "alive": true,
+    "branch": "hidden_hold-memory_trace",
+    "count": 1,
+    "pid": 564272,
+    "state": "running"
+   },
+   "P04-dev-S6-ground-04": {
+    "alive": true,
+    "branch": "short_brake-memory_current",
+    "count": 3,
+    "pid": 564484,
+    "state": "running"
+   }
+  },
+  "at": "2026-12-13T21:54:13+08:00",
+  "delivery": {
+   "at": "2026-12-13T21:54:06+08:00",
+   "issues": {},
+   "verified": 407
+  },
+  "free_gib": 514.5,
+  "gpu": "81847 MiB, 97887 MiB, 100 %, 300.17 W",
+  "issues": {},
+  "queues": {
+   "fusion": {
+    "finished": null,
+    "held": false,
+    "issues": {},
+    "live": true,
+    "states": {
+     "pending": 8,
+     "running": 4
+    }
+   },
+   "gait": {
+    "finished": null,
+    "held": false,
+    "issues": {},
+    "live": true,
+    "states": {
+     "pending": 8,
+     "running": 4
+    }
+   },
+   "ground": {
+    "finished": null,
+    "held": false,
+    "issues": {},
+    "live": true,
+    "states": {
+     "done": 1,
+     "pending": 7,
+     "running": 4
+    }
+   },
+   "joint-rest": {
+    "finished": null,
+    "held": false,
+    "issues": [],
+    "live": true,
+    "states": {
+     "pending": 8,
+     "running": 1
+    }
+   },
+   "night": {
+    "finished": null,
+    "held": false,
+    "issues": {},
+    "live": true,
+    "states": {
+     "pending": 46,
+     "running": 1,
+     "standby": 88
+    }
+   },
+   "panel": {
+    "finished": null,
+    "held": false,
+    "issues": {},
+    "live": true,
+    "states": {
+     "pending": 36
+    }
+   },
+   "readout": {
+    "finished": null,
+    "held": false,
+    "issues": {},
+    "live": true,
+    "states": {
+     "pending": 24
+    }
+   },
+   "visits": {
+    "finished": "2026-12-13T21:47:25+08:00",
+    "held": false,
+    "issues": {},
+    "live": false,
+    "states": {
+     "done": 9
+    }
+   }
+  },
+  "recovery_state": {
+   "delivery": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "fusion": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "gait": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "ground": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "joint-rest": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "night": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "panel": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "readout": {
+    "attempts": 0,
+    "missing": 0
+   },
+   "visits": {
+    "attempts": 0,
+    "missing": 0
+   }
+  },
+  "restarts": [],
+  "settled": false
+ }
 }

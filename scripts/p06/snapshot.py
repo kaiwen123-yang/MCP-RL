@@ -16,10 +16,17 @@ d=dict(at=when,queues={},jobs={},receipts={},issues=[],gpu=subprocess.check_outp
        disk_gib=round(shutil.disk_usage(R).free/2**30,1),sessions=[t for t in subprocess.check_output(['tmux','ls','-F','#{session_name}'],text=True).splitlines()if t.startswith(('p06','p04-delivery'))])
 for path in sorted(R.glob('MCP-RL-p04-*/work/p04/*/status.json')):
     name=path.parent.name
-    if not name.startswith('S6-') and name!='j6-panel':continue
+    if not name.startswith('S6-') and name not in ('j6-panel','j6-rest'):continue
     t=read(path)
+    if name=='S6-night':
+        d['night']=dict(target=t['target'],admissions=t.get('admission',[]),now=t.get('at'),
+            fixed=collections.Counter(q['kind']for q in t['rows'].values()if not q.get('cohort')),
+            unopened=sum(q['state']=='standby'for q in t['rows'].values()),
+            not_needed=sum(q['state']=='not_needed'for q in t['rows'].values()))
     d['queues'][path.parents[3].name[-12:]+'/'+name]=dict(path=str(path),states=collections.Counter(a['state']for a in t['rows'].values()),
            issues=t.get('issues'),held=t.get('held'),finished=t.get('finished'),at=t.get('at')or t.get('updated'),pilot=t.get('pilot'))
+watch=R/'MCP-RL-p04-40bdce9206eb/work/p04/night-health/latest.json'
+if watch.exists():d['supervisor']=read(watch)
 for f in sorted(J.glob('P04-dev-[SJ]6-*.json')):
     lease=read(f);k=f.stem;path=P(lease['runtime'])/'work/p04'/k;v=k[8:]
     src=(path.parent/(k+'.issued')).read_text().strip()

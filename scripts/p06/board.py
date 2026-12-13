@@ -9,7 +9,7 @@ def save(name,rows):
         w=csv.DictWriter(f,fieldnames=list(dict.fromkeys(k for r in rows for k in r)),lineterminator='\n')
         w.writeheader();w.writerows(rows)
 d=read('snapshot.json');jobs=d['jobs'];z=read('delivery.json')
-reg={'gait':'步态 PPO 及辅助学习','panel':'步态固定考核','fusion':'包龄与解析融合微调','readout':'融合模型离线评测','ground':'材料记忆原生闭环','visits':'GPU 连续回访学习','j6-panel':'原生大模型控制分批任务'}
+reg={'gait':'步态 PPO 及辅助学习','panel':'步态固定考核','fusion':'包龄与解析融合微调','readout':'融合模型离线评测','ground':'材料记忆原生闭环','visits':'GPU 连续回访学习','j6-panel':'原联合队列（已接续，勿加总）','j6-rest':'联合后续分支','night':'夜间已承诺任务'}
 doc=['# P06　在何时换支，怎样利用足力和上次踩踏信息','',
     '更新于 '+d['at']+'，北京时间。仅 D57 仿真。[试验设计](../../../docs/research/20261213-p06/README.md) · [每日记录](../../../docs/S1_DAILY_WORKLOG.md) · [原生控制专支](https://github.com/kaiwen123-yang/MCP-RL/tree/p06-joint-20261213/results/terrain_memory/p06j) · [逐项状态](snapshot.json)','',
     '## 执行情况','',
@@ -19,8 +19,17 @@ doc=['# P06　在何时换支，怎样利用足力和上次踩踏信息','',
 for k,v in d['queues'].items():
     name=k.split('/')[-1].removeprefix('S6-')
     count=collections.Counter(v['states']);n=sum(count.values())
+    if name=='night':n-=count['standby']+count['not_needed']
+    if name=='j6-panel':n-=count['pending'];count['pending']=0
     status=sum(count[u]for u in ('issued','submitted','running'))
     doc.append(f"| {reg.get(name,name)} | {n} | {count['done']} | {status} | {count['pending']+count['waiting']} | {len(v['issues'])} |")
+if 'night'in d:
+    v=d['night']
+    doc+=['','### 夜间接力','',
+        '北京时间 2026-12-14 15:00 仅作为候补任务启用的参照。服务器将原实验扩展到五个配对随机种子，新增 8 项训练、24 项评测和 15 项延迟扫描。未开启的候补不计已承诺工作量。',
+        f"本次读取时未启用 {v['unopened']} 项，已经判断无需运行 {v['not_needed']} 项。候补按成组预算决定是否接续，不能保证精确收尾时间。已开始的作业不会到点中断。",
+        'D57 的 p06-watch 每两分钟检查运行锁、任务、磁盘与发布服务。仅当原管理进程意外消失且通过安全检查时，尝试按冻结版本恢复管理进程。[服务器状态](health.json)。不依赖 PC。','',
+        '49 号先前的端口超限保留为失败。后续只接未发项目。原队列里已转交的待发位置不重复计数。05 号若已有进程则由原进程完成。']
 doc+=['','### 正在更新的参数','',
       '| 任务 | 更新 / 预算 | 最近一次记录 |','|---|---:|---|']
 for k,v in jobs.items():
@@ -52,7 +61,7 @@ doc+=['','差值取对应模型减去关闭记忆。只有两条分支都走满�
      '## GPU 合成材料回访','',
      '每个种子使用相同的初始样本，在两块地面按 A、B、A、B 顺序执行。动作改变后续材料轨迹。以下按第四次选择列极端组合，接近最优要求实际可行且跟踪误差不比最佳可行动作高 1 N 以上。该设置没有完整四足动力学。','',
      '| 配置与种子 | 样本 | 接近最优 | 实际超出 110 N | 误拒 |','|---|---:|---:|---:|---:|']
-tables={k:[]for k in ('visits','panel','force')}
+tables={k:[]for k in ('visits','panel','force','delay')}
 for name,j in jobs.items():
     if not j.get('receipt'):continue
     r=read('receipts/'+name+'.json')
@@ -63,9 +72,11 @@ for name,j in jobs.items():
         doc.append(f"| {name} | {v['n']} | {v['near_1N']} | {v['above_limit']} | {v['unneeded_refusal']} |")
     elif name.startswith('S6-panel-'):
         c=r['stops'];tables['panel'].append(dict(id=name,**{k:c[k]for k in ('n','full','fall','directed_dense_joint','exchange_joint')}))
+    elif name.startswith('S6-delay-'):
+        tables['delay'] += [dict(id=name,**x) for x in r['results']]
     elif name.startswith(('S6-cross-','S6-sense-')):
         tables['force'] += [dict(id=name,**x) for x in r['results']]
-doc+=['','种子未齐时只作中间记录。配方比较时要同时列出超限、拒绝、误拒和实际可行率。']
+doc+=['','按种子查看配对结果。配方比较时要同时列出超限、拒绝、误拒和实际可行率。']
 for k,rows in tables.items():
     save(k+'.csv',rows)
     if rows:doc.append(f'\n[{k} 逐项读数]({k}.csv)')
