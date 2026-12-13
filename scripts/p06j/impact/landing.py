@@ -122,7 +122,7 @@ def evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard):
     for row in edits:
         k=int(row[0])-a;j=int(row[1]);d=row[11:14]
         check(k>=b-a and np.linalg.norm(d[:2])<=14.00000001 and 0<=d[2]<=22.00000001,'edit bounds')
-        if doc['arm']!='blind':check(row[2]>=5 and row[3]==0,'eligibility')
+        if not w.ctl.impact_mode[2]:check(row[2]>=5 and row[3]==0,'eligibility')
         if k>=len(ctrl):continue
         check(round(times[k]*500)==k+a and mode[k,j]==0 and np.array_equal(mapped[k],ctrl[k]) and
               np.array_equal(pos[k,j],row[14:17]) and np.array_equal(vel[k,j],row[17:20]) and

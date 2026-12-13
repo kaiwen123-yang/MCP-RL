@@ -2,14 +2,15 @@
 import sys,os,json,traceback
 from p02x.resident import ROOT,POOL,put,read,head
 from p04.native_review import check,sha
-from .design import name,spec,ANCHORS,ORDER,CARDS,METHODS,FIXED
+from .design import ANCHORS,CARDS,METHODS,FIXED
+from .supplement import name,spec,INDEX as ORDER
 
 def main(i):
     check(i in ORDER and os.environ.get('W61_SLOTS') and os.environ.get('CODEX_HOOK')=='0','W61 only')
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
     rev=head();job=name(i);out=ROOT/'work/p04'/job
     check(ROOT.name=='MCP-RL-p04-'+rev[:12] and (out.parent/(job+'.issued')).read_text().strip()==rev,'frozen job')
-    cfg=spec(i);out.mkdir(exist_ok=False)
+    cfg=spec(i);i=cfg['parent'];out.mkdir(exist_ok=False)
     evidence={};rows={};paired={};prior={}
     try:
         from p04 import xdr_world as x
@@ -30,6 +31,8 @@ def main(i):
                 other=FIXED/f'P04-dev-J6I-r1-{i:02d}'/(card+'-combined')
                 check(read(other.parent/'parent.json')['stamp']==read(source.parent/'parent.json')['stamp'],'anchor state')
                 prior[card+'-fixed']=profile(other)
+                blind=other.parent/(card+'-blind')
+                prior[card+'-early_fixed']=profile(blind)
         def verify(status,folder,arm,card,row):
             if row.get('stop') and row['stop'] not in (x.KNOWN|{REJECT}):return 'unknown_stop'
             if row.get('hold_violation') or row.get('unbound_lift_ticks'):return 'permission_mismatch'

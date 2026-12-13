@@ -54,9 +54,9 @@ class Adaptive(landing.Landing):
         ids=np.array([1,2] if leg in (0,3) else [0,3],dtype=int)
         _,z,xy=self.factors(ids,2)
         # Fast descent and shear risk are evaluated with current kinematics.
-        if self.j6_arm!='fixed':
+        if self.j6_arm not in ('fixed','early_fixed'):
             z*=.78+.22*min(1.,abs(vz)/.35)
-            xy/=1.+np.linalg.norm(slip)/1.5
+            xy/=1.+np.linalg.norm(slip)/(6. if self.j6_arm=='early' else 1.5)
         check(0<=z<=1 and 0<=xy<=1,'swing authority')
         new=d*np.array([xy,xy,z])
         self.j6_decel.append([self.start_tick,leg,h,vz,*slip,*d,z,xy,*new])
@@ -67,7 +67,7 @@ def configure(w,spec,card,arm,tr,a,b):
     c.j6_arm=arm;c.j6_prev=(float(w.work_j),float(w.slip_m));c.j6_mask=None
     c.j6_exit=c.j6_enter=-1000000;c.j6_cost=deque(maxlen=30)
     c.j6_proof=[];c.j6_ground=[];c.j6_limits=[];c.j6_decel=[]
-    landing.ARMS[arm]=(arm!='base',arm!='base',False)
+    landing.ARMS[arm]=(arm!='base',arm!='base',arm in ('early','early_fixed'))
     landing.configure(w,spec,card,arm,tr,a,b)
     return evaluate
 

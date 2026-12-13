@@ -48,7 +48,7 @@ def confirm(f):
         check(np.allclose(row[5:8],[mid[j,pair].sum()/weight,width[j,pair].mean()/weight,prob[j,diag,0]],rtol=0,atol=1e-6),'model input binding')
         check(np.array_equal(row[8:11],g[j,7:10]) and min(row[8:11])>=-1.e-9,'cost inputs')
         x=gains(r['arm'],ex,en,*row[5:11]);check(np.allclose(x,row[11:14],atol=1.e-12,rtol=0),'gain replay')
-        if r['arm'] in ('continuous','transition'):
+        if r['arm'] in ('continuous','transition','early'):
             if not np.allclose(x,gains(r['arm'],ex,en,*row[5:8],0.,0.,0.),rtol=0,atol=1.e-9):budget_changes+=1
             if not np.allclose(x,gains(r['arm'],ex,en,.1,.4,.0,*row[8:11]),rtol=0,atol=1.e-9):lf_changes+=1
     for tick,old_delta,limit in caps:
