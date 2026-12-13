@@ -46,7 +46,7 @@
    "verification": "GitHub asset id, name, size and SHA256; no download"
   }
  ],
- "at": "2026-12-13T22:19:10+08:00",
+ "at": "2026-12-13T22:20:19+08:00",
  "jobs": {
   "P04-dev-J6I-05": {
    "active": "short_brake-normal",
@@ -2097,13 +2097,14 @@
    "unissued": null
   },
   "P04-dev-J6I-r1-81": {
-   "active": "short_brake-normal",
+   "active": "hidden_hold-normal",
    "blocked": null,
    "branch_records": [
     "short_brake-base",
-    "hidden_hold-base"
+    "hidden_hold-base",
+    "short_brake-normal"
    ],
-   "branch_steps": 50000,
+   "branch_steps": 72500,
    "common_plant_steps": 17070,
    "ended": null,
    "error": null,
@@ -2419,15 +2420,112 @@
        -0.21242088079452515
       ],
       "work_J": 101.32542678741285
+     },
+     "short_brake-normal": {
+      "above400_ms": 0.0,
+      "cache_hits": 1009,
+      "completed": true,
+      "confirmed": 11,
+      "directed_progress_m": 0.9086442423624955,
+      "edits": {
+       "changes": 61,
+       "evidence": "32ab9d26ce6986ae25259660d6f17caccc5dbfaa21bbeceadafe2105108c38d3",
+       "first_tick": 2714,
+       "maximum_correction": [
+        0.0,
+        0.0,
+        6.7031605496251885
+       ],
+       "method": "normal",
+       "verified": 61
+      },
+      "failure": null,
+      "fourth": {
+       "available_ms": 423.8,
+       "confirmed_ms": 1332.0,
+       "incomplete": false,
+       "legs": [
+        "FR",
+        "RL"
+       ],
+       "lift_ms": 1044,
+       "next_same": true,
+       "order": 9,
+       "ordinal": 4,
+       "peak_interval_ms": 394.6,
+       "touches": 2
+      },
+      "full_replay": true,
+      "hard": {
+       "bad_ticks": 0,
+       "first_bad_s": null,
+       "max_native_tolerance_fraction": 0.47642949388070394,
+       "rows": 427500,
+       "samples": 2250,
+       "worst_row": 149
+      },
+      "impulse_near_peak_Ns": 0.3806453220513463,
+      "lifts": 12,
+      "max_4ms_average_N": 184.27234148873626,
+      "max_rigid_N": 374.7991225462034,
+      "max_soft_N": 249.7992371225951,
+      "new_forwards": 1241,
+      "observed_after_ms": 4000.0,
+      "order_checks": 24,
+      "peak_N": 374.7991225462034,
+      "peak_after_release_ms": 904.2,
+      "peak_foot": "FL",
+      "peak_p999_N": 219.75013950579608,
+      "peak_soft": false,
+      "peak_tick": 7020,
+      "port": true,
+      "post_peak_N": 374.7991225462034,
+      "pre_peak_N": 193.32280747127592,
+      "receipt": "9994da20deacdb46fb11aa7985fa532929c2a9cf06f1370a49db8d31929d187a",
+      "shift_count": 375,
+      "signal": "291c1c316b3dcbaf77f32acac0fe10f9866ff5cb781488803f0aa0b2f747524b",
+      "slip_m": 0.031093638755711483,
+      "source": "/root/autodl-tmp/MCP-RL-p04-f29777866d3d/work/p04/P04-dev-J6I-r1-81/short_brake-normal",
+      "steps": 22500,
+      "still": false,
+      "stop": null,
+      "strict_refusal": null,
+      "success": true,
+      "v_before_m_s": [
+       0.273515909910202,
+       -0.004082425497472286,
+       -0.20335112512111664
+      ],
+      "work_J": 98.68794134881045
      }
     },
-    "paired": {}
+    "paired": {
+     "short_brake-normal": {
+      "candidate_pass": true,
+      "cmd_after_onset_ms": 2014.0,
+      "common_valid": true,
+      "delta_directed_progress_m": -0.0001405654655173283,
+      "delta_max_4ms_average_N": 1.4054510335977852,
+      "delta_peak_N": -29.479968328163125,
+      "delta_peak_p999_N": 0.0320299148596348,
+      "delta_slip_m": -0.0009789057129252522,
+      "delta_work_J": -2.637485438602397,
+      "edit_ms": 1514,
+      "fourth_confirmed": true,
+      "grf_after_onset_ms": 2014.2,
+      "joint_lower": true,
+      "original_pass": true,
+      "peak_drop_pct": 7.2919844220497465,
+      "prefix_ticks": 1007,
+      "same_fourth": false
+     }
+    }
    },
    "source": "f29777866d3d08fdb98cab8a632c20617f743597",
    "started": "2026-12-13T22:07:02+08:00",
    "state": "running",
    "status": "issued",
-   "successes": 2,
+   "successes": 3,
    "unissued": null
   }
  },
@@ -2549,10 +2647,10 @@
   },
   "MCP-RL-p04-f29777866d3d": {
    "active": 3,
-   "closed": 9,
+   "closed": 10,
    "deadline": null,
    "done": 0,
-   "free_gib": 511.8,
+   "free_gib": 511.7,
    "held": false,
    "issues": [],
    "kill_on_conversation_end": false,
@@ -2584,10 +2682,10 @@
      "state": "running"
     },
     "P04-dev-J6I-r1-81": {
-     "active": "short_brake-normal",
+     "active": "hidden_hold-normal",
      "at": 1797170756.2626002,
-     "closed": 2,
-     "passes": 2,
+     "closed": 3,
+     "passes": 3,
      "pid": 568150,
      "planned": 10,
      "source": "f29777866d3d08fdb98cab8a632c20617f743597",
@@ -2637,7 +2735,7 @@
     }
    },
    "source": "f29777866d3d08fdb98cab8a632c20617f743597",
-   "updated": 1797171549.7981176,
+   "updated": 1797171609.9382646,
    "wall_deadline_enabled": false
   }
  }
