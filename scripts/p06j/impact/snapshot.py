@@ -14,7 +14,7 @@ out=dict(at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))
     jobs={},queues={})
 delivery=read(root/'P04-release-20261212-d57/delivery.json')
 out['assets']=[a for a in delivery['assets'] if a['name'].startswith('P04-dev-J6I-')]
-for f in root.glob('MCP-RL-p04-*/work/p04/j6-impact/status.json'):
+for f in root.glob('MCP-RL-p04-*/work/p04/j6-impact*/status.json'):
  out['queues'][f.parents[3].name]=read(f)
 for f in sorted(pool.glob('P04-dev-J6I-*.json')):
  j=read(f);k=f.stem;d=Path(j['runtime'])/'work/p04'/k
@@ -55,13 +55,24 @@ def main():
     table=[];summary=[]
     for spec in panel['positions']:
         i=spec['parent'];category=spec['domain']['tier'];job=source['jobs'].get(spec['domain']['id'],{})
-        z=job.get('records',{})
+        z={k:dict(items) for k,items in job.get('records',{}).items()}
+        if i!=80:
+            retry=source['jobs'].get('P04-dev-J6I-r1-%02d'%i,{})
+            for k,items in retry.get('records',{}).items():z.setdefault(k,{}).update(items)
+            if retry:job=retry
+        if i in (5,49) and (DEST/'recovered.json').exists():
+            old=source['jobs'][spec['domain']['id']]
+            rec=json.loads((DEST/'recovered.json').read_bytes())[str(i)]
+            assert rec['observed']['short_brake-normal']['parent_receipt']==old['receipt_sha']
+            for k,items in rec.items():
+                if k!='controls':assert not set(items)&set(z.get(k,{}))
+                z.setdefault(k,{}).update(items)
         for card in spec['cards']:
             for arm in panel['arms']:
                 label=card+'-'+arm
                 r=z.get('controls',{}).get(card) if arm=='base' else z.get('observed',{}).get(label)
                 r=r or {};f=r.get('fourth') or {};c=z.get('paired',{}).get(label,{})
-                outcome='complete' if r.get('completed') else ('interrupted' if r else 'not_entered' if job.get('status') in ('no_source','no_decision') else 'pending')
+                outcome='physical_recovered' if r.get('verified_physics') else 'complete' if r.get('completed') else ('interrupted' if r else 'not_entered' if job.get('status') in ('no_source','no_decision') else 'pending')
                 good=bool(c.get('common_valid') and c['original_pass'] and c['candidate_pass'] and c['fourth_confirmed'] and
                         (r.get('edits') or {}).get('verified') and c['cmd_after_onset_ms'] is not None and
                         c['grf_after_onset_ms'] is not None and c['delta_peak_N']<0)
@@ -72,14 +83,14 @@ def main():
                     'max_4ms_average_N','peak_p999_N','above400_ms','impulse_near_peak_Ns','directed_progress_m','work_J','slip_m','port','cache_hits','new_forwards')},
                     **{k:c.get(k) for k in ('common_valid','same_fourth','delta_peak_N','peak_drop_pct','delta_max_4ms_average_N',
                     'delta_work_J','delta_slip_m','delta_directed_progress_m','prefix_ticks','cmd_after_onset_ms','grf_after_onset_ms')},
-                    retained_and_lower=good if arm!='base' and r else None))
+                    retained_and_lower=good if arm!='base' and r and not r.get('verified_physics') else None))
     for role in ('anchor','random'):
         for card in ('short_brake','hidden_hold'):
             for arm in panel['arms']:
                 t=[x for x in table if (x['role'],x['card'],x['arm'])==(role,card,arm)]
                 valid=[x for x in t if x['common_valid']]
                 summary.append(dict(role=role,card=card,arm=arm,registered=len(t),observed=sum(x['available'] for x in t),
-                        interrupted=sum(x['outcome']=='interrupted' for x in t),not_entered=sum(x['outcome']=='not_entered' for x in t),
+                        physical_recovered=sum(x['outcome']=='physical_recovered' for x in t),interrupted=sum(x['outcome']=='interrupted' for x in t),not_entered=sum(x['outcome']=='not_entered' for x in t),
                         passed=sum(x['success'] is True for x in t),fourth=sum(x['fourth_ms'] is not None for x in t),
                         paired_complete=len(valid),retained_and_lower=sum(bool(x['retained_and_lower']) for x in t),
                         median_peak_delta_N=med([x['delta_peak_N'] for x in valid]),
