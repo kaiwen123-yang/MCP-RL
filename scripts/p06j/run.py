@@ -7,17 +7,15 @@ from p04.native_review import sha,check
 
 def start(stage,i):
     name=key(stage,i)
-    check(((stage,i) in ORDER[1:] or (stage,i)==('live',72)) and os.environ.get('W61_SLOTS') and os.environ.get('CODEX_HOOK')=='0','W61 only')
+    check(stage=='rest' and ('panel',i) in ORDER[1:] and os.environ.get('W61_SLOTS') and os.environ.get('CODEX_HOOK')=='0','W61 only')
     cpus=os.sched_getaffinity(0)
     os.sched_setaffinity(0,{min(cpus)})
     rev=head();out=ROOT/'work/p04'/name
     check(ROOT.name=='MCP-RL-p04-'+rev[:12] and (out.parent/(name+'.issued')).read_text().strip()==rev,'identity')
     out.mkdir(exist_ok=False)
-    cfg=spec('cal' if stage=='live' else stage,i);d=None
-    if stage=='live':
-        cfg['domain']['id']=name
-        cfg.update(stage=stage,protocol='P04-dev-J6-live',reference='pilot',arms=['lf'],
-            batches=[('lf',['short_brake'])],planned=1)
+    from .continuation import assignment,retained
+    from .strict import REJECT
+    cfg=assignment(i);d=None
     try:
         from p04 import xdr_world as x
         x.load_modules()
@@ -37,7 +35,7 @@ def start(stage,i):
         if i in PINS:check(sha(previous/'result.json')==PINS[i],'archived reference changed')
         put(out/'allocation.json',cfg)
         def verify(status,folder,arm,card,row):
-            if row.get('stop') and row['stop'] not in x.KNOWN:return 'unknown_interruption'
+            if row.get('stop') and row['stop'] not in (x.KNOWN|{REJECT}):return 'unknown_interruption'
             if row.get('hold_violation') or row.get('unbound_lift_ticks'):return 'authorization_failure'
             if row.get('completed') and not (row['hard_verified'] and row['port_verified']):return 'command_failure'
             if card=='hidden_hold' and ('short_brake-'+arm) in status['rows']:
@@ -49,14 +47,21 @@ def start(stage,i):
         d['readback']={};d['paired']={};d['reused']={}
         if d['status']=='complete':
             check(len(d['rows'])==cfg['planned'] and d['entry_qualified'],'coverage')
-            paths={}
+            paths=retained(cfg,out)
+            for label,prior in paths.items():
+                old=read(prior/'result.json')
+                d['reused'][label]=dict(path=str(prior),sha=sha(prior/'result.json'),success=old['success'],
+                    stop=old.get('stop'),completed=old['completed'],port_verified=old.get('port_verified'),
+                    retained_from_panel=True)
+                d['readback'][label]=readback(prior)
+            check(not set(paths).intersection(d['rows']),'duplicate execution')
             for label,row in d['rows'].items():
                 folder=out/label;paths[label]=folder
                 check(sha(folder/'j6-clock.npz')==row['online']['sha'],'causal packet ledger')
                 d['readback'][label]=readback(folder)
             if previous:
                 check(read(previous/'parent.json')['stamp']==read(out/'parent.json')['stamp'],'prior parent')
-                for card in (['short_brake'] if stage=='live' else CARDS):
+                for card in CARDS:
                     for arm in (['pd9','student'] if i in PINS else ['pd9','lf']):
                         label=card+'-'+arm
                         if label in paths:continue
@@ -77,18 +82,9 @@ def start(stage,i):
                     a,b=[card+'-'+u for u in (left,right)]
                     if a in paths and b in paths:d['paired'][card+'-'+left+'-'+right]=compare(paths[a],paths[b])
             d['blocked']=False
-            if stage=='live':
-                d['readback']['short_brake-pd9']=readback(paths['short_brake-pd9'])
-                z=d['paired']['short_brake-pd9-lf'];r=d['rows']['short_brake-lf']
-                d['pilot_verified']=bool(z.get('joint_command_changed') and z.get('ground_response_changed') and
-                    z['estimate']['first_ms'] is not None and all(v['full'] and v['loaded'] and v['policy']['actor_replayed']
-                        and v['transfer']['active_applied'] for v in d['readback'].values()) and
-                    r['clock_audit']['rebuilt_frames']==2250 and r['changed_force_inputs'] and
-                    r['model']['binding']['parameters']==72679405)
-                d['blocked']=not d['pilot_verified']
         else:
             d['blocked']=not (d['status'] in ('no_source','no_decision') and
-                    d.get('reason') in (x.KNOWN|{'no registered entry'}) and stage!='live' and i not in PINS)
+                    d.get('reason') in (x.KNOWN|{'no registered entry'}) and i not in PINS)
         d=json.loads(json.dumps(d,default=native,allow_nan=False))
     except Exception:
         error=traceback.format_exc()

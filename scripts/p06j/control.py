@@ -43,6 +43,8 @@ class Combined(permit.Permission):
         return new,wrench
 
 def configure(w,spec,card,arm,tr,a,b):
+    from .strict import accept
+    w.p06j_accept=accept
     method,profile,later=ARMS[arm]
     joint.ARMS[arm]=('ppo','median_z',method,True,False)
     w.p06j_method=method;w.p06j_profile=profile;w.p06j_parent=spec['parent']
@@ -56,6 +58,10 @@ def evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard):
     c=w.ctl
     summary=c.engine.finish(w.out)
     result=x.evaluate(w,spec,doc,raw,tr,omega,ctrl,soft,hard)
+    from .strict import verify
+    result['prewrite_refusal']=verify(w.out,doc,w.model,ctrl)
+    if result['prewrite_refusal']:
+        require(not result['success'] and not doc['completed'] and result['hard_verified'],'invalid refusal classification')
     from .audit import verify_inputs
     evidence=verify_inputs(w,doc)
     result.update(clock_audit=evidence,online=summary,late_rule='bounded-j6' if c.j6_later else None,late_rows=c.j6_late_rows,

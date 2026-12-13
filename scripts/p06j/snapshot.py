@@ -14,7 +14,7 @@ proof=read(base/'P04-release-20261212-d57/delivery.json')
 assets={a['id']:a for a in proof['assets'] if a['name'].startswith('P04-dev-J6-')}
 out=dict(at=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec='seconds'),queues={},jobs={},delivery=dict(
     at=proof['at'],shared_count=proof['verified'],issues=proof['issues'],assets=list(assets.values())))
-for f in base.glob('MCP-RL-p04-*/work/p04/j6-panel/status.json'):
+for f in base.glob('MCP-RL-p04-*/work/p04/j6-*/status.json'):
  out['queues'][f.parents[3].name]=read(f)
 for f in sorted(leases.glob('P04-dev-J6-*.json')):
  j=read(f);k=f.stem;d=Path(j['runtime'])/'work/p04'/k
@@ -28,7 +28,7 @@ for f in sorted(leases.glob('P04-dev-J6-*.json')):
  info.update(receipt_sha=sha(r),**{n:z.get(n) for n in ('active','blocked','successes','planned','unissued','status','error','entry_qualified','reason','branch_steps','pilot_verified','checks','paired','readback','reused')})
  info['rows']={}
  for name,v in z.get('rows',{}).items():
-  item=info['rows'][name]={n:v.get(n) for n in ('stop','completed','success','failure_class','technical_error','ticks','steps','clock_sha256','hard','hold_last200','inherited_fulfilled','port_verified','policy_force_verified','changed_force_inputs','unbound_lift_ticks','directed_progress_m','work_J','slip_m','peak_force_N','model','online','clock_audit','late_count','physical')}
+  item=info['rows'][name]={n:v.get(n) for n in ('stop','completed','success','failure_class','technical_error','ticks','steps','clock_sha256','hard','hold_last200','inherited_fulfilled','port_verified','policy_force_verified','changed_force_inputs','unbound_lift_ticks','directed_progress_m','work_J','slip_m','peak_force_N','model','online','clock_audit','late_count','physical','prewrite_refusal','applied_margin_rad','mapped_ticks','applied_ticks')}
   item['nonzero_applied']=(v.get('transfer') or {}).get('nonzero_applied')
   item['latency']=(v.get('latency') or {}).get('all')
   if (d/(name+'.error')).is_file():item['error']=(d/(name+'.error')).read_text()[-760:]
@@ -50,7 +50,7 @@ def main():
             t=(r['online'] or {}).get('forward',{})
             table.append(dict(lease=k,branch=name,**{x:r[x] for x in ('completed','success','stop','failure_class','steps',
                 'policy_force_verified','nonzero_applied','late_count','directed_progress_m','work_J','slip_m','peak_force_N')},
-                still200=(r['hold_last200'] or {}).get('measured_still'),rechecked=c.get('rebuilt_frames'),
+                applied_margin_rad=r.get("applied_margin_rad"),refusal_tick=(r.get("prewrite_refusal") or {}).get("tick"),still200=(r['hold_last200'] or {}).get('measured_still'),rechecked=c.get('rebuilt_frames'),
                 forward_p50_ms=t.get('p50_ms'),forward_p95_ms=t.get('p95_ms'),forward_p99_ms=t.get('p99_ms'),
                 fourth_confirmed_ms=ev.get('confirmed_ms'),fourth_observed_after_touch_ms=ev.get('available_ms'),
                 lifts=len(c.get('post_lifts',[])),confirmed=c.get('confirmed'),censored=c.get('incomplete')))

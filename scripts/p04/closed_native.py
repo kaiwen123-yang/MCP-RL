@@ -43,6 +43,8 @@ def timed_step(self, support):
     ctrl_ns=clock()
     command = ctl.update(t,d,mission,contact,grf,joint.soft.copy(),info,replan)
     command_ns=clock()
+    if hasattr(self,"p06j_accept") and not self.p06j_accept(self,command):
+        return
     d.ctrl[:] = command
     sent_ns=clock()
     latency=time.perf_counter()-begin
