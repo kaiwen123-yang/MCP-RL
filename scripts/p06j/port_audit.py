@@ -4,9 +4,9 @@ import numpy as np
 import json,mujoco,math
 from p04.native_review import read,packet,sha,check
 from p04 import xdr_world
-from .audit import readback
-from .continuation import assignment,OLD_ROOT,SEAL
-from .strict import violation
+from p06j.audit import readback,compare
+from p06j.continuation import assignment,OLD_ROOT,SEAL
+from p06j.strict import violation
 
 def audit(i,label):
     d=OLD_ROOT/'work/p04'/f'P04-dev-J6-panel-{i:02d}';f=d/label
@@ -53,6 +53,12 @@ def main():
     check(sum(assignment(i)['planned'] for i in [49,*range(72,80)])==136,'suffix budget')
     x=xdr_world.same_estimator(d,'lf')
     check(x['passed'],'original duration prefix')
-    print(json.dumps(dict(physical_steps_added=0,prior_49=SEAL,rows=a,short_long_49=x,
+    prior=OLD_ROOT/'work/p04/P04-dev-J6-panel-05'
+    base=prior/'short_brake-lf';late=prior/'short_brake-later'
+    data=read(late/'result.json')
+    changed=dict(receipt=sha(late/'result.json'),readback=readback(late),prefix=compare(base,late),
+       fourth_original=read(base/'result.json')['clock_audit']['fourth'],fourth_later=data['clock_audit']['fourth'],
+       max_adjustment_N=max(abs(x[-1]) for x in data['late_rows']),adjustments=data['late_count'])
+    print(json.dumps(dict(physical_steps_added=0,prior_49=SEAL,rows=a,short_long_49=x,short_later_05=changed,
           suffix_49=cfg['batches'],original_failure_retained=True),default=lambda x:x.tolist(),allow_nan=False))
 if __name__=='__main__':main()
