@@ -29,7 +29,7 @@ def model(method):
             sha(p/'weights.pt')==rec['files']['weights.pt']==rec['checkpoint']==WEIGHT,'LF integrity')
     ck=torch.load(p/'weights.pt',map_location='cpu',weights_only=True);cfg=ck['config']
     require(ck['step']==4096 and cfg==rec['config'] and cfg['version']=='X5.1' and cfg['arm']=='both'
-        and cfg['seed']==7661 and cfg['model_sha']==sha(lf.__file__) and cfg['parameters']==72679405
+        and cfg['seed']==7661 and cfg['model_sha']==sha(Path(lf.__file__)) and cfg['parameters']==72679405
         and cfg['fit_sha']==sha(root/'scripts/p05/fit.py'),'LF training configuration')
     with torch.random.fork_rng(devices=[]):
         net=lf.LargeForce('free');net.load_state_dict(ck['model'],strict=True)
