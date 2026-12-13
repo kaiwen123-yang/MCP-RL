@@ -15,7 +15,7 @@ from p03.cmd_common import (N, DT, PHASE, SPEC, UPDATES, Plant, draw as original
                             digest, observation, net, warning_counts, save, check_job as track_job, provenance)
 
 ARMS=('both','base','exchange','predict')
-SEEDS=(7811,7812,7813)
+SEEDS=(7811,7812,7813,7814,7815,7816,7817,7818,7819)
 PROTOCOL=dict(public='same 45 channels as keep_avg',hidden='500Hz contact provided to reward and auxiliary training only',
     objective='Base tracking, 0.15 dense load contrast plus 0.8 exchange bonus when enabled. Auxiliary MSE coefficient 0.30.',
     domains='paired delay of second turn 0..30 policy ticks, up to 10 N vertical force, 15 mrad abduction offset',

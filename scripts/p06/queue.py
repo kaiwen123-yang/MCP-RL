@@ -25,6 +25,12 @@ def inspect(row):
     check(d==path and all(sha(d/u)==v for u,v in r['files'].items()),'artifact digest')
     row.update(state='done',receipt=sha(d/'receipt.json'))
 def main(line):
+    if line=='night':
+        from p06.night import loop
+        return loop()
+    if line=='watch':
+        from p06.watch import monitor
+        return monitor()
     key=revision()
     check(ROOT.name=='MCP-RL-p04-'+key[:12] and os.environ['TMUX'] and os.environ['CODEX_HOOK']=='0','identity')
     plan=read(HERE/(line+'.json'));dest=W/('S6-'+line)
