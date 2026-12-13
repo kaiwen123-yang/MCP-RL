@@ -30,6 +30,18 @@ def fetch():
         for c in ['short_brake','hidden_hold']:
             x,_=trace('f29777866d3d',f'J6I-r1-{i}/{c}-blind')
             out['early'][i+'-'+c]=x
+    # The first recorded active anchor. Keep distinct from the two no-action matches above.
+    ref,a=trace('20933f08877e','J6-panel-05/short_brake-later')
+    active,b=trace('50cabffeebd2','J6A-05/short_brake-transition')
+    assert active['ticks']==ref['ticks']==2250
+    for row,v in [(ref,a),(active,b)]:
+        f=v['raw_fz']
+        row['worst4ms_N']=float(max(np.convolve(t,np.ones(20)/20,mode='valid').max()for t in f.T))
+        row['FR_3626_4000_Ns']=float(f[2500+3626*5:,1].sum()*.0002)
+    assert active['adaptive']['braking']>0 and active['adaptive']['load_changes']>0
+    diff=np.flatnonzero((a['applied_ctrl']!=b['applied_ctrl']).any(1))
+    i=int(diff[0]);assert np.array_equal(a['raw_fz'][:10*i],b['raw_fz'][:10*i])
+    out['active05_short']=dict(base=ref,transition=active,first_command_ms=2*(i-250))
     return out
 if globals().get('REMOTE_RUN'):
     print(json.dumps(fetch(),allow_nan=False))
