@@ -11,7 +11,7 @@
 </main><script>
 const rows=/*ROWS*/;
 const labels={base:'原受限转移',fixed:'固定联合减速',transition:'转场自适应',continuous:'连续自适应',early_fixed:'提前固定减速',early:'提前自适应',no_transfer:'不调转移',no_brake:'不减速',no_cost:'去掉代价反馈',no_network_gain:'去掉网络增益调度'};
-const units={peak_N:'整段足力峰值 N',max_4ms_Ns:'最大单足 4 ms 冲量 N·s',max_20ms_Ns:'最大单足 20 ms 冲量 N·s',max_60ms_Ns:'最大单足 60 ms 冲量 N·s',excess_BW_Ns:'超过体重部分的积分 N·s',impulse_Ns:'放行后四足总冲量 N·s',slip_m:'整段滑移 mm',work_J:'整段绝对机械功 J',post_work_per_m:'放行后单位距离机械功 J/m',directed_progress_m:'有向净推进 m'};
+const units={peak_N:'整段足力峰值 N',post_peak_N:'仅放行后足力峰值 N',max_4ms_Ns:'最大单足 4 ms 冲量 N·s',max_20ms_Ns:'最大单足 20 ms 冲量 N·s',max_60ms_Ns:'最大单足 60 ms 冲量 N·s',excess_BW_Ns:'超过体重部分的积分 N·s',impulse_Ns:'放行后四足总冲量 N·s',slip_m:'整段滑移 mm',work_J:'整段绝对机械功 J',post_work_per_m:'放行后单位距离机械功 J/m',directed_progress_m:'有向净推进 m'};
 const $=k=>document.getElementById(k),opt=(v,k)=>'<option value="'+v+'">'+k+'</option>';
 $('parent').innerHTML=[...new Set(rows.map(z=>z.parent))].map(i=>opt(i,i.padStart(2,'0')+(+i<90?' · 已知':' · 新域'))).join('');
 $('parent').value='49';$('metric').innerHTML=Object.entries(units).map(([v,k])=>opt(v,k)).join('');

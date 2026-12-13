@@ -86,7 +86,7 @@ def summarize(q):
                     cohort='development' if i<92 else 'heldout',tier=domain['tier'],medium=domain['medium'],
                     direction=domain['route'],card=card,arm=arm,status=state,activity=activity,
                     fourth_ms=fourth.get('confirmed_ms'),fourth_span_ms=fourth.get('peak_interval_ms'),
-                    **{key:r.get(key) for key in ('success','stop','failure','peak_N','peak_after_release_ms','max_4ms_Ns','max_20ms_Ns','max_60ms_Ns','excess_BW_Ns','impulse_Ns','work_J','post_absolute_J','post_positive_J','post_negative_J','post_work_per_m','slip_m','directed_progress_m','lifts','confirmed','port','cache_hits','new_forwards')},
+                    **{key:r.get(key) for key in ('success','stop','failure','peak_N','peak_after_release_ms','post_peak_N','max_4ms_Ns','max_20ms_Ns','max_60ms_Ns','excess_BW_Ns','impulse_Ns','work_J','post_absolute_J','post_positive_J','post_negative_J','post_work_per_m','slip_m','directed_progress_m','lifts','confirmed','port','cache_hits','new_forwards')},
                     **{key:aux.get(key) for key in ('decisions','load_changes','braking','sensitive_to_cost','sensitive_to_lf')},
                     **{key:c.get(key) for key in ('prefix_ticks','cmd_after_onset_ms','grf_after_onset_ms','joint_nonworse','delta_peak_N','delta_max_4ms_Ns','delta_max_20ms_Ns','delta_impulse_Ns','delta_excess_BW_Ns','delta_work_J','delta_post_work_per_m','delta_slip_m','delta_directed_progress_m')})
                 table.append(row)
