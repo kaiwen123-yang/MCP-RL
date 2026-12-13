@@ -11,7 +11,7 @@ CARDS={'short_brake':250,'hidden_hold':750}
 ARCHIVE=Path('/root/autodl-tmp/MCP-RL-p04-2acbe84bb84e/work/p04')
 PINS={5:'b2c779872cbac02f42a2da069129a63d2931d6550b945747b63317fbbeefa52c',
       49:'b394f296e39fc778c3b642a8c14af772c9a0d8807ea5138db559a299c274fe2b'}
-ORDER=[('first',72),('panel',5),('panel',49),('panel',72)]+[('panel',i) for i in range(73,80)]
+ORDER=[('cal',72),('panel',5),('panel',49),('panel',72)]+[('panel',i) for i in range(73,80)]
 def key(stage,i):return f'P04-dev-J6-{stage}-{i:02d}'
 def spec(stage,i):
     assert (stage,i) in ORDER
@@ -20,7 +20,7 @@ def spec(stage,i):
     d=cfg['domain']
     ref=None
     if i in PINS:
-        ref=str(ARCHIVE/f'P04-dev-XDR-{i:02d}')
+        ref=(ARCHIVE/f'P04-dev-XDR-{i:02d}').as_posix()
     else:
         rng=np.random.default_rng([SEED,i]);m=i-72;stress=m>=4
         mu=float(rng.uniform(.32,.405)) if stress else .5
@@ -37,7 +37,7 @@ def spec(stage,i):
           reserved_combination=stress,batch=1 if not stress else 2,quartet=1 if not stress else 2,levels={})
         if i==72 and stage=='panel':ref='pilot'
         cfg['seed']=SEED
-    if stage=='first':
+    if stage=='cal':
         arms=[('pd9',['short_brake']),('lf',['short_brake'])]
     else:
         arms=[]

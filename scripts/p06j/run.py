@@ -17,12 +17,12 @@ def start(stage,i):
     try:
         from p04 import xdr_world as x
         x.load_modules()
-        x.torch.set_num_threads(1);x.torch.set_num_interop_threads(1)
+        x.torch.set_num_threads(1)  # R11 sets the interop limit once during construction.
         from .control import Combined,configure
         from .audit import readback,compare
         from p04.closed_audit import native
         if cfg['reference']=='pilot':
-            t=read(POOL/'jobs'/(key('first',72)+'.json'))
+            t=read(POOL/'jobs'/(key('cal',72)+'.json'))
             check(t['state']=='ended' and not t['exit_code'],'pilot missing')
             cfg['reference']=str(Path(t['runtime'])/'work/p04'/t['job'])
         previous=Path(cfg['reference']) if cfg['reference'] else None
@@ -64,7 +64,7 @@ def start(stage,i):
                     a,b=[card+'-'+u for u in (left,right)]
                     if a in paths and b in paths:d['paired'][card+'-'+left+'-'+right]=compare(paths[a],paths[b])
             d['blocked']=False
-            if stage=='first':
+            if stage=='cal':
                 z=d['paired']['short_brake-pd9-lf'];r=d['rows']['short_brake-lf']
                 d['pilot_verified']=bool(z.get('joint_command_changed') and z.get('ground_response_changed') and
                     z['estimate']['first_ms'] is not None and all(v['full'] and v['loaded'] and v['policy']['actor_replayed']
@@ -74,7 +74,7 @@ def start(stage,i):
                 d['blocked']=not d['pilot_verified']
         else:
             d['blocked']=not (d['status'] in ('no_source','no_decision') and
-                    d.get('reason') in (x.KNOWN|{'no registered entry'}) and stage!='first' and i not in PINS)
+                    d.get('reason') in (x.KNOWN|{'no registered entry'}) and stage!='cal' and i not in PINS)
         d=json.loads(json.dumps(d,default=native,allow_nan=False))
     except Exception:
         error=traceback.format_exc()
