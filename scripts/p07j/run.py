@@ -31,6 +31,9 @@ def main(line,i):
         from .measure import score, pair
         from .grid import Grid, configure
         control = Grid
+        if line == 'feedback':
+            from .feedback import Feedback, configure
+            control = Feedback
         def plain(v):
             return json.loads(json.dumps(v, default=native, allow_nan=False))
         def verify(status,folder,arm,card,row):

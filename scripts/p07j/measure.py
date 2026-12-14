@@ -72,6 +72,27 @@ def pair(left, right, x, y, twin=False):
     n = min(x['steps'],y['steps'])//10
     onsets = [v['j7']['first_tick']-a for v in (x,y) if v['j7']['first_tick'] is not None]
     cut = n if twin else min([n,*onsets])
+    change = None
+    if x['arm']=='one' and y['arm']=='two':
+        import json
+        cut = n
+        with (left/'j7-candidates.jsonl').open() as p, (right/'j7-candidates.jsonl').open() as q:
+            for m,l in zip(p,q):
+                m,l = json.loads(m),json.loads(l)
+                if m['tick']-a>=n and l['tick']-a>=n:
+                    break
+                for key in ('tick','contact','estimate','old','new','original_q','feasible_set','candidates','one','two'):
+                    check(m[key]==l[key], 'candidate inputs or preview differ before selection: '+key)
+                if m['selected']!=l['selected']:
+                    cut = m['tick']-a
+                    change = dict(tick=m['tick'],after_release_ms=(m['tick']-b)*2,
+                                  one=m['selected'],two=l['selected'],same_candidate_set=True)
+                    for key,field in [('force','plan_N'),('state','state_max'),('mapped','ctrl_rad'),
+                                      ('wbc_force','wbc_N'),('wbc_target','target_N')]:
+                        u = np.array(m['candidates'][m['selected']][key])
+                        v = np.array(l['candidates'][l['selected']][key])
+                        change[field] = float(abs(u-v).max())
+                    break
     check(cut>=min(b-a,n), 'intervention before release')
     if not n:
         return dict(ticks=0, passed=None)
@@ -88,6 +109,6 @@ def pair(left, right, x, y, twin=False):
         with np.load(left/'signals.npz') as p, np.load(right/'signals.npz') as q:
             check(all(np.array_equal(p[k],q[k],equal_nan=True) for k in ('raw_fz','applied_ctrl','trace')),
                   'same-action mismatch')
-    proof.update(twin=twin, both_completed=x['completed'] and y['completed'],
+    proof.update(twin=twin, first_feedback_change=change, both_completed=x['completed'] and y['completed'],
                  both_pass=x['success'] and y['success'])
     return proof

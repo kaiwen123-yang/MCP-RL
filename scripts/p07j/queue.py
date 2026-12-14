@@ -14,7 +14,8 @@ from .design import key, spec, manifest, digest
 REV = head()
 OUT = ROOT/'work/p04'
 JOBS = POOL/'jobs'
-SEALS = {'grid': '53a7c41cc64786017b614e0a986e93a950b107f076215cecb1a0fac466d95b91'}
+SEALS = {'grid': '53a7c41cc64786017b614e0a986e93a950b107f076215cecb1a0fac466d95b91',
+         'feedback': 'b5955874ef6a334c58e5ec559d0438f59630bcf6fb770b75932aac9f131efaf0'}
 
 
 def observe(line, i, r, proc):

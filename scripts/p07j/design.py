@@ -10,7 +10,7 @@ CARDS = dict(short_brake=250, hidden_hold=750)
 # First unmasked is the fixed reference. Twin is excluded from every effect.
 GRID = dict(base=(1, False), masked=(1, True), late=(5, False), both=(5, True))
 TWINS = (112, 113, 114, 115)
-JOBS = {'grid': (4, list(range(112, 128)))}
+JOBS = {'grid': (4, list(range(112, 128))), 'feedback': (1, list(range(128,136)))}
 
 
 def key(line, i):
@@ -20,6 +20,8 @@ def key(line, i):
 def arms(line, i):
     if line == 'grid':
         return list(GRID) + (['twin'] if i in TWINS else [])
+    if line == 'feedback':
+        return ['one','two','base']
     raise ValueError(line)
 
 
@@ -31,6 +33,8 @@ def spec(line, i):
     reverse, soft = divmod(cell, 2)
     loaded = (block & 1) ^ soft
     low = (block >> 1) ^ reverse
+    if line == 'feedback':
+        low = block ^ reverse
     side = 1 - 2 * ((block ^ reverse ^ soft) & 1)
     rng = np.random.default_rng([SEED, i])
     mu = float(rng.uniform(.34, .385)) if low else .5
@@ -52,6 +56,8 @@ def spec(line, i):
         cfg[k] = d[k]
     names = arms(line, i)
     batches = [(a, list(CARDS)) for a in names if a != 'twin']
+    if line == 'feedback':
+        batches = [(a,[card]) for card in CARDS for a in names]
     if 'twin' in names:
         batches.insert(1, ('twin', ['short_brake']))
     cfg.update(group='J7', protocol='P04-dev-J7-'+line, stage=line, arms=names, seed=SEED,
@@ -67,6 +73,11 @@ def manifest(line):
     if line == 'grid':
         assert len({(r['route'], r['medium'], r['domain']['tier']) for r in rows}) == 16
         assert sum(r['planned'] for r in rows) == 132
+    if line == 'feedback':
+        from .candidates import LIBRARY
+        assert sum(r['planned'] for r in rows) == 48
+        return dict(lanes=width, seed=SEED, order=order, jobs=rows, library=LIBRARY,
+                    resources=[1,5,0,5], simulation_only=True)
     return dict(lanes=width, seed=SEED, order=order, jobs=rows, grid=GRID, twins=TWINS,
                 resources=[1,6,0,5], simulation_only=True)
 
