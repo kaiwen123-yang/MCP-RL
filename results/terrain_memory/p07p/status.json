@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T17:04:23.213117+08:00",
+ "at": "2026-12-14T17:06:47.148101+08:00",
  "source": "792db30258079f79e528f7cbc3c2a3ed061442b0",
  "plan": "8dd2db85a213830185048d6fdd7aa9cd2081bf7aad945c3464e87c7ac43d3420",
  "passed": [],
@@ -7,10 +7,10 @@
  "held": false,
  "active": [
   "P04-dev-P7-h-001",
-  "P04-dev-P7-h-002",
-  "P04-dev-P7-h-003"
+  "P04-dev-P7-h-003",
+  "P04-dev-P7-h-004"
  ],
- "free_gib": 451.58,
+ "free_gib": 451.28,
  "leases": {
   "P04-dev-P7-h-000": {
    "state": "ended",
@@ -49,15 +49,15 @@
     "1",
     "init"
    ],
-   "active": null,
+   "active": "short_brake-fixed",
    "recorded": 0
   },
   "P04-dev-P7-h-002": {
-   "state": "running",
+   "state": "ended",
    "registered": "2026-12-14T17:03:01+08:00",
    "started": "2026-12-14T17:03:04+08:00",
-   "ended": null,
-   "exit_code": null,
+   "ended": "2026-12-14T17:06:07+08:00",
+   "exit_code": 0,
    "pid": 635580,
    "command": [
     "python",
@@ -68,8 +68,10 @@
     "2",
     "init"
    ],
-   "active": "short_brake-G0",
-   "recorded": 1
+   "status": "complete",
+   "blocked": false,
+   "sha": "59a26a41184e1864b3fa17a6dfa6310bdaa7419d11d0cd1ccbf8534033502336",
+   "lease_sha": "5c107d172e793e2e444cf0cac6139eea1e8b55ff18f5a0c2bad1a72364e88a4c"
   },
   "P04-dev-P7-h-003": {
    "state": "running",
@@ -87,14 +89,33 @@
     "3",
     "init"
    ],
-   "active": null,
+   "active": "short_brake-fixed",
+   "recorded": 0
+  },
+  "P04-dev-P7-h-004": {
+   "state": "running",
+   "registered": "2026-12-14T17:06:11+08:00",
+   "started": "2026-12-14T17:06:12+08:00",
+   "ended": null,
+   "exit_code": null,
+   "pid": 637190,
+   "command": [
+    "python",
+    "-B",
+    "-u",
+    "-m",
+    "p07p.run",
+    "4",
+    "init"
+   ],
+   "active": "hidden_hold-fixed",
    "recorded": 0
   }
  },
  "received": {},
  "training": [],
- "branches_count": 4,
- "paired_count": 1,
+ "branches_count": 8,
+ "paired_count": 2,
  "verified": 0,
  "bytes": 0,
  "audit": "GitHub REST ID, URL, tag, state, length and SHA256. No raw payload."
