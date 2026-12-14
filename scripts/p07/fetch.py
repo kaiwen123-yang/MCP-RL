@@ -12,6 +12,23 @@ before=time.monotonic();c0=getcpu()
 v=health();v['status_rev']=revision()
 v['operational_state']=read(BOOK/'state.json')
 tally=Counter()
+v['increased']={}
+for k,rev in [('wide','6d5877389749'),('menu','3e2958d41b69'),('rank','3e2958d41b69')]:
+ path=BASE/('MCP-RL-p04-'+rev)/'work/p04'/('S7-'+k)
+ z=read(path/'status.json')
+ check(z['source'].startswith(rev) and z['plan']==sha(path/'plan.json'),'registered GPU cohort')
+ v['increased'][k]=dict(source=z['source'],states=z['counts'],issues=z['issues'],finished=z.get('finished'))
+extra=list(BASE.glob('MCP-RL-p04-*/work/p04/S7-extra/status.json'))
+if len(extra)==1:
+ s=read(extra[0]);check(s['plan']==sha(extra[0].parent/'plan.json'),'extension plan')
+ v['increased']['extra']=dict(source=s['source'],states=s['counts'],issues=s['issues'],finished=s.get('finished'),blocks=s['blocks'])
+ rem=extra[0].parents[2]/'P07-throughput'
+ if (rem/'latest.json').is_file():
+  q=read(rem/'latest.json');v['highwater']=read(rem/'state.json')['peak_mib'];v['extra_watch']=q['at']
+v['highmem']=[]
+v['menus']=[]
+v['instant']=subprocess.check_output(['nvidia-smi','--query-gpu=memory.used,memory.free,memory.total,utilization.gpu,utilization.memory,power.draw','--format=csv,noheader,nounits'],text=True).strip()
+v['allocations']=subprocess.check_output(['nvidia-smi','--query-compute-apps=pid,used_memory','--format=csv,noheader,nounits'],text=True).splitlines()
 v.update(gait=[],predictors=[],diagnostics=[],native=[],waiting=[],recovered=[],incidents=[],agents=[],bytes={},verified=[])
 for key,sub in [('7ee742344082','S7-night'),('2cf62c9ff9cc','P7X-queue')]:
  loc=BASE/('MCP-RL-p04-'+key)/'work/p04'/sub
@@ -40,6 +57,22 @@ for p in sorted([*POOL.glob('P04-dev-?7-*.json'),*POOL.glob('P04-dev-P7X-*.json'
   if proof.is_file():
    val=read(proof);check(val['ticket_sha256']==sha(p),'delivery')
    v['verified']+=val['assets']
+ if tag.startswith((PREFIX+'wide-',PREFIX+'rank-',PREFIX+'extra-')):
+  live=read(d/'live.json')if(d/'live.json').exists()else {}
+  cfg=read(d/'start.json')if(d/'start.json').exists()else {}
+  rec=dict(job=tag,complete=fin,started=job['started'],**{k:cfg[k]for k in ('arm','seed','batch','schedule','delay_samples','initial','trainable','strata')if k in cfg})
+  rec.update({k:live[k] for k in ('step','optimizer_steps','loss','elapsed_s','samples_s','allocated','reserved','phase','block_deltas')if k in live})
+  if rec.get('step',0)>0:
+   check(rec['optimizer_steps']==rec['step']and min(rec['block_deltas'])>0,'no model update')
+  if fin:
+   _,r=complete(tag)
+   check(r['roundtrip'] and r['optimizer_steps']==2048 and r['checkpoint']==sha(d/'weights.pt'),'weights changed')
+   rec.update(test=r['test'],stress=r['stress'],checkpoint=r['checkpoint'])
+  v['highmem'].append(rec)
+ if tag.startswith(PREFIX+'menu-')and fin:
+  _,r=complete(tag)
+  check(r['roundtrip']and r['prediction_sha']==sha(d/'predictions.npz'),'menu changed')
+  v['menus'].append({k:r[k]for k in ('arm','seed','queries','groups','summary','weight')})
  if tag.startswith(PREFIX+'gait-')and(d/'progress.jsonl').exists():
   start=read(d/'start.json');rows=[json.loads(z)for z in (d/'progress.jsonl').read_bytes().splitlines()if z.strip().endswith(b'}')]
   if not rows:continue

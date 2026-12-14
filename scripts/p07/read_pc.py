@@ -16,6 +16,12 @@ for tag in set(i['task'].split('-')[-1]for i in s['predictors']):
  cohort=[j for j in s['predictors']if j['task'].endswith(tag)and j['complete']]
  assert len(set(i['schedule'] for i in cohort))<=1
  assert len(set(i['initial'] for i in cohort if not '-tiny-'in i['task']))<=1
+for kind in ('wide','rank'):
+ for seed in (7661,7662,7663):
+  sib=[i for i in s['highmem'] if i.get('seed')==seed and f'-{kind}-' in i['job']]
+  assert len(set((i['initial'],i['schedule'],i['delay_samples']) for i in sib))<=1
+print('extra',[(k,r['states'])for k,r in s['increased'].items()])
+print('large',[(r['job'],r.get('step'),r.get('reserved'),round(r.get('samples_s',0))) for r in s['highmem'] if not r['complete']])
 old=s.pop('old_release')
 print('clock',s['completed_audit_at'],'resources',s['active_workers'],s['gpu'],s['cpu'],s['free_ram_gib'],'s6',len(old))
 print('W61',[(k,v['states'],len(v['errors']))for k,v in s['queues'].items()])
