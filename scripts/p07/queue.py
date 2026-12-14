@@ -17,10 +17,10 @@ def plan(line):
                     add(f'panel-{arm}-{s}-{p}','panel',[arm,s,p],[1,6,5600,2],[tag])
     elif line=='corpus':
         add('corpus','corpus',[],[2,7,0,2])
-    elif line=='force':
+    elif line=='forecast':
         for s in range(7661,7664):
             for arm in ('plain','role','action','joint'):
-                add(f'force-{arm}-{s}','force',[arm,s],[1,6,20480,3],['corpus'])
+                add(f'forecast-{arm}-{s}','force',[arm,s],[1,6,10240,3],['corpus'])
     else:raise ValueError(line)
     assert len(set(t['id']for t in jobs))==len(jobs)
     return jobs
@@ -36,7 +36,7 @@ def audit(row,rev):
         row['state']=j['state']
         if (d/'live.json').exists():
             snap=read(d/'live.json')
-            row['live']={k:snap[k] for k in ('update','step','phase','at','elapsed_s','decisions_s','last_update_s','reserved','samples_s','loss') if k in snap}
+            row['live']={k:snap[k] for k in ('update','step','phase','at','elapsed_s','decisions_s','last_update_s','reserved','samples_s','loss','optimizer_steps','trunk_delta','decoder_delta') if k in snap}
         return
     check(j['exit_code']==0,'W61 exit '+str(j['exit_code']))
     _,r=complete(task)
@@ -68,7 +68,10 @@ def cap(line,rows):
     fst=next(iter(rows.values()))
     if fst['state']in ('blocked','failed'):return 0
     if fst['state']!='done'and not (fst.get('live',{}).get('update',0) or fst.get('live',{}).get('step',0)):return 1
-    if line=='force':return 4
+    if line=='forecast':
+        rec=fst.get('live',{})
+        if fst['state']!='done' and (rec.get('optimizer_steps',0)<4 or min(rec.get('trunk_delta',0),rec.get('decoder_delta',0))<=0):return 1
+        return 4
     # Once the second pool is ready give it its four places, never kill an active simulation.
     shadow=W/'S7-rigid'/'width'
     return max(1,min(8,int(shadow.read_text()))) if shadow.is_file() else 4

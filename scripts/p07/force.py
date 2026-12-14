@@ -249,6 +249,8 @@ def train(out, rev, arm, seed):
             (trunk if key.startswith('history.') else head).append(p)
     opt=torch.optim.AdamW([{'params':trunk},{'params':head}],betas=(.9,.98),
                           weight_decay=.01,eps=1e-8,fused=True)
+    checked = (net.history.blocks[-1].qkv.weight, net.slot.weight)
+    initial_probe = [w.detach().clone() for w in checked]
     logs=[]
     t0=time.monotonic()
     with (out/'progress.jsonl').open('x',encoding='utf8') as log:
@@ -265,12 +267,18 @@ def train(out, rev, arm, seed):
             total=loss+.40*effect
             total.backward()
             gn=torch.nn.utils.clip_grad_norm_(trunk+head,1.,foreach=True)
+            opt.step()
             logs.append(torch.cat((terms,torch.stack((effect.detach(),total.detach(),gn.detach())))))
             if step in (1,4,16,32) or step%64==0 or step==STEPS:
                 values=torch.stack(logs).mean(0).tolist()
                 check(np.isfinite(values).all(),'non-finite loss')
                 elapsed=time.monotonic()-t0
-                row=dict(at=now(),step=step,elapsed_s=elapsed,samples_s=step*BATCH/elapsed,
+                actual=[int(opt.state[w]['step'].item()) for w in checked]
+                change=[float((w.detach()-v).abs().max()) for w,v in zip(checked,initial_probe)]
+                check(actual==[step,step] and min(change)>0 and np.isfinite(change).all(),
+                      'require actual optimizer advances for encoder and decoder')
+                row=dict(at=now(),step=step,optimizer_steps=actual[0],trunk_delta=change[0],decoder_delta=change[1],
+                         phase='training',elapsed_s=elapsed,samples_s=step*BATCH/elapsed,
                          reserved=torch.cuda.max_memory_reserved()/1048576,
                          allocated=torch.cuda.max_memory_allocated()/1048576,
                          trunk_lr=opt.param_groups[0]['lr'],head_lr=opt.param_groups[1]['lr'])
@@ -283,6 +291,8 @@ def train(out, rev, arm, seed):
                 log.write(json.dumps(row,allow_nan=False)+'\n')
                 log.flush();put(out/'live.json',row);print(row,flush=True)
                 logs.clear()
+    check(len(opt.state)==len(trunk+head) and all(int(st['step'].item())==STEPS for st in opt.state.values()),
+          'all trainable parameters updated')
     net.eval()
     final_hash=digest(net)
     check(final_hash!=cfg['initial'],'weights unchanged')
@@ -322,7 +332,7 @@ def train(out, rev, arm, seed):
         limitations='Reused simulated trajectories, only a controller configuration query; no fresh intervention, action authority or prospective generalization claim.'))
     summary={name:dict(**evaluation[name]['overall'],paired=evaluation[name]['paired'])for name in SPLITS}
     put(out/'live.json',dict(at=now(),step=STEPS,phase='complete',result=summary['test']))
-    return dict(ok=True,arm=arm,seed=seed,steps=STEPS,roundtrip=True,source_checkpoint=AGE[seed],
+    return dict(ok=True,arm=arm,seed=seed,steps=STEPS,optimizer_steps=row['optimizer_steps'],weight_digest=final_hash,roundtrip=True,source_checkpoint=AGE[seed],
                 config=cfg,final=row,checkpoint=sha(f),prediction_sha=sha(out/'predictions.npz'),
                 summary=summary,peak_reserved_mib=torch.cuda.max_memory_reserved()/1048576,
                 closed_loop=False,simulation_steps=0)
@@ -330,4 +340,4 @@ def train(out, rev, arm, seed):
 
 if __name__=='__main__':
     arm,s=sys.argv[1:]
-    run(f'force-{arm}-{s}',train,arm,int(s))
+    run(f'forecast-{arm}-{s}',train,arm,int(s))
