@@ -22,7 +22,7 @@ extra=list(BASE.glob('MCP-RL-p04-*/work/p04/S7-extra/status.json'))
 if len(extra)==1:
  s=read(extra[0]);check(s['plan']==sha(extra[0].parent/'plan.json'),'extension plan')
  v['increased']['extra']=dict(source=s['source'],states=s['counts'],issues=s['issues'],finished=s.get('finished'),blocks=s['blocks'])
- rem=extra[0].parents[2]/'P07-throughput'
+ rem=extra[0].parents[1]/'P07-throughput'
  if (rem/'latest.json').is_file():
   q=read(rem/'latest.json');v['highwater']=read(rem/'state.json')['peak_mib'];v['extra_watch']=q['at']
 v['highmem']=[]
