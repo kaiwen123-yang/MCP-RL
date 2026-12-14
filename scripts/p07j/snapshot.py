@@ -98,6 +98,11 @@ for line,source in sources.items():
    if v.get('technical_error') and (folder/(name+'.error')).exists():
     r['error']=(folder/(name+'.error')).read_text()[-1200:]
    r['hold']=fields(v.get('hold_last200',{}),'observed measured_still reference_still actual_max_speed_m_s actual_max_rate_rad_s')
+   if v.get('window'):
+    r['window']=v['window']
+    r['release_ms_from_entry']=2*(v['window'][1]-v['window'][0])
+    if v.get('impact',{}).get('first_tick') is not None:
+     r['first_brake_after_release_ms']=2*(v['impact']['first_tick']-v['window'][1])
    r['handover']=fields(v.get('clock_audit',{}),'confirmed incomplete failed_observed rebuilt_frames')
    r['impact']=fields(v.get('impact',{}),'changes verified first_tick')
    r['latency']=fields(v.get('latency',{}).get('all',{}).get('full',{}),'p50_ms p95_ms p99_ms')
@@ -108,6 +113,8 @@ for line,source in sources.items():
     assert z['observed']==v['steps']
     r['metrics']=fields(z,'receipt post_single_N post_total_N post_4ms_Ns post_20ms_Ns post_work_J full_slip_m net_m post_J_m at_60cm_ms to_60cm_J worst_first4_Ns worst_first10_Ns')
     r['full_readback']=z['audit']['full']
+    if line=='feedback' and z.get('handover'):
+     r['events']=[dict(fields(ev,'order lift_ms confirmed_ms incomplete old_4ms_Ns old_peak_N'),old=ev['old']) for ev in z['handover']]
    if name in measures.get('pairs',{}):
     z=measures['pairs'][name]
     r['pair']=fields(z,'cut passed twin both_completed both_pass first_feedback_change')
@@ -188,7 +195,9 @@ def rows(z):
             record.update(r.get('hold',{}),**r.get('handover',{}))
             record.update(r.get('metrics',{}))
             record.update({'j7_'+k:v for k,v in r.get('j7',{}).items()})
-            record.update(prefix_ok=r.get('pair',{}).get('passed'),prefix_ticks=r.get('pair',{}).get('cut'),
+            record.update(first_brake_after_release_ms=r.get('first_brake_after_release_ms'),
+                          verified_brakes=r.get('impact',{}).get('verified'),
+                          prefix_ok=r.get('pair',{}).get('passed'),prefix_ticks=r.get('pair',{}).get('cut'),
                           hold_prefix_ok=r.get('short_long_prefix',{}).get('passed'))
             table.append(record)
     return table
@@ -256,6 +265,18 @@ def main():
     z['delivery']['verified_assets'] = verify_assets(z)
     save(DEST/'snapshot.json',json.dumps(z,sort_keys=True,ensure_ascii=False,indent=1)+'\n')
     export(DEST/'positions.csv',table)
+    event_rows = []
+    for job,v in z['jobs'].items():
+        for label,r in v['rows'].items():
+            card,arm = label.split('-',1)
+            for h in r.get('events',[]):
+                wait = None if h['confirmed_ms'] is None else h['confirmed_ms']-h['lift_ms']
+                event_rows.append(dict(job=job,parent=v['parent'],card=card,arm=arm,order=h['order'],
+                     old_pair='-'.join(('FL','FR','RL','RR')[i] for i in h['old']),
+                     lift_ms=h['lift_ms'],confirmed_ms=h['confirmed_ms'],duration_ms=wait,
+                     incomplete=h['incomplete'],old_peak_N=h.get('old_peak_N'),old_4ms_Ns=h.get('old_4ms_Ns')))
+    if event_rows:
+        export(DEST/'feedback-events.csv',event_rows)
     attest(z)
     print(z['at'],z['tmux'],z['delivery'])
     for k,d in z['jobs'].items():

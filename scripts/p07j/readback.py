@@ -246,7 +246,10 @@ def compare_pair(folder,card,left,right):
     cut = stamp-a
     assert cut>=b-a and np.array_equal(u[:cut],v[:cut]) and np.array_equal(fx[:10*cut],fy[:10*cut])
     initial_gap = float(abs(X[j,0]-Y[j,0]).max())
-    assert initial_gap<=1.e-6  # OSQP equality residual, separate from bitwise plant state below.
+    # Pre-existing offline 1e-6 diagnostic compares two *outputs* of different
+    # QPs. Retain its failure explicitly. The two actual inputs must be identical.
+    initial_check = bool(initial_gap<=1.e-6)
+    gap_axis = int(np.argmax(abs(X[j,0]-Y[j,0])))
     with np.load(p/'trajectory.npz') as h, np.load(q/'trajectory.npz') as k:
         assert np.array_equal(h['control'][:cut+1,:38],k['control'][:cut+1,:38])
     with np.load(p/'domain-physics.npz') as h, np.load(q/'domain-physics.npz') as k:
@@ -257,13 +260,19 @@ def compare_pair(folder,card,left,right):
             arms.append(next(row for row in map(json.loads,stream) if row['tick']==stamp))
     m,l = arms
     assert m['candidates']==l['candidates'] and m['feasible_set']==l['feasible_set']
+    assert m['original_q']==l['original_q'] and m['contact']==l['contact'] and m['estimate']==l['estimate']
+    assert all(np.array_equal(u['state'][0],v['state'][0]) for u,v in zip(m['candidates'],l['candidates'])
+               if 'state' in u and 'state' in v)
+    assert np.array_equal(X[j,0],m['candidates'][m['selected']]['state'][0])
+    assert np.array_equal(Y[j,0],l['candidates'][l['selected']]['state'][0])
     assert m['selected']==m['one']!=l['two']==l['selected']
     def trial(item):
         c = item['candidates'][item['selected']]
         return dict(candidate=c['id'],old_wbc_N=[c['wbc_force'][h][2] for h in item['old']],
                     analytic=c['model_cost'],feedback=c['return_cost'],gain=c['gain'])
     r['first_plan_change'] = dict(tick=stamp,release_ms=2*(stamp-b),same_state=True,
-              identical_candidates=True,qp_initial_gap=initial_gap,feasible_set=m['feasible_set'],one=trial(m),two=trial(l),
+              identical_candidates=True,qp_initial_gap=initial_gap,qp_gap_axis=gap_axis,
+              offline_gap_limit=1.e-6,offline_gap_passed=initial_check,feasible_set=m['feasible_set'],one=trial(m),two=trial(l),
               max_horizon_N=float(abs(F[j]-G[j]).max()),first_stage_N=float(abs(F[j,0]-G[j,0]).max()),
               vz_delta_m_s=float(Y[j,1,11]-X[j,1,11]),lift=m['lift'],
               port_rad=float(abs(u[cut]-v[cut]).max()) if cut<min(len(u),len(v)) else None)

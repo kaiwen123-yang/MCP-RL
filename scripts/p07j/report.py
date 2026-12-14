@@ -55,6 +55,8 @@ def pairs(table,checks):
                     r[metric] = sum(group[arm][metric]*w for arm,w in terms.items())
                 else:
                     r[metric] = None
+            r['offline_gap_passed'] = (checks.get(k,{}).get('pairs',{}).get(card+'-two',{})
+                                       .get('first_plan_change',{}).get('offline_gap_passed')) if test=='two_minus_one' else None
             effects.append(r)
     return effects
 
@@ -74,10 +76,13 @@ def main():
     rejected = [a for a in data if a['state']=='refused']
     errs = {k:d['errors'] for k,d in reports.items() if d.get('errors')}
     score = {k:d['score_errors'] for k,d in z['jobs'].items() if d.get('score_errors')}
+    alerts = sum(r['offline_gap_passed'] is False for r in effects)
+    closed = [k for k,d in z['jobs'].items() if d.get('state')=='ended' and d.get('exit_code')==0]
+    published = sum(bool(z['jobs'][k].get('assets')) for k in closed)
     lines = [f"# P07J 原生停走交接实验 · {z['at'][:10]}",'',
              f"上海时间 {z['at'][11:19]} 的仿真快照。共 24 个新父、176 个科学位置，另有 4 个同动作复本。"
              "不同分支共享父状态，统计以父为单位。只有同父、同停长的完整对照可以比较。",'',
-             "[全部登记位置](positions.csv) · [同父差值](effects.csv) · [现场快照](snapshot.json) · [独立复算](readback.json)",'',
+             "[方法与核验步骤](METHOD.md) · [全部登记位置](positions.csv) · [同父差值](effects.csv) · [现场快照](snapshot.json) · [独立复算](readback.json) · [反馈组逐摆表](feedback-events.csv)",'',
              "## 执行与签收",'',
              "| 组别 | 预计 | 原判通过 | 未达标或中断 | 未进场 | 工程异常 | 正在执行 | 其余未执行 |",
              "|---|---:|---:|---:|---:|---:|---:|---:|"]
@@ -98,8 +103,8 @@ def main():
     for line,d in z['queues'].items():
         lines.append(f"- `p07j-{line}` · [部署 {d['source'][:12]}](https://github.com/kaiwen123-yang/MCP-RL/commit/{d['source']}) · "
                      f"{d['lanes']} 路上限，已结案 {d['done']} 个父，待核 {len(d['issues'])} 个父。目录 `{d['root']}`。")
-    lines.extend(['',f"评分异常 {len(score)} 个父，独立复算异常 {len(errs)} 个父。"
-                  f"原 p04-delivery 单例按父结案发布，已从 GitHub 逐件核对 {z['delivery']['verified_assets']} 件。"
+    lines.extend(['',f"评分异常 {len(score)} 个父，独立复算错误 {len(errs)} 个父，另有 {alerts} 对附加数值告警。"
+                  f"原 p04-delivery 单例按父发布，{len(closed)} 个已结案父中 {published} 个已收讫。已从 GitHub 逐件核对 {z['delivery']['verified_assets']} 件。"
                   "尚在执行的父可有完整子分支，分支签收与原件上传分开计算。",'',
                   "## 反馈是否改变实际执行",''])
     records = []
@@ -133,7 +138,12 @@ def main():
                     f"相同状态和候选集下从候选 {change['one']['candidate']} 改为 {change['two']['candidate']}。"
                     f"首节点最大力差 {change['first_stage_N']:.6f} N，全预测窗最大力差 {change['max_horizon_N']:.6f} N，"
                     f"同拍实发关节命令最大差 {val(change['port_rad'],8)} rad，"
-                    f"首次地面反力差距选解 {val(change.get('response_delay_ms'),1)} ms。")
+                    f"{val(change.get('response_delay_ms'),1)} ms 后首次观测到地面反力差。"
+                    f"此前实发命令及受力前缀逐点一致。两次求解的首个优化状态相差至多 {change['qp_initial_gap']:.3g}，该差值单列。")
+                if not change.get('offline_gap_passed',True):
+                    lines += ['',f"**离线数值告警。** 不同候选的首个优化状态差超过附加诊断线 1e−6，最大差出现在第 {change['qp_gap_axis']+1} 个分量。"
+                              "保留该告警。它比较不同计划的求解输出。同一候选在两臂的解相同，实际物理与控制前缀逐点相等，"
+                              "原验收门槛和原求解设置未改。以下是按原验收口径的开发对照。"]
                 if 'first_tau_Nm' in change:
                     lines.append('')
                     lines.append(f"下一物理子步的实发力矩最大差 {change['first_tau_Nm']:.5f} N·m、单足垂向力最大差 {change['first_fz_N']:.5f} N。"
@@ -153,6 +163,32 @@ def main():
                     lines.append(f'| {title} | {val(x,6)} | {val(y,6)} | {val(delta,6,True)} |')
             else:
                 lines.append('该对未同时达到完整验收条件。保留实际失败或截断，不以短观察窗的低代价计作改善。')
+            ref = z['jobs'][k]['rows'].get(p['card']+'-base')
+            if ref:
+                lines += ['','与同父首摆固定减速的比较单独列出。','',
+                          '| 臂 | 原判 | 前十次最坏 4 ms 冲量（N·s） | 单足峰（N） | 0.6 m 时间（ms） | 0.6 m 功（J） |',
+                          '|---|---|---:|---:|---:|---:|']
+                for tag,t in [('base',ref),('one',a),('two',b)]:
+                    s = t.get('metrics',{})
+                    lines.append(f"| {NAMES[tag]} | {'通过' if t.get('success') else '未通过'} | {val(s.get('worst_first10_Ns'),6)} | "
+                                 f"{val(s.get('post_single_N'),3)} | {val(s.get('at_60cm_ms'),0)} | {val(s.get('to_60cm_J'),3)} |")
+            if valid and a.get('events') and b.get('events'):
+                if k.endswith('-128') and p['card']=='short_brake' and (DEST/'feedback-128.png').is_file():
+                    lines += ['','![128 号短制动按摆次比较双向与单向的旧脚冲量和接替时长](feedback-128.png)']
+                lines += ['','#### 同序号交接','',
+                          '按放行后起摆序号对齐。两臂在第一次改选后已有各自的状态历史。'
+                          '时长由起摆计至脚对确认，冲量是该段旧脚单足最大 4 ms 值。末次若窗口不足则保留空位。','',
+                          '| 摆次 | 单向时长（ms） | 双向时长（ms） | 单向冲量（N·s） | 双向冲量（N·s） | 双向减单向（N·s） |',
+                          '|---:|---:|---:|---:|---:|---:|']
+                slots = [{v['order']:v for v in r['events']} for r in (a,b)]
+                for i in sorted(set(slots[0])|set(slots[1])):
+                    left,right = (slot.get(i,{}) for slot in slots)
+                    def duration(u):
+                        return None if u.get('confirmed_ms') is None else u['confirmed_ms']-u['lift_ms']
+                    p0,p1 = left.get('old_4ms_Ns'),right.get('old_4ms_Ns')
+                    gap = None if None in (p0,p1) or left['old']!=right['old'] else p1-p0
+                    lines.append(f"| {i} | {val(duration(left),1)} | {val(duration(right),1)} | {val(p0,6)} | "
+                                 f"{val(p1,6)} | {val(gap,6,True)} |")
             lines.append('')
     if not n:
         lines += ['暂无完整的单向、双向实发对照。','']
@@ -184,6 +220,44 @@ def main():
             changed = sum(bool(c.get('ctrl_rad') and c['ctrl_rad']['first_index'] is not None) for c in checks)
             availability = f"{changed}/{len(checks)}" if checks else '—'
             lines.append(f"| {label} | {NAMES[arm]} | {availability} | {len(valid)} |")
+    lines += ['','### 实际改动与结果','',
+              '首次减速为放行后经过的毫秒数。各项差值均为该行减去同父同停长的首摆全区固定组，'
+              '包含命令相同的零差值。冲量取前十次交接内旧脚最坏 4 ms，功和时间取同一 0.6 m。','',
+              '| 父 | 工况 | 臂 | 首次减速（ms） | 软区减速次数 | 单足峰差（N） | 冲量差（N·s） | 时间差（ms） | 功差（J） |',
+              '|---|---|---|---:|---:|---:|---:|---:|---:|']
+    for r in data:
+        if r['line']!='grid' or r['arm'] in ('base','twin') or not r.get('steps'):
+            continue
+        ref = next(h for h in data if h['job']==r['job'] and h['card']==r['card'] and h['arm']=='base')
+        ok = all(t['success'] and t['full_readback'] for t in (r,ref)) and r['prefix_ok']
+        def delta(key,digits):
+            x,y = r.get(key),ref.get(key)
+            return val(x-y,digits,True) if ok and None not in (x,y) else '—'
+        lines.append(f"| {r['parent']} | {CARDS[r['card']]} | {NAMES[r['arm']]} | {val(r.get('first_brake_after_release_ms'),0)} | "
+                     f"{val(r.get('j7_soft_edits'),0)} | {delta('post_single_N',3)} | {delta('worst_first10_Ns',6)} | "
+                     f"{delta('at_60cm_ms',0)} | {delta('to_60cm_J',3)} |")
+    missing = [r for r in data if r['line']=='grid' and r['role']=='science'
+               and r['success'] and r['full_readback'] and r.get('worst_first10_Ns') is None]
+    if missing:
+        lines += ['','### 通过停走原判但交接不足十次','',
+                  '这些分支仍在原判分母中。用缺失值保留前十次交接指标，避免因少走几步获得虚假的低成本。','',
+                  '| 父 | 工况 | 臂 | 已确认次数 | 放行后单足峰（N） | 到 0.6 m（ms） |',
+                  '|---|---|---|---:|---:|---:|']
+        for v in missing:
+            lines.append(f"| {v['parent']} | {CARDS[v['card']]} | {NAMES[v['arm']]} | {v['confirmed']} | "
+                         f"{val(v.get('post_single_N'),3)} | {val(v.get('at_60cm_ms'),0)} |")
+    complete = [v for v in effects if v['valid'] and v['comparison']=='interaction']
+    if complete:
+        lines += ['', '### 同父四格全部通过时的交互项', '',
+                  '筛选效应为保留筛选减取消筛选，交互项为首摆筛选效应减第五摆筛选效应，均用前十次旧脚最坏 4 ms 冲量。'
+                  '若两种启动时机都未遇到软区，零交互不能用于认定筛选在其他地形无效。','',
+                  '| 父 | 工况 | 首摆筛选效应（N·s） | 第五摆筛选效应（N·s） | 交互项（N·s） |',
+                  '|---|---|---:|---:|---:|']
+        for row in complete:
+            items = {x['comparison']:x['worst_first10_Ns'] for x in effects if x['job']==row['job'] and x['card']==row['card']}
+            lines.append(f"| {row['job'].split('-')[-1]} | {CARDS[row['card']]} | "
+                         f"{val(items['mask_minus_unmasked_first'],6,True)} | {val(items['mask_minus_unmasked_fifth'],6,True)} | "
+                         f"{val(items['interaction'],6,True)} |")
     lines += ['','## 设计与适用范围','',
               '四格组在 112–127 号交叉正反、入场刚软、重力偏载与摩擦。base 和 masked 从首摆开始，late 和 both 从第五摆开始。'
               '只有 masked 与 both 在原生 WBC 减速时筛去软区脚。其他控制通道仍会用仿真接触信息。'
@@ -198,6 +272,17 @@ def main():
               '开发样本不用于推断总体优势，未进行实机、实时或端到端学习验收。','',
               '在本分支运行 `python -B -X utf8 scripts/p07j/snapshot.py` 和 `python -B -X utf8 scripts/p07j/report.py` 可做一次复核。'
               '前者只读 D57 和 GitHub，后者只读本机小型回执，均不派发物理或训练。']
+    # Keep the pilot interpretation attached to just this parent even as new
+    # parents finish. Do not turn the initial case into an aggregate claim.
+    pilot = {e['card']:e for e in effects if e['job']=='P04-dev-J7-feedback-128'
+             and e['comparison']=='two_minus_one' and e['valid']}
+    if set(pilot)==set(CARDS):
+        s,h = pilot['short_brake'],pilot['hidden_hold']
+        lines[4:4] = ['**先导结果。** 128 号在两种停长下都出现同一状态、同一候选集、不同 MPC 计划和实发命令。'
+            f"相对单向，双向组前十次交接最坏 4 ms 冲量分别变化 {s['worst_first10_Ns']:+.6f}、{h['worst_first10_Ns']:+.6f} N·s。"
+            f"前四次指标却分别变化 {s['worst_first4_Ns']:+.6f}、{h['worst_first4_Ns']:+.6f} N·s，"
+            f"长停四足合力峰变化 {h['post_total_N']:+.3f} N。"
+            '两种停长来自同一个父。该结果证明反馈进入执行，尚不支持整体性能更优。','']
     save(DEST/'README.md','\n'.join(lines)+'\n')
     print(counts,'complete effects',sum(r['valid'] for r in effects))
 
