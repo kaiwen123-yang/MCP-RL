@@ -16,10 +16,13 @@ from p02x.ladder import sha
 from p03.cmd_common import (N, DT, PHASE, SPEC, UPDATES, Plant, draw as original_draw, command as original_command, mirror_indices,
                             digest, observation, net, warning_counts, save, check_job as track_job, provenance)
 
-ARMS=('predict','events','band','coupled')
+BASE_ARMS=('predict','events','band','coupled')
+EXTRA=('holdonly','swaponly','holdband','swapband')
+ARMS=BASE_ARMS+EXTRA
 SEEDS=(7911,7912,7913,7914,7915,7916)
 PROTOCOL=dict(public='S6 keep_avg 45 channels; predictor targets, contact and stop counters are training only',
     objective='S6 predict baseline. events adds 1.6 per actual exchange, 0.35 causal stand shaping + 0.50 after 101 quiet samples; band adds 0.25 squared target curvature in rad',
+    extension='holdonly and holdband restrict event/hold term to stops; swaponly and swapband to movement; band suffix enables curvature',
     domains='S6 per-world counter schedule: paired 0..600 ms turn delays, load or hip bias',
     selection='only update 512; all three E12 panels; failures retained')
 def config(arm,seed):
@@ -34,8 +37,8 @@ def train(out,rev,arm,seed):
     gate = qualification()
     cfg = config(arm,seed)
     check(gate['passed'] and seed in SEEDS, 'unqualified training environment')
-    use_bonus=arm in ('events','coupled')
-    use_band=arm in ('band','coupled')
+    use_bonus=arm in ('events','coupled',*EXTRA)
+    use_band=arm in ('band','coupled','holdband','swapband')
     total_updates = UPDATES
     torch.set_num_threads(1)
     sim = Plant(N,cfg)
@@ -76,6 +79,13 @@ def train(out,rev,arm,seed):
                  schedule_sha256=digest(plan), distinct_initial_timeouts=int(horizon.unique().numel()),
                  driver=sha(Path(__file__)),source_files=provenance(),device=torch.cuda.get_device_name(),
                  rigid_gate=gate,at=now(),pid=os.getpid(),slots=os.environ['W61_SLOTS'],**FLAGS)
+    if arm in EXTRA:
+        from p07.common import complete, PREFIX
+        for base_arm in BASE_ARMS:
+            _,record=complete(PREFIX+f'gait-{base_arm}-{seed}')
+            check(record['source']=='ed55f192dd8eeaf6d9caf0c5cb27817e32ec1a52' and
+                  record['initial_sha256']==initial_weights and record['schedule_sha256']==start['schedule_sha256']
+                  and record['optimizer_steps']==16384,'unmatched S7 cohort')
     save(out/'start.json',start)
 
     def observe(cmd):
@@ -165,6 +175,8 @@ def train(out,rev,arm,seed):
                 check(sim.wp.i==((update-1)*cfg['rollout']+j+1)*10,'clock')
                 lab,quality,swap,supported=history.read(sim.wp.tr,~stopped)
                 bonus,locked=shaping.compute(stopped,sim.wp.xy,swap,terminal)
+                if arm in ('holdonly','holdband'):bonus=bonus*stopped
+                if arm in ('swaponly','swapband'):bonus=bonus*(~stopped)
                 if use_bonus:reward=reward+bonus
                 records.append(torch.stack((quality,swap,supported,bonus,locked.float()),1))
                 targets.append(lab)
