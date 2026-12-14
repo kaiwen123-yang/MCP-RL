@@ -59,25 +59,26 @@ def view(buffer,mode):
     return (np.concatenate([history,elapsed[:,:,None]/20.,repeated[:,:,None]],axis=-1).astype('f'),
             buffer['pd'][:,src[-1]].astype('f'))
 
-def score(path,rev,arm,seed):
-    torch.set_num_threads(1);torch.cuda.set_device(0)
+def score(path,rev,arm,seed,device='cuda'):
+    torch.set_num_threads(1)
+    if device=='cuda':torch.cuda.set_device(0)
     torch.backends.cuda.matmul.allow_tf32=False
     torch.backends.cudnn.allow_tf32=False
     origin='final' if arm in force.ARMS else 'compare'
     task=PREFIX+f'{origin}-{arm}-{seed}'; model_path,rec=complete(task)
-    if origin=='forecast':loader=force.load
+    if arm in force.ARMS:loader=force.load
     else:
         from p07.comparison import load as loader
     weight=model_path/'weights.pt'
     check(rec['roundtrip'] and rec['optimizer_steps']==2048 and rec['checkpoint']==sha(weight),'unverified training')
-    net,cfg=loader(weight,'cuda')
+    net,cfg=loader(weight,device)
     check(cfg['arm']==arm and cfg['seed']==seed and force.digest(net)==rec['weight_digest'],'model mismatch')
     root,r=complete(PREFIX+'stress-data')
     check(r['files']['past.npz']==sha(root/'past.npz'),'changed history')
     with np.load(root/'past.npz') as z:buf=dict(z)
     d,a,splits,pairs,info=force.data('cpu')
     ids=buf['ids'];check(np.array_equal(ids,splits[2])and info['dataset']==r['original']==cfg['corpus']['dataset'],'holdout mismatch')
-    base={k:t[ids].to('cuda')for k,t in d.items()}
+    base={k:t[ids].to(device)for k,t in d.items()}
     x,pd=view(buf,'same')
     check(np.array_equal(x,base['x'].cpu().numpy()) and np.array_equal(pd,base['pd'].cpu().numpy()),'reference input')
     orig=sha(model_path/'predictions.npz')
@@ -91,7 +92,7 @@ def score(path,rev,arm,seed):
     for name in ('same',*VIEWS):
         t=time.perf_counter()
         x,pd=view(buf,name)
-        inp=dict(base,x=torch.from_numpy(x).cuda(),pd=torch.from_numpy(pd).cuda())
+        inp=dict(base,x=torch.from_numpy(x).to(device),pd=torch.from_numpy(pd).to(device))
         y=force.predict(net,inp)
         if name=='same':
             # Batch shape changes can cause small roundoff differences.
@@ -118,4 +119,4 @@ if __name__=='__main__':
     if sys.argv[1]=='data':run('stress-data',history)
     else:
         arm,s=sys.argv[1:]
-        run(f'stress-{arm}-{s}',score,arm,int(s))
+        run(f'aged-{arm}-{s}',score,arm,int(s))

@@ -27,12 +27,16 @@ def plan(line):
         for seed in (7661,7662,7663):
             for arm,gpu in [('independent',8192),('tiny',6144),('full',15360)]:
                 add(f'compare-{arm}-{seed}','comparison',[arm,seed],[1,7,gpu,2],['corpus','final-joint-7661'])
-    elif line=='stress':
-        add('stress-data','stress',['data'],[1,4,0,1],['corpus'])
+    elif line in ('aged','external'):
+        if line=='external':add('external-data','external',['data'],[1,4,0,1],['corpus','grid_ready'])
         for seed in (7661,7662,7663):
             for arm in ('plain','role','action','joint','independent','tiny','full'):
                 prefix='final' if arm in ('plain','role','action','joint') else 'compare'
-                add(f'stress-{arm}-{seed}','stress',[arm,seed],[1,5,8192,1],['stress-data',f'{prefix}-{arm}-{seed}'])
+                src=f'{prefix}-{arm}-{seed}'
+                if line=='aged':
+                    add(f'aged-{arm}-{seed}','stress',[arm,seed],[1,5,8192,1],['stress-data',src])
+                else:
+                    add(f'external-{arm}-{seed}','external',['score',arm,seed],[1,6,6144,1],['external-data',src])
     else:raise ValueError(line)
     assert len(set(t['id']for t in jobs))==len(jobs)
     return jobs
@@ -60,6 +64,11 @@ def audit(row,rev):
         row['seed_check']=[r['initial_sha256'],r['schedule_sha256']]
 
 def supply(tag,rows):
+    if tag=='grid_ready':
+        f=BASE/'MCP-RL-p04-18f75006b39a/work/p04/p07j-grid/status.json'
+        v=read(f)
+        if v.get('issues'):return 'failed'
+        return 'done' if v.get('done')==16 and v.get('finished') and v.get('outcome')=='complete' else 'pending'
     if tag.startswith('sealed-'):
         name=PREFIX+'forecast-'+tag[7:]+'-7661'
         ticket=POOL/(name+'.json')
@@ -75,7 +84,7 @@ def supply(tag,rows):
     f=POOL/(PREFIX+tag+'.json')
     if not f.exists():
         line={'compare':'comparison','final':'final','stress':'stress'}.get(tag.split('-')[0])
-        status=W/('S7-'+str(line))/'status.json'
+        status=BASE/'MCP-RL-p04-9f76df7e895d/work/p04'/('S7-'+str(line))/'status.json'
         if line and status.is_file() and read(status)['rows'].get(tag,{}).get('state') in ('failed','blocked'):
             return 'failed'
         return 'pending'
@@ -94,13 +103,14 @@ def launch(row,rev):
 def cap(line,rows):
     if line=='corpus':return 1
     fst=next(iter(rows.values()))
+    if line=='aged':return 1
     if fst['state']in ('blocked','failed'):return 0
     if fst['state']!='done'and not (fst.get('live',{}).get('update',0) or fst.get('live',{}).get('step',0)):return 1
     if line in ('final','comparison'):
         rec=fst.get('live',{})
         if fst['state']!='done' and (rec.get('optimizer_steps',0)<4 or min(rec.get('trunk_delta',0),rec.get('decoder_delta',0))<=0):return 1
         return 4 if line=='final' else 3
-    if line=='stress':return 1
+    if line in ('aged','external'):return 1 if line=='aged' else 2
     # Once the second pool is ready give it its four places, never kill an active simulation.
     shadow=W/'S7-rigid'/'width'
     return max(1,min(8,int(shadow.read_text()))) if shadow.is_file() else 4
