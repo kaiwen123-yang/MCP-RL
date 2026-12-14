@@ -71,7 +71,11 @@ for kind in ('gait','fusion','rescore','finish','cross'):
           **{k:rec['stops'][k] for k in ('n','full','fall','joint_limit','nonfinite','before','settled','dense_settled','speed','progress','post_switch','directed_dense_joint','exchange_joint')},
           ever_stop=int(e['ever_stop'].sum()),valid=int(valid.sum()),post_slip10_mm=mid(w['slip_mm'][:,1,1]),post_work_J=mid(c['post_work_J']),post_J_m=mid(c['post_J_m']),
           post_m=mid(c['post_position_m']),stop_net_mm=mid(e['stop_net_m'])*1000 if valid.any() else None,
-          force25_share=mid(c['post_force_share_25']),control25_share=mid(c['late__ctrl_frac25']),switch_count=mid(c['post_switch_count']),
+          force25_share=mid(c['post_force_share_25']),control25_share=mid(c['late__ctrl_frac25']),control25_rms_rad=mid(e['late__ctrl_rms25']),
+          position25_share=mid(e['late__q_frac25']),joint_rate25_share=mid(e['late__dq_frac25']),
+          reversed_fraction=mid(e['late__ctrl_reversing_fraction']),actor25_share=mid(e['late__normalized_actor_frac25']),
+          switch_count=mid(c['post_switch_count']),alternate_force_share=mid(c['late_force_share_25']),
+          duty_min=mid(e['late__load_fraction'].min(axis=1)),duty_max=mid(e['late__load_fraction'].max(axis=1)),
           receipt=sha(f/'receipt.json'),score=sha(f/'score/cases.npz'))
         assert row['exchange_joint']==int(c['exchange_joint'].sum())
         panels.append(row)

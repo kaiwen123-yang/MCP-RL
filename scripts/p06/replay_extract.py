@@ -48,10 +48,12 @@ for j,p in enumerate(dirs):
     data[tag+'times']=np.array([t['stop'][i]*10,t['restart'][i]*10])
     data[tag+'outcome']=np.array([z[k][i]for k in props[-3:]])
 # One last-night fall, paired across the three timing variants. No post-failure states.
-w=324
-for j,variant in enumerate(('exchange-7816-now','exchange-7816-lag30','exchange-7816-straight','base-7816-now')):
-    tag='turn'+str(j)
-    folder=base/('P04-dev-S6-rescore-'+variant)
+turns=[(324,'turn','rescore','original',('exchange-7816-now','exchange-7816-lag30','exchange-7816-straight','base-7816-now')),
+       (333,'direct','finish','recordings',('predict-7813-straight','predict-7813-now','predict-7813-lag30','base-7813-straight'))]
+for w,mode,line,recording,variants in turns:
+  for j,variant in enumerate(variants):
+    tag=mode+str(j)
+    folder=base/('P04-dev-S6-'+line+'-'+variant)
     with np.load(folder/'score/cases.npz')as a:
         h=int(np.flatnonzero(a['world']==w)[0])
         assert (a['reason'][h]==1)==(j==0)
@@ -59,7 +61,7 @@ for j,variant in enumerate(('exchange-7816-now','exchange-7816-lag30','exchange-
         b=int(a['restart'][h])*10
         data[tag+'times']=np.array([int(a['stop'][h])*10,b])
         changes=int(a['post_switch_count'][h])
-    with np.load(folder/'original/native500.npz')as a:
+    with np.load(folder/recording/'native500.npz')as a:
         values=np.c_[a['qpos'][:limit,w],a['qvel'][:limit,w,:3],a['fz'][:limit,w]]
         data[tag]=values
         data[tag+'outcome']=np.array([int(np.linalg.norm(values[b-101:b,19:21],axis=1).max()<=.05),changes,0])
