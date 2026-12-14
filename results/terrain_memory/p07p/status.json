@@ -1,14 +1,16 @@
 {
- "at": "2026-12-14T17:30:24.933469+08:00",
+ "at": "2026-12-14T17:39:10.031986+08:00",
  "source": "792db30258079f79e528f7cbc3c2a3ed061442b0",
  "plan": "8dd2db85a213830185048d6fdd7aa9cd2081bf7aad945c3464e87c7ac43d3420",
  "passed": [],
  "issues": {},
  "held": false,
  "active": [
-  "P04-dev-P7-h-007"
+  "P04-dev-P7-h-008",
+  "P04-dev-P7-h-009",
+  "P04-dev-P7-h-010"
  ],
- "free_gib": 445.81,
+ "free_gib": 443.87,
  "leases": {
   "P04-dev-P7-h-000": {
    "state": "ended",
@@ -158,11 +160,11 @@
    "lease_sha": "681038962dc5a5cecb589d1534cee75d87b0d570c808d093071e60992a542886"
   },
   "P04-dev-P7-h-007": {
-   "state": "running",
+   "state": "ended",
    "registered": "2026-12-14T17:19:04+08:00",
    "started": "2026-12-14T17:19:30+08:00",
-   "ended": null,
-   "exit_code": null,
+   "ended": "2026-12-14T17:38:02+08:00",
+   "exit_code": 0,
    "pid": 642570,
    "command": [
     "python",
@@ -173,8 +175,87 @@
     "7",
     "init"
    ],
-   "active": "hidden_hold-G1",
-   "recorded": 2
+   "status": "complete",
+   "blocked": false,
+   "sha": "0288cf9c40ecc0a475b10b318ad69027293eebdf8d0400ae322f17e144160d7a",
+   "lease_sha": "991ee4e46da7f56aac8b1614429f268e6a24d517ce0c145d8f794823bdcd7975"
+  },
+  "P04-dev-P7-h-008": {
+   "state": "running",
+   "registered": "2026-12-14T17:38:57+08:00",
+   "started": "2026-12-14T17:38:58+08:00",
+   "ended": null,
+   "exit_code": null,
+   "pid": 648798,
+   "command": [
+    "python",
+    "-B",
+    "-u",
+    "-m",
+    "p07p.run",
+    "8",
+    "/root/autodl-tmp/MCP-RL-p04-792db3025807/work/p04/P04-dev-P7-update-00/result.json"
+   ],
+   "active": null,
+   "recorded": 0
+  },
+  "P04-dev-P7-h-009": {
+   "state": "running",
+   "registered": "2026-12-14T17:38:57+08:00",
+   "started": "2026-12-14T17:38:59+08:00",
+   "ended": null,
+   "exit_code": null,
+   "pid": 648876,
+   "command": [
+    "python",
+    "-B",
+    "-u",
+    "-m",
+    "p07p.run",
+    "9",
+    "/root/autodl-tmp/MCP-RL-p04-792db3025807/work/p04/P04-dev-P7-update-00/result.json"
+   ],
+   "active": null,
+   "recorded": 0
+  },
+  "P04-dev-P7-h-010": {
+   "state": "running",
+   "registered": "2026-12-14T17:38:57+08:00",
+   "started": "2026-12-14T17:39:00+08:00",
+   "ended": null,
+   "exit_code": null,
+   "pid": 648882,
+   "command": [
+    "python",
+    "-B",
+    "-u",
+    "-m",
+    "p07p.run",
+    "10",
+    "/root/autodl-tmp/MCP-RL-p04-792db3025807/work/p04/P04-dev-P7-update-00/result.json"
+   ],
+   "active": null,
+   "recorded": 0
+  },
+  "P04-dev-P7-update-00": {
+   "state": "ended",
+   "registered": "2026-12-14T17:38:07+08:00",
+   "started": "2026-12-14T17:38:46+08:00",
+   "ended": "2026-12-14T17:38:49+08:00",
+   "exit_code": 0,
+   "pid": 648687,
+   "command": [
+    "python",
+    "-B",
+    "-u",
+    "-m",
+    "p07p.learn",
+    "0"
+   ],
+   "status": "learned",
+   "blocked": false,
+   "sha": "0e0dd249286aff4e09b48dcfc593a61c0dbc1102d556f654206e6442b47c778d",
+   "lease_sha": "8050d15632d3c7574040885dc760f91346abb458137496e3c67998a4f40e851c"
   }
  },
  "received": {
@@ -256,9 +337,74 @@
    }
   ]
  },
- "training": [],
- "branches_count": 28,
- "paired_count": 7,
+ "training": [
+  {
+   "id": "P04-dev-P7-update-00",
+   "batch": 0,
+   "n": 8,
+   "history": [
+    {
+     "accepted": true,
+     "gate": 2.692872815310118e-05,
+     "max_joint_KL": 0.0027393294023052694,
+     "mean_clean_KL": 0.0019384518583439926,
+     "missing": 0.017067092792301036,
+     "move": 0.027707919873270766,
+     "step": 1
+    },
+    {
+     "accepted": true,
+     "gate": 5.384332404278919e-05,
+     "max_joint_KL": 0.010897461635353687,
+     "mean_clean_KL": 0.007684594403604161,
+     "missing": 0.017896181809201668,
+     "move": 0.02944995803051894,
+     "step": 2
+    },
+    {
+     "accepted": false,
+     "gate": 8.072925177017192e-05,
+     "max_joint_KL": 0.02233191158239637,
+     "mean_clean_KL": 0.015477951679439297,
+     "missing": 0.01833923471769431,
+     "move": 0.030463367224086373,
+     "step": 3
+    }
+   ],
+   "accepted_steps": 2,
+   "mean_effect": [
+    0.0010927499250318329,
+    0.002208139490900596,
+    0.0033008894159324287
+   ],
+   "median_effect": [
+    0.0007332577385497085,
+    -0.0001598637666695435,
+    0.0006301168430931092
+   ],
+   "clean_value": 1.2293653348383335,
+   "heldout": false,
+   "initial_calibration": {
+    "0.0": {
+     "direct_clean_rmse": 0.012775369463851438,
+     "expected_gap": 0.0010927499250318329,
+     "split_rmse": 0.012775369463851438
+    },
+    "0.5": {
+     "direct_clean_rmse": 0.011324601809907547,
+     "expected_gap": 0.0021968196704821308,
+     "split_rmse": 0.011324601809907547
+    },
+    "1.0": {
+     "direct_clean_rmse": 0.01083586891649741,
+     "expected_gap": 0.0033008894159324287,
+     "split_rmse": 0.01083586891649741
+    }
+   }
+  }
+ ],
+ "branches_count": 32,
+ "paired_count": 8,
  "verified": 7,
  "bytes": 1317007360,
  "audit": "GitHub REST ID, URL, tag, state, length and SHA256. No raw payload."
