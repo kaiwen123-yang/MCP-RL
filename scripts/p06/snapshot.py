@@ -27,7 +27,7 @@ for path in sorted(R.glob('MCP-RL-p04-*/work/p04/*/status.json')):
            issues=t.get('issues'),held=t.get('held'),finished=t.get('finished'),at=t.get('at')or t.get('updated'),pilot=t.get('pilot'))
 watch=R/'MCP-RL-p04-40bdce9206eb/work/p04/night-health/latest.json'
 if watch.exists():d['supervisor']=read(watch)
-for f in sorted(J.glob('P04-dev-[SJ]6-*.json')):
+for f in sorted(J.glob('P04-dev-[SJ]6*.json')):
     lease=read(f);k=f.stem;path=P(lease['runtime'])/'work/p04'/k;v=k[8:]
     src=(path.parent/(k+'.issued')).read_text().strip()
     assert lease['job']==k and path.parents[2].name=='MCP-RL-p04-'+src[:12]
@@ -57,8 +57,36 @@ for f in sorted(J.glob('P04-dev-[SJ]6-*.json')):
         for label,row in a.get('rows',{}).items():
             rec['physical']['rows'][label]={key:row.get(key)for key in ('success','steps','completed','stop','first_lift_ms','still200','work_J','slip_m','peak_force_N','directed_progress_m','memory','policy_force_verified','changed_force_inputs','actual_launches')}
 z=read(D/'delivery.json')
-d['publish']=dict(at=z['at'],assets=[a for a in z['assets']if a['name'].startswith(('P04-dev-S6-','P04-dev-J6-'))],
-   issues=z['issues'],recovered={k:v for k,v in z.get('recovered',{}).items()if k.startswith(('P04-dev-S6-','P04-dev-J6-'))})
+# delivery.json refreshes only after a full pass over pending, possibly large assets.
+# Take the most recent completed per-ticket proofs from this same writer.
+prefix=('P04-dev-S6-','P04-dev-J6')
+issues={k:v for k,v in z['issues'].items() if k.startswith(prefix)}
+assets=[];recovered={};unposted=[];awaiting=[]
+for key,job in d['jobs'].items():
+    if job['rc']!=0:continue
+    k='P04-dev-'+key
+    file=D/'complete'/(k+'.json')
+    if not file.is_file():
+        unposted.append(k)
+        if key.startswith('S6-rescore-'):awaiting.append(d['receipts'][key]['original'])
+        continue
+    proof=read(file)
+    assert proof['job']==k and proof['ticket_sha256']==job['lease'] and proof['source']==job['source']
+    assert proof['assets'] and all(a['state']=='uploaded' and a['source']==job['source'] for a in proof['assets'])
+    assets.extend(proof['assets'])
+    if not key.startswith('S6-rescore-'):continue
+    rc=d['receipts'][key];old=rc['original'];oldfile=J/(old+'.json')
+    folder=P(read(J/(k+'.json'))['runtime'])/'work/p04'/k
+    history=read(folder/'recovery.json')
+    assert history['original_sha']==sha(oldfile) and history['original']==read(oldfile)
+    assert rc['physics_steps']==0 and history['training_updates']==0 and history['new_physics_steps']==0
+    assert rc['files']['recovery.json']==sha(folder/'recovery.json') and history['original']['exit_code']==1
+    assert all(rc['files']['original/'+q]==v for q,v in history['files'].items())
+    assert rc['stops']['n']==320 and all(t in history['files'] for t in ('native500.npz','commands.npz','error.json'))
+    recovered[old]=dict(original=issues.pop(old,'failed W61 ticket'),via=k,new_physics=0,assets=[a['id'] for a in proof['assets']])
+d['publish']=dict(at=when,service_last_full_pass=z['at'],assets=assets,issues=issues,recovered=recovered,
+    awaiting_upload=unposted,offline_scored_awaiting_upload=awaiting,
+    origin='D57 complete records, no original lease changed. Recovery only after published evidence.')
 print(json.dumps(d,allow_nan=False))
 """
 def save(path,obj):
@@ -74,7 +102,7 @@ def collect():
     for a in pub['assets']:
         assert a['state']=='uploaded' and len(a['sha256'])==64 and a['id']not in seen
         seen.add(a['id'])
-    for ids in [('S6-gait-',(7811,7812,7813)),('S6-fusion-',(7661,7662,7663)),('S6-visits-',(8531,8532,8533))]:
+    for ids in [('S6-gait-',(7811,7812,7813,7814,7815,7816)),('S6-fusion-',(7661,7662,7663)),('S6-visits-',(8531,8532,8533))]:
         for seed in ids[1]:
             matched=[v for k,v in d['jobs'].items()if k.startswith(ids[0])and k.endswith('-'+str(seed))and v.get('init')]
             assert len({v['init']for v in matched})<=1 and len({v.get('grid')for v in matched})<=1
