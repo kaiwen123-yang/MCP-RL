@@ -127,10 +127,27 @@ def pair_loss(y, z, n):
     return F.smooth_l1_loss(e[:,0],e[:,1],beta=.10)
 
 
+PRIOR_FIT="4880275035e24f9197a1b3b202854f7b0eeff5769ad3875ec05420225e64d7f9"
+PRIOR_REV="723255b09c9888aefd408732c24c20fb6e5fee98"
+
+def save_predictions(path,v,a):
+    # Avoid the overloaded time_ms key. Predicted and ground-truth times are different fields.
+    arrays={k:x for k,x in v.items() if k!='time_ms'}
+    arrays['predicted_time_ms']=v['time_ms']
+    arrays['observed_time_ms']=a['time_ms']
+    for k in ('trial','group','parent','split','swing','tick','offset_ms','horizon_ms',
+              'status','follow_ms','pre_peak','pre_impulse','first_risk_ms'):
+        check(k not in arrays,'archive field collision '+k)
+        arrays[k]=a[k]
+    np.savez_compressed(path,**arrays)
+    with np.load(path,allow_pickle=False)as z:
+        check(set(z.files)==set(arrays)and all(np.array_equal(z[k],a0)for k,a0 in arrays.items()),'prediction readback')
+
 def load(path, device='cpu'):
     saved = torch.load(path,map_location='cpu',weights_only=True)
     cfg = saved['config']
-    check(saved['step']==cfg['steps'] and cfg['code']==code(),'checkpoint binding')
+    legacy=cfg['source']==PRIOR_REV and cfg['seed']==7661 and cfg['code']==dict(code(),fit=PRIOR_FIT)
+    check(saved['step']==cfg['steps']==STEPS and (cfg['code']==code() or legacy),'checkpoint binding')
     net = Forecast(cfg['arm'], len(cfg['corpus']['actions']))
     net.load_state_dict(saved['model'],strict=True)
     return net.to(device).eval(),cfg
@@ -312,10 +329,12 @@ def train(out, rev, arm, seed):
         actual=model(*probe)
         check(all(torch.equal(expected[k],actual[k])for k in expected),'FP32 roundtrip')
     put(out/'live.json',dict(at=now(),step=STEPS,phase='offline evaluation'))
+    return end_metrics(out,model,d,a,ids,pairs,arm,seed,cfg,row,final_hash,STEPS)
+
+def end_metrics(out,model,d,a,ids,pairs,arm,seed,cfg,row,final_hash,new_updates):
+    f=out/'weights.pt'
     v=predict(model,d)
-    np.savez_compressed(out/'predictions.npz',**v,**{k:a[k] for k in
-        ('trial','group','parent','split','swing','tick','offset_ms','horizon_ms','status',
-         'follow_ms','time_ms','pre_peak','pre_impulse','first_risk_ms')})
+    save_predictions(out/'predictions.npz',v,a)
     evaluation={}
     for name,ix,p in zip(SPLITS,ids,pairs):
         parents={str(k):scores(v,a,ix[a['parent'][ix]==k])for k in sorted(set(a['parent'][ix]))}
@@ -332,12 +351,46 @@ def train(out, rev, arm, seed):
         limitations='Reused simulated trajectories, only a controller configuration query; no fresh intervention, action authority or prospective generalization claim.'))
     summary={name:dict(**evaluation[name]['overall'],paired=evaluation[name]['paired'])for name in SPLITS}
     put(out/'live.json',dict(at=now(),step=STEPS,phase='complete',result=summary['test']))
-    return dict(ok=True,arm=arm,seed=seed,steps=STEPS,optimizer_steps=row['optimizer_steps'],weight_digest=final_hash,roundtrip=True,source_checkpoint=AGE[seed],
+    return dict(ok=True,arm=arm,seed=seed,steps=STEPS,new_updates=new_updates,optimizer_steps=row['optimizer_steps'],weight_digest=final_hash,roundtrip=True,source_checkpoint=AGE[seed],
                 config=cfg,final=row,checkpoint=sha(f),prediction_sha=sha(out/'predictions.npz'),
                 summary=summary,peak_reserved_mib=torch.cuda.max_memory_reserved()/1048576,
                 closed_loop=False,simulation_steps=0)
 
 
+def finalize(out,rev,arm,seed):
+    # These jobs finished their optimizer and first exact GPU readback.
+    # No repeat sampling, no optimizer, and no edit to any previous file.
+    check(seed==7661 and arm in ARMS,'not a recovery job')
+    orig=PREFIX+f'forecast-{arm}-{seed}'
+    j=read(POOL/(orig+'.json'));base=BASE/('MCP-RL-p04-'+PRIOR_REV[:12])
+    src=base/'work/p04'/orig
+    check(j['state']=='ended' and j['exit_code']==1 and Path(j['runtime'])==base and
+          j['command'][1:]==['-B','-u','-m','p07.force',arm,str(seed)] and
+          sha(base/'scripts/p07/force.py')==PRIOR_FIT and read(src/'live.json')['phase']=='offline evaluation',
+          'technical exception scope')
+    error=read(src/'error.json')
+    check('time_ms' in error['message'] and 'multiple values' in error['message'] and
+          'savez_compressed' in error['traceback'] and error['source']==PRIOR_REV,'unrecognized failure')
+    row=json.loads((src/'progress.jsonl').read_text().splitlines()[-1])
+    check(row['optimizer_steps']==row['step']==STEPS and min(row['trunk_delta'],row['decoder_delta'])>0,'invalid updates')
+    torch.set_num_threads(1)
+    torch.cuda.set_device(0)
+    torch.backends.cuda.matmul.allow_tf32=False
+    torch.backends.cudnn.allow_tf32=False
+    put(out/'live.json',dict(at=now(),phase='recover predictions',step=0))
+    # Hard links for immutable, otherwise ineligible evidence. No duplicate archive.
+    files=['weights.pt','progress.jsonl','start.json']
+    for k in files:os.link(src/k,out/k)
+    d,a,ids,pairs,stats=data('cuda')
+    net,cfg=load(out/'weights.pt','cuda')
+    check(cfg['corpus']==stats and cfg==read(src/'start.json') and cfg['source']==PRIOR_REV
+          and cfg['seed']==seed and cfg['arm']==arm and cfg['parent_checkpoint']['sha256']==AGE[seed],'binding')
+    final_hash=digest(net)
+    check(final_hash!=cfg['initial'] and sha(out/'weights.pt')==sha(src/'weights.pt'),'weights')
+    put(out/'recovery.json',dict(original=orig,job=j,ticket_sha256=sha(POOL/(orig+'.json')),training_updates=0,
+                                 evaluation_error=error,prior_end=read(src/'live.json'),weight=sha(src/'weights.pt')))
+    return end_metrics(out,net,d,a,ids,pairs,arm,seed,cfg,row,final_hash,0)
+
 if __name__=='__main__':
     arm,s=sys.argv[1:]
-    run(f'forecast-{arm}-{s}',train,arm,int(s))
+    run(f'final-{arm}-{s}',finalize if int(s)==7661 else train,arm,int(s))
