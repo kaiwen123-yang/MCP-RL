@@ -9,6 +9,12 @@ NPAIR=240
 STEPS=c.STEPS
 ARMS=('mixed','hidden','clean','fixed')
 SEEDS=(7661,7662,7663)
+EXTRA=('plainmix','rolemix','actionmix')
+def switches(net,arm):
+    if arm in EXTRA:
+        net.role_on=arm=='rolemix'
+        net.action_on=arm=='actionmix'
+    return net
 CODE=dict(batch=BATCH,matched=NPAIR,n_updates=STEPS)
 def schedule(ids,pairs,seed):
     rng=np.random.default_rng(75124+seed)
@@ -32,7 +38,7 @@ def model(arm,seed,a,ids,pre=True):
         acts=a['action'][ids[0]]
         net.centre.copy_(torch.from_numpy(acts.mean(0)))
         net.scale.copy_(torch.from_numpy(acts.std(0).clip(.15)))
-    return net
+    return switches(net,arm)
 
 def code():
     return dict(wide=sha(__file__),augment=sha(aug.__file__),baseline=c.code())
@@ -43,7 +49,7 @@ def reload(path,device):
     check(stored['step']==STEPS and cfg['code']==code() and cfg['arm']in ARMS,'checkpoint lineage')
     m=c.Comparison('full',len(cfg['corpus']['actions']))
     m.load_state_dict(stored['model'],strict=True)
-    return m.to(device).eval(),cfg
+    return switches(m,cfg['arm']).to(device).eval(),cfg
 
 def evaluate(net,out,arm,d,a,ids,pairs,past):
     # Motion is fixed. Hold out each parent in its original split.
@@ -82,7 +88,7 @@ def evaluate(net,out,arm,d,a,ids,pairs,past):
     return metrics['test'],evals
 
 def runfit(out,rev,arm,seed):
-    check(torch.cuda.is_bf16_supported() and arm in ARMS and seed in SEEDS,'BF16 and registered conditions')
+    check(torch.cuda.is_bf16_supported() and arm in ARMS+EXTRA and seed in SEEDS,'BF16 and registered conditions')
     torch.set_num_threads(1);torch.cuda.set_device(0)
     torch.backends.cuda.matmul.allow_tf32=False;torch.backends.cudnn.allow_tf32=False
     torch.cuda.reset_peak_memory_stats()
@@ -98,6 +104,11 @@ def runfit(out,rev,arm,seed):
              corpus=stats,packets=bank['past_sha'],predecessor=net.predecessor,
              parameters=sum(q.numel()for q in net.parameters()),trainable=sum(q.numel()for q in net.parameters()if q.requires_grad),
              design=aug.DESIGN,selection='fixed final update, no validation or test selection',closed_loop=False)
+    if arm in EXTRA:
+        _,prev=complete(PREFIX+f'wide-mixed-{seed}')
+        check(all(cfg[k]==prev['config'][k]for k in ('schedule','delay_samples','initial','steps','batch','corpus','packets','predecessor')),
+              'unpaired mixed reference')
+        cfg.update(reference=prev['checkpoint'],switches=[net.role_on,net.action_on],perturbation='mixed')
     put(out/'start.json',cfg)
     grid=torch.from_numpy(grid).cuda();rand=torch.from_numpy(rand).cuda()
     net=net.cuda().train()
@@ -108,7 +119,7 @@ def runfit(out,rev,arm,seed):
     logs=[];t0=time.monotonic()
     with (out/'progress.jsonl').open('x')as log:
         for i in range(STEPS):
-            z=prepare(d,bank,grid[i],rand[i],arm)
+            z=prepare(d,bank,grid[i],rand[i],'mixed' if arm in EXTRA else arm)
             if i==0:
                 # Every branch shares its perturbation draws, never the next measurement.
                 check(torch.equal(rand[0,:2*NPAIR:2],rand[0,1:2*NPAIR:2]),'paired packet age')

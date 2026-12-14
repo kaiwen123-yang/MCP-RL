@@ -55,7 +55,7 @@ def reload(path,device):
     model.load_state_dict(q['model'],strict=True)
     return model.to(device).eval(),cfg
 
-def runfit(out,rev,arm,seed):
+def runfit(out,rev,arm,seed,condition="mixed"):
     check(torch.cuda.is_bf16_supported()and arm in ARMS and seed in SEEDS,'registered rank fit')
     torch.set_num_threads(1)
     torch.cuda.set_device(0)
@@ -74,6 +74,12 @@ def runfit(out,rev,arm,seed):
              sampling='72 real train pairs with >=1 N delta and 72 smaller, group balanced within strata; 864 single rows',
              comparison='mixed timing. match uses ordinary loss; gain adds Huber on outcome differences; order adds smooth rank',
              selection='fixed final, no score-dependent change',closed_loop=False)
+    if condition=='clean':
+        _,prev=complete(PREFIX+f'rank-{arm}-{seed}')
+        check(all(cfg[k]==prev['config'][k]for k in ('schedule','delay_samples','initial','steps','batch','corpus','packets','predecessor')),
+              'unpaired matched rank training')
+        cfg.update(reference=prev['checkpoint'],comparison='same objective and draws as corresponding mixed ranking branch, recorded packets only')
+    cfg['condition']=condition
     put(out/'start.json',cfg)
     grid=torch.from_numpy(draws).cuda();rand=torch.from_numpy(noises).cuda()
     net=net.cuda().train()
@@ -86,7 +92,7 @@ def runfit(out,rev,arm,seed):
     with (out/'progress.jsonl').open('x')as log:
         for i in range(STEPS):
             step=i+1
-            z=wide.prepare(d,bank,grid[i],rand[i],'mixed')
+            z=wide.prepare(d,bank,grid[i],rand[i],condition)
             terms,audit=c.update(net,z,NPAIR,target,opt,trunk+head,step,7.e-6,'cuda')
             logs.append(terms)
             if step in (1,2,4,8,16) or step%32==0:
