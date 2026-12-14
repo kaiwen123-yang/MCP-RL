@@ -20,7 +20,7 @@ def design(i):
     medium='all_patch' if i%2 else 'rigid'
     route='reverse' if (i//2)%2 else 'forward'
     card=list(CARDS)[(i//4)%2]
-    stress=i%8>=4
+    stress=bool(((i%2)+((i//2)%2)+((i//4)%2)+((i//8)%2))%2)
     mu=float(rng.uniform(.39,.48)) if stress else .5
     load=float(rng.uniform(.25,.59)) if stress else 0.
     sid=7142000+i if medium=='all_patch' and stress else None
