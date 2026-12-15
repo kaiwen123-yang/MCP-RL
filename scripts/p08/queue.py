@@ -34,6 +34,9 @@ def plan(line):
     elif line=='candidate':
         for i in range(900,948):
             add(f'c-{i}','candidate',[i],[1,6,0,5],12,int(i>=908),5)
+    elif line=='dynamics':
+        for i in range(90):
+            add(f'dyn-{i:02d}','dynamics',[i],[1,4,0,1],0,int(i>=5),3)
     elif line=='rigid':
         for i in range(90):
             add(f'r-{i:02d}','rigid',[i],[1,6,5600,2],320,int(i>=5),5)
@@ -108,6 +111,17 @@ def main(line):
         free=shutil.disk_usage(W).free/2**30
         held=(d/'HOLD').exists() or (POOL/'P08-HOLD').exists() or free<70
         phase=min((rows[k]['phase'] for k in active+pending),default=None)
+        if line=='dynamics':
+            # Consumers only, independent of native, PPO and release queues.
+            reg0=read(ROOT/'experiments/terrain_memory/p08/runtime.json')['rigid']
+            inputs=BASE/('MCP-RL-p04-'+reg0['source'][:12])/'work/p04/P08-rigid'
+            upstream=read(inputs/'status.json')
+            check(upstream['registry']==reg0['registry']==sha(inputs/'plan.json')
+                and upstream['source']==reg0['source'],'source changed')
+            for k in pending[:]:
+                parent=upstream['tasks'][k.replace('-dyn-','-r-')]
+                if parent['stage'] in ('failed','blocked'):
+                    mark(k,'blocked',reason='source unavailable');pending.remove(k)
         if s['issues']:
             for k in pending:mark(k,'blocked',reason='technical error in line')
             pending=[]
@@ -116,6 +130,10 @@ def main(line):
                 r=rows[k]
                 if r['phase']!=phase or len(active)>=r['width']:break
                 if any(tasks[j]['stage']!='done' for j in r['needs']):continue
+                if line=='dynamics':
+                    parent=upstream['tasks'][k.replace('-dyn-','-r-')]
+                    if parent['stage']!='done' or not parent.get('assets'):continue
+                    check(sha(inputs.parent/k.replace('-dyn-','-r-')/'result.json')==parent['result'],'input receipt')
                 check(not (J/(k+'.json')).exists() and not list(BASE.glob('MCP-RL-p04-*/work/p04/'+k+'.issued')),'occupied '+k)
                 mark(k,'issued',issued_at=now());put(state,s)
                 env=dict(os.environ,P04_SHA=rev,CODEX_HOOK='0',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1')
