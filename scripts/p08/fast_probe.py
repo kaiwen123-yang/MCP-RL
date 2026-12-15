@@ -25,7 +25,14 @@ def sample(out,rev,mode,tag,seeds):
     torch.cuda.reset_peak_memory_stats()
     t=time.perf_counter()
     with open(os.devnull,'w') as sink,redirect_stdout(sink):
-        if mode in ('base','graph'):
+        if mode=='update_graph':
+            from p08 import v2_graph
+            with v2_graph.enabled() as h:
+                rows=[single.train(paths[0],rev,'probe','coupled',seeds[0])]
+            graph=h.stats()
+            check(graph['capture_count']==1 and graph['optimizer_steps']==256 and graph['replays']==252,
+                  'single graph count')
+        elif mode in ('base','graph'):
             with enabled(mode=='graph') as h:
                 rows=[single.train(paths[0],rev,'probe','coupled',seeds[0])]
             graph=h.stats()
@@ -46,7 +53,7 @@ def sample(out,rev,mode,tag,seeds):
               norms=[x['grad_norm']for x in q],warnings=r['first_warning'],
               checkpoint=r['checkpoint']['sha256'],actions=r['policy_decisions']))
     return dict(mode=mode,seeds=list(seeds),wall_s=elapsed,graph=graph,
-        steady_s=sum(x['last_update_s']for x in q[1:]) if mode in ('base','graph') else
+        steady_s=sum(x['last_update_s']for x in q[1:]) if mode in ('base','graph','update_graph') else
         read(paths[0]/'backend.json')['update_wall_s']-max(read_start(p)for p in paths),
         reserved_mib=torch.cuda.max_memory_reserved()/2**20,rows=evidence)
 def read_start(p):

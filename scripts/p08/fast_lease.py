@@ -48,7 +48,7 @@ def provenance():
           and HERE == BACKEND / 'scripts/p08', 'wrong execution runtime')
     for root in (OLD, BACKEND):
         check(not git(root, 'status', '--porcelain', '--untracked-files=no'), 'source drift')
-    files = sorted(HERE.glob('fast_*.py')) + [HERE / 'fast_launch.sh']
+    files = sorted(HERE.glob('fast_*.py')) + sorted(HERE.glob('v2_*.py')) + [HERE / 'fast_launch.sh']
     check(WORKER in files, 'worker missing')
     git(BACKEND, 'ls-files', '--error-unmatch', '--', *(str(f.relative_to(BACKEND)) for f in files))
     check(all(f.resolve() == f and f.is_file() for f in files), 'unexpected backend link')

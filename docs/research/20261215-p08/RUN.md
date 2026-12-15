@@ -2,7 +2,13 @@
 
 2026 年 12 月 15 日，北京时间。原设计稿已进入执行。工作分支为 [p08-iros-20261215](https://github.com/kaiwen123-yang/MCP-RL/tree/p08-iros-20261215)，没有改写 main、P07 和 W63 旧停发项。[研究结论](../../../results/terrain_memory/p08/README.md) · [最新独立核验快照](../../../results/terrain_memory/p08/live.json) · [线上原件](../../../results/terrain_memory/p08/proof.json) · [原九队列签名](../../../experiments/terrain_memory/p08/runtime.json) · [登记与实际方案](../../../experiments/terrain_memory/p08/throughput.json)
 
-## 12 月 15 日后续训练验证及切换
+## 第二张加速资格票
+
+[第二轮原因与计时复核](../../../results/terrain_memory/p08/acceleration_v2/README.md) · [目标机登记](../../../experiments/terrain_memory/p08/accel_v2.json)。第一张目标机验收票未通过，原队列已进入第二阶段。下节为旧记录。新调度器 p08-speed2-check 先等启动时的 GPU 票全部自然结束，再按 W61 原资源规则申请 P04-dev-P8-speed-check-02。保护期不持有 GPU 或 learn 的 HOLD。用独立冻结树的 work/p04/P08-speed-v2/protect.json、latest.json、W61 及 p08-learn 确认进度，不重复签发。
+
+验收成功后，只允许未签发的同种子合批训练或各自独立的 PPO 更新图。未过保留原程序。DISABLE 只阻止新加速，不干预已发训练。交接须验证空闲的原调度器、历史回执与批准文件。见 scripts/p08/v2_schedule.py、v2_gate.py、v2_switch.py。机器级结果须等独立票据及发布回执。
+
+## 12 月 15 日首次训练验证及切换（历史）
 
 [实现、试验记录和适用范围](../../../results/terrain_memory/p08/acceleration/README.md) · [机器登记](../../../experiments/terrain_memory/p08/accel.json)。只允许通过 D57 独立复验的双策略后端参与第二阶段未发训练。技术验证票不计入原科学分母。原有首批优先调度及控制权限不改。若最后一批首组评测都已签发，learn 可能在交接期间短暂显示 held；原优先调度器也可能据此释放剩余辅助队列。先核对 P08-speed 的所有权和状态，再判断是否异常，不能手动重签已发票据。
 

@@ -157,8 +157,15 @@ def run_case(mode, case):
         if case=='unapproved':allowed=[]
         if case=='asymmetric':peers[b]=b
         permit=root/'approval.json'
+        proof='fixture'
+        if case in ('update','bad_update'):
+            (new/'v2_batch.py').touch()
+            (new/'v2_graph.py').write_text(GRAPH.replace('graph_active=active',
+                'capture_count=1,optimizer_steps=16384,replays=16380'))
+            proof=dict(job='P04-dev-P8-speed-check-02',mode=mode,checks={'speed':True},
+                       update_graph=case=='update')
         permit.write_text(json.dumps(dict(mode=mode,base_rev=lease.REV,backend_rev=REV,
-                                          gate='fixture',allowed_jobs=allowed,peers=peers)))
+                                          version=2,gate=proof,allowed_jobs=allowed,peers=peers)))
         if case=='disabled':(root/'DISABLE').touch()
         group='__'.join(sorted(JOBS))
         if case=='stale':
@@ -175,7 +182,7 @@ def run_case(mode, case):
             output=p.communicate(timeout=15)[0]
             errors=[f.read_text() for f in w.glob('*.log')]
             assert (p.returncode==0)==success, (case,output,errors)
-        if case in ('unapproved','asymmetric','stale'):
+        if case in ('unapproved','asymmetric','stale','bad_update'):
             finish(launch(a),False)
             assert not (w/a).exists() and not (w/b).exists()
             return
@@ -185,7 +192,7 @@ def run_case(mode, case):
         else:
             finish(launch(a))
             if case=='missing':finish(launch(b))
-        route=mode if case in ('pair','solo') else 'native'
+        route=mode if case in ('pair','solo','update') else 'native'
         for j in allowed:
             ticket = read(jobs/(j+'.json'))
             assert ticket['state']=='ended' and ticket['exit_code']==0
@@ -216,7 +223,7 @@ def run_case(mode, case):
 
 def test():
     assert sys.platform.startswith('linux') and not os.environ.get('W61_SLOTS')
-    for mode,case in [('vector','pair'),('both','pair'),('graph','solo'),('graph','disabled'),
+    for mode,case in [('vector','pair'),('both','pair'),('graph','solo'),('graph','disabled'),('graph','update'),('graph','bad_update'),
                       ('vector','missing'),('graph','unapproved'),('vector','asymmetric'),('vector','stale')]:
         run_case(mode,case)
         print('PASS',mode,case,flush=True)

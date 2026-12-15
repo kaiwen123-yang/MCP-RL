@@ -71,7 +71,15 @@ def main(job,mode,arm,seed,peer,file):
     check(job==f'P04-dev-P8-fit-{arm}-{seed}' and (W/(job+'.issued')).read_text().strip()==rev,'job')
     meta=dict(backend_rev=permit['backend_rev'],requested_mode=mode,approval_sha256=seal,
               gate=permit['gate'],base_rev=rev,worker=sha(Path(__file__)))
+    second=(isinstance(permit['gate'],dict) and permit['gate'].get('job')=='P04-dev-P8-speed-check-02')
+    if second:
+        proof=permit['gate']
+        check(mode==proof['mode'] and mode in ('graph','vector') and permit['version']==2
+              and proof['checks'] and all(v is True for v in proof['checks'].values())
+              and (mode!='graph' or proof['update_graph'] is True),'speed gate')
     try:
+        if second:
+            from p08 import v2_batch,v2_graph
         from p08.fast_graph import enabled
         from p08.fast_vector import train_many
         ready=True
@@ -103,13 +111,33 @@ def main(job,mode,arm,seed,peer,file):
         put(path/'implementation.json',meta)
     if len(paths)==2:
         specs=[(k.split('-')[-2],int(k.split('-')[-1])) for k in jobs]
-        rows=train_many(paths,rev,specs,512,graph=mode=='both')
+        if second:
+            flag=permit['gate']['update_graph']
+            with v2_batch.enabled(),v2_graph.enabled(flag) as report:
+                rows=train_many(paths,rev,specs,512,graph=False)
+            graph_stats=report.stats()
+            if flag:
+                check(graph_stats['optimizer_steps']==32768 and graph_stats['replays']==32760 and
+                      graph_stats['capture_count']==2,'partial graph execution')
+            for path,r in zip(paths,rows):
+                info=dict(physics='original solver',paired=True,update_graph=flag,stats=graph_stats,
+                          batch_sha=sha(HERE/'v2_batch.py'),graph_sha=sha(HERE/'v2_graph.py'))
+                put(path/'v2.json',info)
+                r['v2_record']=sha(path/'v2.json')
+        else:
+            rows=train_many(paths,rev,specs,512,graph=mode=='both')
     else:
         stats=dict(kind="native",graph_active=False)
         if route['route']=='graph' and ready:
-            with enabled(True) as ctrl:
+            controller=v2_graph.enabled if second else enabled
+            with controller(True) as ctrl:
                 rows=[single.train(paths[0],rev,'train',arm,int(seed))]
             stats=ctrl.stats()
+            if second:
+                check(stats['capture_count']==1 and stats['optimizer_steps']==16384 and
+                      stats['replays']==16380,'single graph coverage')
+                stats.update(physics='independent original 512',graph_active=True,
+                             graph_sha=sha(HERE/'v2_graph.py'))
         else:
             rows=[single.train(paths[0],rev,'train',arm,int(seed))]
         put(paths[0]/'backend.json',dict(implementation=meta,graph=stats))
