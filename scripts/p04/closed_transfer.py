@@ -90,7 +90,8 @@ class Transfer:
         if not (self.ready and self.ready_mask[offset] and sample['fresh'] and
                 sample['forecast_tick']==self.start_tick):
             return original,wrench
-        ensure(sample['obs_tick']==self.start_tick-1 and sample['command_tick']==self.start_tick-2,
+        lag = sample.get('extra_age',0)
+        ensure(lag>=0 and sample['obs_tick']==self.start_tick-1-lag and sample['command_tick']==self.start_tick-2-lag,
                'prediction timestamp')
         counts['fresh'] += 1
         pred = self.outputs['median'][offset].astype(float)

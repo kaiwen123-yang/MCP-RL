@@ -1,5 +1,9 @@
 # S1 每日工作日志
 
+### 2026-12-15 17:29:43 北京时间 · P08 · 整合三支独立冻结实现
+
+按用户最新授权开始 D57 P08，上一轮只读规划至此结束。以 061464984 的刚地、预测和终局为基底，按 f090d0723 引入 XDR、J6、P7P，按 2650fbf5 引入 J7，保留现用发布器。核对三支远端，复跑 p07final/verify.py，411 张票、413 件资产、108 面板、9216 条标记、64 外检父、44 权重、16 对反馈一致。保留 W61、原控制端口与 500 Hz 端点，旧票不重派。D57 现场 25 核配额、120 GiB 主存、97887 MiB GPU，启动前空闲，数据盘约 312 GiB 可用。B0 有界等待为 50–100 ms，38 ms 不合法，改为内部可表示的 52 ms 与 76 ms 分开记录。
+
 ### 2026-12-15 17:13:45 北京时间 · P07 正式结案与 P08 方案
 
 [完整复盘](../results/terrain_memory/p07/final/README.md) · [机制复核](../results/terrain_memory/p07/final/mechanisms.md) · [签收](../results/terrain_memory/p07/final/delivery.json) · [P08 计划](research/20261215-p08/README.md) · [拟议矩阵](research/20261215-p08/DESIGN.md)

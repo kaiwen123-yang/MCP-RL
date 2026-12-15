@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>落脚降峰与第四次换支 · 05 / 49</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,'Microsoft YaHei',sans-serif;margin:0;background:#f2f5f4;color:#16393c;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:auto;padding:26px 4vw 45px}
+header,section{margin:14px 0}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}button,select{border:1px solid #aec2c1;border-radius:7px;font:inherit;color:inherit;background:white;padding:10px 16px;margin:3px;cursor:pointer}button[aria-pressed=true]{color:white;background:#12585a}h1{font-size:clamp(23px,3.8vw,35px);margin:9px 0}h2{font-size:18px;margin:4px 0}
+p{line-height:1.75;font-size:14px;color:#405e61;margin:8px 0}small{font-size:12px;letter-spacing:.05em;color:#587979}
+section,.metrics>div{background:white;border:1px solid #dce6e3;border-radius:14px;padding:18px 21px}strong{font-size:clamp(20px,2.8vw,30px);display:block;margin:8px 0;color:#122f33}em{font-size:14px;display:block;font-style:normal;color:#05675f}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.key{display:flex;gap:22px;font-weight:600;font-size:14px;flex-wrap:wrap;margin:14px 0 8px}.old{color:#ae4d28}.new{color:#037c75}
+svg{display:block;width:100%;overflow:visible;margin:9px 0 0}svg text{font-size:13px;fill:#486268}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:10px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #e3edeb}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}footer{font-size:13px;color:#587177;margin:16px 0}
+@media(max-width:700px){.metrics{grid-template-columns:1fr}.metrics>div{padding:12px 16px}section{padding:15px 12px}main{padding:16px 12px}svg text{font-size:18px}}
+</style><main>
+<small>MPC + RL　 /　P06J　 /　500 ms 禁步后恢复　 /　仿真</small>
+<h1>降低落脚冲击，第四次换支还在吗？</h1>
+<header><div><button aria-pressed="true" id="b5">05　偏载软区</button><button aria-pressed="false" id="b49">49　低摩擦组合</button></div>
+<label>对照方法 <select id="method"></select></label></header>
+<div class="metrics" id="metrics"></div>
+<section><h2>原冲击附近的足力</h2><p id="focus"></p>
+<div class="key"><span class="old">━ 原受限载荷调整</span><span class="new" id="name"></span></div>
+<svg id="zoom" viewBox="0 0 970 290" role="img" aria-label="原冲击前后60毫秒的原始垂向足力"></svg>
+<p id="comment"></p></section>
+<section><h2>整段四足最大垂向力</h2>
+<p>每 2 ms 显示 10 个物理子步中四足的最大值，保留尖峰。虚线为放行时刻。着色段对应上图放大窗口。</p>
+<svg id="overview" viewBox="0 0 970 236" role="img" aria-label="整段四足垂向峰值包络"></svg></section>
+<section><h2>同一初态的各项读数</h2><div class="scroll"><table><thead><tr><th>处理</th><th>整段峰值 N</th><th>4 ms 均值峰 N</th><th>目标摆动峰 N</th><th>目标摆动冲量 N·s</th><th>第四次确认 ms</th><th>连续承重 ms</th></tr></thead><tbody id="table"></tbody></table></div>
+<p>目标摆动窗口从原起摆时刻开始，05 取右前脚 3626 至 4000 ms，49 取左前脚 1378 至 1778 ms。各方法对同一只脚、同一时间窗积分，包含冲击及后续实际承重。峰值、确认和触地来自原始 5 kHz 信号与事件编号。确认要求目标两脚各自持续 40 ms 达到体重的 10%。</p>
+<p>竖向单项的早期程序在写入最终评分前出现核验错误，已从完整物理记录独立复核峰值和换支，不计作正式任务通过。主消融保留原 1% 体重的后续载荷调整，加速度修正从第五次起摆后才允许介入，使用仿真当前接触介质标志。两个已知场景不能代表全部随机域。</p>
+</section>
+<footer>本机可离线打开　 ·　 时间相对放行点　 ·　 单足峰值与整段平滑峰值分开计算</footer>
+</main><script>
+const D=/*__RECORDS__*/;
+const $=id=>document.getElementById(id), fmt=(x,n=2)=>x.toFixed(n);
+let i='5';const labels={base:'原受限载荷调整',normal:'仅竖向减速',combined:'竖向与切向联合',tangent:'仅切向减速',blind:'全摆动、不读介质'};
+function chart(id,a,b,field,start,step,H,basePeak){
+ const l=58,w=879,top=17,bottom=H-42;let arr=a[field],n=arr.length;
+ let max=Math.ceil(Math.max(...arr,...b[field])/100)*100;
+ const x=t=>l+(t-start)*w/((n-1)*step),y=v=>bottom-v/max*(bottom-top);
+ let str='';
+ if(field==='overview')str+='<rect x="'+x(basePeak-60)+'" width="'+(x(basePeak+60)-x(basePeak-60))+'" y="'+top+'" height="'+(bottom-top)+'" fill="#f7e6c5"/><path d="M'+x(0)+' '+top+'V'+bottom+'" stroke="#668486" stroke-dasharray="4 5"/>';
+ for(let j=0;j<=4;j++){let v=j*max/4;str+='<path d="M'+l+' '+y(v)+'h'+w+'" stroke="#dce8e6"/><text x="49" y="'+(y(v)+5)+'" text-anchor="end">'+Math.round(v)+'</text>'}
+ for(let j=0;j<=6;j++){let t=start+(n-1)*step*j/6;str+='<text x="'+x(t)+'" y="'+(bottom+22)+'" text-anchor="middle">'+fmt(t,field==='trace'?1:0)+'</text>'}
+ str+='<text x="13" y="14">N</text><text x="946" y="'+(bottom+22)+'">ms</text>';
+ for(const [data,color] of [[a,'#b85028'],[b,'#05837a']]){
+ let pts=data[field].map((v,k)=>fmt(x(start+step*k),2)+','+fmt(y(v),2)).join(' ');
+ str+='<polyline fill="none" stroke="'+color+'" stroke-width="1.9" stroke-linejoin="round" points="'+pts+'"/>';
+ const peak=Math.max(...data[field]),idx=data[field].indexOf(peak);
+ str+='<circle fill="'+color+'" cx="'+x(start+step*idx)+'" cy="'+y(peak)+'" r="4"><title>'+fmt(peak)+' N</title></circle>';
+ }
+ $(id).innerHTML=str;
+}
+function render(){
+ const data=D[i],k=$('method').value,a=data.base,b=data[k],diff=100*(a.peak-b.peak)/a.peak;
+ $('metrics').innerHTML=[['整段峰值 · N',fmt(a.peak,1)+' → '+fmt(b.peak,1),(diff>=0?'下降 ':'上升 ')+fmt(Math.abs(diff),1)+'%'],['第四次确认 · ms',fmt(a.fourth.confirmed_ms,1)+' → '+fmt(b.fourth.confirmed_ms,1),'最长连续承重 '+fmt(b.fourth.peak_interval_ms,1)+' ms'],['4 ms 平均峰值 · N',fmt(a.max4,1)+' → '+fmt(b.max4,1),'全段逐脚取最大']].map(z=>'<div><small>'+z[0]+'</small><strong>'+z[1]+'</strong><em>'+z[2]+'</em></div>').join('');
+ $('name').textContent='━ '+labels[k];
+ $('focus').textContent='原峰值发生在放行后 '+fmt(a.focus,1)+' ms，'+(i==='5'?'右前脚（FR）刚离开软区，在刚地接触。':'左前脚（FL）第五次摆动落脚。')+'下图保留原始 0.2 ms 间隔。';
+ $('comment').textContent='同一局部窗口峰值 '+fmt(a.focus_peak_N)+' → '+fmt(b.focus_peak_N)+' N。新方案整段最大值位于 '+fmt(b.peak_at_ms,1)+' ms，'+b.peak_leg+' 足。';
+ chart('zoom',a,b,'trace',a.focus-60,.2,290,a.focus);
+ chart('overview',a,b,'overview',-498,2,236,a.focus);
+ $('table').innerHTML=Object.entries(data).map(([k,v])=>'<tr><td>'+labels[k]+'</td>'+[v.peak,v.max4,v.swing_peak_N,v.swing_impulse_Ns,v.fourth.confirmed_ms,v.fourth.peak_interval_ms].map(q=>'<td>'+fmt(q)+'</td>').join('')+'</tr>').join('');
+}
+function change(j){i=j;for(const q of ['5','49'])$('b'+q).setAttribute('aria-pressed',String(i===q));
+ $('method').innerHTML=Object.keys(D[i]).filter(k=>k!=='base').map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join('');
+ $('method').value='combined';render()}
+$('b5').onclick=()=>change('5');$('b49').onclick=()=>change('49');$('method').onchange=render;change('5');
+</script></html>

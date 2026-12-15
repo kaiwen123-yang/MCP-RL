@@ -128,7 +128,11 @@ def verify_transfer(folder,r,fb,controls,measured,u):
     coeff=-2.*read(folder/"w55-f/manifest.json")["config"]["wbc"]["force_weight"]
     for j,x in enumerate(data):
         rec=dict(zip(fields,x));k=int(rec["tick"])-a;pair=[int(rec["i"]),int(rec["j"])]
-        check(0<=k<b-a and fb["ready"][k],"transfer clock")
+        late = k>=b-a and r.get("late_rule")=="bounded-j6"
+        check((0<=k<b-a or late) and fb["ready"][k],"transfer clock")
+        if late:
+            lifts=[e for e in r["contacts"] if e["kind"]=="liftoff_committed" and b<=TICK(e["time_s"])<=a+k]
+            check(len(lifts)>=2 and abs(rec["delta"])<=.01*read(folder.parent/"parent.json")["mass"]*9.81+1e-10,"late authority")
         check(np.array_equal(fb["median"][k,pair],[rec["estimate_i"],rec["estimate_j"]]),"transfer estimate")
         check(np.array_equal(measured[k,pair],[rec["measured_i"],rec["measured_j"]]),"transfer measured")
         check(np.array_equal(controls["redistributed_force_target"][k,pair,2],[rec["new_i"],rec["new_j"]]),
