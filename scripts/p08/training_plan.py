@@ -13,6 +13,11 @@ def register(line,add):
         for kind in ('ledger','plainmix','rolemix'):
             add(f'recover-{kind}','recover',[kind],[1,3,0,1] if kind=='ledger' else [1,8,12288,2],0,0,3)
         return
+    if line=='contrast':
+        for seed in (7661,7662,7663):
+            for arm in ('ref','null','delta','joint'):
+                add(f'contrast-{arm}-{seed}','contrast',[arm,seed],[1,7,34816,2],0,int(seed!=7661),1)
+        return
     if line=='gpu':
         for p,width in enumerate((4,6,8)):
             for i in range(24):

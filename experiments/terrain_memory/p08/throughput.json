@@ -127,5 +127,26 @@
     "paired_rank_batch": 1152,
     "only_missing": "7661 actionmix and clean order, 7662 and 7663 all three large and three clean ranking treatments. Already fitted weights excluded. Offline J6 only.",
     "control": "joint mixed full and corresponding mixed rank under same schedule, seeds, delay draws. Verify complete checkpoints and held-out delayed metrics."
-  }
+  },
+  "contrast": {
+    "arms": [
+      "ref",
+      "null",
+      "delta",
+      "joint"
+    ],
+    "seeds": [
+      7661,
+      7662,
+      7663
+    ],
+    "batch": 1536,
+    "updates": 2048,
+    "protocol": "shared full backbone, null-effect control, antisymmetric contrast, symmetric execution gate; labels from logged commands only in supervision. J6, not P08 native external test."
+  },
+  "recover": [
+    "ledger",
+    "plainmix",
+    "rolemix"
+  ]
 }
