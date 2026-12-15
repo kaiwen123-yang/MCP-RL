@@ -117,7 +117,7 @@ def main(line):
                 if r['phase']!=phase or len(active)>=r['width']:break
                 if any(tasks[j]['stage']!='done' for j in r['needs']):continue
                 check(not (J/(k+'.json')).exists() and not list(BASE.glob('MCP-RL-p04-*/work/p04/'+k+'.issued')),'occupied '+k)
-                mark(k,'issued',at=now());put(state,s)
+                mark(k,'issued',issued_at=now());put(state,s)
                 env=dict(os.environ,P04_SHA=rev,CODEX_HOOK='0',OMP_NUM_THREADS='1',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1')
                 if not r['cost'][2]:env['CUDA_VISIBLE_DEVICES']=''
                 kids[k]=sp.Popen(['bash','scripts/p04/launch.sh',k,*map(str,r['cost']),*r['command']],env=env)
