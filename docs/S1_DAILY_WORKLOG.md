@@ -1,5 +1,13 @@
 # S1 每日工作日志
 
+### 2026-12-15 11:18:35 北京时间 · P07 S7 · 刚地主批 72 份复算，等待主存的任务恢复，上传签收后定向释放文件缓存
+
+[严格判据分解](../results/terrain_memory/p07/RIGID.md) · [每份测试的计数与摘要](../results/terrain_memory/p07/rigid-stages.csv) · [主线与独立外检](../results/terrain_memory/p07/README.md) · [运行估计](../results/terrain_memory/p07/ETA.md)
+
+主批 24 份训练、72 份末评完成。每组 6 个种子、3 种时序、每套 320 条停令。coupled 通过 5,103/5,760，379 条跌倒中有 367 条在放行首秒已完成指定换支、随后在放行至少 1.5 秒后跌倒。predict 有 5,496 条达到运动与停稳要求，加入换支要求后剩 6 条。保留全分母与不同种子之间的反向结果。11:10:45 复查本轮 346 件资产与 S6 183 件，均核验线上元数据和 SHA-256。P7X 已结 49/64 个起点，保留 713 长停失败和 715 未进场。extra 的 plainmix、rolemix 各 2,048 步后未通过加载器配置检查，不计入成功且未重发。
+
+先前文件页占用使 W61 可用主存不足，最后两份末评一直等待资源。11:04 向操作系统提示释放已交付且未打开的旧记录缓存，原票自然接续，11:06 末评结案。11:15:47 在 D57 启动单例 p07-filepages，目录 /root/autodl-tmp/P07-cache-20261215-d57，源码 scripts/p07/cache_pages.py，校验 SHA-256 ba1e584e4e709951647ec9fb1c71b734942e780e87fc683343c541f1b0b2f777。首次核验 121 个已签收身份，处理 25,872 个轨迹文件，W61 可用主存 13.27 → 57.59 GiB，后续空轮次未重复处理。该程序只读实验数据，按文件提示内核释放缓存。未清空系统缓存，未删除文件或改变训练参数、登记、并行上限和原始判定。11:17 近三分钟四路合计约 5,135 次决策/秒，同时三路 P7X。
+
 ### 2026-12-14 22:45:09 北京时间 · P07 S7 · J7 完成全部配对，七组新域预测与 7911 三套末评齐备
 
 [现场结果](../results/terrain_memory/p07/README.md) · [增量回执](../results/terrain_memory/p07/audit-20261214-2238.json) · [J7 终表](https://github.com/kaiwen123-yang/MCP-RL/blob/2650fbf5e2e39c16f639a00fd092cb514fa710d4/results/terrain_memory/p07j/RESULTS.md) · [运行估计](../results/terrain_memory/p07/ETA.md)
