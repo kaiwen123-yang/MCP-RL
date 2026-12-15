@@ -2,6 +2,17 @@
 
 2026 年 12 月 15 日，北京时间。原设计稿已进入执行。工作分支为 [p08-iros-20261215](https://github.com/kaiwen123-yang/MCP-RL/tree/p08-iros-20261215)，没有改写 main、P07 和 W63 旧停发项。[研究结论](../../../results/terrain_memory/p08/README.md) · [最新独立核验快照](../../../results/terrain_memory/p08/live.json) · [线上原件](../../../results/terrain_memory/p08/proof.json) · [原九队列签名](../../../experiments/terrain_memory/p08/runtime.json) · [登记与实际方案](../../../experiments/terrain_memory/p08/throughput.json)
 
+## 12 月 15 日晚首批正式训练优先
+
+18:56:35 执行顺序调整。原先四份 8011 PPO、五份刚地干预、两份全层训练与六份 GPU 性能探针共享同一张卡。两个辅助队列只暂停**新发**，已获得身份的作业自然结束。原模拟步长、学习率、种子、预算、冻结代码、任务身份和末评不变。CPU 原生对照持续运行。
+
+1. 原始任务管理器保留。只在 P08-gpu 和 P08-rigid 的两个既有 HOLD 入口登记本次调度所有权。已发六路性能探针已全部跑完。优先保障 band、coupled、peak、swap 的更新和第一组 now 面板。
+2. 8011 四份训练与四份 now 面板都通过管理器的完整性验收后，p08-priority 释放 P08-gpu 的剩余 24 份八路探针。这里检查的是调度完成和记录完整性，不要求策略取得正向结果。
+3. 性能探针全部算完即放行刚地未发块，不等待原件全部上传。原始管理器仍按设备余量取得租约。两个辅助队列都能接续后，调度程序退出。没有设置截止时刻。不同并发档的背景负载发生变化，不能从此次错峰窗口推断独占吞吐。
+4. 程序绑定两个本次创建的文件身份及内容，不能移除其他人的暂停。检测到相关管理器缺失、主线暂停或技术异常时，恢复本次暂停的队列，由原管理器自行处理其他阻塞。正常退出或捕获退出信号也会恢复。若服务器被强制断电或管理进程被强杀，再次接续时应先核对两个 HOLD、状态和任务身份，不重复签发。
+
+D57 操作目录为 `/root/autodl-tmp/P08-priority-20261215`。进程日志为 priority.log，原子状态为 latest.json。可用 `/root/miniconda3/bin/python -B priority_report.py` 只读重算。仓库中保留[部署源码](../../../scripts/p08/priority.py)、[时间统计](../../../scripts/p08/priority_report.py)和[分组现场证据](../../../results/terrain_memory/p08/priority.json)。该程序只适用于本次的既有运行树与两个已登记的文件。
+
 ## 任务分布
 
 下表给出登记上限。技术阻断、数值失败、无合法时机和未签发位置仍需保留。所有训练和物理积分均为仿真，基于原 W61 共享池，CODEX_HOOK=0。
