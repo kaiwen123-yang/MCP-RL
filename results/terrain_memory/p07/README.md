@@ -1,5 +1,7 @@
 # P07 交接控制实验进度
 
+[12 月 15 日同指令逐条复核](review/README.md) · [588 条曲线](review/index.html) · [视频对照](review/video/README.md) · [下轮开发计划](../../../docs/research/20261215-p08/THROUGHPUT.md)
+
 北京时间 2026-12-15T11:10:45+08:00 · D57 仿真与离线预测 · 按 W61 身份与真实进度复核
 
 [时间估算](ETA.md) · [执行方案](../../../docs/research/20261214-p07/README.md) · [每日工作日志](../../../docs/S1_DAILY_WORKLOG.md) · [按任务的数据](status.json) · [双向 MPC 与 WBC](https://github.com/kaiwen123-yang/MCP-RL/tree/p07-joint-20261214/results/terrain_memory/p07j) · [分层 PPO](https://github.com/kaiwen123-yang/MCP-RL/tree/p07-ppo-20261214/results/terrain_memory/p07p)

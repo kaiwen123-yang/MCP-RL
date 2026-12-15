@@ -1,5 +1,13 @@
 # S1 每日工作日志
 
+### 2026-12-15 11:44:30 北京时间 · P07 离线对照与 P08 性能计划
+
+[分析报告与原始计数](../results/terrain_memory/p07/review/README.md) · [588 条离线查阅](../results/terrain_memory/p07/review/index.html) · [五组视频](../results/terrain_memory/p07/review/video/README.md) · [P08 性能开发顺序](research/20261215-p08/THROUGHPUT.md)
+
+核对 18 份 coupled 面板及第 512 轮权重，按相同初态、指令与时序形成 2,220 对跨策略对照。367 条后期跌倒全部属于复合工况。首次出现 400 ms 无换支确认前，已完成交换次数中位数为 10。全部随后出现持续后足卸载并触发倾角阈值。221 条停稳失败全部属于 0.4 s 短停，66 条减速过晚，155 条低速后又越线，其中 60 条低频漏检。新增阈值只用于诊断，未改变原判。五组对照由实际 500 Hz 状态离线重绘，保留终止时刻。
+
+D57 仅使用空闲 CPU 26、28、30 做优先级较低的离线复算。实际回放在本机 CPU 渲染。没有改变原训练、评测、控制、发布队列，没有新发仿真或训练。P08 拟先验证同量 CPU 3/6/9/12 路，以及 GPU 同步、仿真图回放、联合排队和同状态前缀复用。已将入口写入项目 README 和 AGENTS。
+
 ### 2026-12-15 11:18:35 北京时间 · P07 S7 · 刚地主批 72 份复算，等待主存的任务恢复，上传签收后定向释放文件缓存
 
 [严格判据分解](../results/terrain_memory/p07/RIGID.md) · [每份测试的计数与摘要](../results/terrain_memory/p07/rigid-stages.csv) · [主线与独立外检](../results/terrain_memory/p07/README.md) · [运行估计](../results/terrain_memory/p07/ETA.md)

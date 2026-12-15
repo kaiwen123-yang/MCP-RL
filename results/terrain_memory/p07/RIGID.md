@@ -1,5 +1,7 @@
 # 走稳、停稳、恢复行进与换支分别检验什么
 
+[12 月 15 日同指令逐条复核](review/README.md) · [588 条曲线](review/index.html) · [视频对照](review/video/README.md) · [下轮开发计划](../../../docs/research/20261215-p08/THROUGHPUT.md)
+
 2026 年 12 月 15 日，D57 刚地仿真主批结案。[逐面板复算表](rigid-stages.csv) · [冻结评分程序](../../../scripts/p04/e12_score.py) · [运动和停稳判定](../../../scripts/p03/e11_signal.py) · [原始汇总](https://github.com/kaiwen123-yang/MCP-RL/releases/download/p04-dev-009a9a285317/P04-dev-S7-report-0000.tar)
 
 **88.59% 是所有条件同时通过的比例。** 在联合训练组中，5,742 条轨迹出现过指定的有序换支，5,103 条满足全部条件。379 条跌倒中有 367 条先在放行后第一秒完成该换支，随后在放行至少 1.5 秒后跌倒。换支之后的持续稳定性值得单独检验。时序先后本身不能说明换支导致了跌倒。
