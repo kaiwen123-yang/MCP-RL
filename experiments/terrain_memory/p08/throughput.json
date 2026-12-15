@@ -70,5 +70,49 @@
     "replicas_per_block": 64
   },
   "disk_hold_GiB": 70,
-  "admission": "per-line isolated on technical errors. All issued jobs run to natural terminal states, scientific negatives retained. Delivery via p04-delivery."
+  "admission": "per-line isolated on technical errors. All issued jobs run to natural terminal states, scientific negatives retained. Delivery via p04-delivery.",
+  "gpu": {
+    "width": [
+      4,
+      6,
+      8
+    ],
+    "seeds": [
+      8111,
+      8134
+    ],
+    "updates": 8,
+    "validation": "match initial weights, schedule and step counts. Record final actor hash separately. Concurrent with CPU and training. No independent science n."
+  },
+  "learn": {
+    "fresh": [
+      8011,
+      8016
+    ],
+    "arms": [
+      "band",
+      "coupled",
+      "swap",
+      "peak"
+    ],
+    "loss": "peak replaces the mean of ten speed squared endpoints with max in exp shaping only. swap removes both stop terms. No changes to scoring.",
+    "bridge": [
+      7914,
+      7916
+    ],
+    "bridge_arms": [
+      "holdonly",
+      "swaponly",
+      "holdband",
+      "swapband"
+    ],
+    "optimizer_steps": 16384,
+    "panels": [
+      "now",
+      "lag30",
+      "straight"
+    ],
+    "selection": "only iteration 512. now primary, full 320 stops, 64 no stop, three timing panels separately. Development only."
+  },
+  "candidate_menu": "scripts/p08/candidate_math.py RULES, only soft objective changes. Old-foot first four and ten maximum 4ms impulse; all scientific positions retained."
 }
