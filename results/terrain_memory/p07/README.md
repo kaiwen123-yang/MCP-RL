@@ -1,5 +1,7 @@
 # P07 交接控制实验进度
 
+**本页下方为 11:10 中途快照。** [16:49 结案复盘](final/README.md) · [最后一组消融和物理核验](final/mechanisms.md) · [P08 规划](../../../docs/research/20261215-p08/README.md)
+
 [16 时深入复核](cause/README.md) · [同输入策略检验](cause/policy/README.md) · [支撑力臂](cause/fall/README.md) · [短停质心与瞬态](cause/brake/README.md)
 
 [12 月 15 日同指令逐条复核](review/README.md) · [588 条曲线](review/index.html) · [视频对照](review/video/README.md) · [下轮开发计划](../../../docs/research/20261215-p08/THROUGHPUT.md)

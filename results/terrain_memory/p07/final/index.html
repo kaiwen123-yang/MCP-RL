@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>P07 · 走停走实验结案</title>
+<style>
+:root{--ink:#112e3a;--sub:#516b75;--line:#d3e0e1;--pale:#eef4f4;--sea:#007669;--rust:#b54424;--sky:#255e9c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f1f5f5;font:14px/1.6 system-ui,"Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main,.hdr{width:min(1200px,95%);margin:auto}header{background:#10323e;color:white;border-top:4px solid #43c6a6}
+.hdr,.row,.group,.legend,.tabs,.choose,.stats,.values{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hdr,.row{justify-content:space-between}
+.hdr{padding:22px 0}.hdr p{color:#bed6dc}.title{font-size:12px;color:#88e1d1;letter-spacing:.13em;font-weight:650}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,3vw,30px);line-height:1.5}h2{font-size:19px;letter-spacing:.01em}h3{font-size:15px}
+.digits{display:flex;gap:28px}.digits span{display:grid;color:#c0d6db;font-size:12px}.digits b{font-size:24px;color:white}
+main{padding:14px 0 24px}.box{background:white;padding:17px 21px;border:1px solid var(--line);border-radius:12px;margin-bottom:13px;min-width:0}
+.kicker{color:var(--sea);font-size:12px;font-weight:750;letter-spacing:.08em;margin-right:9px}
+.note,small,.legend{color:var(--sub);font-size:12px}.note{font-size:13px;margin-top:8px}a{color:#006a66;text-underline-offset:3px}
+button,select{cursor:pointer;border:1px solid #c6d7da;background:white;color:var(--ink);font:inherit;min-height:36px;padding:5px 12px;border-radius:7px;max-width:100%}
+button[aria-pressed=true]{background:#164e59;color:white;border-color:#164e59}
+button:hover:not([aria-pressed=true]){background:var(--pale)}:focus-visible{outline:3px solid #36a194;outline-offset:2px}
+.tabs,.choose{gap:6px}.choose label{font-size:12px;color:var(--sub)}.choose select{font-size:14px;margin-left:5px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:2px;background:var(--sea)}
+.legend .red:before{background:#cf5b35}.legend .grey:before{background:#d7e2e3}
+#where{margin-top:12px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#dce8e9;margin:14px 0 11px;border:1px solid #dce8e9;border-radius:9px;overflow:hidden}
+.stats>div{padding:11px 15px;background:#f7fafb;display:grid;gap:1px}
+.stats b{font-size:clamp(21px,2.4vw,29px);line-height:1.4}.ok{color:var(--sea)}.loss{color:var(--rust)}
+.yes{color:#d2f6ec}.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px}
+th,td{white-space:nowrap;padding:8px 9px;border-bottom:1px solid #e4ebec}th{font-size:12px;color:var(--sub);font-weight:600}td:first-child,th:first-child{text-align:left}
+td strong{font:650 14px ui-monospace,Consolas,monospace}td:first-child{width:20%}td:first-child small{margin-left:10px}
+tr:last-child td{border:0}tr.active{background:#eaf6f3}tbody tr:hover{background:#f4f7fb}
+td.track{width:31%;min-width:140px}
+.bar{height:15px;display:flex;overflow:hidden;background:#d7e2e3;border-radius:4px}
+.bar i{display:block;height:100%;background:var(--sea)}.bar i:last-child{background:#cf5b35;margin-left:auto}
+.explain{border-left:3px solid #bd7c25;background:#fff8ea;border-radius:0 5px 5px 0;color:#674919;margin-top:10px;padding:8px 11px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border-radius:9px;padding:13px;border:1px solid #dce6e7;background:#fafcfc}
+.tile p{margin-top:5px}.tile h3{font-size:16px}
+.values{justify-content:space-between;gap:4px;margin-bottom:8px}
+.values b{font-size:21px;letter-spacing:-.02em}
+.gains{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding-top:8px}.gains div{display:grid}
+.gains b{font-size:19px}.swing{display:flex;height:13px;border-radius:3px;overflow:hidden}
+.swing i{background:#abc6d1}.swing .won{background:#008475}.swing .lost{background:#cc5936}.swing .unchanged{background:#dce5e6}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
+.mini article{border-top:2px solid #8caaaf;padding:10px 3px 1px}
+.mini b{font-size:22px;letter-spacing:-.025em}.mini p{font-size:13px;margin:5px 0}
+footer{padding-bottom:10px}.links{display:flex;gap:15px;flex-wrap:wrap;margin-top:10px}
+#bridge{margin:13px 0 10px}.tag{color:#006a5e;padding:3px 9px;background:#e4f4f0;font-weight:600;border-radius:5px}
+@media(max-width:780px){
+ .hdr{padding:14px 0}.digits{gap:22px}.digits b{font-size:19px}.box{padding:13px}.stats{grid-template-columns:1fr 1fr}.grid,.mini{grid-template-columns:1fr}
+ .stats>div{padding:9px 10px}button,select{font-size:13px;padding:5px 8px}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button:last-child{grid-column:1/-1}
+ .choose{justify-content:space-between;width:100%}.legend{gap:8px}h2{font-size:17px}
+ .mini article{border-top-width:1px}.links{gap:10px}
+ table,tbody{display:block}thead{display:none}tbody tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);gap:1px 8px;padding:8px 6px}
+ td{padding:0;border:0;font-size:12px;text-align:left}td:first-child,td.track{grid-column:1/-1;width:100%}
+ td.track{padding:5px 0}.bar{height:10px}td[data-k]:before{content:attr(data-k)" ";color:var(--sub);font-size:11px}
+ .tile{padding:11px}.values b{font-size:18px}
+}
+@media(max-width:380px){.choose label{display:grid}.choose select{margin:0}.tabs button{padding:5px 3px;font-size:12px}}
+@media print{.tabs,.choose,.group button{display:none}.hdr,.digits b,.digits span,.hdr p,.title{color:var(--ink)}header{background:white}body{background:white;print-color-adjust:exact}.tile,tr{break-inside:avoid}}
+</style></head>
+<body>
+<header><div class="hdr">
+<div><div class="title">MCP–RL　 /　 P07　 /　 2026.12.15</div><h1>四足机器人走停走实验结案</h1>
+<p>Go2 刚地仿真　·　末权重统一评测　·　仅含停令位置</p></div>
+<div class="digits"><span><b>36</b>末权重</span><span><b>108</b>评测面板</span><span><b>320</b>每面板停令位置</span></div>
+</div></header>
+<main>
+<section class="box">
+<div class="row"><h2><span class="kicker">01</span>同条件比较通过与跌倒</h2>
+<div class="tabs" aria-label="快速定位">
+<button id="main6">六种子 · 四臂</button><button id="matched3">三种子 · 八臂</button><button id="example">7913 · 复合反例</button></div></div>
+<div class="row" id="where">
+<div class="choose"><label>种子<select id="seed"></select></label><label>条件<select id="cond">
+<option value="all">全部停令</option><option value="short">短停 0.4 s</option><option value="combo">复合扰动</option><option value="long">长停 2 s</option><option value="load">负载</option><option value="bias">髋偏置</option></select></label></div>
+<strong id="scope" class="tag" aria-live="polite"></strong></div>
+<p id="hint" class="note"></p>
+<div class="stats" id="stats"></div>
+<div class="row"><h3 id="comparison"></h3>
+<div class="legend"><span>严格通过</span><span class="grey">其他未过</span><span class="red">全程跌倒</span></div></div>
+<table><thead><tr><th>策略与附加项</th><th>占相同分母的比例</th><th>严格通过</th><th>通过率</th><th>跌倒</th><th>未稳 / 有资格</th></tr></thead><tbody id="results"></tbody></table>
+<p class="note">严格通过要求跑满 12 秒、停前有向行进、放行前连续 0.2 秒停稳、速度与位移恢复，并在放行首秒完成指定的对角换支。各臂共享足力辅助预测。平滑指关节目标二阶差分惩罚。跌倒统计覆盖全程。</p>
+<p class="explain" id="caption"></p>
+</section>
+<section class="box">
+<div class="row"><h2><span class="kicker">02</span>已有换支奖励和平滑，再加停稳奖励会怎样？</h2>
+<div class="group"><button id="invert">反向看移除奖励</button></div></div>
+<div id="bridge" class="row"><div class="choose"><label>配对范围<select id="pairSeed"><option value="all">7911–7913 合计</option><option>7911</option><option>7912</option><option>7913</option></select></label></div><strong id="direction"></strong></div>
+<div class="grid" id="cards"></div>
+<p id="conclusion" class="explain"></p>
+<p class="note">此区始终并列短停和复合扰动。只取八臂齐备的三个种子，固定同一训练种子、指令、评测时序和场景编号，比较分别训练的两份权重。新增与失去按逐位置的联合判定计算。姿态和接触历史可能分化，不能据此推定单步因果。</p>
+</section>
+<section class="box">
+<h2><span class="kicker">03</span>独立证据与适用范围</h2><p class="note">以下为固定复核结果，采用各自的实验设计与分母，不随上方筛选变化。</p>
+<div class="mini">
+<article><h3>7913　·　复合扰动</h3><b>173 / 175</b><p>coupled 后期跌倒中，173 条在放行后两秒内达到两项诊断阈值。12 条严格通过的轨迹也全部达到。相对放行后 0.8 秒，前足相对质心的承重力臂缩短 ≥20 mm，前大腿有符号力矩下降 ≥2 N·m。</p><a href="marker_summary.csv">复核指标表</a></article>
+<article><h3>P7X　·　等待决策</h3><b>126 / 126</b><p>63 个起点各有短、长两种停令。冻结学习门按部署规则全部选择等待。这些结果仍不能证明策略能区分何时值得等。</p><a href="decision/README.md">门控对照</a></article>
+<article><h3>J6 离线候选　·　同观测</h3><b>+0.0201 N</b><p>角色与动作联合模型相对均匀选择的平均峰值改善。332 组候选仅来自 6 个起点，无法直接推断闭环收益。</p><a href="forecast/README.md">动作判别对照</a></article>
+</div></section>
+<footer>
+<p class="note">离线页面已内嵌所有图表数据。下方明细与相邻报告链接需要保留仓库目录。不同面板复用同一训练权重，位置数不能当作独立训练次数。P08 尚属开发计划。</p>
+<nav class="links"><a href="../cause/factor/README.md">配对分析</a><a href="../cause/factor/arm_summary.csv">全部计数</a><a href="../cause/factor/matched3_edges.csv">逐项转移</a><a href="../cause/index.html">力学复核</a><a href="../review/index.html">588 条时序</a><a href="../../../../docs/research/20261215-p08/THROUGHPUT.md">P08 计划</a></nav>
+</footer></main>
+<script type="application/json" id="data">{"arms":["predict","holdonly","swaponly","events","band","holdband","swapband","coupled"],"cells":{"main6/all/all":{"predict":[5760,6,123,117,5637,5534,103,5496],"events":[5760,1713,207,124,5547,5167,380,5064],"band":[5760,3638,1471,850,3749,3689,60,3677],"coupled":[5760,5103,379,367,5381,5160,221,5104]},"main6/all/combo":{"predict":[1152,0,119,113,1033,1033,0,1033],"events":[1152,324,207,124,939,939,0,862],"band":[1152,663,450,286,673,673,0,667],"coupled":[1152,744,379,367,773,773,0,744]},"main6/all/short":{"predict":[1152,2,1,1,1151,1103,48,1093],"events":[1152,243,0,0,1152,772,380,768],"band":[1152,701,194,131,768,708,60,706],"coupled":[1152,926,0,0,1152,931,221,926]},"main6/all/long":{"predict":[1152,3,0,0,1152,1152,0,1135],"events":[1152,382,0,0,1152,1152,0,1144],"band":[1152,760,255,129,778,778,0,774],"coupled":[1152,1149,0,0,1152,1152,0,1150]},"main6/all/bias":{"predict":[1152,0,0,0,1152,1132,20,1127],"events":[1152,384,0,0,1152,1152,0,1147],"band":[1152,761,262,152,771,771,0,771],"coupled":[1152,1145,0,0,1152,1152,0,1145]},"main6/all/load":{"predict":[1152,1,3,3,1149,1114,35,1108],"events":[1152,380,0,0,1152,1152,0,1143],"band":[1152,753,310,152,759,759,0,759],"coupled":[1152,1139,0,0,1152,1152,0,1139]},"main6/7911/all":{"predict":[960,3,53,53,907,826,81,788],"events":[960,0,0,0,960,948,12,945],"band":[960,934,0,0,960,934,26,934],"coupled":[960,809,73,64,887,821,66,809]},"main6/7911/combo":{"predict":[192,0,49,49,143,143,0,143],"events":[192,0,0,0,192,192,0,189],"band":[192,192,0,0,192,192,0,192],"coupled":[192,107,73,64,119,119,0,107]},"main6/7911/short":{"predict":[192,1,1,1,191,165,26,155],"events":[192,0,0,0,192,180,12,180],"band":[192,166,0,0,192,166,26,166],"coupled":[192,126,0,0,192,126,66,126]},"main6/7911/long":{"predict":[192,1,0,0,192,192,0,175],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7911/bias":{"predict":[192,0,0,0,192,172,20,167],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7911/load":{"predict":[192,1,3,3,189,154,35,148],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7912/all":{"predict":[960,0,0,0,960,960,0,960],"events":[960,0,14,11,940,832,108,832],"band":[960,0,659,272,4,2,2,0],"coupled":[960,926,0,0,960,952,8,927]},"main6/7912/combo":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,14,11,172,172,0,172],"band":[192,0,169,44,0,0,0,0],"coupled":[192,192,0,0,192,192,0,192]},"main6/7912/short":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,84,108,84],"band":[192,0,66,44,2,0,2,0],"coupled":[192,179,0,0,192,184,8,179]},"main6/7912/long":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,0,149,65,2,2,0,0],"coupled":[192,189,0,0,192,192,0,190]},"main6/7912/bias":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,0,136,69,0,0,0,0],"coupled":[192,185,0,0,192,192,0,185]},"main6/7912/load":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,0,139,50,0,0,0,0],"coupled":[192,181,0,0,192,192,0,181]},"main6/7913/all":{"predict":[960,0,0,0,960,960,0,960],"events":[960,0,6,0,954,878,76,816],"band":[960,960,0,0,960,960,0,960],"coupled":[960,734,178,175,782,737,45,734]},"main6/7913/combo":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,6,0,186,186,0,124],"band":[192,192,0,0,192,192,0,192],"coupled":[192,12,178,175,14,14,0,12]},"main6/7913/short":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,116,76,116],"band":[192,192,0,0,192,192,0,192],"coupled":[192,147,0,0,192,147,45,147]},"main6/7913/long":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7913/bias":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7913/load":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"coupled":[192,191,0,0,192,192,0,191]},"main6/7914/all":{"predict":[960,0,70,64,890,882,8,882],"events":[960,840,48,48,912,840,72,840],"band":[960,14,721,487,18,16,2,14],"coupled":[960,827,128,128,832,829,3,827]},"main6/7914/combo":{"predict":[192,0,70,64,122,122,0,122],"events":[192,144,48,48,144,144,0,144],"band":[192,0,190,151,0,0,0,0],"coupled":[192,62,128,128,64,64,0,62]},"main6/7914/short":{"predict":[192,0,0,0,192,184,8,184],"events":[192,120,0,0,192,120,72,120],"band":[192,0,128,87,2,0,2,0],"coupled":[192,189,0,0,192,189,3,189]},"main6/7914/long":{"predict":[192,0,0,0,192,192,0,192],"events":[192,192,0,0,192,192,0,192],"band":[192,9,106,64,11,11,0,9],"coupled":[192,192,0,0,192,192,0,192]},"main6/7914/bias":{"predict":[192,0,0,0,192,192,0,192],"events":[192,192,0,0,192,192,0,192],"band":[192,5,126,83,5,5,0,5],"coupled":[192,192,0,0,192,192,0,192]},"main6/7914/load":{"predict":[192,0,0,0,192,192,0,192],"events":[192,192,0,0,192,192,0,192],"band":[192,0,171,102,0,0,0,0],"coupled":[192,192,0,0,192,192,0,192]},"main6/7915/all":{"predict":[960,3,0,0,960,960,0,960],"events":[960,0,139,65,821,778,43,758],"band":[960,770,91,91,847,817,30,809],"coupled":[960,859,0,0,960,873,87,859]},"main6/7915/combo":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,139,65,53,53,0,53],"band":[192,87,91,91,97,97,0,91],"coupled":[192,179,0,0,192,192,0,179]},"main6/7915/short":{"predict":[192,1,0,0,192,192,0,192],"events":[192,0,0,0,192,149,43,145],"band":[192,151,0,0,188,158,30,156],"coupled":[192,105,0,0,192,105,87,105]},"main6/7915/long":{"predict":[192,2,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,186],"band":[192,175,0,0,189,189,0,189],"coupled":[192,192,0,0,192,192,0,192]},"main6/7915/bias":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,187],"band":[192,180,0,0,190,190,0,190],"coupled":[192,192,0,0,192,192,0,192]},"main6/7915/load":{"predict":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,187],"band":[192,177,0,0,183,183,0,183],"coupled":[192,191,0,0,192,192,0,191]},"main6/7916/all":{"predict":[960,0,0,0,960,946,14,946],"events":[960,873,0,0,960,891,69,873],"band":[960,960,0,0,960,960,0,960],"coupled":[960,948,0,0,960,948,12,948]},"main6/7916/combo":{"predict":[192,0,0,0,192,192,0,192],"events":[192,180,0,0,192,192,0,180],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7916/short":{"predict":[192,0,0,0,192,178,14,178],"events":[192,123,0,0,192,123,69,123],"band":[192,192,0,0,192,192,0,192],"coupled":[192,180,0,0,192,180,12,180]},"main6/7916/long":{"predict":[192,0,0,0,192,192,0,192],"events":[192,190,0,0,192,192,0,190],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7916/bias":{"predict":[192,0,0,0,192,192,0,192],"events":[192,192,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"main6/7916/load":{"predict":[192,0,0,0,192,192,0,192],"events":[192,188,0,0,192,192,0,188],"band":[192,192,0,0,192,192,0,192],"coupled":[192,192,0,0,192,192,0,192]},"matched3/all/all":{"predict":[2880,3,53,53,2827,2746,81,2708],"holdonly":[2880,0,14,6,2799,2659,140,2642],"swaponly":[2880,105,0,0,2877,2019,858,2013],"events":[2880,0,20,11,2854,2658,196,2593],"band":[2880,1894,659,272,1924,1896,28,1894],"holdband":[2880,2,1903,1145,4,2,2,2],"swapband":[2880,1527,0,0,2880,1527,1353,1527],"coupled":[2880,2469,251,239,2629,2510,119,2470]},"matched3/all/combo":{"predict":[576,0,49,49,527,527,0,527],"holdonly":[576,0,14,6,507,490,17,486],"swaponly":[576,42,0,0,573,422,151,421],"events":[576,0,20,11,550,550,0,485],"band":[576,384,169,44,384,384,0,384],"holdband":[576,0,441,279,0,0,0,0],"swapband":[576,365,0,0,576,365,211,365],"coupled":[576,311,251,239,325,325,0,311]},"matched3/all/short":{"predict":[576,1,1,1,575,549,26,539],"holdonly":[576,0,0,0,573,450,123,447],"swaponly":[576,63,0,0,576,445,131,444],"events":[576,0,0,0,576,380,196,380],"band":[576,358,66,44,386,358,28,358],"holdband":[576,0,352,222,0,0,0,0],"swapband":[576,217,0,0,576,217,359,217],"coupled":[576,452,0,0,576,457,119,452]},"matched3/all/long":{"predict":[576,1,0,0,576,576,0,559],"holdonly":[576,0,0,0,573,573,0,569],"swaponly":[576,0,0,0,576,384,192,384],"events":[576,0,0,0,576,576,0,576],"band":[576,384,149,65,386,386,0,384],"holdband":[576,2,344,198,2,2,0,2],"swapband":[576,230,0,0,576,230,346,230],"coupled":[576,573,0,0,576,576,0,574]},"matched3/all/bias":{"predict":[576,0,0,0,576,556,20,551],"holdonly":[576,0,0,0,573,573,0,573],"swaponly":[576,0,0,0,576,384,192,383],"events":[576,0,0,0,576,576,0,576],"band":[576,384,136,69,384,384,0,384],"holdband":[576,0,357,216,2,0,2,0],"swapband":[576,295,0,0,576,295,281,295],"coupled":[576,569,0,0,576,576,0,569]},"matched3/all/load":{"predict":[576,1,3,3,573,538,35,532],"holdonly":[576,0,0,0,573,573,0,567],"swaponly":[576,0,0,0,576,384,192,381],"events":[576,0,0,0,576,576,0,576],"band":[576,384,139,50,384,384,0,384],"holdband":[576,0,409,230,0,0,0,0],"swapband":[576,420,0,0,576,420,156,420],"coupled":[576,564,0,0,576,576,0,564]},"matched3/7911/all":{"predict":[960,3,53,53,907,826,81,788],"holdonly":[960,0,4,2,955,919,36,919],"swaponly":[960,105,0,0,960,105,855,105],"events":[960,0,0,0,960,948,12,945],"band":[960,934,0,0,960,934,26,934],"holdband":[960,0,799,479,0,0,0,0],"swapband":[960,639,0,0,960,639,321,639],"coupled":[960,809,73,64,887,821,66,809]},"matched3/7911/combo":{"predict":[192,0,49,49,143,143,0,143],"holdonly":[192,0,4,2,187,187,0,187],"swaponly":[192,42,0,0,192,42,150,42],"events":[192,0,0,0,192,192,0,189],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,190,121,0,0,0,0],"swapband":[192,96,0,0,192,96,96,96],"coupled":[192,107,73,64,119,119,0,107]},"matched3/7911/short":{"predict":[192,1,1,1,191,165,26,155],"holdonly":[192,0,0,0,192,156,36,156],"swaponly":[192,63,0,0,192,63,129,63],"events":[192,0,0,0,192,180,12,180],"band":[192,166,0,0,192,166,26,166],"holdband":[192,0,146,95,0,0,0,0],"swapband":[192,120,0,0,192,120,72,120],"coupled":[192,126,0,0,192,126,66,126]},"matched3/7911/long":{"predict":[192,1,0,0,192,192,0,175],"holdonly":[192,0,0,0,192,192,0,192],"swaponly":[192,0,0,0,192,0,192,0],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,139,80,0,0,0,0],"swapband":[192,99,0,0,192,99,93,99],"coupled":[192,192,0,0,192,192,0,192]},"matched3/7911/bias":{"predict":[192,0,0,0,192,172,20,167],"holdonly":[192,0,0,0,192,192,0,192],"swaponly":[192,0,0,0,192,0,192,0],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,143,86,0,0,0,0],"swapband":[192,141,0,0,192,141,51,141],"coupled":[192,192,0,0,192,192,0,192]},"matched3/7911/load":{"predict":[192,1,3,3,189,154,35,148],"holdonly":[192,0,0,0,192,192,0,192],"swaponly":[192,0,0,0,192,0,192,0],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,181,97,0,0,0,0],"swapband":[192,183,0,0,192,183,9,183],"coupled":[192,192,0,0,192,192,0,192]},"matched3/7912/all":{"predict":[960,0,0,0,960,960,0,960],"holdonly":[960,0,10,4,945,853,92,853],"swaponly":[960,0,0,0,960,960,0,958],"events":[960,0,14,11,940,832,108,832],"band":[960,0,659,272,4,2,2,0],"holdband":[960,0,350,350,0,0,0,0],"swapband":[960,411,0,0,960,411,549,411],"coupled":[960,926,0,0,960,952,8,927]},"matched3/7912/combo":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,10,4,177,160,17,160],"swaponly":[192,0,0,0,192,192,0,192],"events":[192,0,14,11,172,172,0,172],"band":[192,0,169,44,0,0,0,0],"holdband":[192,0,93,93,0,0,0,0],"swapband":[192,170,0,0,192,170,22,170],"coupled":[192,192,0,0,192,192,0,192]},"matched3/7912/short":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,192,117,75,117],"swaponly":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,84,108,84],"band":[192,0,66,44,2,0,2,0],"holdband":[192,0,58,58,0,0,0,0],"swapband":[192,7,0,0,192,7,185,7],"coupled":[192,179,0,0,192,184,8,179]},"matched3/7912/long":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,192,192,0,192],"swaponly":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,0,149,65,2,2,0,0],"holdband":[192,0,73,73,0,0,0,0],"swapband":[192,35,0,0,192,35,157,35],"coupled":[192,189,0,0,192,192,0,190]},"matched3/7912/bias":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,192,192,0,192],"swaponly":[192,0,0,0,192,192,0,191],"events":[192,0,0,0,192,192,0,192],"band":[192,0,136,69,0,0,0,0],"holdband":[192,0,63,63,0,0,0,0],"swapband":[192,58,0,0,192,58,134,58],"coupled":[192,185,0,0,192,192,0,185]},"matched3/7912/load":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,192,192,0,192],"swaponly":[192,0,0,0,192,192,0,191],"events":[192,0,0,0,192,192,0,192],"band":[192,0,139,50,0,0,0,0],"holdband":[192,0,63,63,0,0,0,0],"swapband":[192,141,0,0,192,141,51,141],"coupled":[192,181,0,0,192,192,0,181]},"matched3/7913/all":{"predict":[960,0,0,0,960,960,0,960],"holdonly":[960,0,0,0,899,887,12,870],"swaponly":[960,0,0,0,957,954,3,950],"events":[960,0,6,0,954,878,76,816],"band":[960,960,0,0,960,960,0,960],"holdband":[960,2,754,316,4,2,2,2],"swapband":[960,477,0,0,960,477,483,477],"coupled":[960,734,178,175,782,737,45,734]},"matched3/7913/combo":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,143,143,0,139],"swaponly":[192,0,0,0,189,188,1,187],"events":[192,0,6,0,186,186,0,124],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,158,65,0,0,0,0],"swapband":[192,99,0,0,192,99,93,99],"coupled":[192,12,178,175,14,14,0,12]},"matched3/7913/short":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,189,177,12,174],"swaponly":[192,0,0,0,192,190,2,189],"events":[192,0,0,0,192,116,76,116],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,148,69,0,0,0,0],"swapband":[192,90,0,0,192,90,102,90],"coupled":[192,147,0,0,192,147,45,147]},"matched3/7913/long":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,189,189,0,185],"swaponly":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"holdband":[192,2,132,45,2,2,0,2],"swapband":[192,96,0,0,192,96,96,96],"coupled":[192,192,0,0,192,192,0,192]},"matched3/7913/bias":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,189,189,0,189],"swaponly":[192,0,0,0,192,192,0,192],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,151,67,2,0,2,0],"swapband":[192,96,0,0,192,96,96,96],"coupled":[192,192,0,0,192,192,0,192]},"matched3/7913/load":{"predict":[192,0,0,0,192,192,0,192],"holdonly":[192,0,0,0,189,189,0,183],"swaponly":[192,0,0,0,192,192,0,190],"events":[192,0,0,0,192,192,0,192],"band":[192,192,0,0,192,192,0,192],"holdband":[192,0,165,70,0,0,0,0],"swapband":[192,96,0,0,192,96,96,96],"coupled":[192,191,0,0,192,192,0,191]}},"edges":{"all/all":[2880,1188,246,1281,165],"7911/all":[960,272,102,537,49],"7912/all":[960,528,13,398,21],"7913/all":[960,388,131,346,95],"all/combo":[576,88,142,223,123],"7911/combo":[192,58,47,49,38],"7912/combo":[192,22,0,170,0],"7913/combo":[192,8,95,4,85],"all/short":[576,326,91,126,33],"7911/short":[192,61,55,65,11],"7912/short":[192,172,0,7,13],"7913/short":[192,93,36,54,9]}}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),D=JSON.parse($("data").textContent);
+const labels=["足力辅助","停稳","换支","停稳＋换支","平滑","停稳＋平滑","换支＋平滑","三项联合"];
+const number=n=>n.toLocaleString("zh-CN"),pct=(a,b)=>(a*100/b).toFixed(2)+"%",sign=x=>(x>0?"+":"")+x;
+let cohort="main6",reverse=false;
+function mode(m,s="all",c="all"){
+ cohort=m;
+ const six=m==="main6";
+ $("seed").replaceChildren(new Option(six?"7911–7916 合计":"7911–7913 合计","all"));
+ for(let i=7911;i<=(six?7916:7913);i++)$("seed").add(new Option(i,i));
+ $("seed").value=s;$("cond").value=c;render();
+}
+function render(){
+ const s=$("seed").value,c=$("cond").value,six=cohort==="main6",ex=!six&&s==="7913"&&c==="combo";
+ for(const k of ["main6","matched3","example"])$(k).setAttribute("aria-pressed",String(k===(ex?"example":cohort)));
+ const group=D.cells[cohort+"/"+s+"/"+c],arms=D.arms.filter(a=>a in group);
+ const [n,j,f,l,e,p,u,m]=group.coupled;
+ $("scope").textContent=arms.length+" 臂　·　每臂 "+number(n)+" 个位置";
+ $("hint").textContent=(s==="all"?(six?"6 个种子":"3 个种子"):"单种子 "+s)+" × 3 种放行时序 × "+(c==="all"?"320":"64")+" 个停令位置。主批与拆分组共享部分记录，分母不可相加。";
+ $("stats").innerHTML=[
+  ["coupled · 严格通过",pct(j,n),number(j)+" / "+number(n),"ok"],
+  ["coupled · 全程跌倒",number(f),pct(f,n)+" · 含后期 "+l+" 条","loss"],
+  ["coupled · 停稳合格",e?pct(p,e):"—",e?number(p)+" / "+number(e)+" 条有资格":"无合格分母",""],
+  ["coupled · 运动与停稳均过",number(m),number(m-j)+" 条仅欠指定换支",""]
+ ].map(v=>'<div><small>'+v[0]+'</small><b class="'+v[3]+'">'+v[1]+'</b><small>'+v[2]+'</small></div>').join("");
+ $("comparison").textContent="各训练组　·　"+$("cond").selectedOptions[0].text;
+ $("results").replaceChildren();
+ for(const a of arms){
+  const [n,j,f,l,e,p,u,m]=group[a],tr=document.createElement("tr");
+  if(a==="coupled")tr.className="active";
+  tr.innerHTML='<td><strong>'+a+'</strong><small>'+labels[D.arms.indexOf(a)]+'</small></td>'+
+    '<td class="track"><div class="bar"><i style="width:'+pct(j,n)+'"></i><i style="width:'+pct(f,n)+'"></i></div></td>'+
+    '<td data-k="通过" class="ok">'+number(j)+'</td><td data-k="通过率">'+pct(j,n)+'</td>'+
+    '<td data-k="跌倒" class="loss">'+number(f)+'</td><td data-k="未稳 / 资格">'+(e?number(u)+" / "+number(e):"— / 0")+'</td>';
+  tr.title="全程跌倒 "+f+" 条，其中放行 1.5 秒后跌倒 "+l+" 条。停稳无资格 "+(n-e)+" 条。";
+  $("results").append(tr);
+ }
+
+ const note=ex?"7913 在复合条件下，band 通过 192 条，coupled 通过 12 条。":"";
+ $("caption").textContent=note+"停稳资格要求跑满全程且满足停前进度。提前终止与进度不足仍保留在严格通过率分母。资格为零时，“— / 0”表示无法评价停稳。";
+ $("pairSeed").value=["7911","7912","7913"].includes(s)?s:"all";
+ compare();
+}
+function compare(){
+ const seed=$("pairSeed").value,from=reverse?"coupled":"swapband",to=reverse?"swapband":"coupled";
+ $("direction").textContent=from+" → "+to;
+ $("invert").textContent=reverse?"正向看增加奖励":"反向看移除奖励";
+ $("cards").replaceChildren();
+ const diff=[];
+ for(const cond of ["short","combo"]){
+  let [n,plus,minus,both,neither]=D.edges[seed+"/"+cond];
+  if(reverse)[plus,minus]=[minus,plus];
+  const key="matched3/"+seed+"/"+cond;
+  const start=D.cells[key][from],end=D.cells[key][to];
+  const net=plus-minus;diff.push(net);
+  const card=document.createElement("article");card.className="tile";
+  card.innerHTML='<div class="values"><h3>'+(cond==="short"?"短停 0.4 秒":"复合扰动")+'</h3>'+
+   '<b class="'+(net>0?"ok":"loss")+'">'+sign(net)+' / '+n+'</b></div>'+
+   '<div class="swing" aria-hidden="true">'+[["stable",both],["won",plus],["lost",minus],["unchanged",neither]].map(x=>'<i class="'+x[0]+'" style="width:'+pct(x[1],n)+'"></i>').join("")+'</div>'+
+   '<div class="gains"><div>均通过<b>'+both+'</b></div><div class="ok">新增通过<b>+'+plus+'</b></div><div class="loss">失去通过<b>−'+minus+'</b></div></div>'+
+   '<p>严格通过 <strong>'+start[1]+' → '+end[1]+'</strong>　·　全程跌倒 <strong>'+start[2]+' → '+end[2]+'</strong></p>'+
+   '<small>两组均未通过 '+neither+' 条。净变化 '+sign(+(net*100/n).toFixed(2))+' 个百分点。</small>';
+  $("cards").append(card);
+ }
+ const who=seed==="all"?"三个种子合计":"种子 "+seed;
+ $("conclusion").textContent=who+"，"+(reverse?"移除":"增加")+"停稳奖励后，短停严格通过数净变化 "+sign(diff[0])+" 条，复合条件净变化 "+sign(diff[1])+" 条。"+
+  (seed==="all"?"按种子拆开，7911 与 7912 的复合结果变化方向都与 7913 相反。":seed==="7913"?"同一种子的两个场景出现相反结果。":"切换到 7913 可核对相反方向的复合结果。");
+}
+$("main6").onclick=()=>mode("main6");$("matched3").onclick=()=>mode("matched3");
+$("example").onclick=()=>mode("matched3","7913","combo");
+$("seed").onchange=render;$("cond").onchange=render;
+$("pairSeed").onchange=compare;$("invert").onclick=()=>{reverse=!reverse;compare()};
+mode("main6");
+</script></body></html>

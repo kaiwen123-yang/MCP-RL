@@ -1,3 +1,11 @@
+## P07 结案后的 P08 入口 · 2026-12-15
+
+用户要求先复盘和规划，尚未开始 P08。进入下一轮时先读[P07 结案](results/terrain_memory/p07/final/README.md)、[7913 反例](results/terrain_memory/p07/final/mechanisms.md)、[P08 三项结构](docs/research/20261215-p08/README.md)、[矩阵与判断](docs/research/20261215-p08/DESIGN.md)和[并发与调度](docs/research/20261215-p08/THROUGHPUT.md)。提案规模不等于已获批任务。P07 已到终局，原定时复核已停止，不据旧错误重发。
+
+P07 刚地关节策略、原生分层策略、离线预测和 MPC–WBC 的分母与权限不同。保留强对照和完整失败，包括原生门等价固定等待、风险缺乏组内差异和双向实际时延。保留现有操作方式，通过本机 SSH 远控，D57 的 CODEX_HOOK=0，不调用服务器 Codex CLI。
+
+---
+
 ## P08 开发交接 · 2026-12-15
 
 用户已指定把训练和评测加速放入下一轮开发。准备 P08 时先读[同量性能计划](docs/research/20261215-p08/THROUGHPUT.md)和[588 条失败的同指令对照](results/terrain_memory/p07/review/README.md)。按计划为原生 CPU 3、6、9、12 路，GPU 同步与仿真循环、混合调度和公共进场复用安排可核验的开发任务。保留连续 500 Hz 停稳窗口、后期跌倒原始终止、未发位置和原始分母。各项并行档位为待验证方案。先核对 D57 当前作业、原池和可用资源。P08 计划没有自动派发任何训练。仍以操作者电脑 SSH 远控，远端 CODEX_HOOK=0。

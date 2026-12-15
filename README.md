@@ -1,3 +1,11 @@
+## P07 已结案 · P08 为研究规划
+
+[完整复盘](results/terrain_memory/p07/final/README.md) · [八臂看板](results/terrain_memory/p07/final/index.html) · [最后种子与机制核验](results/terrain_memory/p07/final/mechanisms.md) · [三项方法与研究顺序](docs/research/20261215-p08/README.md) · [建议试验矩阵](docs/research/20261215-p08/DESIGN.md)
+
+12 月 15 日 16:45 计算完成，16:49 最后签收，413 个 GitHub 资产均完成线上核对。已签发身份中 399 个正常结束，12 个技术异常保留。最新结论以本节为准，下方页面保留当时的开发记录。
+
+---
+
 ## P07 失稳复核与 P08 准备 · 2026-12-15
 
 [12 月 15 日整机质心、关节力矩与 PPO 输入复核](results/terrain_memory/p07/cause/README.md) · [588 条力学对照](results/terrain_memory/p07/cause/index.html)
