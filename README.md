@@ -1,3 +1,5 @@
+**P08 · 2026-12-15**　[研究复盘、视频、近期论文、原生先导与长期线](results/terrain_memory/p08/README.md) · [D57 队列与运行方式](docs/research/20261215-p08/RUN.md) · [进度证据](results/terrain_memory/p08/live.json)
+
 ## P07 已结案 · P08 为研究规划
 
 [完整复盘](results/terrain_memory/p07/final/README.md) · [八臂看板](results/terrain_memory/p07/final/index.html) · [最后种子与机制核验](results/terrain_memory/p07/final/mechanisms.md) · [三项方法与研究顺序](docs/research/20261215-p08/README.md) · [建议试验矩阵](docs/research/20261215-p08/DESIGN.md)

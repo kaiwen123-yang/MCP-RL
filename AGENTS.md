@@ -1,3 +1,11 @@
+## 2026-12-15 · P08 正在 D57 执行
+
+[运行地图](docs/research/20261215-p08/RUN.md) · [首批复核](results/terrain_memory/p08/README.md) · [签收和现场](results/terrain_memory/p08/live.json) · [日志](docs/S1_DAILY_WORKLOG.md)
+
+新授权已经启动 P08。原九条队列另加独立 dynamics，使用共享 W61，CODEX_HOOK=0。先查最新现场和摘要，保留各冻结树及 0a2ca64c33fc 的监督目录，勿按旧计划重新签发。p08-final 只汇总九条，dynamics 另查。保持 W63 E3/F3 停发。
+
+---
+
 ## P07 结案后的 P08 入口 · 2026-12-15
 
 用户要求先复盘和规划，尚未开始 P08。进入下一轮时先读[P07 结案](results/terrain_memory/p07/final/README.md)、[7913 反例](results/terrain_memory/p07/final/mechanisms.md)、[P08 三项结构](docs/research/20261215-p08/README.md)、[矩阵与判断](docs/research/20261215-p08/DESIGN.md)和[并发与调度](docs/research/20261215-p08/THROUGHPUT.md)。提案规模不等于已获批任务。P07 已到终局，原定时复核已停止，不据旧错误重发。
