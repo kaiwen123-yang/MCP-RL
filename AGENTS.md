@@ -1,3 +1,9 @@
+## 2026-12-15 晚 · P08 双策略资格与交接
+
+[部署和检查](results/terrain_memory/p08/acceleration/README.md) · 101c92a4f024 树的 work/p04/P08-speed/latest.json 是这次提速流程的现场入口。原训练树 cb4921852235 保留，32 份未发训练需依照资格实测决定实现。确认管理器和 HOLD 所有权，不能重启已签工作。此流程使用用户授权的 tmux 自动接续，不设训练墙钟截止。
+
+---
+
 ## 2026-12-15 · P08 正在 D57 执行
 
 [运行地图](docs/research/20261215-p08/RUN.md) · [首批复核](results/terrain_memory/p08/README.md) · [签收和现场](results/terrain_memory/p08/live.json) · [日志](docs/S1_DAILY_WORKLOG.md)

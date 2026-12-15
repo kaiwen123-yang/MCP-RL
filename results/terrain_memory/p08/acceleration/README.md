@@ -2,6 +2,17 @@
 
 截至 2026-12-15，开发机 RTX 5080 Laptop 通过了双策略试跑。正式环境为 D57 RTX PRO 6000，使用另一套 Torch、Warp 和 MuJoCo 版本，必须单独验收。本页不给出 D57 实测加速倍数。正式研究矩阵仍为 36 份训练和 108 份末评，新增一次纯技术资格任务。旧的 665 个身份及判据保持不变。
 
+## D57 已部署，尚未切换
+[签发前快照](deployment.json)记录北京时间 19:31:13 启动的 p08-fast-switch。冻结源码为 [101c92a4f024](https://github.com/kaiwen123-yang/MCP-RL/commit/101c92a4f024f760f579c97ff300b5124cb82695)。19:32:25 原调度器 764314 持锁，4 个训练在跑、12 个首批评测待发、后续 128 个位置待发。没有发出 GPU 验证票。管理器按任务状态继续运行，个人电脑离线不影响接续。
+
+现场检查时，先查最新记录，再对照 W61 的原始票据。protect 表示仍有受保护的 GPU 作业，verify 或 drain 表示验证或等待首批评测收尾。vector 表示新管理器已接管，需再查每张 W61 的 executed_command 和训练目录的 implementation.json 确认实际路径。native 表示保留原实现。单独的资格任务结果在新树 work/p04/P04-dev-P8-speed-check-01/result.json，单例按 W61 完成记录上传。若发生停电或会话丢失，应检查租约与最后状态，禁止直接重发。
+
+~~~powershell
+ssh -T autodl-d57 'export CODEX_HOOK=0; cd /root/autodl-tmp/MCP-RL-p04-101c92a4f024/work/p04; cat P08-speed/latest.json; tail -n 2 speed-switch.log; test ! -f P04-dev-P8-speed-check-01/result.json || cat P04-dev-P8-speed-check-01/result.json'
+~~~
+
+[私有 tmux 演练](../../../../scripts/p08/fast_handoff_test.py)用两棵临时 Git 树、独立套接字和真实锁，验证了 16 项结束、128 项未发时正常接管，错误审批回退及过期 PID 身份拒绝。训练工作进程在该测试中使用替身。另有[双进程握手测试](../../../../scripts/p08/fast_worker_test.py)覆盖 8 组分支和[逐张量回归](../../../../scripts/p08/fast_vector_test.py)覆盖 CPU、CUDA 两个设备。生产切换仍以 D57 的资格票为准。
+
 ## 三种实现分别检验
 
 - [双策略计算](../../../../scripts/p08/fast_vector.py)将两个 512 世界的物理推进打包为 1,024 个世界。每个策略仍以原 512 个环境计算优势，独立生成动作和打乱样本，保持四轮小批更新、梯度裁剪、优化器与输出路径。每一动作在共同推进后切回各自的 10 个反馈端点。没有合并两个策略的损失，也没有把两个策略的样本互相借用。
