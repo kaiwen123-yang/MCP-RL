@@ -9,6 +9,10 @@ def register(line,add):
                 for arm in (arms[:1] if seed==7661 else arms):
                     add(f'{kind}-{arm}-{seed}','predict',[kind,arm,seed],[1,7,mem,2],0,int(seed!=7661),2)
         return
+    if line=='recover':
+        for kind in ('ledger','plainmix','rolemix'):
+            add(f'recover-{kind}','recover',[kind],[1,3,0,1] if kind=='ledger' else [1,8,12288,2],0,0,3)
+        return
     if line=='gpu':
         for p,width in enumerate((4,6,8)):
             for i in range(24):
