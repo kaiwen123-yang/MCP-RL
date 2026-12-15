@@ -1,5 +1,7 @@
 # P07 刚地走停走复核 | 失稳始于什么时候
 
+[后续整机质心、支撑力臂、关节力矩和冻结策略输入检验](../cause/README.md) · [逐条力学对照](../cause/index.html)
+
 2026 年 12 月 15 日 · Go2 刚地仿真 · coupled 第 512 轮权重 · 六个训练种子
 
 [离线查阅 588 条失败轨迹](index.html) · [五组原速视频](video/README.md) · [判据和复现方法](METHOD.md) · [P08 吞吐开发计划](../../../../docs/research/20261215-p08/THROUGHPUT.md)

@@ -1,5 +1,7 @@
 ## P07 失稳复核与 P08 准备 · 2026-12-15
 
+[12 月 15 日整机质心、关节力矩与 PPO 输入复核](results/terrain_memory/p07/cause/README.md) · [588 条力学对照](results/terrain_memory/p07/cause/index.html)
+
 [588 条失败的实测对照](results/terrain_memory/p07/review/README.md) · [五组原速回放](results/terrain_memory/p07/review/video/README.md) · [离线互动页](results/terrain_memory/p07/review/index.html) · [P08 并行及吞吐计划](docs/research/20261215-p08/THROUGHPUT.md) · [每日工作日志](docs/S1_DAILY_WORKLOG.md)
 
 同指令对照定位了两条问题。后期跌倒之前出现前足载荷占比持续升高和对角换支长间隔。短停失败则集中在停令后的减速与回弹。分析使用既有刚地仿真记录，未改判或重训。P08 先做同量吞吐和轨迹等价验证。
