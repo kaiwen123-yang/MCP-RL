@@ -2,6 +2,13 @@
 FRESH=('coupled','peak','swap','band')
 BRIDGE=('holdonly','swaponly','holdband','swapband')
 def register(line,add):
+    if line=='forecast':
+        for seed in (7661,7662,7663):
+            for kind,arms,mem in [('wide',('actionmix','plainmix','rolemix'),33792),
+                                  ('rank',('order','match','gain'),22528)]:
+                for arm in (arms[:1] if seed==7661 else arms):
+                    add(f'{kind}-{arm}-{seed}','predict',[kind,arm,seed],[1,7,mem,2],0,int(seed!=7661),2)
+        return
     if line=='gpu':
         for p,width in enumerate((4,6,8)):
             for i in range(24):
