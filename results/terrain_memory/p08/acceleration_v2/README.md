@@ -2,6 +2,8 @@
 
 2026 年 12 月 15 日。第一张 D57 验收票保留失败。第二轮开发机的合批闭环和独立更新图吞吐分别未过门槛。下文所有新硬件计时来自本机，D57 采用另一次独立、一次性的事前登记。不能用本机时间改写整轮 ETA。技术对照不计入 665 个科学任务或 E12 论文分母。
 
+[22:58 的 D57 进度及未提速情景](deployment.json)。22:57:25 启动 p08-speed2-check，进入等待。六份训练继续使用原调度器和原物理程序。此快照没有第二张验收票的跑分。
+
 ## 旧验证究竟测到了什么
 
 [首张 D57 票的分析与依赖源码位置](physics.md) · [统计](physics_summary.json) · [原始 Release](https://github.com/kaiwen123-yang/MCP-RL/releases/download/p04-dev-101c92a4f024/P04-dev-P8-speed-check-01-0000.tar)
