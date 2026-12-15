@@ -2,6 +2,10 @@
 
 2026 年 12 月 15 日，北京时间。原设计稿已进入执行。工作分支为 [p08-iros-20261215](https://github.com/kaiwen123-yang/MCP-RL/tree/p08-iros-20261215)，没有改写 main、P07 和 W63 旧停发项。[研究结论](../../../results/terrain_memory/p08/README.md) · [最新独立核验快照](../../../results/terrain_memory/p08/live.json) · [线上原件](../../../results/terrain_memory/p08/proof.json) · [原九队列签名](../../../experiments/terrain_memory/p08/runtime.json) · [登记与实际方案](../../../experiments/terrain_memory/p08/throughput.json)
 
+## 12 月 15 日后续训练验证及切换
+
+[实现、试验记录和适用范围](../../../results/terrain_memory/p08/acceleration/README.md) · [机器登记](../../../experiments/terrain_memory/p08/accel.json)。只允许通过 D57 独立复验的双策略后端参与第二阶段未发训练。技术验证票不计入原科学分母。原有首批优先调度及控制权限不改。若最后一批首组评测都已签发，learn 可能在交接期间短暂显示 held；原优先调度器也可能据此释放剩余辅助队列。先核对 P08-speed 的所有权和状态，再判断是否异常，不能手动重签已发票据。
+
 ## 12 月 15 日晚首批正式训练优先
 
 18:56:35 执行顺序调整。原先四份 8011 PPO、五份刚地干预、两份全层训练与六份 GPU 性能探针共享同一张卡。两个辅助队列只暂停**新发**，已获得身份的作业自然结束。原模拟步长、学习率、种子、预算、冻结代码、任务身份和末评不变。CPU 原生对照持续运行。
