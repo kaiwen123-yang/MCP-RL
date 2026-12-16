@@ -29,7 +29,7 @@ def cross(seed,steps=24,lanes=4,name='fixed'):
     from p03.cmd_common import check_job
     from p08.fast_equiv import split,digest
     cfg=check_job('track',7321)
-    check(lanes in (2,4)and steps>=16,'independent stopped segment')
+    check(lanes in (2,4,8)and steps>=16,'independent stopped segment')
     inputs=values(512*lanes,steps,seed)
     warnings=[]
     def run(x):

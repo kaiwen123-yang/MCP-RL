@@ -2,6 +2,10 @@
 
 2026 年 12 月 15 日，北京时间。原设计稿已进入执行。工作分支为 [p08-iros-20261215](https://github.com/kaiwen123-yang/MCP-RL/tree/p08-iros-20261215)，没有改写 main、P07 和 W63 旧停发项。[研究结论](../../../results/terrain_memory/p08/README.md) · [最新独立核验快照](../../../results/terrain_memory/p08/live.json) · [线上原件](../../../results/terrain_memory/p08/proof.json) · [原九队列签名](../../../experiments/terrain_memory/p08/runtime.json) · [登记与实际方案](../../../experiments/terrain_memory/p08/throughput.json)
 
+## P08 全部签收后的 V3 工程测试
+
+[自动接续、基线与 A–F、双组长测和评分](V3_AFTER.md)。新控制器与当前六路解耦。旧 P08 终局、额外动力学、发布证明和报告全部验完才可提交首张 V3 资格票。
+
 ## 第二张加速资格票
 
 [第二轮原因与计时复核](../../../results/terrain_memory/p08/acceleration_v2/README.md) · [目标机登记](../../../experiments/terrain_memory/p08/accel_v2.json)。第一张目标机验收票未通过，原队列已进入第二阶段。下节为旧记录。新调度器 p08-speed2-check 先等启动时的 GPU 票全部自然结束，再按 W61 原资源规则申请 P04-dev-P8-speed-check-02。保护期不持有 GPU 或 learn 的 HOLD。用独立冻结树的 work/p04/P08-speed-v2/protect.json、latest.json、W61 及 p08-learn 确认进度，不重复签发。

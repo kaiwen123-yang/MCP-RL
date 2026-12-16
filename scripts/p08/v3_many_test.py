@@ -8,7 +8,6 @@ from contextlib import nullcontext, contextmanager
 import json
 import os
 import sys
-from pathlib import Path
 from unittest.mock import patch
 
 
@@ -70,11 +69,12 @@ def excited_plant(plant):
         yield
 
 
-def test(cuda=False,*,updates=8,update_graph=True,rollout_graph=True):
+def test(cuda=False,*,updates=8,update_graph=True,rollout_graph=True,eight=False):
     if not cuda:os.environ['CUDA_VISIBLE_DEVICES']=''
     import torch
     from p08 import fast_vector as v,fast_vector_test as fixture,v3_many
     original=v.train_many
+    widths=(8,) if eight else (1,2,4)
     summary={}
     diagnostics={}
     same=[('peak',8012),('swap',8012)]
@@ -100,13 +100,14 @@ def test(cuda=False,*,updates=8,update_graph=True,rollout_graph=True):
             d.mkdir()
             return d
         group=same+[('coupled',8012),('band',8012)]
-        solos=[folder(f'reference-{i}') for i in range(4)]
+        if eight:group.extend((arm,8013)for arm in ('band','coupled','swap','peak'))
+        solos=[folder(f'reference-{i}') for i in range(len(group))]
         refs=[]
         for d,spec in zip(solos,group):
             r=original([d],rev,[spec],updates,audit=True)[0]
             refs.append(r)
             log=[json.loads(line) for line in (d/'progress.jsonl').read_text().splitlines()]
-            diagnostics[spec[0]]=dict(seed=spec[1],actor_hash=r['actor_hash'],totals=r['totals'],
+            diagnostics[spec[0] if spec[1]==8012 else spec[0]+'-8013']=dict(seed=spec[1],actor_hash=r['actor_hash'],totals=r['totals'],
                 stopped_bonus=[(q['update'],q['bonus'])for q in log if q['counts']['stop']])
         if updates>=8:
             assert all(r['totals']['stop']>0 for r in refs),'no stop commands'
@@ -115,8 +116,8 @@ def test(cuda=False,*,updates=8,update_graph=True,rollout_graph=True):
             assert diagnostics['peak']['stopped_bonus'][0][1] < diagnostics['coupled']['stopped_bonus'][0][1], 'peak not excited'
             assert all(b==0 for _,b in diagnostics['band']['stopped_bonus']), 'band bonus'
             assert any(b>0 for _,b in diagnostics['swap']['stopped_bonus']), 'swap not excited'
-            assert len({r['actor_hash']for r in refs})==4,'need all four distinct objectives'
-        for n in (1,2,4):
+            assert len({r['actor_hash']for r in refs})==len(group),'distinct reward and seed paths'
+        for n in widths:
             places=[folder(f'w{n}-{i}') for i in range(n)]
             rows=variant(places,rev,group[:n],updates,audit=True)
             for i,(r,p)in enumerate(zip(rows,places)):
@@ -135,7 +136,7 @@ def test(cuda=False,*,updates=8,update_graph=True,rollout_graph=True):
     stream=torch.cuda.stream(torch.cuda.Stream()) if cuda else nullcontext()
     with stream,patch.object(v,'train_many',route):
         fixture.test(use_cuda=cuda,qualification=cuda)
-    assert original is v.train_many and set(summary)=={1,2,4}
+    assert original is v.train_many and set(summary)==set(widths)
     return dict(device='cuda' if cuda else 'cpu',rollout_graph=rollout_graph,
                 update_graph=update_graph,synthetic_only=True,comparisons=summary,references=diagnostics)
 
@@ -144,8 +145,9 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser()
     cli.add_argument('--cuda',action='store_true')
     cli.add_argument('--updates',type=int,default=8)
+    cli.add_argument('--eight',action='store_true')
     cli.add_argument('--no-update-graph',action='store_true')
     cli.add_argument('--no-rollout-graph',action='store_true')
     opt=cli.parse_args()
-    print(json.dumps(test(opt.cuda,updates=opt.updates,update_graph=not opt.no_update_graph,
+    print(json.dumps(test(opt.cuda,eight=opt.eight,updates=opt.updates,update_graph=not opt.no_update_graph,
                           rollout_graph=not opt.no_rollout_graph),allow_nan=False))

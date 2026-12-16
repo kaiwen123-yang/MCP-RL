@@ -1,4 +1,4 @@
-"""P08 development backend. One physical batch with 1, 2 or 4 independent PPO policies.
+"""P08 development backend. One physical batch with 1, 2, 4 or 8 independent PPO policies.
 
 The graph boundaries exclude random samples, plant steps, resets, shuffles, norm
 clipping and Adam. Per-policy tensor shapes, ordering and loss reductions are the
@@ -14,10 +14,10 @@ import textwrap
 import time
 from unittest.mock import patch
 
-from p07.common import check, put, read, sha
+from p07.common import check, put, sha
 from p08 import fast_vector as v, v2_batch, v2_graph
 
-WIDTHS = (1, 2, 4)
+WIDTHS = (1, 2, 4, 8)
 EVIDENCE_PIN = 'd6bf39018b12b051c7938c7b488cf89ad6575bf351cc19f1e1987c6b793adfba'
 DRIVER_PIN = '904a2462fcbc138eac66264f2434014b8b30150d603722b7d8603dcfb6ea9e6c'
 
@@ -226,7 +226,7 @@ def _coordinator():
 
 
 def _validate(paths,specs,updates):
-    check(len(paths)==len(specs) and len(paths) in WIDTHS, 'expected 1, 2 or 4 lanes')
+    check(len(paths)==len(specs) and len(paths) in WIDTHS, 'expected 1, 2, 4 or 8 lanes')
     check(len(set(p.resolve() for p in paths))==len(paths),'duplicate lane output')
     for p,s in zip(paths,specs):
         v._validate([p],[s],updates)
