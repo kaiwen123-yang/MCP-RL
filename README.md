@@ -1,3 +1,5 @@
+**P09 · 自动接续**　[570 项实验与运行顺序](docs/research/20261216-p09/RUN.md) · [部署与清理记录](results/terrain_memory/p09/README.md) · [任务登记](experiments/terrain_memory/p09/plan.json)
+
 ## IROS 当前研究方向 · 2026-12-16
 
 **[三项创新与验证标准](docs/research/IROS.md)** · [P08 完整结案与十段回放](results/terrain_memory/p08/iros_review/README.md) · [P09 实验提案](docs/research/20261216-p09/README.md)
