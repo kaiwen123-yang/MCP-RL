@@ -1,3 +1,13 @@
+## IROS 当前研究方向 · 2026-12-16
+
+**[三项创新与验证标准](docs/research/IROS.md)** · [P08 完整结案与十段回放](results/terrain_memory/p08/iros_review/README.md) · [P09 实验提案](docs/research/20261216-p09/README.md)
+
+在接触不确定时，四足机器人如何决定何时行动、比较未来几步的后果，并在下发前修正规划？三个研究方向依次是接触信息驱动的分层 PPO、动作条件多步预测 Transformer、全身可执行性反馈驱动的双向 MPC–WBC。已确定研究方向，方法收益逐项验证。
+
+以下保留历次进展与当时判断。
+
+---
+
 **P08 · 2026-12-15**　[研究复盘、视频、近期论文、原生先导与长期线](results/terrain_memory/p08/README.md) · [D57 队列与运行方式](docs/research/20261215-p08/RUN.md) · [进度证据](results/terrain_memory/p08/live.json)
 
 ## P07 已结案 · P08 为研究规划

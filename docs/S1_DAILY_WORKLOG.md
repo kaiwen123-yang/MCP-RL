@@ -1,5 +1,9 @@
 # S1 每日工作日志
 
+### 2026-12-16 20:40:54 北京时间 · 确认 IROS 三项创新方向
+
+[研究主线与验证标准](research/IROS.md) · [P09 提案](research/20261216-p09/README.md)。围绕不确定接触下的运动决策，明确分层 PPO 判断信息价值和动作时机，Transformer 比较动作的多步支撑后果，双向 MPC–WBC 用全身可执行性反馈修正计划。P09 优先验证真实的动作选择空间，保留停走恢复、`peak` 和 `track` 作为诊断与对照。更新仓库首页、AGENTS.md 和阶段文档入口。实验结果及分母未变，本次未启动训练、未操作 D57。
+
 ### 2026-12-16 20:26:59 北京时间 · P08 结案，停走恢复和 IROS 取舍
 
 [主比较、十段同步回放](../results/terrain_memory/p08/iros_review/README.md) · [物理分叉和原生链路](../results/terrain_memory/p08/iros_review/CONTROL.md) · [P09 提案](research/20261216-p09/README.md) · [复算脚本](../scripts/p08review/README.md)

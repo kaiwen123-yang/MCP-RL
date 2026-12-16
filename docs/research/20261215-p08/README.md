@@ -1,3 +1,5 @@
+**后续研究入口**　[已确认的三项创新与验证标准](../IROS.md) · [P08 完整结案](../../../results/terrain_memory/p08/iros_review/README.md)。以下为原始方案和阶段性进展。
+
 **执行更新**　[实际矩阵与调度](RUN.md) · [P08 首批结果](../../../results/terrain_memory/p08/README.md)。下方保留启动前设计。
 
 # P08 研究方案 | 在支撑交接前选择时机、比较方案并验证执行
