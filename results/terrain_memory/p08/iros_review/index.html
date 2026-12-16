@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>P08 · 停稳之后，后腿还在承重吗？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f5;color:#162d40;font:16px/1.65 "Microsoft YaHei","Pingfang SC",sans-serif}
+main{max-width:1350px;margin:auto;padding:26px 4%}h1{font-size:clamp(24px,3vw,38px);letter-spacing:-1px;margin:.25em 0}header small{color:#097669;font-weight:bold;letter-spacing:.1em}
+p{margin:.4em 0 .8em}h2{font-size:21px;margin:.8em 0}section,aside{background:white;border-radius:12px;padding:20px;min-width:0}
+.m{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.m div{background:white;padding:16px 22px;border-radius:10px}.m b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.m span,small{font-size:14px;color:#486075}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:start}
+video{width:100%;aspect-ratio:16/9;background:#0e1826;display:block;border-radius:8px}
+button{cursor:pointer;font:inherit;color:#213c51;border:1px solid #d2dee5;background:white;padding:6px 10px;border-radius:7px}
+button:hover,button:focus-visible{border-color:#097669}button[aria-pressed=true]{background:#0b6d64;color:white;border-color:#0b6d64}
+aside button{display:block;font-size:14px;text-align:left;width:100%;margin-top:7px;min-height:40px}
+#tools,#jump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}#tools button,#jump button{font-size:14px}
+#jump button{background:#e7f5f1;color:#004f48;border-color:transparent}
+#jump button:focus,#jump button:hover{border-color:#11786c}#title{font-size:20px;margin:8px 0}#note{min-height:3em}
+details{margin-top:16px;background:white;padding:16px 20px;border-radius:12px}summary{font-weight:bold;cursor:pointer}details img{width:100%;height:auto}a{color:#006a63}footer{padding:12px;font-size:14px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.m div{padding:9px}.m b{font-size:18px}.m span{font-size:12px}.m{gap:5px}section,aside{padding:12px}main{padding:15px 3%}aside nav{display:grid;gap:5px;grid-template-columns:1fr 1fr}aside button{margin:0}.m b{line-height:1.25}#note{min-height:0}}
+</style>
+<main>
+<header><small>MCP-RL　/　IROS　/　P08　　2026.12.16</small>
+<h1>停稳之后，后腿还在承重吗？</h1>
+<p>同一指令下，两个策略都能迈出第一步。之后几秒的承重变化，更能解释为什么有的机器人会倒下。</p></header>
+<div class="m"><div><span>严格通过率　coupled → peak</span><b>78.91% → 89.53%</b></div><div><span>每组 5,760 个位置中的跌倒</span><b>811 → 89</b></div><div><span>双方跑满时严格通过数</span><b>4,540 → 4,461</b></div></div>
+<div class="grid">
+<section>
+<video id="v" controls preload="auto" playsinline muted></video>
+<div id="tools"><button id="prev">前一帧</button><button id="next">后一帧</button><button data-rate=".25">¼ 倍</button><button data-rate=".5">½ 倍</button><button data-rate="1" aria-pressed="true">原速</button><button id="start">从头播放</button></div>
+<h2 id="title"></h2><div id="jump"></div><p id="note"></p>
+<small>点击时间标签定位到相应画面。前 7 组从同一初态独立运行，后 3 组在相同物理状态分叉。颜色始终对应左右两侧的策略名。动作按记录重建，跌倒侧冻结，另一侧继续。四条亮度带是最近一秒的垂向足力，深色表示低载荷，横向向右是时间推进。</small>
+</section>
+<aside><strong>选择回放</strong><nav id="list"></nav></aside>
+</div>
+<details open><summary>严格通过和后腿承重分开看</summary>
+<img src="comparison.png" alt="六对种子的通过变化和后腿冲量占比，8014 的放行轨迹">
+<p>5,642 对都走到放行后第二秒，其中 5,330 对的 peak 后腿垂向冲量占比更高。同一训练种子仍可能学到不同步态。四足承重、滑移、冲击与做功需要联合验收。</p></details>
+<footer>本地离线回放　·　<a href="README.md">完整研究复盘</a>　·　<a href="evidence/clips.csv">视频对应记录</a>　·　<a href="evidence/forks.csv">干预对照</a>　·　<a href="../../../../docs/research/20261216-p09/README.md">P09 实验设计</a></footer>
+</main>
+<script>
+const clips=[
+['01-8014-now-350','复合扰动下的防摔','放行时两边都已停稳。放行后第 2 秒，左侧后腿仅分担 15.0% 的垂向冲量，右侧为 34.6%。左侧持续前倾并侧翻，右侧能继续交替承重。',[[5.78,'放行'],[7.78,'后腿减载'],[8.46,'倾角 42.7°'],[8.86,'首次终止']]],
+['02-8015-now-241','停得稳却没达速','右侧放行前峰速只有 5.8 mm/s。放行后前向速度多次跌破 0.112 m/s，最长只保持 8 个采样点，少于规定的 11 点。两边都走完。',[[5.26,'放行'],[5.58,'首次波动'],[6.76,'检查到期']]],
+['03-8016-now-351','两边最终都倒下','两边都换支、停稳、达速。右侧让终止推迟 1.84 秒，随后也失去后腿承重。比较下一段相同世界、取消第二次转向的情况。',[[5.90,'放行'],[8.42,'左侧终止'],[9.80,'右侧倾斜'],[10.26,'右侧终止']]],
+['04-8016-straight-351','取消转向后的反例','右侧在 11.86 秒终止。左侧严格通过，但 12 秒时已倾斜 56.1°。只能确认左侧活到终点，无法从画面断定它随后能否恢复。',[[10.4,'开始分化'],[11.5,'共同失稳'],[11.86,'右侧终止'],[12,'左侧终点']]],
+['05-8012-now-123','短停超速，peak 失分','同一条 0.4 秒停令，左侧停稳窗口峰速约 49.2 mm/s，右侧约 57.1 mm/s。肉眼都像停住，只有左侧通过。',[[4,'停令'],[4.4,'窗口终点'],[5.9,'恢复结束']]],
+['06-8013-now-123','换个种子，结果反转','与上一段同一世界。左侧 50.4 mm/s，右侧 33.3 mm/s。两段对比说明阈值附近需要看 500 Hz 日志，也需要看不同种子。',[[4,'停令'],[4.4,'窗口终点'],[5.9,'恢复结束']]],
+['07-8014-now-363','停令前已失稳','左侧在停令到达时已经倾斜约 56°。终止记在等待期，但问题出现在制动指令之前。右侧同一时间仍能正常行走。',[[3.98,'停令前'],[4,'停令'],[4.18,'左侧终止'],[6,'放行']]],
+['08-7914-now-350','承重前腿跟踪修正','放行 400 ms 后右侧对承重前腿施加受限跟踪修正。12 秒两边均过原判，左侧在 12.76 秒终止。右侧到 16 秒仍保持 6.4° 倾角。',[[6.18,'物理分叉'],[12,'原终点'],[12.76,'原策略终止'],[16,'随访终点']]],
+['09-7913-now-367','活到终点却不前进','右侧用了修正，12.82 秒终止。左侧存活到 16 秒，但延长 4 秒仅前进约 0.5 mm，指令要求 1.08 m。只看是否跌倒会高估原策略。',[[6.56,'分叉'],[12,'原终点'],[12.82,'修正侧终止'],[16,'左侧停滞']]],
+['10-7913-now-321','换动作后仍有尾段风险','左侧为跟踪修正，右侧为前膝与摆腿组合。右侧在延长段走了约 0.76 m，但末帧倾角已达 51.2°。距离和存活都不能单独证明持续稳定。',[[6.24,'分叉'],[12,'原终点'],[12.66,'左侧终止'],[16,'右侧终点']]]
+]
+const $=s=>document.getElementById(s),v=$('v')
+let rate=1
+function seek(t){v.pause();if(Number.isFinite(v.duration))v.currentTime=Math.max(0,Math.min(v.duration-.01,t-.01))}
+function pick(i){
+const [file,name,note,times]=clips[i]
+v.pause();v.src='video/'+file+'.mp4';v.load();v.playbackRate=rate
+$('title').textContent=name+'　·　'+file.slice(3).replaceAll('-',' / ')
+$('note').textContent=note;$('jump').replaceChildren()
+times.forEach(([time,caption])=>{const b=document.createElement('button');b.textContent=time.toFixed(2)+' 秒　'+caption;b.onclick=()=>seek(time);$('jump').append(b)})
+Array.from($('list').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+}
+clips.forEach(([file,name],i)=>{let b=document.createElement('button');b.textContent=file.slice(0,2)+'　'+name;b.onclick=()=>pick(i);$('list').append(b)})
+$('prev').onclick=()=>seek((Math.floor(v.currentTime*50+1e-5))/50)
+$('next').onclick=()=>seek((Math.floor(v.currentTime*50+1e-5)+2)/50)
+$('start').onclick=()=>{v.currentTime=0;v.play()}
+const speeds=document.querySelectorAll('[data-rate]')
+speeds.forEach(b=>b.onclick=()=>{v.playbackRate=rate=+b.dataset.rate;speeds.forEach(x=>x.setAttribute('aria-pressed',x===b))})
+pick(0)
+</script></html>
