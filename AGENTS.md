@@ -1,6 +1,6 @@
 ## 2026-12-16 · P09 接续与原生闭环
 
-先读 [IROS 三项创新](docs/research/IROS.md)、[P09 执行计划](docs/research/20261216-p09/RUN.md)、[部署与存储记录](results/terrain_memory/p09/README.md)。P09 使用独立冻结提交，570 个作业，116,928 个登记位置含复本和重复。以执行计划覆盖下方旧草案的运行状态。
+先读 [IROS 三项创新](docs/research/IROS.md)、[P09 执行计划](docs/research/20261216-p09/RUN.md)、[部署与存储记录](results/terrain_memory/p09/README.md)。P09 已在 D57 独立冻结树 `/root/autodl-tmp/MCP-RL-p04-48e17c4feeea` 部署，570 个作业，116,928 个登记位置含复本和重复。以执行计划覆盖下方旧草案的运行状态。
 
 D57 仅从本机 SSH 远控、CODEX_HOOK=0。先查 `p08-v3-after`、`p09-iros` 的两个窗口和 `p04-delivery`，核对原工作树下 `work/p04/P09/latest.json`、实际 W61 租约、PID、更新日志和签收。V3 长训、12 张末评及总结全部签收前不运行 P09 科学任务。已存在的身份只读交接，不重新启动、不手动切换 V3。所有新发任务无后台完成时限。保留 P09 学习输入和所有模型，已交付输出由专用窗口核对后回收，禁止二次打包。
 
