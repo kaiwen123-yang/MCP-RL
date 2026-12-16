@@ -2,7 +2,7 @@
 
 2026 年 12 月 15 日，北京时间。科学读数固定在 [17:57 快照](snapshot.json)。这里只解释当时已验收的起点。较快完成的进场大多为刚地，后续软区可能改变方向。任务启动、正常结束、科学成功和 GitHub 签收分别计数。
 
-[第二轮训练加速与一致性](acceleration_v2/README.md) · [全历史与 Release](history.md) · [录像和信号](video.md) · [近期论文](papers.md) · [长期线新试验](L1/LONG.md) · [运行说明](../../../docs/research/20261215-p08/RUN.md) · [原 P07 结案](../p07/final/README.md)
+[四策略共享仿真与物理求解复核](acceleration_v3/README.md) · [第二轮训练加速与一致性](acceleration_v2/README.md) · [全历史与 Release](history.md) · [录像和信号](video.md) · [近期论文](papers.md) · [长期线新试验](L1/LONG.md) · [运行说明](../../../docs/research/20261215-p08/RUN.md) · [原 P07 结案](../p07/final/README.md)
 
 ## 最先应改的判断
 
