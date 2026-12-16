@@ -6,6 +6,8 @@
 
 后续新授权见[本轮全部签收后的独立 V3 试验](../../../../docs/research/20261215-p08/V3_AFTER.md)。本页以下保留初次开发时的环境与结论。
 
+[D57 四策略与八策略验收、八组目标机短训练和重复性复核](../../../../docs/research/20261215-p08/V3_METHOD.md)。
+
 ## 1. 一轮训练的时间花在哪里
 
 [设备与版本](environment.json)　RTX 5080 Laptop，WSL2，PyTorch 2.13.0+cu130。D57 使用 RTX PRO 6000 与 PyTorch 2.8.0+cu128。两边使用 MuJoCo/MJWarp 4.0.0、Warp 1.20.0，相同的 Go2 XML 和原始 0.2 ms 步长。模型依赖按本机位置重定向，GPU 和软件栈仍有差异。
