@@ -753,7 +753,7 @@ if __name__ == "__main__":
     args=parser.parse_args()
     # Only P11 three-lane simulations can reserve three distinct physical groups.
     # The common admission lock, CPU margins, FIFO and capacity are unchanged.
-    if args.slots==3 and not (args.job.startswith("P04-dev-PX11-control-")
+    if args.slots==3 and not (args.job.startswith(("P04-dev-PX11-control-","P04-dev-PX11H-control-"))
                               and args.job.endswith("-w3") and args.cores==3
                               and args.gpu_mib==0 and args.command[-2:]==["p11.worker",args.job]):
         parser.error("three slots reserved for P11 CPU controls")

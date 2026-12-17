@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sys
 import types
 
@@ -11,9 +12,12 @@ from p10.plan import PUB as PUB  # noqa: PLC0414 - shared release directory
 
 P10_ID = "34948efdff17a92fdd85c89b51d1caa6e383ed5b"
 P10 = BASE / ("MCP-RL-p04-" + P10_ID[:12]) / "work/p04/P10"
-PREFIX = "P04-dev-PX11-"
-D = W / "P11"
-REG = ROOT / "experiments/terrain_memory/p11/plan.json"
+HINT = os.getenv("P11_WAKE", "0") == "1"
+LABEL = "P11H" if HINT else "P11"
+SESSION = "p11h-closed" if HINT else "p11-closed"
+PREFIX = "P04-dev-PX11H-" if HINT else "P04-dev-PX11-"
+D = W / LABEL
+REG = ROOT / "experiments/terrain_memory" / LABEL.lower() / "plan.json"
 PHASES = {
     "bridge": range(1504, 1505),
     "dev": range(1680, 1696),
@@ -58,7 +62,7 @@ def config(i, phase, width):
     )
     s.update(
         job=name,
-        group="PX11",
+        group="PX11H" if HINT else "PX11",
         protocol=PREFIX + phase,
         phase=phase,
         width=width,
@@ -116,7 +120,8 @@ def build():
         )
     check(len(rows) == 69 and sum(r["positions"] for r in rows.values()) == 396, "size")
     return {
-        "schema": "IROS-P11-1",
+        "schema": "IROS-P11H-1" if HINT else "IROS-P11-1",
+        **({"solver_process_uclamp_min": 1024} if HINT else {}),
         "seed": SEED,
         "bridge_only": "P10 dev 1504, no pooling",
         "max_age_ms": 40,

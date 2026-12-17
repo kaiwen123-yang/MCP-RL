@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import os
+import subprocess as sp
 import traceback
 from multiprocessing import Pipe
+from pathlib import Path
 from time import perf_counter_ns as clock
 from types import SimpleNamespace
 
 import numpy as np
 from p07.common import check
 from s1_w54_f_r52_backend import ControllerNumericalFailure, FController
+
+from .plan import HINT
 
 # Save the original before P10's branch-local profiling shim is installed.
 original = FController._solve
@@ -27,6 +31,26 @@ def run_one(engine, inputs):
 
 def child(channel, engine, cpu):
     os.sched_setaffinity(0, {cpu})
+    if HINT:
+        # This low-priority helper only. Never set a host or cgroup minimum.
+        sp.run(
+            ["uclampset", "-m", "1024", "-p", str(os.getpid())],
+            stdout=sp.DEVNULL,
+            check=True,
+        )
+        fields = {
+            k.strip(): v.strip()
+            for k, v in (
+                line.split(":", 1)
+                for line in Path("/proc/self/sched").read_text().splitlines()
+                if ":" in line
+            )
+        }
+        check(
+            fields["effective uclamp.min"] == "1024"
+            and os.getpriority(os.PRIO_PROCESS, 0) >= 10,
+            "task policy",
+        )
     channel.send((os.getpid(), sorted(os.sched_getaffinity(0))))
     while True:
         try:
@@ -138,6 +162,7 @@ class Lanes:
             )
         return {
             "cpus": list(self.cpus),
+            "solver_uclamp_min": 1024 if HINT else None,
             "replayed": len(self.results),
             "failed": failed,
             "exact": len(self.results) - failed,

@@ -5,4 +5,4 @@ from p10.reclaim import main
 from . import guard, plan
 
 if __name__ == "__main__":
-    main(plan, guard, "p11-reclaim.lock")
+    main(plan, guard, plan.LABEL.lower() + "-reclaim.lock")

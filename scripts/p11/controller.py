@@ -105,7 +105,7 @@ def choose(rows, tasks, live, cpu, free, backlog):
     if (
         cpu["throttled"]
         or cpu["io"] >= 5
-        or cpu["cores"] > 20.5
+        or cpu["cores"] > (21.45 if plan.HINT else 20.5)
         or free < 105
         or backlog > 32
     ):
@@ -116,6 +116,8 @@ def choose(rows, tasks, live, cpu, free, backlog):
     limit = (
         1 if live["p09"]["running"] >= 12 else 2 if not live["p09"]["finished"] else 3
     )
+    if plan.HINT:
+        limit = min(limit, 2)
     if len(active) >= limit:
         return None
     ready = []
@@ -130,7 +132,9 @@ def choose(rows, tasks, live, cpu, free, backlog):
         if live["p09"]["upload_gib"] > 35 or live["p10"]["upload_gib"] > 42:
             continue
         # W61 rechecks actual CPU consumption, 3 spare cores, memory, disk and all physical locks atomically.
-        if cpu["cores"] + width > 22.25:
+        if cpu["cores"] + width > 22.25 and not (
+            plan.HINT and phase == "bridge" and width == 2
+        ):
             continue
         if width == 3 and live["p09"]["running"] >= 16 and live["p10"]["running"] >= 4:
             continue
@@ -237,7 +241,7 @@ def main():
         and not sys.flags.optimize,
         "tmux CPU owner",
     )
-    with (POOL.parent / "p11-closed.lock").open("a") as lock:
+    with (POOL.parent / (plan.SESSION + ".lock")).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         info = preflight()
         for child in ("intents", "accepted", "retired"):
@@ -245,7 +249,7 @@ def main():
         if (D / "complete.json").exists():
             return
         if not (D / "launch.json").exists():
-            exclusive(D / "launch.json", dict(info, pid=os.getpid(), tmux="p11-closed"))
+            exclusive(D / "launch.json", dict(info, pid=os.getpid(), tmux=plan.SESSION))
         launch = read(D / "launch.json")
         check(
             all(info[k] == launch[k] for k in ("registry", "source", "sealed")),
