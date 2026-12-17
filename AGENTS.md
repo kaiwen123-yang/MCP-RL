@@ -1,3 +1,11 @@
+## 2026-12-17 · P10 与 P09 并行
+
+先读 [IROS 三项创新](docs/research/IROS.md)、[P10 冻结方案](docs/research/20261217-p10/README.md)、[P10 现场交接](results/terrain_memory/p10/README.md) 和 [P09 原队列](docs/research/20261216-p09/RUN.md)。D57 的 `p10-parallel` 使用 `/root/autodl-tmp/MCP-RL-p04-34948efdff17`，与 `p09-iros` 分开。P10 新任务前缀是 `P04-dev-PX10-`，共 659 个。已有身份先核查实际运行、租约、物理进度、`work/p04/P10/latest.json`、`status.json` 和发布回执，不重发。保留 P09 的 CPU 与发布优先权，以及原有 W61 和 `p04-delivery`。仅用本机 SSH，CODEX_HOOK=0。P10 的实验输出由独立存储窗口按签收核对，不清理其他运行树。
+
+P10 优先解决全身反馈时延与持续运动质量。旧权重归因、新策略训练、独立原生控制和离线求解分开验收。只测到装配变快、合批数值一致或离线 QP 吞吐改善，不能宣称真实控制收益。不要用 P09 的原生留出结局改动 P10 方案。
+
+---
+
 ## 2026-12-16 · P09 接续与原生闭环
 
 先读 [IROS 三项创新](docs/research/IROS.md)、[P09 执行计划](docs/research/20261216-p09/RUN.md)、[部署与存储记录](results/terrain_memory/p09/README.md)。P09 已在 D57 独立冻结树 `/root/autodl-tmp/MCP-RL-p04-48e17c4feeea` 部署，570 个作业，116,928 个登记位置含复本和重复。以执行计划覆盖下方旧草案的运行状态。
