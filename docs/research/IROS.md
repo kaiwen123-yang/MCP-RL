@@ -54,4 +54,4 @@
 
 **长期衔接**　IROS 聚焦当前接触信息驱动的多步决策与执行。长期 T-RO 路线将预测范围扩展到自扰动可变形地面、材料状态、足迹历史和重复踩踏。长期假设另做验证。
 
-[原三项设计](20261215-p08/README.md) · [P08 日志与同步回放](../../results/terrain_memory/p08/iros_review/README.md) · [同状态干预和原生对照](../../results/terrain_memory/p08/iros_review/CONTROL.md) · [P09 执行计划](20261216-p09/RUN.md) · [P10 计算时延与场景解耦](20261217-p10/README.md) · [每日工作日志](../S1_DAILY_WORKLOG.md)
+[原三项设计](20261215-p08/README.md) · [P08 日志与同步回放](../../results/terrain_memory/p08/iros_review/README.md) · [同状态干预和原生对照](../../results/terrain_memory/p08/iros_review/CONTROL.md) · [P09 执行计划](20261216-p09/RUN.md) · [P10 计算时延与场景解耦](20261217-p10/README.md) · [P11 全身反馈闭环验证](20261217-p11/README.md) · [每日工作日志](../S1_DAILY_WORKLOG.md)

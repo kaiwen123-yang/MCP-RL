@@ -1,3 +1,11 @@
+## 2026-12-17 · P11 两路与三路闭环
+
+先读 [P11 两套并行闭环](docs/research/20261217-p11/README.md)、[现场记录和估算](results/terrain_memory/p11/README.md) 与 [IROS 主线](docs/research/IROS.md)。D57 有两个独立冻结版本，默认 `0c862d20fce6` 对应 `p11-closed`、`P04-dev-PX11-`，唤醒对照 `d0fd8a9b6f57` 对应 `p11h-closed`、`P04-dev-PX11H-`。检查各自的 `work/p04/P11` 或 `work/p04/P11H`、W61 租约、实际物理进度和顶层结果后再判断状态。P09 与 P10 原调度、原发布器和源码冻结树保持不变。已有作业身份不可重发，没有墙钟截止时间，仅 SSH，CODEX_HOOK=0。
+
+恢复时区分 `within20`（修正增量符合预算）和 `changed_full20`（修正确实改变了关节命令且端到端符合预算）。1504 是复测样本，两套实验和两个并行宽度分别报告。独立确认组给出完整任务、冲击、滑移、姿态、功耗和实际位移后再判断控制改善。
+
+---
+
 ## 2026-12-17 · P10 与 P09 并行
 
 先读 [IROS 三项创新](docs/research/IROS.md)、[P10 冻结方案](docs/research/20261217-p10/README.md)、[P10 现场交接](results/terrain_memory/p10/README.md) 和 [P09 原队列](docs/research/20261216-p09/RUN.md)。D57 的 `p10-parallel` 使用 `/root/autodl-tmp/MCP-RL-p04-34948efdff17`，与 `p09-iros` 分开。P10 新任务前缀是 `P04-dev-PX10-`，共 659 个。已有身份先核查实际运行、租约、物理进度、`work/p04/P10/latest.json`、`status.json` 和发布回执，不重发。保留 P09 的 CPU 与发布优先权，以及原有 W61 和 `p04-delivery`。仅用本机 SSH，CODEX_HOOK=0。P10 的实验输出由独立存储窗口按签收核对，不清理其他运行树。

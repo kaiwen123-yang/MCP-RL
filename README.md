@@ -1,3 +1,5 @@
+**P11 · 2026 年 12 月 17 日**　[两路与三路 MPC–WBC 闭环对照](docs/research/20261217-p11/README.md) · [D57 实测、进度和整轮工期](results/terrain_memory/p11/README.md)
+
 **P10 · 2026 年 12 月 17 日**　[并行启动与验收计划](docs/research/20261217-p10/README.md) · [MPC–WBC](docs/research/20261217-p10/CONTROL.md) · [96 份训练](docs/research/20261217-p10/TRAIN.md) · [控制退化对照](docs/research/20261217-p10/EVAL.md) · [D57 现场](results/terrain_memory/p10/README.md)
 
 **P09 · 自动接续**　[570 项实验与运行顺序](docs/research/20261216-p09/RUN.md) · [部署与清理记录](results/terrain_memory/p09/README.md) · [任务登记](experiments/terrain_memory/p09/plan.json)
