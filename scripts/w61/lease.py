@@ -744,10 +744,17 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runtime",required=True,type=Path)
     parser.add_argument("--job",required=True)
-    parser.add_argument("--slots",required=True,type=int,choices=(1,2))
+    parser.add_argument("--slots",required=True,type=int,choices=(1,2,3))
     parser.add_argument("--cores",type=float,default=1.)
     parser.add_argument("--ram-gib",type=float,default=2.)
     parser.add_argument("--gpu-mib",type=int,default=0)
     parser.add_argument("--scratch-gib",type=float,default=1.)
     parser.add_argument("command",nargs=argparse.REMAINDER)
-    sys.exit(main(parser.parse_args()))
+    args=parser.parse_args()
+    # Only P11 three-lane simulations can reserve three distinct physical groups.
+    # The common admission lock, CPU margins, FIFO and capacity are unchanged.
+    if args.slots==3 and not (args.job.startswith("P04-dev-PX11-control-")
+                              and args.job.endswith("-w3") and args.cores==3
+                              and args.gpu_mib==0 and args.command[-2:]==["p11.worker",args.job]):
+        parser.error("three slots reserved for P11 CPU controls")
+    sys.exit(main(args))

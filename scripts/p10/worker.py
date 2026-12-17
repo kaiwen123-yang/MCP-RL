@@ -11,9 +11,9 @@ from p09.worker import lease
 from . import guard, plan
 
 
-def verify_inputs(row, rev):
+def verify_inputs(row, rev, scope=plan):
     for k in row["needs"]:
-        a = read(plan.D / "accepted" / (k + ".json"))
+        a = read(scope.D / "accepted" / (k + ".json"))
         check(
             a["id"] == k
             and a["lease"] == sha(POOL / (k + ".json"))
@@ -61,20 +61,20 @@ def execute(out, row, rev):
     raise ValueError(kind)
 
 
-def main(k):
-    rev = guard.frozen()
-    rows, stamp = plan.load()
+def main(k, scope=plan, seal=guard, runner=execute):
+    rev = seal.frozen()
+    rows, stamp = scope.load()
     r = rows[k]
     check(
         sys.flags.optimize == 0
-        and k.startswith(plan.PREFIX)
+        and k.startswith(scope.PREFIX)
         and os.getenv("W61_SLOTS")
         and os.getenv("P04_SHA") == rev,
-        "P10 W61 worker",
+        "W61 worker",
     )
-    guard.check_seal(rev)
+    seal.check_seal(rev)
     lease(k, r, rev)
-    intent = read(plan.D / "intents" / (k + ".json"))
+    intent = read(scope.D / "intents" / (k + ".json"))
     check(
         intent["row"] == r and intent["source"] == rev and intent["registry"] == stamp,
         "wrong submission",
@@ -85,8 +85,8 @@ def main(k):
     start = now()
     begin = time.monotonic()
     try:
-        verify_inputs(r, rev)
-        result = execute(out, r, rev)
+        verify_inputs(r, rev, scope)
+        result = runner(out, r, rev)
         check(
             result["status"] and result.get("positions", 0) == r["positions"], "registered denominator"
         )
@@ -109,7 +109,7 @@ def main(k):
         deadline=None,
         wall_deadline_enabled=False,
         kill_on_conversation_end=False,
-        predecessor=sha(plan.D / "boundary.json"),
+        predecessor=sha(scope.D / "boundary.json"),
     )
     result.setdefault("blocked", False)
     result.setdefault("physical", 0)

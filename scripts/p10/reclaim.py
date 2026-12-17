@@ -15,18 +15,18 @@ from p08.retire import verify_group
 from p08.v3_barrier import verify_publication
 
 from . import guard, plan
-from .plan import PREFIX, PUB, D
+from .plan import PUB
 
 
-def eligible(k, name):
-    if k.startswith(PREFIX + "control-"):
+def eligible(k, name, scope=plan):
+    if k.startswith(scope.PREFIX + "control-"):
         return bool(
             re.fullmatch(
                 r"(?:short_brake|hidden_hold)-[a-z0-9_]+/(?:[a-z0-9_-]+/)*[A-Za-z0-9_-]+\.npz", name
             )
             and not name.endswith("qp_sample.npz")
         )
-    return k.startswith((PREFIX + "eval-", PREFIX + "cross-")) and name in (
+    return k.startswith((scope.PREFIX + "eval-", scope.PREFIX + "cross-")) and name in (
         "recordings/commands.npz",
         "recordings/native500.npz",
     )
@@ -38,12 +38,12 @@ def file_id(p):
     return [q.st_dev, q.st_ino, q.st_size, q.st_mtime_ns]
 
 
-def selection_for(k, rev):
+def selection_for(k, rev, scope=plan):
     ticket = POOL / (k + ".json")
     source, files = closed(ticket)
     base = W / k
     check(
-        k.startswith(PREFIX) and source == rev and base.resolve() == base and base.parent == W,
+        k.startswith(scope.PREFIX) and source == rev and base.resolve() == base and base.parent == W,
         "P10 storage isolation",
     )
     rec = read(base / "result.json")
@@ -55,7 +55,7 @@ def selection_for(k, rev):
             rec["group"] == "control" and (base / "control.json").is_file(), "missing control evidence"
         )
     selected = {
-        str(f.relative_to(base)): file_id(f) for f in files[2:] if eligible(k, str(f.relative_to(base)))
+        str(f.relative_to(base)): file_id(f) for f in files[2:] if eligible(k, str(f.relative_to(base)), scope)
     }
     groups = [[]]
     size = 0
@@ -77,10 +77,10 @@ def selection_for(k, rev):
     return selected, [a["id"] for a in proof["assets"]]
 
 
-def dispose(log, k, rev):
+def dispose(log, k, rev, scope=plan):
     root = W / k
     check(
-        k.startswith(PREFIX) and root.resolve() == root and root.parent == W and log == D / "retired",
+        k.startswith(scope.PREFIX) and root.resolve() == root and root.parent == W and log == scope.D / "retired",
         "wrong tree",
     )
     if (log / (k + ".json")).exists():
@@ -92,7 +92,7 @@ def dispose(log, k, rev):
         selection = j["selection"]
         ids = j["ids"]
     else:
-        selection, ids = selection_for(k, rev)
+        selection, ids = selection_for(k, rev, scope)
     rec = {
         "job": k,
         "at": now(),
@@ -106,7 +106,7 @@ def dispose(log, k, rev):
     busy = busy_files()
     for rel, sig in selection.items():
         f = root / rel
-        check(eligible(k, rel) and f.is_relative_to(root) and str(f) not in busy, "consumer or scope")
+        check(eligible(k, rel, scope) and f.is_relative_to(root) and str(f) not in busy, "consumer or scope")
         if not (marker.exists() and not f.exists()):
             check(file_id(f) == sig, "inventory drift")
     if not marker.exists():
@@ -132,21 +132,21 @@ def dispose(log, k, rev):
     return rec
 
 
-def main():
+def main(scope=plan, seal=guard, lock_name="p10-reclaim.lock"):
     check(os.getenv("TMUX") and os.getenv("CUDA_VISIBLE_DEVICES") == "", "passive CPU process")
-    rev = guard.frozen()
-    rows, stamp = plan.load()
-    with (POOL.parent / "p10-reclaim.lock").open("a") as lock:
+    rev = seal.frozen()
+    rows, stamp = scope.load()
+    with (POOL.parent / lock_name).open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        while not (D / "boundary.json").exists() or not (D / "status.json").exists():
+        while not (scope.D / "boundary.json").exists() or not (scope.D / "status.json").exists():
             time.sleep(45)
-        guard.check_seal(rev)
-        store = D / "retired"
+        seal.check_seal(rev)
+        store = scope.D / "retired"
         store.mkdir(exist_ok=True)
         done = {}
         errors = {}
         while True:
-            state = read(D / "status.json")
+            state = read(scope.D / "status.json")
             check(state["source"] == rev and state["registry"] == stamp, "wrong controller")
             for k, t in state["tasks"].items():
                 if k in done or k in errors or rows[k]["kind"] not in ("control", "cross", "eval"):
@@ -155,21 +155,21 @@ def main():
                     continue
                 try:
                     check(
-                        read(D / "accepted" / (k + ".json"))["result"]
+                        read(scope.D / "accepted" / (k + ".json"))["result"]
                         == t["result"]
                         == sha(W / k / "result.json")
                         and t["lease"] == sha(POOL / (k + ".json"))
                         and verify_publication(k, rev, t["lease"]) == t["assets"],
                         "different evidence",
                     )
-                    receipt = dispose(store, k, rev)
+                    receipt = dispose(store, k, rev, scope)
                     done[k] = receipt["size"]
                     print(now(), k, done[k], sum(done.values()), flush=True)
                 except Exception:  # noqa: BLE001 - retain the full error and preserve unverified evidence
                     errors[k] = traceback.format_exc()
                     print(now(), k, errors[k], flush=True)
                 put(
-                    D / "space.json",
+                    scope.D / "space.json",
                     {
                         "at": now(),
                         "checked": len(done),
@@ -180,7 +180,7 @@ def main():
                 )
             if state["finished"]:
                 put(
-                    D / "reclaimed.json",
+                    scope.D / "reclaimed.json",
                     {"at": now(), "bytes": sum(done.values()), "jobs": done, "issues": errors},
                 )
                 return

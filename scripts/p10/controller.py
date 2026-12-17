@@ -262,7 +262,7 @@ def choose(rows, tasks, p9, cpu, free, backlog, other_gpu=False):
     return picks
 
 
-def inspect(k, r, t, rev, stamp, kids):
+def inspect(k, r, t, rev, stamp, kids, scope=plan):
     f = POOL / (k + ".json")
     p = kids.get(k)
     rc = p.poll() if p else None
@@ -292,7 +292,7 @@ def inspect(k, r, t, rev, stamp, kids):
         and res["group"] == r["kind"]
         and res["arguments"] == r["args"]
         and res["positions"] == r["positions"]
-        and res["predecessor"] == sha(D / "boundary.json"),
+        and res["predecessor"] == sha(scope.D / "boundary.json"),
         "outcome mismatch " + k,
     )
     item = {
@@ -303,7 +303,7 @@ def inspect(k, r, t, rev, stamp, kids):
         "status": res["status"],
         "blocked": res["blocked"],
     }
-    rec = D / "accepted" / (k + ".json")
+    rec = scope.D / "accepted" / (k + ".json")
     if rec.exists():
         check(read(rec) == item, "outcome drift")
     else:
@@ -320,14 +320,14 @@ def inspect(k, r, t, rev, stamp, kids):
     print(now(), k, t["stage"], item["status"], flush=True)
 
 
-def start_job(k, r, rev, stamp):
+def start_job(k, r, rev, stamp, scope=plan, launcher="scripts/p04/launch.sh"):
     check(
         not (POOL / (k + ".json")).exists()
         and not (W / k).exists()
         and not (W / (k + ".issued")).exists(),
         "unexpected duplicate " + k,
     )
-    exclusive(D / "intents" / (k + ".json"), {"at": now(), "row": r, "source": rev, "registry": stamp})
+    exclusive(scope.D / "intents" / (k + ".json"), {"at": now(), "row": r, "source": rev, "registry": stamp})
     env = dict(
         os.environ,
         P04_SHA=rev,
@@ -353,7 +353,7 @@ def start_job(k, r, rev, stamp):
             "-n",
             "10",
             "bash",
-            "scripts/p04/launch.sh",
+            launcher,
             k,
             *map(str, r["cost"]),
             *r["cmd"],
@@ -365,10 +365,10 @@ def start_job(k, r, rev, stamp):
     return proc
 
 
-def audit_owner(rev, stamp, rows):
+def audit_owner(rev, stamp, rows, scope=plan):
     tasks = {}
     for k, r in rows.items():
-        path = D / "intents" / (k + ".json")
+        path = scope.D / "intents" / (k + ".json")
         t = tasks[k] = {"stage": "new"}
         if path.exists():
             mark = read(path)
