@@ -3,7 +3,7 @@
 import json, os, sys
 from contextlib import ExitStack
 from unittest.mock import patch
-from p07.common import ROOT, BASE, W, POOL, check, read, sha
+from p07.common import ROOT, W, POOL, check, read, sha
 from p10 import guard
 from p09.reward import scoped
 from . import common as lib, course
@@ -36,16 +36,21 @@ course.setup(TRACK)
 def build():
     rows = {}
     lib.add(rows, GATE, "numerics", [], [1, 16, 19456, 2])
-    fit = [
-        lib.add(rows, PREFIX + f"fit-{i}", "fit", [i], [1, 16, 19456, 3], needs=[GATE])
-        for i in range(12)
-    ]
+    fit = [lib.add(rows, PREFIX + f"fit-{i}", "fit", [i], [1, 16, 19456, 3], needs=[GATE]) for i in range(12)]
     for i, s in enumerate(course.SEEDS):
         for epoch, panels in PANELS.items():
             for p in panels:
                 for j in range(8):
                     k = PREFIX + f"eval-{i}-{j}-{epoch}-{p}"
-                    lib.add(rows, k, "eval", [i, j, epoch, p], [1, 7, 6500, 2], 384, [fit[i]])
+                    lib.add(
+                        rows,
+                        k,
+                        "eval",
+                        [i, j, epoch, p],
+                        [1, 7, 6500, 2],
+                        384,
+                        [fit[i]],
+                    )
     lib.add(rows, REPORT, "report", [], [1, 6, 0, 2], needs=list(rows))
     check(len(rows) == (302 if UPDATES == 512 else 494), "denominator")
     return dict(
@@ -75,9 +80,11 @@ def load():
 def location(label):
     if label == "P12F":
         return lib.F12
-    paths = list(BASE.glob("MCP-RL-p04-*/work/p04/" + label + "/boundary.json"))
-    check(len(paths) == 1, "missing or duplicate predecessor " + label)
-    return paths[0].parent.parent
+    check(
+        label in ("P13G", "P13H", "P13L") and (W / label / "boundary.json").is_file(),
+        "unsealed predecessor " + label,
+    )
+    return W
 
 
 def binding():
@@ -91,18 +98,38 @@ def binding():
         "prior registry",
     )
     b.update(
-        prior_source=x["source"], prior_path=str(prior), prior_sha=sha(prior / PRIOR / "boundary.json")
+        prior_source=x["source"],
+        prior_path=str(prior),
+        prior_sha=sha(prior / PRIOR / "boundary.json"),
     )
     return b
 
 
 def verify(record):
     scoped(guard.check_seal, D=D, REG=REG)(record["source"])
-    check(sha(location(PRIOR) / PRIOR / "boundary.json") == record["prior_sha"], "precursor drift")
+    check(
+        sha(location(PRIOR) / PRIOR / "boundary.json") == record["prior_sha"],
+        "precursor drift",
+    )
 
 
-def await_inputs(report, folder):
-    lib.wait_until(report, folder, lambda: lib.done(location(PRIOR), PRIOR))
+def ready():
+    root = location(PRIOR)
+    if lib.done(root, PRIOR):
+        return True
+    if PRIOR != "P13L":
+        return False
+    # L can legitimately decline all rows after a failed numerical qualification.
+    # J and D must then both record an explicit skip rather than wait indefinitely.
+    path = root / PRIOR / "complete.json"
+    if not path.is_file():
+        return False
+    z = read(path)
+    return z["phase"] == "complete" and z["counts"] == {"skipped": len(read(REG.with_name("l.json"))["rows"])}
+
+
+def await_inputs(report):
+    lib.wait_until(report, D, ready)
 
 
 def sealed_report(label):
@@ -144,7 +171,8 @@ def before_admission(rows, tasks):
             for v in tasks.values():
                 check(v["stage"] in ("new", "skipped"), "partial issue")
                 v.update(
-                    stage="skipped", reason="J eligible, no phase-specific deficit, or L unavailable"
+                    stage="skipped",
+                    reason="J eligible, no phase-specific deficit, or L unavailable",
                 )
             return
     if TRACK == "j" and tasks[GATE]["stage"] == "new":
@@ -196,7 +224,10 @@ def bind_weight(index, lane, epoch, rev):
         "pack identity",
     )
     rec = read(p / "records.json")[lane]
-    check(rec["arm"] == arm and rec["seed"] == seed and rec["updates"] == UPDATES, "lane order")
+    check(
+        rec["arm"] == arm and rec["seed"] == seed and rec["updates"] == UPDATES,
+        "lane order",
+    )
     folder = p / f"{arm}-{seed}"
     target = folder / f"update-{epoch:06d}.pt"
     row = json.loads((folder / "progress.jsonl").read_text().splitlines()[epoch - 1])
@@ -241,7 +272,11 @@ def run(out, r, rev):
             (
                 train,
                 dict(
-                    c=course, ARMS=course.ARMS, SEEDS=course.SEEDS, groups=course.groups, UPDATES=UPDATES
+                    c=course,
+                    ARMS=course.ARMS,
+                    SEEDS=course.SEEDS,
+                    groups=course.groups,
+                    UPDATES=UPDATES,
                 ),
             ),
             (train_reset, dict(c=course)),
@@ -258,7 +293,8 @@ def run(out, r, rev):
             return gate
         gate = lib.frozen_result(GATE)
         check(
-            gate["proceed"] and gate["arms"] == list(course.ARMS) and gate["width"] == 8, "qualification"
+            gate["proceed"] and gate["arms"] == list(course.ARMS) and gate["width"] == 8,
+            "qualification",
         )
         if r["kind"] == "fit":
             result = train.fit(out, r["args"][0], rev, 8, course.BETA)
