@@ -1,3 +1,11 @@
+## 2026-12-18 下午 · P12 CPU 扩容
+
+以 [CPU 扩容交接](results/terrain_memory/p12/cpu-scale.md) 和 D57 当前 W61 票据为准。P12N 从 7 路逐步扩到 12 路，P12M 在 N 齐备后最多 10 路模型训练，独立验证先 2 再 14、16。P12F 和 P12C 保持原设置。原冻结提交、登记、资源池、工况和训练预算不变。
+
+交接期间同一个 `p12-n` 会话内，`schedule` 窗口只等待此前签发的租约结束，`cpu` 窗口调度原登记剩余作业。旧 `P12N/latest.json` 可能显示 hold。若 `scale/latest.json` 存在且尚无 `scale/handover.json`，以 `scale/latest.json` 和 `scale/status.json` 核对进度。不要手工移除扩容器自己的 `pool/P12N-HOLD`，它在旧租约全部结束且管理权转移后自动移除。需要人为暂停新发时仍使用对应 work/p04/P12N/HOLD 或 P12M/HOLD。不得重复发票或终止工作进程。核对脚本应使用扩容后版本的 [snapshot.py](scripts/p12/snapshot.py)。
+
+---
+
 ## 2026-12-18 · P12 四队列
 
 [IROS 三项创新](docs/research/IROS.md) · [复算与纠错](results/terrain_memory/p12/README.md) · [D57 交接](results/terrain_memory/p12/handoff.md) · [P12 设计](docs/research/20261218-p12/README.md) · [材料重访](results/terrain_memory/p12/material.md)

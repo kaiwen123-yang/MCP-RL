@@ -13,7 +13,17 @@ def track(name, root):
     work = repo / "work/p04"
     tag = work / name
     bound = read(tag / "boundary.json")
+    # During the drain, the original heartbeat counts only the original leases.
+    status_dir = tag
     state = read(tag / "latest.json")
+    scale = tag / "scale"
+    if (scale / "fault.json").exists():
+        raise RuntimeError(f"inspect {scale / 'fault.json'}")
+    if (scale / "latest.json").exists() and "scale" not in state:
+        staged = read(scale / "latest.json")
+        check(staged["source"] == state["source"] and staged["registry"] == state["registry"], "scale identity")
+        if state["phase"] == "hold" and not (scale / "handover.json").exists():
+            state, status_dir = staged, scale
     check(
         bound["source"] == state["source"]
         and bound["source"].startswith(root)
@@ -53,8 +63,11 @@ def track(name, root):
     if (tag / "space.json").exists():
         out["retired"] = read(tag / "space.json")
     closed = []
-    if (tag / "status.json").exists():
-        tasks = read(tag / "status.json")["tasks"]
+    out["status_source"] = str(status_dir / "latest.json")
+    if (scale / "policy.json").is_file():
+        out["scale_policy"] = read(scale / "policy.json")
+    if (status_dir / "status.json").exists():
+        tasks = read(status_dir / "status.json")["tasks"]
         for k, t in tasks.items():
             if t["stage"] != "done":
                 continue
