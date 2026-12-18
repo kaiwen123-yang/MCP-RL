@@ -28,7 +28,7 @@ class Queue(unittest.TestCase):
             p = Path(d) / "P13L"
             p.mkdir()
             put(p / "boundary.json", {})
-            with patch.object(g, "W", Path(d)), patch.object(lib, "resource_room", return_value=5):
+            with patch.object(g, "location", return_value=Path(d)), patch.object(lib, "resource_room", return_value=5):
                 self.assertFalse(g.ready())
                 put(p / "complete.json", dict(phase="inspect", counts={"skipped": 494}))
                 self.assertFalse(g.ready())

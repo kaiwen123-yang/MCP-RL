@@ -77,14 +77,23 @@ def load():
     return lib.register(REG, build)
 
 
+# The publisher derives each release tag from one immutable source commit.
+# Split the development and longer cohorts before any training is admitted.
+PREDECESSORS = {
+    "P13G": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
+    "P13H": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
+}
+
+
 def location(label):
     if label == "P12F":
         return lib.F12
-    check(
-        label in ("P13G", "P13H", "P13L") and (W / label / "boundary.json").is_file(),
-        "unsealed predecessor " + label,
-    )
-    return W
+    check(label in ("P13G", "P13H", "P13L"), "unknown predecessor")
+    source = PREDECESSORS.get(label)
+    root = lib.BASE / ("MCP-RL-p04-" + source[:12]) / "work/p04" if source else W
+    f = root / label / "boundary.json"
+    check(f.is_file() and (not source or read(f)["source"] == source), "unsealed predecessor " + label)
+    return root
 
 
 def binding():
