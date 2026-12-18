@@ -124,7 +124,8 @@ def simulate(arm,panel,cfg,path,out,meta):
     torch.set_num_threads(1)
     state = torch.load(path,map_location='cpu',weights_only=True)
     check(state['arm']==meta['checkpoint_arm'] and state['seed']==meta['seed']
-          and state['update']==512 and state['source_files']==meta['train_source']
+          and state['update']==meta.get('policy_update',512) and state['update'] in (512,1024)
+            and state['source_files']==meta['train_source']
           and all(state[k]==meta[k] for k in ('initial_sha256','schedule_sha256')), 'actor drift')
     sim = Drive(384,cfg)
     actor = net(12)

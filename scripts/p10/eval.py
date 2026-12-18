@@ -92,7 +92,8 @@ def panel_run(out, path, identity, kind, panel, solver):
         c["arm"] == "keep_avg"
         and c["treatment"] == "coupled"
         and c["seed"] == identity["seed"]
-        and c["update"] == 512
+        and c["update"] == identity.get("update", 512)
+        and c["update"] in (512, 1024)
         and c["source_files"]["source"] == identity["rev"]
         and c["initial_sha256"] == identity["initial"]
         and c["schedule_sha256"] == identity["schedule"]

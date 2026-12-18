@@ -201,6 +201,9 @@ def _make_lane(report):
         src=src[:i]+'                '+metrics+' = _v2(ids)\n'+src[j:]
         epoch="        for _ in range(cfg['epochs']):"
         src=src.replace(epoch,setup+epoch,1)
+    if hasattr(report, 'supervision_edit'):
+        # Opt-in only: P13 observes the pin checks above before swapping its auxiliary objective.
+        src=report.supervision_edit(src)
     ns=dict(v._lane.__globals__,_report=report)
     if report.rollout_graph:
         ns['Evidence']=_readout_class()

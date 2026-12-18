@@ -31,8 +31,12 @@ def trainer(paths, specs, rev, count, beta, compiled):
     )
     check(beta == c.BETA, "P09 calibration must be frozen")
     report = v3_many.Report(True, True, False) if compiled else None
+    if hasattr(c, "edit_supervision") and compiled:
+        report.supervision_edit = c.edit_supervision
     driver = v3_many._driver(report) if compiled else v.train_many
     lane = driver.__globals__["_lane"]
+    if hasattr(c, "edit_supervision") and not compiled:
+        lane = c.solo(lane)
     # Low-level interfaces retain the P09 optimizer's unmodified base identities.
     binding = dict(zip(paths, specs))
     base_ids = [("peak" if c.factors(a)[0] == "peak" else "coupled", s) for a, s in specs]
@@ -69,6 +73,9 @@ def trainer(paths, specs, rev, count, beta, compiled):
             domains=c.FACTORS[mode],
         )
 
+        if hasattr(c, "describe"):
+            protocol.update(c.describe(arm))
+
         # Preserve the implementation's inherited low-level treatment metadata;
         # make the effective P10 schedule explicit in the top-level start record.
         def save(name, data):
@@ -81,6 +88,9 @@ def trainer(paths, specs, rev, count, beta, compiled):
                     train_speed_m_s=[0.12, 0.28 if mode in ("wide", "both") or "speed" in mode else 0.25],
                     train_stop_s=[0.40, 2.0] if mode in ("wide", "both") or "duration" in mode else [0.50, 1.70],
                 )
+                if hasattr(c, "describe"):
+                    spec.update(c.describe(arm))
+                    spec.update(eval=(512, 1024) if count == 1024 else (512,))
                 data = dict(data, spec=spec, p10_arm=arm, p10_mode=mode, p10_reward=reward)
             v.save(name, data)
 
@@ -92,6 +102,7 @@ def trainer(paths, specs, rev, count, beta, compiled):
             save=save,
             WRAPPER=Path(__file__),
             PROTOCOL=protocol,
+            **(c.extra(arm) if hasattr(c, "extra") else {}),
         )
         return fn(path, source, actual, seed, *args)
 
@@ -228,7 +239,7 @@ def fit(out, index, rev, width, beta):
         "fixed": True,
         "seed": SEEDS[index],
         "updates": UPDATES * len(records),
-        "physics_steps": 838860800 * len(records),
+        "physics_steps": 1638400 * UPDATES * len(records),
         "positions": 0,
         "physical": 0,
         "warnings": sum(r["totals"]["warn_any"] for r in records),
