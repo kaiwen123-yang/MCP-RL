@@ -55,3 +55,9 @@
 **长期衔接**　IROS 聚焦当前接触信息驱动的多步决策与执行。长期 T-RO 路线将预测范围扩展到自扰动可变形地面、材料状态、足迹历史和重复踩踏。长期假设另做验证。
 
 [原三项设计](20261215-p08/README.md) · [P08 日志与同步回放](../../results/terrain_memory/p08/iros_review/README.md) · [同状态干预和原生对照](../../results/terrain_memory/p08/iros_review/CONTROL.md) · [P09 执行计划](20261216-p09/RUN.md) · [P10 计算时延与场景解耦](20261217-p10/README.md) · [P11 全身反馈闭环验证](20261217-p11/README.md) · [每日工作日志](../S1_DAILY_WORKLOG.md)
+
+## 2026-12-18　研究进度
+
+[P09–P11/H 复算](../../results/terrain_memory/p12/README.md) · [P12 并行设计](20261218-p12/README.md) · [论文与相关工作](../../results/terrain_memory/p12/paper.md) · [D57 自动接续](../../results/terrain_memory/p12/handoff.md)
+
+固定模型信息分层在部分原生父上有正效用差，跨训练种子未稳定胜出。多步候选预测尚未稳定超过 MLP 和岭回归。柔顺地面的普通拍回传已在开发父 2481 改变实际仿真命令，完整链路仍超期，独立收益待证。保持上述三项题目。

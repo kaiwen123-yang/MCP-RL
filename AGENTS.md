@@ -1,3 +1,13 @@
+## 2026-12-18 · P12 四队列
+
+[IROS 三项创新](docs/research/IROS.md) · [复算与纠错](results/terrain_memory/p12/README.md) · [D57 交接](results/terrain_memory/p12/handoff.md) · [P12 设计](docs/research/20261218-p12/README.md) · [材料重访](results/terrain_memory/p12/material.md)
+
+P09、P10、P11、P11H 已签收。D57 在独立冻结树上运行 P12，优先核验 tmux、各自 work/p04/P12*/latest.json 和实际 W61 进程、原件签收与各分支进度。p12-f 对应 d58151f10c13，p12-n 对应 0627f10af5b9，p12-c 对应 c449e89393ea，p12-m 对应 4ffd1d9e6d93。M 的等待阶段由服务器自己检查 N 的 160 票，不手动放行。仅从本机 SSH，CODEX_HOOK=0，不更新正在运行的源码，不重复签发身份。继续使用原 W61 与 p04-delivery，无后台完成时限。检查学术加速可达性和原发布器的路线回执。保留原件依赖、模型和恢复点，核验后只按白名单回收。
+
+发文主张分别考察接触信息价值与动作承诺的分层 PPO、动作条件多步接触与支撑演化 Transformer、全身可执行性反馈的双向 MPC–WBC。区分 S7 和原生闭环、已到达回传和端到端准时、开发样例和独立确认。此前的 W63 E3/F3 保留状态不变。
+
+---
+
 ## 2026-12-17 · P11 两路与三路闭环
 
 先读 [P11 两套并行闭环](docs/research/20261217-p11/README.md)、[现场记录和估算](results/terrain_memory/p11/README.md) 与 [IROS 主线](docs/research/IROS.md)。D57 有两个独立冻结版本，默认 `0c862d20fce6` 对应 `p11-closed`、`P04-dev-PX11-`，唤醒对照 `d0fd8a9b6f57` 对应 `p11h-closed`、`P04-dev-PX11H-`。检查各自的 `work/p04/P11` 或 `work/p04/P11H`、W61 租约、实际物理进度和顶层结果后再判断状态。P09 与 P10 原调度、原发布器和源码冻结树保持不变。已有作业身份不可重发，没有墙钟截止时间，仅 SSH，CODEX_HOOK=0。
