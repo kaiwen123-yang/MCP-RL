@@ -8,7 +8,7 @@ from p09.wbc import available, available_tick, winner
 from p10.mpc_engine import elapsed_stats
 
 
-def measure(path, row, width):
+def measure(path, row, width, ordinary=()):
     log = path / "p9-feedback.jsonl"
     check(sha(log) == row["feedback"]["sha256"], "receipt changed")
     records = [json.loads(z) for z in log.read_bytes().splitlines()]
@@ -20,8 +20,12 @@ def measure(path, row, width):
     accepted = []
     candidates = []
     full = []
+    ix = 0
     for e in records:
         k = e["tick"]
+        while ix < len(ordinary) and ordinary[ix]["tick"] < k:
+            history.append(ordinary[ix])
+            ix += 1
         got = (
             available(history, k, e["pair"], e["lift"]) if e["initial"]["ok"] else None
         )

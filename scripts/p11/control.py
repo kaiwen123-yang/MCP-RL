@@ -24,6 +24,8 @@ def configure(w, spec, card, arm, tr, a, b):
     )
     review = setup(w, spec, card, arm, tr, a, b)
     c.p9_setup("two_delayed")
+    if hasattr(c, "init_returns"):
+        c.init_returns(arm)
     c.p11_off = arm == "blocked_return"
     if arm != "serial":
         c.p11 = Lanes(spec["cpus"], c.cfg, w.out)
@@ -31,6 +33,8 @@ def configure(w, spec, card, arm, tr, a, b):
     c.p10.install(c)
 
     def score(world, scheme, doc, raw, trace, omega, ctrl, soft, hard):
+        if hasattr(c, "seal_returns"):
+            c.seal_returns(world.out)
         rec = c.p10.finish()
         replay = c.p11.audit() if c.p11 else None
         row = review(world, scheme, doc, raw, trace, omega, ctrl, soft, hard)
@@ -71,7 +75,7 @@ def run(out, i, phase, width):
         "parent": i,
         "width": width,
         "phase": phase,
-        "planned": 6,
+        "planned": spec["planned"],
         "rows": {},
         "pairs": {},
     }
@@ -100,7 +104,7 @@ def run(out, i, phase, width):
         y["effect"] = measure(path, y, width)
         outcomes(path, y)
         rows[key] = y
-        for ref in ("serial", "blocked_return"):
+        for ref in (a for a in spec["arms"] if a != "parallel"):
             left = card + "-" + ref
             right = card + "-parallel"
             cross = right + "-vs-" + ref
@@ -129,8 +133,8 @@ def run(out, i, phase, width):
     ) in x.KNOWN | {"no registered entry"}
     complete = (
         doc["status"] == "complete"
-        and len(rows) == len(doc["rows"]) == 6
-        and len(panel["pairs"]) == 4
+        and len(rows) == len(doc["rows"]) == spec["planned"]
+        and len(panel["pairs"]) == 2 * (len(spec["arms"]) - 1)
     )
     block = not (complete or no_entry)
     status = (
@@ -154,7 +158,7 @@ def run(out, i, phase, width):
         "parent": i,
         "phase": phase,
         "width": width,
-        "positions": 6,
+        "positions": spec["planned"],
         "physical": panel["physical"],
         "reason": doc.get("reason") or (status if block else None),
         "common_plant_steps": doc.get("common_plant_steps"),
