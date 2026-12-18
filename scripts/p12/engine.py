@@ -117,6 +117,8 @@ def loop(report):
                 t.update(stage="blocked", reason="failed prerequisite")
             elif errors[plan.group(rows[k])] >= 2:
                 t.update(stage="blocked", reason="two technical failures in group")
+        if hasattr(plan, "before_admission"):
+            plan.before_admission(rows, tasks)
         active = [k for k, t in tasks.items() if t["stage"] in ACTIVE]
         unposted = [k for k, t in tasks.items() if "result" in t and not t.get("assets")]
         backlog = sum(tasks[k]["output_bytes"] for k in unposted) / 2**30

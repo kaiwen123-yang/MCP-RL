@@ -78,7 +78,9 @@ class Parallel(controller_type()):
         m = self.cfg["mpc"]
         weight = m["force_regularization"] + m["force_difference_weight"]
         stamp = immutable(P, A, lo, hi)
-        forward = gradient(q, contact, old, new, j, estimate, weight, 8.0, 4.0)
+        reuse = getattr(self, "reuse_nominal", False)
+        check(not reuse or width == 2, "nominal reuse requires serial base")
+        forward = q if reuse else gradient(q, contact, old, new, j, estimate, weight, 8.0, 4.0)
         rec = {
             "tick": k,
             "obs_tick": sample["obs_tick"],
@@ -127,7 +129,12 @@ class Parallel(controller_type()):
                 "change": (g - q)[g != q],
             }
             try:
-                if idx == 1 and width == 2:
+                if idx == 1 and reuse:
+                    # P13: this is the original nominal plan, including its warm start.
+                    check(g is q and len(r["columns"]) == 0, "not the same QP")
+                    solution = native_solution
+                    spans[1] = (joint_start, start)
+                elif idx == 1 and width == 2:
                     begin = clock()
                     solution = super(Native, branch)._solve(
                         P, g, A, lo, hi, "mpc", t, warm
@@ -216,6 +223,7 @@ class Parallel(controller_type()):
         )
         rec.update(
             width=width,
+            nominal_reused=reuse,
             disabled=self.p11_off,
             best=best,
             joint_ns=end - joint_start,

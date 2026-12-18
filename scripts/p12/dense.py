@@ -78,9 +78,9 @@ class Dense(Parallel):
         put(folder / "ordinary.json", self.packets)
 
 
-def audit(path, row, width):
+def audit(path, row, width, *, senders=("parallel", "blocked_return")):
     entries = read(path / "ordinary.json")
-    check(not entries or row["arm"] in ("parallel", "blocked_return"), "wrong sender")
+    check(not entries or row["arm"] in senders, "wrong sender")
     packets = []
     a, b = read(path / "result.json")["window"]
     with np.load(path / "signals.npz") as z:
