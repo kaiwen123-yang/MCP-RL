@@ -39,6 +39,10 @@ def loss(aux, trunk, obs, actions, labels, use_action):
 def edit_supervision(src):
     # Compiled path arrives after V3 has checked the unmodified source and minibatch digest.
     edits = [
+        (
+            "mode='train' if updates==UPDATES else 'probe'",
+            "mode='train' if updates in (512,1024) else 'probe'",
+        ),
         ("nn.Linear(96,6)", "nn.Linear(96,18)"),
         ("labels=torch.cat(targets)", "labels=_p13_targets(torch.cat(targets),done,N,_multi)"),
         (
