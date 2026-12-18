@@ -78,8 +78,8 @@ def trainer(paths, specs, rev, count, beta, compiled):
                     perturbation=c.FACTORS[mode],
                     arms=ARMS,
                     seeds=[seed],
-                    train_speed_m_s=[0.12, 0.28 if mode in ("wide", "both") else 0.25],
-                    train_stop_s=[0.40, 2.0] if mode in ("wide", "both") else [0.50, 1.70],
+                    train_speed_m_s=[0.12, 0.28 if mode in ("wide", "both") or "speed" in mode else 0.25],
+                    train_stop_s=[0.40, 2.0] if mode in ("wide", "both") or "duration" in mode else [0.50, 1.70],
                 )
                 data = dict(data, spec=spec, p10_arm=arm, p10_mode=mode, p10_reward=reward)
             v.save(name, data)
@@ -218,7 +218,7 @@ def fit(out, index, rev, width, beta):
     check(len({r["state"]["initial"] for r in records}) == 1, "different initial parameters")
     for m in c.MODES:
         check(len({r["state"]["schedule"] for r in records if r["mode"] == m}) == 1, "reward pairing")
-    check(len({r["state"]["schedule"] for r in records}) == 4, "different schedules required")
+    check(len({r["state"]["schedule"] for r in records}) == len(c.MODES), "different schedules required")
     put(out / "records.json", records)
     return {
         "status": "trained",

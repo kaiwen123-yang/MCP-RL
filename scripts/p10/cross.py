@@ -223,11 +223,11 @@ def preflight():
     }
 
 
-def fresh_weight(index, arm, seed, rev):
+def fresh_weight(index, arm, seed, rev, prefix="P04-dev-PX10-"):
     from .train import groups
 
     check((arm, seed) in groups(index), "unregistered P10 row")
-    d = W / f"P04-dev-PX10-fit-{index}"
+    d = W / f"{prefix}fit-{index}"
     result = read(d / "result.json")
     check(
         result["id"] == d.name
