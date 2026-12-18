@@ -1,6 +1,6 @@
 #!/bin/bash
 set -eo pipefail
-case "$1" in f|n|c) export P12_TRACK="$1";; *) exit 2;; esac
+case "$1" in f|n|c|m) export P12_TRACK="$1";; *) exit 2;; esac
 export CODEX_HOOK=0 PYTHONDONTWRITEBYTECODE=1 GIT_TERMINAL_PROMPT=0 CUDA_VISIBLE_DEVICES=''
 source scripts/autodl_d57_env.sh
 export PYTHONPATH="$PWD/scripts:$PYTHONPATH" NUMEXPR_NUM_THREADS=1 NUMBA_NUM_THREADS=1
