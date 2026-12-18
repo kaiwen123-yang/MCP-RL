@@ -91,7 +91,11 @@ def analyze(out, g):
     review = {}
     for epoch, x in matrices.items():
         rec = dict(rates=x.mean((0, 2)).tolist(), effects=contrasts(x), panels=g.PANELS[epoch])
-        if g.TRACK == "h":
+        if g.TRACK == "d":
+            rec["phase_vs_reference"] = {
+                str(k): paired(x[:, k] - x[:, 4 * (k // 4)]) for k in [1, 2, 3, 5, 6, 7]
+            }
+        elif g.TRACK == "h":
             rec["vs_wide4"] = [paired(x[:, k] - x[:, 4]) for k in range(8)]
         else:
             rec["future_minus_current_action"] = paired(

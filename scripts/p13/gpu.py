@@ -9,7 +9,7 @@ from p09.reward import scoped
 from . import common as lib, course
 
 TRACK = os.environ["P13_TRACK"]
-check(TRACK in ("g", "h", "l", "j"), "GPU track")
+check(TRACK in ("g", "h", "l", "j", "d"), "GPU track")
 LABEL = "P13" + TRACK.upper()
 D = W / LABEL
 PREFIX = "P04-dev-PX" + LABEL[1:] + "-"
@@ -17,13 +17,16 @@ REG = ROOT / "experiments/terrain_memory/p13" / (TRACK + ".json")
 PINS = read(REG.with_name("matrices.json"))
 GPU = True
 LAUNCHER = "scripts/p04/launch.sh"
-PRIOR = {"g": "P12F", "h": "P13G", "l": "P13H", "j": "P13L"}[TRACK]
+PRIOR = {"g": "P12F", "h": "P13G", "l": "P13H", "j": "P13L", "d": "P13L"}[TRACK]
 UPDATES = 512 if TRACK in ("g", "h") else 1024
-DRAW = {"g": 1318001, "h": 1318001, "l": 1318002, "j": 1318003}[TRACK]
+DRAW = {"g": 1318001, "h": 1318001, "l": 1318002, "j": 1318003, "d": 1318003}[TRACK]
 PANELS = (
     {512: ["now", "straight", "same"]}
     if UPDATES == 512
-    else {512: ["now", "straight"], 1024: ["now", "straight", "lag60" if TRACK == "j" else "same"]}
+    else {
+        512: ["now", "straight"],
+        1024: ["now", "straight", "lag60" if TRACK in ("j", "d") else "same"],
+    }
 )
 GATE = PREFIX + "numerics"
 REPORT = PREFIX + "analysis"
@@ -57,7 +60,11 @@ def build():
         policy_lanes=8,
         prior=PRIOR,
         comparison="best eligible H mode, else narrow" if UPDATES > 512 else "predefined",
-        axes=["direction", "timing", "combo"] if TRACK == "h" else ["action", "future", "domain"],
+        axes=["halt", "restart", "domain"]
+        if TRACK == "d"
+        else ["direction", "timing", "combo"]
+        if TRACK == "h"
+        else ["action", "future", "domain"],
     )
 
 
@@ -118,9 +125,28 @@ def choice():
     return sealed_report("P13H")["transfer_domain"]
 
 
+def credit_needed(report):
+    # L lane 1 = original wide exposure, instantaneous action-conditioned supervision.
+    if report["extend"]:
+        return False
+    row = report["epochs"]["1024"]["rates"][1]
+    return row[0] <= 0.98 and (row[3] + row[4] >= 0.005 or 1.0 - row[1] - row[2] >= 0.02)
+
+
 def before_admission(rows, tasks):
     global ROOM
     ROOM = lib.resource_room(LABEL, 5)
+    if TRACK == "d" and tasks[GATE]["stage"] == "new":
+        prior = location(PRIOR)
+        if not (prior / "P04-dev-PX13L-analysis" / "result.json").exists() or not credit_needed(
+            sealed_report(PRIOR)
+        ):
+            for v in tasks.values():
+                check(v["stage"] in ("new", "skipped"), "partial issue")
+                v.update(
+                    stage="skipped", reason="J eligible, no phase-specific deficit, or L unavailable"
+                )
+            return
     if TRACK == "j" and tasks[GATE]["stage"] == "new":
         prior = location(PRIOR)
         if (

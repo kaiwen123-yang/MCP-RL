@@ -9,8 +9,8 @@ from p12 import engine
 
 def main():
     lane = os.environ["P13_TRACK"]
-    check(lane in ("c", "r", "g", "h", "l", "j"), "unknown experiment")
-    plan = importlib.import_module("p13." + ("gpu" if lane in "ghlj" else lane))
+    check(lane in ("c", "r", "g", "h", "l", "j", "d"), "unknown experiment")
+    plan = importlib.import_module("p13." + ("gpu" if lane in "ghljd" else lane))
     check(plan.LABEL == "P13" + lane.upper(), "queue")
     engine.plan = plan
     if sys.argv[1:2] == ["worker"]:

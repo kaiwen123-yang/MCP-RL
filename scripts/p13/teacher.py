@@ -36,6 +36,13 @@ def loss(aux, trunk, obs, actions, labels, use_action):
     return (w * errors).sum() / w.sum().clamp_min(1)
 
 
+def phase_advantage(adv, stop, restart, brake_weight, restart_weight):
+    if not brake_weight and not restart_weight:
+        return adv
+    weight = 1.0 + brake_weight * stop.float() + 2.0 * restart_weight * restart.float()
+    return adv * (weight / weight.mean())
+
+
 def edit_supervision(src):
     # Compiled path arrives after V3 has checked the unmodified source and minibatch digest.
     edits = [
@@ -51,6 +58,8 @@ def edit_supervision(src):
         ),
         ("prediction_loss=(prediction-labels[ids]).square().mean()", "prediction_loss=prediction"),
     ]
+    line = "adv = (adv-adv.mean())/(adv.std()+1e-8)"
+    edits.append((line, line + "\n            adv = _credit(adv,stop,restart_mask,_halt,_restart)"))
     for old, new in edits:
         check(src.count(old) == 1, "unrecognized lane edit " + old)
         src = src.replace(old, new)
@@ -73,5 +82,11 @@ def solo(fn):
 
 def extra(arm):
     return dict(
-        _p13_targets=targets, _p13_loss=loss, _multi=arm.endswith("multi"), _condition="_act_" in arm
+        _credit=phase_advantage,
+        _halt="_halt_" in arm or "_both_" in arm,
+        _restart="_restart_" in arm or "_both_" in arm,
+        _p13_targets=targets,
+        _p13_loss=loss,
+        _multi=arm.endswith("multi"),
+        _condition="_act_" in arm,
     )

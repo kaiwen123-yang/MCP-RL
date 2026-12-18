@@ -42,13 +42,27 @@ class Tests(unittest.TestCase):
         self.assertTrue(trunk.weight.grad.norm().item() > 0)
 
     def test_domains(self):
-        for t in "ghlj":
+        for t in "ghljd":
             course.setup(t)
             self.assertEqual(len(set(course.groups(0))), 8)
             for arm in course.ARMS:
                 reward, mode = course.factors(arm)
                 self.assertIn(mode, course.MODES)
                 self.assertEqual(reward, "matched")
+
+    def test_credit(self):
+        x = torch.ones(4)
+        z = torch.tensor([False, True, False, False])
+        h = torch.tensor([False, False, True, False])
+        self.assertTrue(torch.equal(x, teacher.phase_advantage(x, z, h, False, False)))
+        y = teacher.phase_advantage(x, z, h, True, True)
+        self.assertAlmostEqual(float(y.mean()), 1.0, places=6)
+        self.assertAlmostEqual(float(y[1] / y[0]), 2.0)
+        self.assertAlmostEqual(float(y[2] / y[0]), 3.0, places=5)
+        course.setup("d")
+        self.assertEqual(
+            len({(teacher.extra(a)["_halt"], teacher.extra(a)["_restart"]) for a in course.ARMS}), 4
+        )
 
     def test_transfer(self):
         m = np.zeros((12, 8, 3, 7))

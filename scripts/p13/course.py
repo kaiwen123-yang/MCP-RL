@@ -13,7 +13,7 @@ HMODES = tuple("wide" + str(x) for x in range(8))
 def setup(track, comparison="narrow"):
     global MODES, ARMS, PROBE_SEED, SEEDS, FACTORS, TRACK
     check(
-        track in "ghlj" and (comparison == "narrow" or comparison in HMODES and comparison != "wide4"),
+        track in "ghljd" and (comparison == "narrow" or comparison in HMODES and comparison != "wide4"),
         "arm registry",
     )
     TRACK = track
@@ -23,7 +23,13 @@ def setup(track, comparison="narrow"):
         if track == "h"
         else tuple("matched" + mode + "_" + head for mode in MODES for head in WINDOW)
     )
-    offset = {"g": 0, "h": 100, "l": 200, "j": 400}[track]
+    if track == "d":
+        ARMS = tuple(
+            "matched" + m + "_" + q + "_act_single"
+            for m in MODES
+            for q in ("reference", "halt", "restart", "both")
+        )
+    offset = {"g": 0, "h": 100, "l": 200, "j": 400, "d": 700}[track]
     SEEDS = tuple(range(8711 + offset, 8723 + offset))
     PROBE_SEED = 8791 + offset
     FACTORS = {k: explain(k) for k in MODES}
@@ -46,6 +52,7 @@ def describe(arm):
     _, mode = factors(arm)
     return dict(
         experiment="P13" + TRACK.upper(),
+        credit=(arm.split("_")[1] if TRACK == "d" else "reference"),
         domains=FACTORS[mode],
         action_in_teacher="_act_" in arm,
         target_endpoints_ms=[20, 100, 220] if arm.endswith("multi") else [20] * 3,
