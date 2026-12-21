@@ -22,22 +22,24 @@ class Queue(unittest.TestCase):
                     g.await_inputs(report)
                     wait.assert_called_once_with(report, g.D, g.ready)
 
-    def test_propagate_skip_without_releasing_lease(self):
-        with tempfile.TemporaryDirectory() as d, patch.dict(os.environ, P13_TRACK="d"):
+    def test_recovery_requires_both_epochs(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, P13_TRACK="d"):
             g = importlib.reload(importlib.import_module("p13.gpu"))
-            p = Path(d) / "P13L"
+            p = Path(tmp) / "P13L1"
             p.mkdir()
-            put(p / "boundary.json", {})
-            with patch.object(g, "location", return_value=Path(d)), patch.object(lib, "resource_room", return_value=5):
+            with patch.object(g, "location", return_value=Path(tmp)):
                 self.assertFalse(g.ready())
-                put(p / "complete.json", dict(phase="inspect", counts={"skipped": 494}))
+                put(p / "latest.json", dict(counts={"done": 480, "new": 1}, issues={}, active=[]))
                 self.assertFalse(g.ready())
-                put(p / "complete.json", dict(phase="complete", counts={"skipped": 494}))
-                self.assertTrue(g.ready())
-                rows = g.load()[0]
-                state = {k: {"stage": "new"} for k in rows}
-                g.before_admission(rows, state)
-                self.assertTrue(all(r["stage"] == "skipped" for r in state.values()))
+                put(p / "latest.json", dict(counts={"done": 481}, issues={}, active=[]))
+                result = dict(cohort="l", panels=480, draw=1318002, epochs={"512": {}, "1024": {}},
+                              extend=True)
+                with patch.object(g, "sealed_report", return_value=result):
+                    self.assertTrue(g.ready())
+                    self.assertFalse(g.credit_needed(result))
+                    result["epochs"].pop("1024")
+                    with self.assertRaises(ValueError):
+                        g.ready()
 
 
 if __name__ == "__main__":

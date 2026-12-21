@@ -19,7 +19,10 @@ GPU = True
 if TRACK in ("j", "d"):
     FREE_GIB, PENDING_GIB = 80, 8
 LAUNCHER = "scripts/p04/launch.sh"
-PRIOR = {"g": "P12F", "h": "P13G", "l": "P13H", "j": "P13L", "d": "P13L"}[TRACK]
+REGISTERED_PRIOR = {"g": "P12F", "h": "P13G", "l": "P13H", "j": "P13L", "d": "P13L"}[TRACK]
+# J/D still compare the original L weights and registered panels. Only the holder
+# of the scored results changed after the two pre-physics metadata rejections.
+PRIOR = "P13L1" if REGISTERED_PRIOR == "P13L" else REGISTERED_PRIOR
 UPDATES = 512 if TRACK in ("g", "h") else 1024
 DRAW = {"g": 1318001, "h": 1318001, "l": 1318002, "j": 1318003, "d": 1318003}[TRACK]
 PANELS = (
@@ -65,7 +68,7 @@ def build():
         cohort=TRACK,
         deadline=None,
         policy_lanes=8,
-        prior=PRIOR,
+        prior=REGISTERED_PRIOR,
         comparison="best eligible H mode, else narrow" if UPDATES > 512 else "predefined",
         axes=["halt", "restart", "domain"]
         if TRACK == "d"
@@ -84,14 +87,14 @@ def load():
 PREDECESSORS = {
     "P13G": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
     "P13H": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
-    "P13L": "51e2d804adb9e8e80ab756e606ab52cc0d9df9b6",
+    "P13L1": "2da2c965335d034725230f92e8cbe9c8a0c21bdd",
 }
 
 
 def location(label):
     if label == "P12F":
         return lib.F12
-    check(label in ("P13G", "P13H", "P13L"), "unknown predecessor")
+    check(label in ("P13G", "P13H", "P13L1"), "unknown predecessor")
     source = PREDECESSORS.get(label)
     root = lib.BASE / ("MCP-RL-p04-" + source[:12]) / "work/p04" if source else W
     f = root / label / "boundary.json"
@@ -103,7 +106,7 @@ def binding():
     b = guard.binding()
     prior = location(PRIOR)
     x = read(prior / PRIOR / "boundary.json")
-    reg = "p12f/plan.json" if PRIOR == "P12F" else "p13/" + PRIOR[-1].lower() + ".json"
+    reg = "p12f/plan.json" if PRIOR == "P12F" else "p13/" + PRIOR[3:].lower() + ".json"
     check(
         sha(prior.parents[1] / "experiments/terrain_memory" / reg) == x["registry"]
         and prior.parents[1].name == "MCP-RL-p04-" + x["source"][:12],
@@ -127,17 +130,18 @@ def verify(record):
 
 def ready():
     root = location(PRIOR)
-    if lib.done(root, PRIOR):
+    if not lib.done(root, PRIOR):
+        return False
+    if PRIOR != "P13L1":
         return True
-    if PRIOR != "P13L":
+    # A partial evaluation, error, or early inspection cannot authorize J/D.
+    if read(root / PRIOR / "latest.json").get("counts") != {"done": 481}:
         return False
-    # L can legitimately decline all rows after a failed numerical qualification.
-    # J and D must then both record an explicit skip rather than wait indefinitely.
-    path = root / PRIOR / "complete.json"
-    if not path.is_file():
-        return False
-    z = read(path)
-    return z["phase"] == "complete" and z["counts"] == {"skipped": len(read(REG.with_name("l.json"))["rows"])}
+    report = sealed_report(PRIOR)
+    check(report["cohort"] == "l" and report["panels"] == 480 and report["draw"] == 1318002
+          and set(report["epochs"]) == {"512", "1024"} and isinstance(report["extend"], bool),
+          "incomplete recovered long-budget study")
+    return True
 
 
 def await_inputs(report):
@@ -177,7 +181,7 @@ def before_admission(rows, tasks):
     ROOM = lib.resource_room(LABEL, 5)
     if TRACK == "d" and tasks[GATE]["stage"] == "new":
         prior = location(PRIOR)
-        if not (prior / "P04-dev-PX13L-analysis" / "result.json").exists() or not credit_needed(
+        if not (prior / "P04-dev-PX13L1-analysis" / "result.json").exists() or not credit_needed(
             sealed_report(PRIOR)
         ):
             for v in tasks.values():
@@ -190,7 +194,7 @@ def before_admission(rows, tasks):
     if TRACK == "j" and tasks[GATE]["stage"] == "new":
         prior = location(PRIOR)
         if (
-            not (prior / "P04-dev-PX13L-analysis" / "result.json").exists()
+            not (prior / "P04-dev-PX13L1-analysis" / "result.json").exists()
             or not sealed_report(PRIOR)["extend"]
         ):
             for v in tasks.values():
