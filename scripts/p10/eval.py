@@ -118,6 +118,7 @@ def panel_run(out, path, identity, kind, panel, solver):
         check(kind == "cross" and c["protocol"]["P08_treatment"] == arm, "cross treatment identity")
     meta = {
         "checkpoint_arm": "keep_avg",
+        "policy_update": identity.get("update", 512),
         "seed": c["seed"],
         "source": provenance()["source"],
         "arm": arm,
@@ -138,6 +139,7 @@ def panel_run(out, path, identity, kind, panel, solver):
         raw = evaluator.ref.simulate("keep_avg", panel, check_job("track", 7321), path, d, meta)
     check(
         raw["ok"]
+        and raw["policy_update"] == c["update"]
         and raw["requested"] == 384
         and raw["new_native_steps"] == 23040000
         and raw["native_sha"] == sha(d / "native500.npz")
@@ -161,6 +163,7 @@ def panel_run(out, path, identity, kind, panel, solver):
         check(counts(dict(loaded)) == counts(data), "diagnostic readback")
     return {
         "status": "evaluated",
+        "policy_update": raw["policy_update"],
         "arm": arm,
         "seed": c["seed"],
         "panel": panel,

@@ -63,8 +63,8 @@ def preflight():
 def submit(rows, tasks, rev, stamp, kids, active, backlog, free, foreign, load):
     if (
         holds()
-        or backlog > 52
-        or free < 100
+        or backlog > getattr(plan, 'PENDING_GIB', 52)
+        or free < getattr(plan, 'FREE_GIB', 100)
         or load["cores"] >= 21.6
         or load["io"] >= 8
         or load["throttled"]

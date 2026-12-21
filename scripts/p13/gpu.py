@@ -16,6 +16,8 @@ PREFIX = "P04-dev-PX" + LABEL[1:] + "-"
 REG = ROOT / "experiments/terrain_memory/p13" / (TRACK + ".json")
 PINS = read(REG.with_name("matrices.json"))
 GPU = True
+if TRACK in ("j", "d"):
+    FREE_GIB, PENDING_GIB = 80, 8
 LAUNCHER = "scripts/p04/launch.sh"
 PRIOR = {"g": "P12F", "h": "P13G", "l": "P13H", "j": "P13L", "d": "P13L"}[TRACK]
 UPDATES = 512 if TRACK in ("g", "h") else 1024
@@ -222,13 +224,13 @@ def admit(r, active, tasks, rows):
     return len(active) < min(ROOM, cap) and sum(o["cost"][2] for o in active) + r["cost"][2] <= 82000
 
 
-def bind_weight(index, lane, epoch, rev):
+def bind_weight(index, lane, epoch, rev, root=W):
     import torch
 
     arm, seed = course.groups(index)[lane]
     k = PREFIX + f"fit-{index}"
-    p = W / k
-    r = lib.frozen_result(k)
+    p = root / k
+    r = lib.frozen_result(k, root)
     check(
         r["source"] == rev and r["actors_sha"] == sha(p / "records.json") and r["actors"] == 8,
         "pack identity",
