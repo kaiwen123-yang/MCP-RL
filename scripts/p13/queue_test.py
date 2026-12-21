@@ -25,13 +25,13 @@ class Queue(unittest.TestCase):
     def test_recovery_requires_both_epochs(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, P13_TRACK="d"):
             g = importlib.reload(importlib.import_module("p13.gpu"))
-            p = Path(tmp) / "P13L1"
+            p = Path(tmp) / "P13L2"
             p.mkdir()
             with patch.object(g, "location", return_value=Path(tmp)):
                 self.assertFalse(g.ready())
-                put(p / "latest.json", dict(counts={"done": 480, "new": 1}, issues={}, active=[]))
+                put(p / "latest.json", dict(counts={"done": 478, "new": 1}, issues={}, active=[]))
                 self.assertFalse(g.ready())
-                put(p / "latest.json", dict(counts={"done": 481}, issues={}, active=[]))
+                put(p / "latest.json", dict(counts={"done": 479}, issues={}, active=[]))
                 result = dict(cohort="l", panels=480, draw=1318002, epochs={"512": {}, "1024": {}},
                               extend=True)
                 with patch.object(g, "sealed_report", return_value=result):

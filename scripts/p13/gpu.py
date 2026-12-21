@@ -17,12 +17,12 @@ REG = ROOT / "experiments/terrain_memory/p13" / (TRACK + ".json")
 PINS = read(REG.with_name("matrices.json"))
 GPU = True
 if TRACK in ("j", "d"):
-    FREE_GIB, PENDING_GIB = 80, 8
+    FREE_GIB, PENDING_GIB = 100, 8
 LAUNCHER = "scripts/p04/launch.sh"
 REGISTERED_PRIOR = {"g": "P12F", "h": "P13G", "l": "P13H", "j": "P13L", "d": "P13L"}[TRACK]
 # J/D still compare the original L weights and registered panels. Only the holder
 # of the scored results changed after the two pre-physics metadata rejections.
-PRIOR = "P13L1" if REGISTERED_PRIOR == "P13L" else REGISTERED_PRIOR
+PRIOR = "P13L2" if REGISTERED_PRIOR == "P13L" else REGISTERED_PRIOR
 UPDATES = 512 if TRACK in ("g", "h") else 1024
 DRAW = {"g": 1318001, "h": 1318001, "l": 1318002, "j": 1318003, "d": 1318003}[TRACK]
 PANELS = (
@@ -87,14 +87,14 @@ def load():
 PREDECESSORS = {
     "P13G": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
     "P13H": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
-    "P13L1": "2da2c965335d034725230f92e8cbe9c8a0c21bdd",
+    "P13L2": "632c42d6f6f829c91ab4f7403d98e3a054d580bd",
 }
 
 
 def location(label):
     if label == "P12F":
         return lib.F12
-    check(label in ("P13G", "P13H", "P13L1"), "unknown predecessor")
+    check(label in ("P13G", "P13H", "P13L2"), "unknown predecessor")
     source = PREDECESSORS.get(label)
     root = lib.BASE / ("MCP-RL-p04-" + source[:12]) / "work/p04" if source else W
     f = root / label / "boundary.json"
@@ -132,10 +132,10 @@ def ready():
     root = location(PRIOR)
     if not lib.done(root, PRIOR):
         return False
-    if PRIOR != "P13L1":
+    if PRIOR != "P13L2":
         return True
     # A partial evaluation, error, or early inspection cannot authorize J/D.
-    if read(root / PRIOR / "latest.json").get("counts") != {"done": 481}:
+    if read(root / PRIOR / "latest.json").get("counts") != {"done": 479}:
         return False
     report = sealed_report(PRIOR)
     check(report["cohort"] == "l" and report["panels"] == 480 and report["draw"] == 1318002
@@ -181,7 +181,7 @@ def before_admission(rows, tasks):
     ROOM = lib.resource_room(LABEL, 5)
     if TRACK == "d" and tasks[GATE]["stage"] == "new":
         prior = location(PRIOR)
-        if not (prior / "P04-dev-PX13L1-analysis" / "result.json").exists() or not credit_needed(
+        if not (prior / "P04-dev-PX13L2-analysis" / "result.json").exists() or not credit_needed(
             sealed_report(PRIOR)
         ):
             for v in tasks.values():
@@ -194,7 +194,7 @@ def before_admission(rows, tasks):
     if TRACK == "j" and tasks[GATE]["stage"] == "new":
         prior = location(PRIOR)
         if (
-            not (prior / "P04-dev-PX13L1-analysis" / "result.json").exists()
+            not (prior / "P04-dev-PX13L2-analysis" / "result.json").exists()
             or not sealed_report(PRIOR)["extend"]
         ):
             for v in tasks.values():
