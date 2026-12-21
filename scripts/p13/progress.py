@@ -91,6 +91,7 @@ def queue(q):
         out["free_gib"] = state.get("free_gib")
         out["foreign_gpu_pids"] = state.get("foreign_gpu_pids", [])
         for file, field in (("transfer", "admission_owner"), ("transfer-v2", "admission_owner"),
+                            ("transfer-v3", "admission_owner"),
                             ("latest", "admission")):
             evidence = p / "sharing" / (file + ".json")
             if evidence.is_file():
@@ -111,7 +112,8 @@ def queue(q):
             out["panels_signed"] = 2 + sum(
                 v.get("status") == "evaluated" and bool(v.get("assets")) for v in tasks.values()
             )
-            if (not out.get("active") and out.get("foreign_gpu_pids")
+            if (not (p / "sharing/transfer-v3.json").is_file()
+                    and not out.get("active") and out.get("foreign_gpu_pids")
                     and not state.get("finished") and state.get("counts", {}).get("new")):
                 out["waiting_for_shared_gpu"] = True
         if q == "P12M":
