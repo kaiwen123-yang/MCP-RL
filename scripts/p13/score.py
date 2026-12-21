@@ -70,8 +70,9 @@ def analyze(out, g):
             for j, arm in enumerate(g.course.ARMS):
                 for h, p in enumerate(panels):
                     name = g.PREFIX + f"eval-{i}-{j}-{epoch}-{p}"
-                    v = lib.frozen_result(name)
-                    f = W / name / "outcomes.npz"
+                    root, name = g.panel_source(name) if hasattr(g, "panel_source") else (W, name)
+                    v = lib.frozen_result(name, root)
+                    f = root / name / "outcomes.npz"
                     check(
                         v["outcomes_sha256"] == sha(f)
                         and v["seed"] == seed
