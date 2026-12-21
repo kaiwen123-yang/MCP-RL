@@ -29014,3 +29014,32 @@ P12N 至 159/160。P13C 柔顺先导短停与长停首次修正前均一致，�
 | [restore-p04.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore-p04.csv.gz) | 789208 | `fda8709144f17fa51c0d2f90ed64659d6c8533d21fde124dde55c345baca5ccd` |
 | [restore-w59.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore-w59.csv.gz) | 901393 | `59dcb51393acd2002774a3569ed078d0126847d9a7c2004e37fecba470db9c8f` |
 | [restore_mcp_rl.py](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore_mcp_rl.py) | 4715 | `b35cd3db3034d353171a718d9ed112692f5de2e2a9558ee0969a3e6e1e38526a` |
+
+
+## 2026-12-21 · MCP-D57-1221B · 第二次存储复核
+
+首次回收后保留的历史目录包括重复签出的旧报告、已发布的仿真分段、评分原件、当前训练输入和冻结环境。此次只对 MCP-RL 开展第二轮处理，原研究分支和调度程序不变。
+
+- 第二轮新增回收 40,554 份独立记录，合计 130,620,135,565 字节。对应 884 个已发布分卷。P03 为 31,820,490,006 字节，P04 为 85,806,020,188 字节，W63 为 12,993,625,371 字节。S6 原任务和复评分共用 74 份记录，所以有 40,628 条路径。错误日志、评分结论和未通过核验的原件均保留。
+- 对仍完整的实验按原顺序核对分卷摘要。对先前只回收部分文件的批次，按分卷内成员表或原始签收中的逐件摘要比对，复核 GitHub 资产身份、任务结束状态、文件占用和链接关系。删除后逐路径核对处置记录。完整回读本次 14 个索引及恢复工具，另取回 W63 分卷 827807058，校验整卷与 102 份成员。两个来源版本不同的 S6 分卷按原件重建，逐卷匹配 GitHub 摘要后，在空目录测试恢复了四份记录与对应的硬链接。
+- 对 38 个独立的 P02x 历史工作树采用稀疏检出，仅收起与公开 Git 树 465c2db47fe1 完全匹配的历史结果。共 294,728 份路径，逻辑大小 43,703,156,584 字节。验证所有工作树的提交、暂存状态及保留副本，并逐个复算所需的 7,036 个 Git 数据对象。保留实验源代码、未提交改动和共享依赖。
+- 恢复旧历史结果时，在对应的旧工作树运行 `git sparse-checkout disable`。逐步记录使用下表的索引与 `restore_s6.py`。在加载学术加速且 GitHub CLI 已登录的环境中，可执行 `python restore_s6.py wclosed.csv.gz --asset-id 827807058 --verify-only` 核对示例，恢复到独立目录时改用 `--out recovered`。S6 双路径批次请使用 siblings.csv.gz 与 restore_s6.py。未做全仓重训。保留训练恢复点、未结算票据及复算所需原始输入。
+
+[第二批归档与恢复入口](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/d57-cold-20261221)
+
+| 附件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| [bench.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/bench.csv.gz) | 814626 | `b3a38cc40c8e7f09c34fcd07a977c50560dc27b9fd0f700c028346f8d81ed8df` |
+| [benchplus.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/benchplus.csv.gz) | 193994 | `ddcfc8e86bf6a3bcc28283b3b93a3be0254d079b8feb976e2ad1b25d4bfc72b8` |
+| [eval4.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/eval4.csv.gz) | 19957 | `f071c441ca0170c83e23075fcd965d27e977b2f6db0f037ff2d0e88b8c9e2039` |
+| [eval4b.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/eval4b.csv.gz) | 8871 | `f93387d271c9f7999d6e87d5bd9ab1888da221795c8dc6c266b0bdb17961e7d0` |
+| [p3extra.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/p3extra.csv.gz) | 53288 | `3e8b5b2de4d62a53d5171b960092e97be1e176eeb4f5e0fa17a0b6b63c842d8f` |
+| [phase3.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/phase3.csv.gz) | 560793 | `9fe4a2f6793baf763b6730cf9aa4af0c8dedd52a9e5c82173407d12adcd56678` |
+| [restore_legacy.py](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/restore_legacy.py) | 5431 | `c1052c5a612a673d6bb1d2a7aca6806c63c6c18c4e0e2d831f938b266ccb30fe` |
+| [restore_s6.py](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/restore_s6.py) | 5475 | `efd1bf9766ddd341695beaaebfed5694462596051aa74e1f08629af0f1f64375` |
+| [siblings.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/siblings.csv.gz) | 6887 | `6fb1c8607c662e50639c5eebeedf6146c5f3f86c8b11889a5b2289f3a9d07506` |
+| [sparse-additions.csv](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/sparse-additions.csv) | 39248 | `030da9aecfe211a759983d011dda37571470f0f6212af24f0a45ae1436f79134` |
+| [sparse-worktrees.csv](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/sparse-worktrees.csv) | 58303 | `7ae0ee3b782a3e16bdba063e78fc726505bac6a29a9c8db5274efe1d3acf8c86` |
+| [tails.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/tails.csv.gz) | 35341 | `a71d1771a7a4371d73f65ace9aac7fac87aa74b95dd120bee62fe08b5914a39e` |
+| [tailsplus.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/tailsplus.csv.gz) | 824 | `0b5e916d3fc99d04d45fa0db57b905933c617ef3cdf4ccc9e21ad4655893d031` |
+| [wclosed.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-cold-20261221/wclosed.csv.gz) | 435704 | `2aaab9b031bf20f64be1846cbaf9e5aea251b7a91711c6955c23fbbb0ffc4d6f` |
