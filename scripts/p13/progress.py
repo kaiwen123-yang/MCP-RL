@@ -90,7 +90,8 @@ def queue(q):
     if q in {"P13L2", "P13J", "P13D"}:
         out["free_gib"] = state.get("free_gib")
         out["foreign_gpu_pids"] = state.get("foreign_gpu_pids", [])
-        for file, field in (("transfer", "admission_owner"), ("latest", "admission")):
+        for file, field in (("transfer", "admission_owner"), ("transfer-v2", "admission_owner"),
+                            ("latest", "admission")):
             evidence = p / "sharing" / (file + ".json")
             if evidence.is_file():
                 out[field] = read(evidence)
