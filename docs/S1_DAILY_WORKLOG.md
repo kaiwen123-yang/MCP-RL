@@ -28994,3 +28994,23 @@ P12N 至 159/160。P13C 柔顺先导短停与长停首次修正前均一致，�
 ## 2026-12-18 晚 · P12C 复算和 P13 正式交接
 
 [独立确认、速度与有效目录](../results/terrain_memory/p13/README.md) 覆盖此前仅按 tmux 创建记录所作的判断。P12C 全部 66 个附件的 GitHub 元数据逐个比对通过，四臂均 91/96。P12N 于 22:08:28 完成，P12M 在 22:08:41 自动签发。新 GPU 队列第一次等待时参数错误，签发量为零，修正后按发布容量拆分。有效 G/H、L、J/D 分别为 e769eaac52c7、51e2d804adb9、6c3dbc50edac。七个 P13 调度和存储窗口都已经核验心跳。D57 上完成 17 项单元检查，本地 P12 旧证据核验通过。未运行新 GPU 长训的真实数值资格，待 F 完成后由服务器执行。
+
+
+## 2026-12-21 · MCP-D57-1221 · 核验历史分卷并回收已结束分支的仿真记录
+
+本次处理 W59、P02、P03 和 P04 的历史仿真记录。先核对 GitHub 附件 ID、名称、大小、地址及 SHA-256。W59 另核签收的 ZIP 成员摘要和现存文件摘要，排除已登记的训练与回放输入。P02 至 P04 按原顺序重建 TAR 字节流并比对整卷 SHA-256。P02 的恢复分卷采用实际 ID 和摘要。保留未结算或校验未通过的任务、模型、恢复点、故障证据、当前训练及其依赖。
+
+处理前发布每个文件的原相对路径、分卷、成员名和双层校验值。再次读取 GitHub 元数据和打开文件状态，匹配原文件身份后只移除清单中的编号记录。已回收 W59 的 15,908 个文件，P02 的 28,569 个文件，P03 两批合计 14,994 个文件，P04 的 14,611 个文件。总计 74,082 个文件、159,894,545,204 字节，对应 444 个已有附件。每批执行后均核验路径和数量。旧版脚本若需逐步控制量或材料响应，请先按恢复索引还原所需前缀。历史指标和实验分母不变。
+
+从 GitHub 抽取 ZIP 799791508 和 TAR 865172005，核对整卷和选中的 14 与 21 个成员。可用 `python restore_mcp_rl.py restore-w59.csv.gz --asset-id 799791508 --verify-only` 复核。恢复时改用 `--out recovered`，在空目录检查后再使用。P03 早期批次用 restore-p03early.csv.gz。没有对全部历史分卷重新下载。对旧工作树与 465c2db47fe1 公开结果一致的重复文件，另用 XFS 共享相同块，保留路径与内容，映射量不计入上述回收量。
+
+[GitHub 归档与恢复入口](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/d57-history-20261221)。归档标签指向 ef7d0447f15f。本次附件已逐件从 GitHub 完整回读并核对字节数和 SHA-256。归档分支独立保存本次记录，现行研究分支不变。
+
+| 附件 | 字节 | SHA-256 |
+| --- | ---: | --- |
+| [restore-p02.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore-p02.csv.gz) | 1536922 | `f6de1a8f723871251f2e656127d7816c6330513df155d305b7338cf2435a66e6` |
+| [restore-p03.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore-p03.csv.gz) | 534812 | `ab6f90fba92053ba0cd1b0f7144d10048a4fe5a8a448cbc24a5981e90766eea1` |
+| [restore-p03early.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore-p03early.csv.gz) | 117058 | `ac7e8682c6e70ef8b4f75c98cc23f543d7fba3486ec3e343f5610278a73980a7` |
+| [restore-p04.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore-p04.csv.gz) | 789208 | `fda8709144f17fa51c0d2f90ed64659d6c8533d21fde124dde55c345baca5ccd` |
+| [restore-w59.csv.gz](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore-w59.csv.gz) | 901393 | `59dcb51393acd2002774a3569ed078d0126847d9a7c2004e37fecba470db9c8f` |
+| [restore_mcp_rl.py](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-history-20261221/restore_mcp_rl.py) | 4715 | `b35cd3db3034d353171a718d9ed112692f5de2e2a9558ee0969a3e6e1e38526a` |
