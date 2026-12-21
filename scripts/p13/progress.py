@@ -90,6 +90,11 @@ def queue(q):
     if q in {"P13L2", "P13J", "P13D"}:
         out["free_gib"] = state.get("free_gib")
         out["foreign_gpu_pids"] = state.get("foreign_gpu_pids", [])
+        for file, field in (("transfer", "admission_owner"), ("latest", "admission")):
+            evidence = p / "sharing" / (file + ".json")
+            if evidence.is_file():
+                out[field] = read(evidence)
+        out["admission_events"] = str(p / "sharing/events.jsonl")
     if (p / "status.json").is_file():
         tasks = read(p / "status.json")["tasks"]
         out["completed_status"] = dict(
@@ -102,7 +107,11 @@ def queue(q):
             out["panels"] = 2 + out["completed_status"].get("evaluated", 0)
             out["expected_panels"] = 480
             out["retained_from_L1"] = 2
-            if not out.get("active") and out.get("foreign_gpu_pids") and not state.get("finished"):
+            out["panels_signed"] = 2 + sum(
+                v.get("status") == "evaluated" and bool(v.get("assets")) for v in tasks.values()
+            )
+            if (not out.get("active") and out.get("foreign_gpu_pids")
+                    and not state.get("finished") and state.get("counts", {}).get("new")):
                 out["waiting_for_shared_gpu"] = True
         if q == "P12M":
             out["training_receipts"] = sum(
