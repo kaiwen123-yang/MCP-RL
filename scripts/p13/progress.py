@@ -19,8 +19,11 @@ OWNERS = {
     "P13G": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
     "P13H": "e769eaac52c79f42e43f2fb71ab34103bbec33c3",
     "P13L": "51e2d804adb9e8e80ab756e606ab52cc0d9df9b6",
-    "P13J": "6c3dbc50edac7f1d28037b5d9a446c89f6c8daaa",
-    "P13D": "6c3dbc50edac7f1d28037b5d9a446c89f6c8daaa",
+    "P13R1": "562f45be10ff2f1b8c07a9bfb1337653fc383ab3",
+    "P13L1": "2da2c965335d034725230f92e8cbe9c8a0c21bdd",
+    "P13L2": "632c42d6f6f829c91ab4f7403d98e3a054d580bd",
+    "P13J": "13094c84189d3250c129b7527944b879a3ddd224",
+    "P13D": "13094c84189d3250c129b7527944b879a3ddd224",
 }
 
 
@@ -72,6 +75,21 @@ def queue(q):
         predecessor=boundary.get("prior_source"),
         heartbeat_age_s=round(time.time() - elapsed(state["at"])),
     )
+    if q == "P13L1":
+        # The pre-boot heartbeat and three leases remain immutable evidence.
+        out["continuation"] = "P13L2"
+        out["retained_predecessor"] = True
+        out["pre_restart_phase"] = out["phase"]
+        out["phase"] = "interrupted_by_restart"
+        out["interrupted"] = out.pop("active", [])
+        out["active"] = []
+        out["progress"] = {}
+    if q in {"P13R", "P13L"}:
+        out["retained_predecessor"] = True
+        out["continuation"] = q + "1"
+    if q in {"P13L2", "P13J", "P13D"}:
+        out["free_gib"] = state.get("free_gib")
+        out["foreign_gpu_pids"] = state.get("foreign_gpu_pids", [])
     if (p / "status.json").is_file():
         tasks = read(p / "status.json")["tasks"]
         out["completed_status"] = dict(
@@ -80,6 +98,12 @@ def queue(q):
         out["lease_count"] = len(list((p / "intents").glob("*.json")))
         if q == "P12N":
             out["last_ended"] = max(v["ended"] for v in tasks.values() if v["stage"] == "done")
+        if q == "P13L2":
+            out["panels"] = 2 + out["completed_status"].get("evaluated", 0)
+            out["expected_panels"] = 480
+            out["retained_from_L1"] = 2
+            if not out.get("active") and out.get("foreign_gpu_pids") and not state.get("finished"):
+                out["waiting_for_shared_gpu"] = True
         if q == "P12M":
             out["training_receipts"] = sum(
                 x.get("status") == "trained"
@@ -272,9 +296,10 @@ def main():
         "reference": reference(),
     }
     leases = {}
+    interrupted = set(result["queues"]["P13L1"]["interrupted"])
     for p in POOL.glob("P04-dev-PX1[23]*.json"):
         x = read(p)
-        if x["state"] != "ended":
+        if x["state"] != "ended" and p.stem not in interrupted:
             v = {k: x[k] for k in ("state", "pid", "slots", "started") if k in x}
             if v.get("pid"):
                 v["alive"] = (Path("/proc") / str(v["pid"]) / "cwd").resolve() == Path(x["runtime"])
