@@ -58,13 +58,13 @@ def historic(out):
         max_allocated_mib=torch.cuda.max_memory_allocated()/2**20,models=6,development_files=96)
 
 @torch.inference_mode()
-def forecast(out,deps):
+def forecast(out,deps,roots=None):
     """Causal PD9 vs hold-last on P14-01; each parent counted only on reference."""
     torch.set_num_threads(1)
     check(torch.cuda.is_available(),'missing GPU')
     rows=[]
     for k in deps:
-        d=W/k
+        d=W/k if roots is None else roots[k]
         s=read(d/'control.json')
         if not s['physical']:continue
         f=d/'run-reference/motion.npz'

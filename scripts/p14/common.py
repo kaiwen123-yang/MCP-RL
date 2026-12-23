@@ -62,3 +62,11 @@ def verified_job(key):
     check(d['id']==key and not d['blocked'] and d['simulation_only'] and
           r.name=='MCP-RL-p04-'+d['source'][:12],'foreign result')
     return base,d
+
+def accounted(result,expected):
+    # Registration is the planned denominator even if entry was physically refused.
+    check(expected>0 and result.get('positions',expected)==expected,'declared positions drift')
+    check(result.get('status') in ('compared','no_entry') and
+          result.get('physical')==(0 if result['status']=='no_entry' else expected),
+          'incomplete physical group')
+    return dict(result,positions=expected)

@@ -17,7 +17,7 @@ def eligible(k,name,scope):
 
 def main():
     tag=os.environ['P14_LANE']
-    check(tag in ('a','b'),'lane')
+    check(tag in ('a','b','r'),'lane')
     plan=importlib.import_module('p14.'+tag)
     check(plan.LABEL=='P14'+tag.upper(),'identity')
     if sys.argv[1:]==['register']:

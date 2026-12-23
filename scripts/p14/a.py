@@ -37,8 +37,11 @@ def run(out,row,rev):
     if row['kind']=='control':
         from .motion import continuous
         i,b=row['args']
-        return continuous(out,14000+i, (1 if i%2==0 else -1) if b else 0)
+        return accounted(continuous(out,14000+i, (1 if i%2==0 else -1) if b else 0),3)
     records={k:read(W/k/'control.json') for k in row['needs']}
+    return summarize(out,records)
+
+def summarize(out,records):
     check(len(records)==32,'registration')
     summary={}
     for bend in (0,1):

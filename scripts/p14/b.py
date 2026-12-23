@@ -113,9 +113,14 @@ def run(out,row,rev):
     gate=read(D/'upstream.json')
     check(gate['receipt']['source']==A and gate['summary']==sha(AR/AK/'summary.json')
           and read(AR/AK/'result.json')['proceed'],'lost upstream')
+    return run_pilot(out,row)
+
+def run_pilot(out,row):
     if row['kind']=='control':
-        from .branches import execute
-        return execute(out,*row['args'])
+        from .branches import execute,conditions
+        count=sum(len(case[-1]) for case in conditions(*row['args']))
+        check(count==row['positions'],'branch grid drift')
+        return accounted(execute(out,*row['args']),count)
     if row['kind']=='packet':
         from .audit import packets
         return packets(out,row['needs'])
