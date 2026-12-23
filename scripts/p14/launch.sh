@@ -1,0 +1,19 @@
+#!/bin/bash
+set -eo pipefail
+umask 077
+cd "$(dirname "$0")/../.."
+source scripts/p14/env.sh
+case "$1" in a|b) export P14_LANE="$1";; *) exit 2;; esac
+export CUDA_VISIBLE_DEVICES=''
+export P14_CPU_WORKERS="${2:-12}"
+[[ $P14_CPU_WORKERS =~ ^[0-9]+$ && $P14_CPU_WORKERS -gt 0 && $P14_CPU_WORKERS -le 16 ]]
+tmux has-session -t '=p04-delivery'
+name="p14-$1"
+D="work/p04/P14${1^^}"
+mkdir -p "$D"
+[[ ! -e "$D/complete.json" ]]
+! tmux has-session -t "=$name" 2>/dev/null || exit 3
+python -B -m p14.queue --check
+launch="source scripts/p14/env.sh; export CUDA_VISIBLE_DEVICES='' P14_LANE=$1 P14_CPU_WORKERS=$P14_CPU_WORKERS; exec python -B -u -m p14.queue"
+tmux new-session -d -s "$name" -n controller -c "$PWD" "$launch >> $D/controller.log 2>&1"
+tmux new-window -d -t "$name" -n storage -c "$PWD" "$launch storage >> $D/storage.log 2>&1"
