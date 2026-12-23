@@ -1,3 +1,5 @@
+> 2026-12-23 · [P14 当前研究范围](CURRENT_STATE.md)。保留以下长期学术与数据边界。
+
 # 执行约定已统一
 
 当前研究目标、训练与仿真授权、禁止防御性编程和测试、成果要求及实机顺序，统一以根目录 [AGENTS.md](../AGENTS.md) 为准；具体执行见 [TERRAIN_MEMORY_PLAN.md](TERRAIN_MEMORY_PLAN.md)。
