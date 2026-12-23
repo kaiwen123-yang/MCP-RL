@@ -1,0 +1,236 @@
+{
+ "deadline": null,
+ "kill_on_conversation_end": false,
+ "label": "P14V",
+ "rows": {
+  "P04-dev-PX14V-build": {
+   "args": [],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-build"
+   ],
+   "cost": [
+    1,
+    2,
+    0,
+    1
+   ],
+   "kind": "build",
+   "needs": [],
+   "positions": 0
+  },
+  "P04-dev-PX14V-control-cache-00": {
+   "args": [
+    0,
+    320
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-control-cache-01": {
+   "args": [
+    1,
+    320
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-01"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-control-cache-02": {
+   "args": [
+    2,
+    600
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-02"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-control-cache-03": {
+   "args": [
+    3,
+    600
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-03"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-control-cache-04": {
+   "args": [
+    4,
+    600
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-04"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-control-cache-05": {
+   "args": [
+    5,
+    600
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-05"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-control-cache-06": {
+   "args": [
+    6,
+    600
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-06"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-control-cache-07": {
+   "args": [
+    7,
+    600
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-control-cache-07"
+   ],
+   "cost": [
+    1,
+    2.25,
+    0,
+    2
+   ],
+   "kind": "control",
+   "needs": [
+    "P04-dev-PX14V-build",
+    "P04-dev-PX14V-control-cache-00"
+   ],
+   "positions": 4
+  },
+  "P04-dev-PX14V-report": {
+   "args": [],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14V-report"
+   ],
+   "cost": [
+    1,
+    0.75,
+    0,
+    1
+   ],
+   "kind": "report",
+   "needs": [
+    "P04-dev-PX14V-control-cache-00",
+    "P04-dev-PX14V-control-cache-01",
+    "P04-dev-PX14V-control-cache-02",
+    "P04-dev-PX14V-control-cache-03",
+    "P04-dev-PX14V-control-cache-04",
+    "P04-dev-PX14V-control-cache-05",
+    "P04-dev-PX14V-control-cache-06",
+    "P04-dev-PX14V-control-cache-07"
+   ],
+   "positions": 0
+  }
+ },
+ "scope": "Isolated W57 packet implementation comparison, 8 moving parents, no policy updates.",
+ "source_plan": "5ac99c9c53ea34f3d3d91dfc404f4d2d74f78a0a80eccdebf69672b6c9142509",
+ "wall_deadline_enabled": false
+}
