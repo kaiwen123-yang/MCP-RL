@@ -48,13 +48,26 @@ class Motion(Native):
             p.observe(self,sid,s)
             if p.arm!='shadow':
                 # Zero residual deliberately keeps the original floating point value.
-                if p.a or p.b:
+                if hasattr(p,'fraction'):
+                    self.transfer_fraction=p.fraction(z,orig)
+                elif p.a or p.b:
                     self.transfer_fraction=shape(z,p.cut/50.,p.a,p.b)
             p.history.append([self.start_tick,sid,s,orig,self.transfer_fraction,p.a,p.b])
         try:
             return super()._redistribute(forces,mq,active,required)
         finally:
             self.transfer_fraction=orig
+
+    def record_macro_force(self,row,grf):
+        super().record_macro_force(row,grf)
+        p=self.pilot
+        if not self.preview and hasattr(p,'wbc') and self.feedback_active:
+            p.wbc(self,row)
+
+    def end_tick(self,*args):
+        super().end_tick(*args)
+        if hasattr(self.pilot,'port'):
+            self.pilot.port(self,*args)
 
 class Pilot:
     def __init__(self,arm,cut=26):
@@ -71,13 +84,17 @@ class Pilot:
         if self.events[-1]['boundary'] is None and s>=self.cut/50-1e-8:
             self.events[-1]['boundary']=c.start_tick
 
-def acquire(out,parent):
+def acquire(out,parent,patch=False):
     check(all(sha(ROOT/k)==v for k,v in PIN.items()),'legacy execution source')
     check(os.getenv('W61_SLOTS') and os.getenv('CODEX_HOOK')=='0','missing lease')
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
     x.torch.set_num_threads(1)
     check(not x.torch.cuda.is_available(),'CPU leases only')
     spec=specification(parent)
+    if patch:
+        # 02 onward starts with all four feet on the material after the same motion gate.
+        spec['medium']=spec['domain']['medium']='all_patch'
+        spec['action']='PD9 paired load-transfer pilot on moving patch'
     save(out/'assignment.json',spec)
     w=x.dr.build(out,spec,Motion)
     if w.stop:
