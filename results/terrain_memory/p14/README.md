@@ -1,5 +1,11 @@
 # P14 运行交接
 
+## 2026-12-23 16:26 北京 · 01 通过，正式 02–04 已自动签发
+
+[完整标定、复用与估时](20261223-BENCHMARK.md) · [逐项资源证据](20261223-profiles.json) · [U 原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-8f8f702d400d) · [T 标定](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-4c7b85cd07ea) · [V 计算复用](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-47f8bc179ec7) · [E 后处理](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-faa4e5765ec9)
+
+01 正式完成 96/96，直行和缓弯各 16 组均通过，三臂一致。02、03、04 首组已自动领到各 2 GiB 的 W61 租约。05 等 04 首组。T 完成 8 个时延父和四类标定，V 的 8 组数值复用对照全部一致。E 单独核对两组工程数据的 GPU 读包、报告和汇总。主队列继续按完整周期采集，各级完成以正式回执为准。R 已全量签收，保持原防重 HOLD。新物理任务只看 p14-u。D57 联合状态与回收见下方说明。不要将开发证据计入论文主检。
+
 ## 2026-12-23 15:31 北京 · 12 路实测与首组材料求解复用
 
 [运行方法、采样口径及首轮结论](MEMORY_AND_LATENCY.md) · [逐组摘要](20261223-meter.json) · [联合采样](../../../scripts/p14/capacity.py)

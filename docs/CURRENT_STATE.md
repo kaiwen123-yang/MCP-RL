@@ -1,6 +1,6 @@
 # 当前状态 · P14
 
-**2026-12-23 15:18 北京**　P14 运行交接改为分开管理。p14-r 保留 7 张原有票据，HOLD 只阻止新签发，不得移除。p14-u 接手尚未签发的实验，p14-t 同时运行独立时延和内存标定，p14-memory 对旧进程中途采样。查 [交接与进度](../results/terrain_memory/p14/README.md)、[U 登记](../experiments/terrain_memory/p14/u.json) 及 [独立工程测试](../experiments/terrain_memory/p14/t.json)。未进入 P14 策略训练。
+**2026-12-23 16:26 北京**　P14-01 已验收 96/96。p14-u 自动领到正式 02、03、04 首项，05 等 04 首组。内存按类自动采集调节，发布与清理随任务继续，未设墙钟截止。R 的 7 张票据全部完成，防重 HOLD 不得删除。见 [运行交接](../results/terrain_memory/p14/README.md)、[完整实测](../results/terrain_memory/p14/20261223-BENCHMARK.md) 及 [U 登记](../experiments/terrain_memory/p14/u.json)。
 
 2026-12-23 北京时间。用户确认先落库再在 D57 推进 P14。已冻结[完整算法](research/20261223-p14/DESIGN.md)、[实验矩阵](research/20261223-p14/matrix.xlsx)、[30 组清单](../experiments/terrain_memory/p14/plan.json)和[研究主张](research/IROS.md)。
 
