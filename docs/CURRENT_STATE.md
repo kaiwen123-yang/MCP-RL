@@ -1,6 +1,6 @@
 # 当前状态 · P14
 
-**2026-12-23 13:33 北京**　D57 正在运行 [A 批次](../experiments/terrain_memory/p14/a.json)，[B 批次](../experiments/terrain_memory/p14/b.json) 已登记到 05。先核对 [最新执行记录](../results/terrain_memory/p14/README.md)、[先导合同](../results/terrain_memory/p14/PILOTS.md) 和实时状态。不得重复签发。
+**2026-12-23 13:38 北京**　D57 的 p14-a 正在运行，p14-b 已在 tmux 中等待 01 验收和发布。两批均无后台完成时限。当前签发范围到 05，尚未训练 P14 策略。两棵冻结树和最新 main 的用途不同，见 [运行交接](../results/terrain_memory/p14/README.md)、[启动快照](../results/terrain_memory/p14/20261223-start.json) 和 [02–05 合同](../results/terrain_memory/p14/PILOTS.md)。
 
 2026-12-23 北京时间。用户确认先落库再在 D57 推进 P14。已冻结[完整算法](research/20261223-p14/DESIGN.md)、[实验矩阵](research/20261223-p14/matrix.xlsx)、[30 组清单](../experiments/terrain_memory/p14/plan.json)和[研究主张](research/IROS.md)。
 

@@ -1,5 +1,20 @@
 # P14 运行交接
 
+## 2026-12-23 13:38 北京 · 两个冻结批次运行交接
+
+[启动现场与实测摘要](20261223-start.json) · [A · 00–01](https://github.com/kaiwen123-yang/MCP-RL/commit/734ae418c0b88db75324cfa867eda708e1e51d8b) · [B · 02–05](https://github.com/kaiwen123-yang/MCP-RL/commit/c533ec13fbbc03e0691f04adaf745fd41a64238d) · [B 的具体规则](PILOTS.md)
+
+D57 两个会话已脱离交互终端。各有 controller 和 storage，复用 p04-delivery。当前 main 允许有后续记录提交，运行身份以下表为准。禁止用最新 main 直接重启、改动冻结树、重复签发或重新打包已签收数据。
+
+| 会话 | D57 状态文件 | 本次核对 |
+| --- | --- | --- |
+| p14-a | `/root/autodl-tmp/MCP-RL-p04-734ae418c0b8/work/p04/P14A/latest.json` | 12 个控制任务并行，已完成并发布 1 个 GPU 复核。12 条参照完成，第一条影子完整配对一致，尚未取得 01 总判定。 |
+| p14-b | `/root/autodl-tmp/MCP-RL-p04-c533ec13fbbc/work/p04/P14B/latest.json` | awaiting_01。已确认重复读取 A 的新状态，未提前领租约。满足判据且签收后自动展开，CPU 工作者上限 15，实际由 W61 按余量分配。 |
+
+两批合计 268 个登记任务，其中 248 个任务合计 1,920 条计划物理路径，含 96 条 20 秒整程和 1,824 条局部分支。各按父与任务类型解释，不作为 1,920 个独立样本。未设置后台墙钟完成时间。发现阻断先查 latest、status、review、space、W61 租约和 GitHub 回执，勿复跑覆盖。先导结束后根据恢复窗口、实发作用和复本噪声决定下一步，未签发 06–29。
+
+[开发短测增量包](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-devchecks-20261223)含 5 个技术编号、868 个文件和单独清单，未混入正式分母。已复查远端标签、文件名、ID、大小、SHA-256 及包内逐项内容，回收 314 个已验短测数组共 208,519,270 字节，保留紧凑运动和失败证据。正式批次仅按独立签收回收，不清理其它项目。
+
 ## 2026-12-23 13:33 北京 · P14A 实跑与 P14B 签发合同
 
 [02–05 详细合同与边界](PILOTS.md) · [B 登记](../../../experiments/terrain_memory/p14/b.json) · [A 源码](https://github.com/kaiwen123-yang/MCP-RL/commit/734ae418c0b88db75324cfa867eda708e1e51d8b) · [A 增量发布](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-734ae418c0b8)
