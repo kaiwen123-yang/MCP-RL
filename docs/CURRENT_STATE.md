@@ -1,6 +1,6 @@
 # 当前状态 · P14
 
-**2026-12-23 14:35 北京**　A、B 已因计划分母漏报而保护停机。P14R 使用 [独立接续清单](../experiments/terrain_memory/p14/r.json) 处理原证据、缺口及 02–05。新入口为 [交接记录](../results/terrain_memory/p14/README.md)，不要复启旧 A、B 或重复发布旧原件。尚未训练 P14 策略。
+**2026-12-23 14:43 北京**　P14R 已从原 A、B 的登记故障接续，唯一运行会话 p14-r。复核旧整程 39/96，两个新增配对单元已启动，主机内存限制新增并发。尚未通过 01 总门槛或进入 P14 新策略训练。见 [运行交接](../results/terrain_memory/p14/README.md)、[实际分析](../results/terrain_memory/p14/20261223-recovery.json) 和 [接续登记](../experiments/terrain_memory/p14/r.json)。
 
 2026-12-23 北京时间。用户确认先落库再在 D57 推进 P14。已冻结[完整算法](research/20261223-p14/DESIGN.md)、[实验矩阵](research/20261223-p14/matrix.xlsx)、[30 组清单](../experiments/terrain_memory/p14/plan.json)和[研究主张](research/IROS.md)。
 
