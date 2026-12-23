@@ -1,0 +1,72 @@
+{
+ "deadline": null,
+ "kill_on_conversation_end": false,
+ "label": "P14E",
+ "rows": {
+  "P04-dev-PX14E-packet": {
+   "args": [
+    2,
+    3
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14E-packet"
+   ],
+   "cost": [
+    1,
+    3,
+    4096,
+    1
+   ],
+   "kind": "packet",
+   "needs": [],
+   "positions": 0
+  },
+  "P04-dev-PX14E-report": {
+   "args": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14E-report"
+   ],
+   "cost": [
+    1,
+    0.875,
+    0,
+    1
+   ],
+   "kind": "report",
+   "needs": [],
+   "positions": 0
+  },
+  "P04-dev-PX14E-summary": {
+   "args": [],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14E-summary"
+   ],
+   "cost": [
+    1,
+    0.75,
+    0,
+    1
+   ],
+   "kind": "summary",
+   "needs": [
+    "P04-dev-PX14E-packet",
+    "P04-dev-PX14E-report"
+   ],
+   "positions": 0
+  }
+ },
+ "scope": "Resource calibration only. Real packet and aggregation kernels on completed engineering inputs.",
+ "source_plan": "5ac99c9c53ea34f3d3d91dfc404f4d2d74f78a0a80eccdebf69672b6c9142509",
+ "wall_deadline_enabled": false
+}
