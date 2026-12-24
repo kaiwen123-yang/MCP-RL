@@ -1,5 +1,9 @@
 # P14 当前状态
 
+2026-12-24 北京 17:30:36 · **06.2 已启动。** 先导已记账 93/264 条。K 继续完成 01–04，J 等带签收的结论，L 为速度故障独立诊断。当前高速所需的两个底座都已无法达到 22/24。后续按门槛出具负结果，不自动扩大到 07。查[运行交接](../results/terrain_memory/p14/README.md)、[分支数据](../results/terrain_memory/p14/20261224-062-live.json)及[执行合同](../results/terrain_memory/p14/06-2-execution.md)。
+
+## 历史 06 结项
+
 **2026-12-24 北京，D57 现场复核。** G 在 13:02:25 完成最后一组物理任务，13:04:01 完成发布验收，13:04:07 完成回收检查。H 留由 G 收尾。78 项签收、63 项未选，运行和待上传均为零。G 的 tmux 会话已结束。不要恢复 G/H 或旧 R。此前 01–05 共 1,920 条路径另计。
 
 [06 证据及 456 条明细](../results/terrain_memory/p14/closeout-06/README.md) · [运行交接](../results/terrain_memory/p14/README.md) · [研究问题](research/IROS.md) · [开发约定](../AGENTS.md)

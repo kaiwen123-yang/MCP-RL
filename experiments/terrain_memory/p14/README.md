@@ -1,5 +1,7 @@
 # P14 实验版本索引
 
+**06.2 已运行。** 当前清单为 [K 先导](k.json)、[J 条件衔接](j.json)及 [L 步态诊断](l.json)。[I](i.json) 仅保留已签发项，不能重新派发。先查[实际版本和统计](../../../results/terrain_memory/p14/README.md)。
+
 先读 [当前状态](../../../docs/CURRENT_STATE.md) 和 [结项报告](../../../results/terrain_memory/p14/closeout-06/README.md)。
 
 - [next-research.json](next-research.json) 及 [P14-06.2 矩阵](../../../docs/research/20261224-p14/after-06/experiments.md) 为已获用户授权的设计原稿。executable 为 false，issued 为 0。其中状态是原稿快照，调度按独立执行清单与验收记录。
