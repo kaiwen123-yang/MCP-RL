@@ -1,6 +1,6 @@
 # 当前状态 · P14
 
-**2026-12-23 16:26 北京**　P14-01 已验收 96/96。p14-u 自动领到正式 02、03、04 首项，05 等 04 首组。内存按类自动采集调节，发布与清理随任务继续，未设墙钟截止。R 的 7 张票据全部完成，防重 HOLD 不得删除。见 [运行交接](../results/terrain_memory/p14/README.md)、[完整实测](../results/terrain_memory/p14/20261223-BENCHMARK.md) 及 [U 登记](../experiments/terrain_memory/p14/u.json)。
+**2026-12-24 北京 · 先导计算和后处理已结束**　P14-01 至 05 共完成 1,920 条仿真路径。U 保留原始技术错误，F 补算全部 15 项。现在是 06/07 前的科学复核点，未开始新训练。见 [先导结果](../results/terrain_memory/p14/20261224-pilots.md)、[逐对数据](../results/terrain_memory/p14/20261224-pairs.csv) 和 [运行交接](../results/terrain_memory/p14/README.md)。不要重复签发 U 或 F。
 
 2026-12-23 北京时间。用户确认先落库再在 D57 推进 P14。已冻结[完整算法](research/20261223-p14/DESIGN.md)、[实验矩阵](research/20261223-p14/matrix.xlsx)、[30 组清单](../experiments/terrain_memory/p14/plan.json)和[研究主张](research/IROS.md)。
 

@@ -1,5 +1,15 @@
 # P14 运行交接
 
+## 2026-12-24 北京 · 02–05 物理完成，后处理由 F 接续
+
+[先导结论](20261224-pilots.md) · [1,512 条配对明细](20261224-pairs.csv) · [逐项摘要](20261224-pilots.json) · [U 物理原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-8f8f702d400d) · [F 补算](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-d4e5c719a8a5)
+
+02–05 共 216 个物理任务、120 个开发父、1,824 条分支，于 00:10:09 完成。含 01 的 96 条整程，共 1,920 条路径。U 所有控制工作都已验收，U 的 8 个后处理技术错误和 7 个阻断保留，原因是 01 验收数据被当成物理输入。F 严格按计划补算 9 个 GPU 诊断、4 份报告、总表及资源汇总，15/15 已验证，不新增物理试验。不要重启旧的 U 或 F，旧 R 的防重 HOLD 继续保留。
+
+成功率已饱和。02、03 中相同前段下双侧可重选的 159 个隐状态对都没有更换后段，04 的名义和恢复臂全部达到恢复标准，报警集中在 wire，05 全部 288 个决策对照的命令一致。暂不放行 06、07、训练或主检，先按设计复核传感时钟及工作点。
+
+09:54 已补传完 3 个中断的上传包。保留原 starter ID，按原文件清单及 SHA-256 核对新资产。远端复查 U 243 个文件（含 8 个原始技术失败记录）、F 15 个文件均符合登记，待发布 0。U 共完成 230 个控制任务的存储检查，按白名单回收约 61.52 GiB，无清理异常。U 仍显示 inspect，按 U 的原始失败和 F 的替代结果合并读取。详见 [核验清单](20261224-receipts.json)。
+
 ## 2026-12-23 16:26 北京 · 01 通过，正式 02–04 已自动签发
 
 [完整标定、复用与估时](20261223-BENCHMARK.md) · [逐项资源证据](20261223-profiles.json) · [U 原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-8f8f702d400d) · [T 标定](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-4c7b85cd07ea) · [V 计算复用](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-47f8bc179ec7) · [E 后处理](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-faa4e5765ec9)
