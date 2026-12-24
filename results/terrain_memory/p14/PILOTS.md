@@ -1,6 +1,6 @@
 # P14B · 02–05 连续运动先导的实现合同
 
-2026-12-23，北京。仿真开发用。对应 [研究设计](../../../docs/research/20261223-p14/DESIGN.md)、[总表](../../../experiments/terrain_memory/p14/plan.json)、[任务注册](../../../experiments/terrain_memory/p14/b.json)和[执行记录](README.md)。
+2026-12-23，北京。仿真开发用。对应 [研究设计](../../../docs/research/20261223-p14/DESIGN.md)、[总表](../../../experiments/terrain_memory/p14/plan-20261223.json)、[任务注册](../../../experiments/terrain_memory/p14/b.json)和[执行记录](README.md)。
 
 ## 先决条件和数据边界
 

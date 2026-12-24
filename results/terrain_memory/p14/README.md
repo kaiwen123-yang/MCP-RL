@@ -1,5 +1,11 @@
 # P14 运行交接
 
+## 2026-12-24 北京 · 06 方案确认
+
+[现行方案](../../../docs/research/20261224-p14/README.md) · [实验总表](../../../experiments/terrain_memory/p14/plan.json) · [工作簿](../../../docs/research/20261224-p14/matrix.xlsx)
+
+先做 06-S 场景边界与 06-C1 传感交叉，合计 240 条。下方保留的是方案确认前的收尾状态。实际源版本、签发与运行另记。
+
 ## 2026-12-24 北京 · 02–05 物理完成，后处理由 F 接续
 
 [先导结论](20261224-pilots.md) · [1,512 条配对明细](20261224-pairs.csv) · [逐项摘要](20261224-pilots.json) · [U 物理原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-8f8f702d400d) · [F 补算](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-d4e5c719a8a5)

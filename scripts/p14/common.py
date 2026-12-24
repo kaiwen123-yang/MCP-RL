@@ -3,7 +3,7 @@ import os, sys, json, subprocess, re
 from p07.common import ROOT, W, POOL, BASE, read, now, sha, check, put, revision
 from p10.plan import PUB
 
-PLAN=ROOT/'experiments/terrain_memory/p14/plan.json'
+PLAN=ROOT/'experiments/terrain_memory/p14/plan-20261223.json'
 DOCS='1a4b6244b06b264c9a337dd25b7974744fdb8820'
 LAUNCHER='scripts/p14/issue.sh'
 PENDING_GIB=8

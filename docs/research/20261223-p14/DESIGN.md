@@ -1,8 +1,10 @@
+> 2026-12-23 历史设计。06 起按[修订方案](../20261224-p14/README.md)执行。
+
 # P14 · 可恢复载荷转移与世界模型强化学习
 
 2026-12-23 研究设计冻结版。下文保留设计时的预算、候选和未实现状态。当前完成情况、已签发版本与后续修订以[现场交接](../../../results/terrain_memory/p14/README.md)为准。
 
-[算法与协议入口](README.md) · [完整排程](matrix.xlsx) · [机器可读的 30 组清单](../../../experiments/terrain_memory/p14/plan.json) · [带图的原始设计](design.html)
+[算法与协议入口](README.md) · [完整排程](matrix.xlsx) · [机器可读的 30 组清单](../../../experiments/terrain_memory/p14/plan-20261223.json) · [带图的原始设计](design.html)
 
 
 ## 01　先定一个 IROS 能直接检验的问题
