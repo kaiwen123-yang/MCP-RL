@@ -17,7 +17,7 @@ def eligible(k,name,scope):
 
 def main():
     tag=os.environ['P14_LANE']
-    check(tag in ('a','b','r','t','u','v','e','f','g','h','i','j','k','l'),'lane')
+    check(tag in ('a','b','r','t','u','v','e','f','g','h','i','j','k','l','m'),'lane')
     plan=importlib.import_module('p14.'+tag)
     check(plan.LABEL=='P14'+tag.upper(),'identity')
     if sys.argv[1:]==['register']:
@@ -28,7 +28,7 @@ def main():
     if sys.argv[1:2]==['worker']:
         from p10.worker import main as worker
         from .meter import instrument
-        worker(sys.argv[2],plan,engine,instrument(plan.run) if tag in ('t','u','v','e','f','g','h','i','j','k','l') else plan.run)
+        worker(sys.argv[2],plan,engine,instrument(plan.run) if tag in ('t','u','v','e','f','g','h','i','j','k','l','m') else plan.run)
     elif sys.argv[1:]==['storage']:
         reclaim.eligible=eligible
         reclaim.main(plan,engine,plan.LABEL+'-reclaim.lock')
