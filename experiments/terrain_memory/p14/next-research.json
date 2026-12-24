@@ -1,0 +1,262 @@
+{
+  "schema": "MCP-RL/research-proposal/3",
+  "as_of": "2026-12-24T16:29:40+08:00",
+  "state": "proposal_only",
+  "executable": false,
+  "issued": 0,
+  "simulation_only": true,
+  "history": "plan.json",
+  "supersedes_for_next_design_only": "P14-06 G/H waveform continuation and automatic launch of legacy 07-29",
+  "prior_run": "62c37e723605436464fe13786954429d5abb115a",
+  "review": "../../../docs/research/20261224-p14/after-06/README.md",
+  "contract": "../../../docs/research/20261224-p14/after-06/experiments.md",
+  "closeout": "../../../results/terrain_memory/p14/closeout-06/closeout.json",
+  "next": "P14-06.2",
+  "max_simulated_branches": 3320,
+  "nominal_branch_seconds": 17216,
+  "rows": [
+    {
+      "id": "06.2-01",
+      "title": "旧数据复核",
+      "predecessors": [],
+      "unit": "archive",
+      "design": [
+        456
+      ],
+      "count": 456,
+      "seconds": 0,
+      "detail": "复用 S、C1、C3 的全部原件和选择时钟。这次已完成历史复核，拟补充缺回调的条件记录。",
+      "gate": "按已发布结果保留分母，无法恢复的字段记缺失。"
+    },
+    {
+      "id": "06.2-02a",
+      "title": "求解器归因",
+      "predecessors": [
+        "06.2-01"
+      ],
+      "unit": "qp_replay",
+      "design": [
+        3,
+        2,
+        4,
+        3
+      ],
+      "count": 72,
+      "seconds": 0,
+      "detail": "3 个失败父 × 普通/限载 × 4 种求解设置 × 三种负载环境。每份包含失败前后完整矩阵序列。",
+      "gate": "分开迭代耗尽、不可行、超时和残差超界。没有输入时从 02b 采集同源矩阵。"
+    },
+    {
+      "id": "06.2-02b",
+      "title": "动作提交和复现",
+      "predecessors": [
+        "06.2-01"
+      ],
+      "unit": "simulation",
+      "design": [
+        4,
+        2,
+        3,
+        3
+      ],
+      "count": 72,
+      "seconds": 4,
+      "detail": "15649、15652、15655、15653 × 两工作点 × 三时延 × 三策略。原策略、条件和时序不变，只增记录。",
+      "gate": "不得改变既有分支。找不到第一次差异的时刻先不进入新控制器比较。"
+    },
+    {
+      "id": "06.2-03",
+      "title": "硬地速度与控制底座",
+      "predecessors": [
+        "06.2-01"
+      ],
+      "unit": "simulation",
+      "design": [
+        8,
+        4,
+        3,
+        2
+      ],
+      "count": 192,
+      "seconds": 12,
+      "detail": "8 个独立起点 × 4 速度 × 直行/转弯/加减速 × 两底座。",
+      "gate": "确定可支持的速度范围。共同底座未达到快走要求时先解决步态。"
+    },
+    {
+      "id": "06.2-04",
+      "title": "承托与牵引标定",
+      "predecessors": [
+        "06.2-01"
+      ],
+      "unit": "contact_fixture",
+      "design": [
+        4,
+        4,
+        3,
+        2,
+        4
+      ],
+      "count": 384,
+      "seconds": 0,
+      "detail": "4 种法向模型 × 4 摩擦系数 × 3 载荷历史 × 2 个剪切方向 × 4 个材料重复。",
+      "gate": "用实际力、压入和剪切位移标定响应。材料越界、不可逆状态和回弹分开。"
+    },
+    {
+      "id": "06.2-05a",
+      "title": "候选是否有用",
+      "predecessors": [
+        "06.2-02a",
+        "06.2-02b",
+        "06.2-03",
+        "06.2-04"
+      ],
+      "unit": "simulation",
+      "design": [
+        4,
+        4,
+        2,
+        3,
+        4
+      ],
+      "count": 384,
+      "seconds": 4,
+      "detail": "4 场景族 × 每族 4 个父 × 两隐状态 × 三前段 × 四后段，按速度和支撑侧平衡。",
+      "gate": "先量命令与接触差异和重复噪声。没有有效可选动作就改执行接口。"
+    },
+    {
+      "id": "06.2-05b",
+      "title": "分叉覆盖扩展",
+      "predecessors": [
+        "06.2-05a"
+      ],
+      "unit": "simulation",
+      "design": [
+        4,
+        12,
+        2,
+        3,
+        4
+      ],
+      "count": 1152,
+      "seconds": 4,
+      "detail": "同版每族新增 12 父，共 48 父，和 05a 合成 64 父。",
+      "gate": "检验完整信息增益、动作排序和恢复空间，不因观察到反转才选择父。"
+    },
+    {
+      "id": "06.2-06",
+      "title": "信息可辨和时限",
+      "predecessors": [
+        "06.2-02b",
+        "06.2-03",
+        "06.2-04",
+        "06.2-05a"
+      ],
+      "unit": "simulation",
+      "design": [
+        4,
+        8,
+        2,
+        2,
+        4
+      ],
+      "count": 512,
+      "seconds": 4,
+      "detail": "4 族 × 8 个新父 × 正常/主动前段 × 两隐状态 × 四信道。",
+      "gate": "逐足、按源检查额外观测价值及误报。无可辨信息的族改考察冗余恢复。"
+    },
+    {
+      "id": "06.2-07",
+      "title": "时钟与实发预算",
+      "predecessors": [
+        "06.2-06"
+      ],
+      "unit": "log_replay",
+      "design": [
+        512,
+        4,
+        3
+      ],
+      "count": 6144,
+      "seconds": 0,
+      "detail": "上一步的记录 × 4 个截止时间 × 立即/实测/尾时延。只做可用性重放。",
+      "gate": "不能把离线选择当作物理收益。向后续输出可实现的截止时间和候选。"
+    },
+    {
+      "id": "06.2-08",
+      "title": "反馈、恢复与方向改写",
+      "predecessors": [
+        "06.2-02a",
+        "06.2-02b",
+        "06.2-03",
+        "06.2-04",
+        "06.2-05a"
+      ],
+      "unit": "simulation",
+      "design": [
+        4,
+        6,
+        2,
+        3,
+        3
+      ],
+      "count": 432,
+      "seconds": 6,
+      "detail": "4 族 × 6 个新父 × 普通/紧张 × 理想/实测/尾时延 × 固定/仅筛/改写。",
+      "gate": "按拒绝原因和救回、新增损失计数。实际时延下没有有效写入就停止控制增益主张。"
+    },
+    {
+      "id": "06.2-09",
+      "title": "主动信息闭环交互",
+      "predecessors": [
+        "06.2-05b",
+        "06.2-06",
+        "06.2-07",
+        "06.2-08"
+      ],
+      "unit": "simulation",
+      "design": [
+        4,
+        12,
+        2,
+        2,
+        2
+      ],
+      "count": 384,
+      "seconds": 4,
+      "detail": "4 族 × 12 个新父 × 两隐状态 × 自然/主动加载 × 预选/重选。",
+      "gate": "按父估计差中差、净收益和速度损失。不可辨负对照不得凭隐藏标签获益。"
+    },
+    {
+      "id": "06.2-10",
+      "title": "连续路线先导",
+      "predecessors": [
+        "06.2-09"
+      ],
+      "unit": "simulation",
+      "design": [
+        24,
+        2,
+        4
+      ],
+      "count": 192,
+      "seconds": 12,
+      "detail": "24 新路线父 × 两速度 × 参考/反应式/直接价值/解析后果预测与方向反馈组合。",
+      "gate": "无重置盲测。测量跨步收益和计算成本，决定是否进入 07–13 的正式开发。"
+    },
+    {
+      "id": "06.2-11",
+      "title": "分层汇总与转段决定",
+      "predecessors": [
+        "06.2-10"
+      ],
+      "unit": "report",
+      "design": [
+        1
+      ],
+      "count": 1,
+      "seconds": 0,
+      "detail": "总表、逐父不确定性、失效样例、证据归属与下一版本冻结记录。提前停止时也出具截至该节点的负结果。",
+      "gate": "分别判定 A/B/C 的证据和允许进入的后续阶段。生成报告不触发训练。"
+    }
+  ]
+}

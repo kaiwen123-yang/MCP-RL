@@ -1,11 +1,10 @@
 # MCP-RL
 
-四足机器人怎样在连续行走中感知新支撑，在仍然来得及恢复时改变后续动作？
+四足机器人如何在连续快速运动中，发现新支撑还能承多少重量、提供多少牵引力，并赶在动作无法撤回前保留恢复选择？
 
-**2026-12-24　P14 进入 06。** [当前状态](docs/CURRENT_STATE.md) · [开发约定](AGENTS.md) · [三项创新](docs/research/IROS.md) · [执行交接](results/terrain_memory/p14/README.md)
+**2026-12-24 北京 · P14-06 已结项。** 456 条尝试，429 条完整，27 条限载求解中断。P14-06.2 为下一阶段研究设计，尚未开发或签发。
 
-- [06–29 算法与计划](docs/research/20261224-p14/README.md) · [完整推导](docs/research/20261224-p14/review.pdf) · [导航版](docs/research/20261224-p14/review.html)
-- [实验矩阵与资源预算](docs/research/20261224-p14/matrix.xlsx) · [结构化计划](experiments/terrain_memory/p14/plan.json)
-- [01–05 的实测与反例](results/terrain_memory/p14/20261224-pilots.md) · [原始发布](https://github.com/kaiwen123-yang/MCP-RL/releases) · [早期研究](results/terrain_memory/p12/history.md) · [长期材料主线](docs/TERRAIN_MEMORY_PLAN.md)
-
-先执行 06-S 和 06-C1 的 240 条仿真，检验不同地面是否需要不同动作，以及读数的时间错位会不会引起错误判断。
+- [当前状态](docs/CURRENT_STATE.md) · [开发约定](AGENTS.md) · [研究问题与三项创新](docs/research/IROS.md)
+- [算法推导](docs/research/20261224-p14/after-06/README.md) · [实验矩阵及后续 07–29](docs/research/20261224-p14/after-06/experiments.md) · [近期文献](docs/research/20261224-p14/after-06/literature.md)
+- [06 结项与原始记录](results/terrain_memory/p14/closeout-06/README.md) · [运行交接](results/terrain_memory/p14/README.md) · [01–05 先导](results/terrain_memory/p14/20261224-pilots.md) · [原始发布](https://github.com/kaiwen123-yang/MCP-RL/releases)
+- [实验版本索引](experiments/terrain_memory/p14/README.md) · [历史计划和工作簿](docs/research/20261224-p14/README.md) · [早期材料研究](docs/TERRAIN_MEMORY_PLAN.md)

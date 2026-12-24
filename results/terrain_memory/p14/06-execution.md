@@ -1,4 +1,6 @@
-# P14G · 06 开发实验
+# P14G · 已结束的 06 开发实验
+
+> 只供复现。[实际结项](closeout-06/README.md)为准，H 未接手。新研究见 [P14-06.2](../../../docs/research/20261224-p14/after-06/README.md)。
 
 [研究计划](../../../docs/research/20261224-p14/README.md) · [运行登记](../../../experiments/terrain_memory/p14/g.json) · [接续规则](../../../scripts/p14/g.py)
 

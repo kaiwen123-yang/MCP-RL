@@ -1,9 +1,9 @@
 # P14 当前状态
 
-2026-12-24 北京 11:22:43　D57 的 `p14-g` 已在持续运行。首批 06-S 和 06-C1 共 48 组、240 条，启动采样时 15 组、72 条完成整组验收，实测峰值 15 路。查[运行快照](../results/terrain_memory/p14/20261224-06-start.json)与[自动接续](../results/terrain_memory/p14/06-execution.md)。先查 G 的签收和 H 的交接归属，避免重复签发。
+**2026-12-24 北京，D57 现场复核。** G 在 13:02:25 完成最后一组物理任务，13:04:01 完成发布验收，13:04:07 完成回收检查。H 留由 G 收尾。78 项签收、63 项未选，运行和待上传均为零。G 的 tmux 会话已结束。不要恢复 G/H 或旧 R。此前 01–05 共 1,920 条路径另计。
 
-2026-12-24　采用[修订算法和实验计划](research/20261224-p14/README.md)。首批执行 06-S 与 06-C1，后续安排见[最新运行交接](../results/terrain_memory/p14/README.md)。
+[06 证据及 456 条明细](../results/terrain_memory/p14/closeout-06/README.md) · [运行交接](../results/terrain_memory/p14/README.md) · [研究问题](research/IROS.md) · [开发约定](../AGENTS.md)
 
-[三项研究问题](research/IROS.md) · [06–29 清单](../experiments/terrain_memory/p14/plan.json) · [01–05 实测](../results/terrain_memory/p14/20261224-pilots.md) · [工作约定](../AGENTS.md)
+S 反转 2/12。C1 零误报、零命中。只选 C3。C3 的 216 条中 189 条完整，27 条为求解器迭代中断，同组命令对照 0/144 改变。没有启动主表、C2、07、08、世界模型或 RL 新训练。
 
-01–05 完成 1,920 条路径。U 物理任务和 F 后处理均已签收。旧 R 的防重 HOLD 保留。06 的首批 240 条从新父采样，已有数据用于源时间复核和底座对照。工程标定与正式试验分别统计。运行版本按 D57 票据和交接记录查询。
+**下一步为 [P14-06.2 研究提案](research/20261224-p14/after-06/README.md)。** [实验顺序和预算](research/20261224-p14/after-06/experiments.md)及[版本索引](../experiments/terrain_memory/p14/README.md)优先于此前启动说明。当前只做审查与规划。新提案只读，未注册运行。未来获准开发后从 01–04 的测量、控制和物理复核开始。

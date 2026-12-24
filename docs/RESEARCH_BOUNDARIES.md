@@ -1,3 +1,5 @@
-> 2026-12-24 · [当前执行](CURRENT_STATE.md) · [研究主线](research/IROS.md) · [开发约定](../AGENTS.md)
+# 当前研究范围
 
-当前范围为 D57 上的四足连续运动仿真。早期任务和实机工作另行安排。
+[现场状态](CURRENT_STATE.md) · [研究主线](research/IROS.md) · [开发约定](../AGENTS.md)
+
+P14-06 在 D57 完成低速仿真。未知承载与低摩擦快速运动仍是研究目标。[P14-06.2](research/20261224-p14/after-06/README.md) 为方案，未启动。实物实验、部署与平台迁移另行安排。

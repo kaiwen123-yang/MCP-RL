@@ -1,6 +1,6 @@
-# P14 · 连续运动中的载荷转移与恢复
+# P14-06 当时的方案与原 07–29 计划
 
-2026-12-24 确认。原 00–05 的 1,920 条路径已完成，06 从场景与时钟开始。文档快照中的“建议”和“未执行”描述审查当时的状态。当前方法以本页和[机器清单](../../../experiments/terrain_memory/p14/plan.json)为准，实际运行见[交接](../../../results/terrain_memory/p14/README.md)。
+> **历史设计。** 06 已完成选路与结项。此页、旧工作簿、PDF、HTML 和 plan.json 用于复现 2026-12-24 上午的计划。原后续队列不再使用。请先读[结项报告](../../../results/terrain_memory/p14/closeout-06/README.md)、[当前方案](after-06/README.md)和[修订矩阵](after-06/experiments.md)。
 
 [32 页完整推导](review.pdf) · [导航版](review.html) · [13 张工作表](matrix.xlsx) · [表格源数据](matrix-source.json) · [IROS 问题](../IROS.md)
 

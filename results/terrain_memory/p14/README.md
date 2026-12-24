@@ -1,5 +1,11 @@
 # P14 运行交接
 
+## 2026-12-24 北京 · G 已结项，H 未接手，无待启动任务
+
+[结项审查与逐条结果](closeout-06/README.md) · [全部回执](closeout-06/receipts.csv) · [当前研究方案](../../../docs/research/20261224-p14/after-06/README.md) · [后续实验](../../../docs/research/20261224-p14/after-06/experiments.md)
+
+13:04:01 完成。S 144、C1 96、C3 216，共 456，429 条完整。27 条数值中断不能计为完整运动。原主表等 63 个未选节点不再签发。P14-06.2 是未执行的研究提案。下面是历史时间线，按时间回看，不用旧快照恢复作业。
+
 ## 2026-12-24 北京 · 06-S 与 06-C1 已启动
 
 [启动快照](20261224-06-start.json) · [实验与验收](06-execution.md) · [正式原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-62c37e723605) · [工程短测](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-06-engineering-20261224) · [运行登记 G](../../../experiments/terrain_memory/p14/g.json) · [条件接续 H](../../../experiments/terrain_memory/p14/h.json)
