@@ -65,7 +65,7 @@ def admit(row,active,tasks,rows):
     if row['kind']=='gate':
         return all(tasks[k].get('assets') for k in row['needs'])
     if row['args'][-1]=='serial':
-        if active or any(v['stage']=='new' and rows[k]['args'][-1]!='serial' and k!=END for k,v in tasks.items()):return False
+        if active or any(v['stage']=='new' and rows[k]['args'][-1]!='serial' and rows[k]['kind']!='gate' for k,v in tasks.items()):return False
     if any(r['args'][-1]=='serial' for r in active):return False
     return common.admit(row,active,tasks,rows)
 
@@ -95,12 +95,11 @@ def audit(out):
     put(out/'receipt.json',dict(counts=dict(summary),release_ids=ids,controls=witness,source=GREV))
     return dict(status='verified',physical=0,counts=dict(summary))
 
-def review(out,row):
+def review(out,row,resolve=verified_job):
     from .i_material import assess
     batches=[];qp=[];equality=[];causes=[];results={};fail=Counter();diagnostics=[]
     for k in row['needs']:
-        d,z=verified_job(k)
-        check(d==W/k,'wrong experiment')
+        d,z=resolve(k)
         stage=z['arguments'][0]
         if stage=='04':
             check(sha(d/'fixture.json')==z['fixture_sha'],'fixture drift')

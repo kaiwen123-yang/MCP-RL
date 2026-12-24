@@ -68,6 +68,8 @@ class Route:
     def __init__(self,v,task,modified):
         self.v,self.task,self.modified=v,task,modified
     def install(self,w,p,n):
+        w.joint.ground.kind='rigid'
+        w.joint.observer.ground.kind='rigid'
         govern(w,self.v,self.task,self.modified)
     def save(self,path):
         put(path/'route.json',dict(target=self.v,task=self.task,controller='cadence_foot' if self.modified else '6201'))
@@ -158,6 +160,10 @@ def group_run(out,row,n=None):
         path=out/('run-'+key)
         m={j:r[j] for j in ('stop','ticks','steps_verified','success','progress_m','target_m','slip_m','work_J','lifts','latency_ms','trace_hash','ctrl_hash')}
         m.update(assess(path,r))
+        if not replay:
+            with np.load(path/'motion.npz')as z:
+                m['nonrigid_foot_ticks']=int(z['physical'][:,106:110].sum())
+            check(not m['nonrigid_foot_ticks'],'invalid hard route')
         if replay:
             from .i import GW,g
             original=GW/(g.PREFIX+f'control-c3-{parent}-{block}')/('run-'+key)

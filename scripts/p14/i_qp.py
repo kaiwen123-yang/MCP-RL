@@ -59,15 +59,15 @@ def solve(r,method,warm=None):
         violation_N=primal,dual_native=dual,wall_ms=elapsed,controlled_N=(x*scale).tolist(),
         active=np.flatnonzero(np.minimum(abs(ax-l),abs(u-ax))<=1e-6).tolist()),x
 
-def run(out,case,row):
+def run(out,case,row,base=None):
     from .i import GW,g
     parent,block,band=case
-    root=W/row['needs'][0]/'run-d0_fixed'
+    root=(base or W/row['needs'][0])/'run-d0_fixed'
     audit=read(root/'audit.json')
     with np.load(GW/(g.PREFIX+f'control-c3-{parent}-{block}')/'run-d0_fixed/motion.npz')as z:
         latency=z['costs'][:,-1]*1e-6
+    ledger=W/('P14'+os.environ.get('P14_LANE','i').upper())/'latest.json'
     samples=[];status=[];nfail=0;solved=0
-    import os
     os.sched_setaffinity(0,{min(os.sched_getaffinity(0))})
     from p10.controller import pressure
     load=pressure()
@@ -94,7 +94,7 @@ def run(out,case,row):
                 solved+=int(not group[0]['success'] and ref['success']and ref['violation_N']<=1e-5 and
                       any(v['success']and v['violation_N']<1e-4 and v['compared_N']<.05 for v in group[1:3]))
             samples.extend(group)
-        status.append(dict(mode=mode,tasks=read(W/'P14I/latest.json')['counts']if (W/'P14I/latest.json').exists()else None))
+        status.append(dict(mode=mode,tasks=read(ledger)['counts']if ledger.exists()else None))
     doc=dict(load=load,center=audit['center'],samples=samples,modes=status,source=sha(root/'audit.json'),failed=nfail,recovered=solved,
              recorded=len(audit['qps']),free_solutions=sum(r.get('iterations')==0 for r in audit['qps']))
     put(out/'qp.json',doc)
