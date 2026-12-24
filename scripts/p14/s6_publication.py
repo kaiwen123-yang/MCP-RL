@@ -2,10 +2,9 @@
 from datetime import datetime
 import fcntl,time
 from .common import *
-if os.environ.get('P14_LANE')=='h':
-    from . import h as g
-else:
-    from . import g
+import importlib
+_lane=os.environ.get('P14_LANE','g')
+g=importlib.import_module('p14.'+(_lane if _lane in ('g','h','i','j') else 'g'))
 from p04.delivery import closed
 from p08.retire import verify_group
 
