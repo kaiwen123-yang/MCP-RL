@@ -1,5 +1,7 @@
 # P14 实验版本索引
 
+2026-12-24 北京 19:42 · I 已交接，K 速度失败，J 与 L 已结项。[M 独立硬地验证](m-speed.json) 和 [M 登记](m.json) 已完成，见[结果](../../../results/terrain_memory/p14/062-velocity/README.md)。下列为历史设计。
+
 **06.2 已运行。** 当前清单为 [K 先导](k.json)、[J 条件衔接](j.json)及 [L 步态诊断](l.json)。[I](i.json) 仅保留已签发项，不能重新派发。先查[实际版本和统计](../../../results/terrain_memory/p14/README.md)。
 
 先读 [当前状态](../../../docs/CURRENT_STATE.md) 和 [结项报告](../../../results/terrain_memory/p14/closeout-06/README.md)。

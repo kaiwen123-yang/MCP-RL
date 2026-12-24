@@ -1,6 +1,10 @@
 # P14 当前状态
 
-2026-12-24 北京 17:30:36 · **06.2 已启动。** 先导已记账 93/264 条。K 继续完成 01–04，J 等带签收的结论，L 为速度故障独立诊断。当前高速所需的两个底座都已无法达到 22/24。后续按门槛出具负结果，不自动扩大到 07。查[运行交接](../results/terrain_memory/p14/README.md)、[分支数据](../results/terrain_memory/p14/20261224-062-live.json)及[执行合同](../results/terrain_memory/p14/06-2-execution.md)。
+2026-12-24 北京 19:42 · **K、J、L、M 全部结项**。I 保留局部 HOLD，不重复派发。01 校验、02 故障与求解复现和 04 接触标定通过，03 速度未过。J 生成 11 结项，跳过 455 个条件节点。L 仅缩短摆腿未通过高速。M 在同一硬地仿真模型上更换控制架构，192 条短程与 16 条无重置长程均通过。16 条仅收紧原力矩余量的对照均未通过。32 条消融另列。
+
+[硬地诊断、指标和回放](../results/terrain_memory/p14/062-velocity/README.md) · [签收](../results/terrain_memory/p14/062-velocity/M-closeout.json) · [研究主线](research/IROS.md) · [运行交接](../results/terrain_memory/p14/README.md)
+
+原 6201 的速度验收仍未通过。本次没有放行承载、低摩擦或实机任务。优先验证受限感知、执行器余量和真实延迟，再设计独立受控的接触能力比较。
 
 ## 历史 06 结项
 
@@ -9,5 +13,3 @@
 [06 证据及 456 条明细](../results/terrain_memory/p14/closeout-06/README.md) · [运行交接](../results/terrain_memory/p14/README.md) · [研究问题](research/IROS.md) · [开发约定](../AGENTS.md)
 
 S 反转 2/12。C1 零误报、零命中。只选 C3。C3 的 216 条中 189 条完整，27 条为求解器迭代中断，同组命令对照 0/144 改变。没有启动主表、C2、07、08、世界模型或 RL 新训练。
-
-**2026-12-24 北京 16:57 更新。** 用户授权开发并运行 [P14-06.2](research/20261224-p14/after-06/experiments.md)。先复核 01–04，按验收接续 05a–11。运行与签收见[交接](../results/terrain_memory/p14/README.md)。本次只运行仿真。

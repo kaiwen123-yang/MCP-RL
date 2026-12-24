@@ -1,6 +1,12 @@
 # P14 运行交接
 
-## 2026-12-24 北京 17:30:36 · P14-06.2 运行交接
+## 2026-12-24 北京 19:42 · 06.2 和 M 结项，无待签发作业
+
+[速度复核和回放](062-velocity/README.md) · [M 全部 256 条](062-velocity/M-256.csv) · [逐拍检查汇总](062-velocity/M-audit.json) · [M 最终验收和 29 份回执](062-velocity/M-closeout.json)
+
+K 只有速度项未过。J 自动接收，完成 carry 和 11，跳过 455 个节点。L 已跑满 72 次尝试。M 是独立硬地诊断，不改写 K 和 J。M 的两套起点各 96 条短程、16 条长程均通过；旧控制器只留余量 0/16，消融 31/32。保留各批次的所有权，不要从以下历史快照启动。D57 读取目录为 `/root/autodl-tmp/MCP-RL-p04-a4438584ae01/work/p04/P14M` 及同级 `P04-dev-PX14M-*`。
+
+## 历史快照 · 2026-12-24 北京 17:30:36
 
 [实测快照](20261224-062-live.json) · [执行约定](06-2-execution.md) · [研究设计](../../../docs/research/20261224-p14/after-06/experiments.md) · [I 原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-ba7b1003e5af) · [K 原件](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c4c0f93c1b16) · [工程检查](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-062-engineering-20261224)
 

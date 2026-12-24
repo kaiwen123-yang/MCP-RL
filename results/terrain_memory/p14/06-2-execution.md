@@ -1,5 +1,7 @@
 # P14-06.2 · I 执行合同
 
+> 历史运行说明。K、J、L 及独立 M 已结项，详见[最终速度审查](062-velocity/README.md)。
+
 2026-12-24 北京。用户已授权 D57 纯仿真。设计版本 [81ae81a3](https://github.com/kaiwen123-yang/MCP-RL/commit/81ae81a32433c0b21737b5675c5482010f2c3454)，[分组清单](../../../experiments/terrain_memory/p14/i.json)，[判定](../../../scripts/p14/i.py)，[研究方案](../../../docs/research/20261224-p14/after-06/experiments.md)。
 
 |组|正式工作量|内容|
