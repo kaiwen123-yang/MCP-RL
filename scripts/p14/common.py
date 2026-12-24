@@ -26,7 +26,7 @@ def add(rows,key,kind,args,count,needs=(),gpu=0,ram=6,disk=3):
 
 def registry(module,write=False):
     rows=module.build()
-    doc=dict(label=module.LABEL,scope=module.SCOPE,rows=rows,source_plan=sha(PLAN),
+    doc=dict(label=module.LABEL,scope=module.SCOPE,rows=rows,source_plan=sha(module.PLAN),
              deadline=None,wall_deadline_enabled=False,kill_on_conversation_end=False)
     data=(json.dumps(doc,sort_keys=True,ensure_ascii=False,indent=1)+'\n').encode()
     if write:

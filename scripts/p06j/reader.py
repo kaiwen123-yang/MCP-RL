@@ -52,7 +52,7 @@ class Sensor(old.ClosedForce):
         self.ref=Stream('pd9',0.)
         self.analytic9=np.zeros(4,np.float32)
         self.pair_prob=[]
-        require(len(history)==66 and profile in ('clean','wire'),'history/profile')
+        require(len(history)==66 and profile in ('clean','wire','delay','noise'),'history/profile')
         super().__init__(net,bound,origin,history)
         self.meta.update(method=method,profile=profile,load_ms=self.load_ms,
             sensor_clock='Frame staged after sensing. k consumes packets sourced at k-1-age and earlier, commands at k-2-age.',
@@ -61,14 +61,14 @@ class Sensor(old.ClosedForce):
         i=len(self.packets)
         row=np.empty(39,np.float32)
         row[:12]=q;row[12:24]=dq;row[24:36]=previous;row[36:]=gyro
-        if self.profile=='wire':
+        if self.profile in ('noise','wire'):
             row[:12]+=self.bias+self.rand.normal(0,.001,12)
             row[12:24]+=self.rand.normal(0,.025,12)
             row[36:]+=self.rand.normal(0,.010,3)
         self.packets.append(row)
         # Periodic age growth and recovery. A held packet includes its own command.
         j=i
-        if self.profile=='wire':
+        if self.profile in ('delay','wire'):
             phase=(i+17*self.parent)%193
             lag=(1,3,6,2)[((i+11*self.parent)//83)%4]
             j=max(i-lag,0)
