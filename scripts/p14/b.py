@@ -115,7 +115,22 @@ def run(out,row,rev):
           and read(AR/AK/'result.json')['proceed'],'lost upstream')
     return run_pilot(out,row)
 
-def run_pilot(out,row):
+def payload(row,gate):
+    """The gate is a verified dispatch prerequisite, never a simulation or report."""
+    if row['kind'] not in ('packet','report','summary'):
+        return row
+    prefix=gate.removesuffix('pass01')
+    k=row['cmd'][-1]
+    check(gate==prefix+'pass01' and k.startswith(prefix),'pilot identity')
+    spec=build().get(PREFIX+k[len(prefix):])
+    check(spec and spec['kind']==row['kind'] and spec['args']==row['args'],'pilot group drift')
+    inputs=[prefix+s[len(PREFIX):] for s in spec['needs']]
+    check(row['needs']==[gate,*inputs],'pilot dependencies differ from registration')
+    return dict(row,needs=inputs)
+
+def run_pilot(out,row,gate=None):
+    if gate is not None:
+        row=payload(row,gate)
     if row['kind']=='control':
         from .branches import execute,conditions
         count=sum(len(case[-1]) for case in conditions(*row['args']))

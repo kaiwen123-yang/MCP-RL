@@ -123,4 +123,4 @@ def run(out,row,rev):
     path,v=verified_job(GATE)
     check(path==W/GATE and v['source']==rev and v['proceed'] and
           sha(path/'summary.json')==v['summary'],'01 not passed')
-    return b.run_pilot(out,row)
+    return b.run_pilot(out,row,gate=GATE)

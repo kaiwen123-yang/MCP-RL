@@ -151,4 +151,4 @@ def run(out,row,rev):
         return dict(status='profiled',jobs=len(items),physical=0)
     p,v=verified_job(GATE)
     check(p==W/GATE and v['source']==rev and v['proceed'] and sha(p/'summary.json')==v['summary'],'01 gate')
-    return b.run_pilot(out,row)
+    return b.run_pilot(out,row,gate=GATE)

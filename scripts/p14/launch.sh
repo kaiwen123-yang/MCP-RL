@@ -3,7 +3,7 @@ set -eo pipefail
 umask 077
 cd "$(dirname "$0")/../.."
 source scripts/p14/env.sh
-case "$1" in a|b|r|t|u|v|e) export P14_LANE="$1";; *) exit 2;; esac
+case "$1" in a|b|r|t|u|v|e|f) export P14_LANE="$1";; *) exit 2;; esac
 export CUDA_VISIBLE_DEVICES=''
 export P14_CPU_WORKERS="${2:-12}"
 [[ $P14_CPU_WORKERS =~ ^[0-9]+$ && $P14_CPU_WORKERS -gt 0 && $P14_CPU_WORKERS -le 16 ]]
