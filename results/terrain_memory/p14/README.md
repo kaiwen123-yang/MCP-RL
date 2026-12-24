@@ -1,5 +1,9 @@
 # P14 运行交接
 
+## 2026-12-24 北京 16:57 · P14-06.2 已授权
+
+[实验设计](../../../docs/research/20261224-p14/after-06/experiments.md)进入开发，先 01–04 再按条件接续。下文为历史结项。
+
 ## 2026-12-24 北京 · G 已结项，H 未接手，无待启动任务
 
 [结项审查与逐条结果](closeout-06/README.md) · [全部回执](closeout-06/receipts.csv) · [当前研究方案](../../../docs/research/20261224-p14/after-06/README.md) · [后续实验](../../../docs/research/20261224-p14/after-06/experiments.md)
