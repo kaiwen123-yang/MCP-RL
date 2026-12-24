@@ -4,6 +4,23 @@ import numpy as np
 from .common import *
 from .s6_signal import extract,fit_normal,alarm
 
+def verify_arms(d,j):
+    arms=d['arms']
+    check(d['positions']==j['positions'] and len(arms)==d['physical']==j['physical'],'physical accounting')
+    if d['stage']!='main':
+        check(len(arms)==j['positions'],'incomplete pilot')
+        return
+    expected=set()
+    for h in (0,1):
+        for a in (0,1):
+            root=f'h{h}a{a}_'
+            base={root+m for m in ('pre','read06','old','new')}
+            check(base<=arms.keys(),'missing primary or waveform')
+            expected.update(base)
+            if all((arms[root+m]['choice'] or {}).get('b',0.)<0 for m in ('pre','read06')):
+                expected.add(root+'zero')
+    check(j['positions']==20 and set(arms)==expected,'conditional zero controls')
+
 def record(key):
     root,j=verified_job(key)
     path=root/'control.json'
@@ -12,7 +29,7 @@ def record(key):
         return None
     check(j['group']=='control' and j['matched'] and j['control_sha']==sha(path),'control identity')
     d=read(path)
-    check(len(d['arms'])==d['positions']==j['physical'],'incomplete pilot')
+    verify_arms(d,j)
     return d
 
 def preference(a,b):

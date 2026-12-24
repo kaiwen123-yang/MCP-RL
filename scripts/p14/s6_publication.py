@@ -1,8 +1,11 @@
 """Recover stale, incomplete GitHub starter names for this queue. P04 owns byte uploads."""
 from datetime import datetime
 import fcntl,time
-from . import g
 from .common import *
+if os.environ.get('P14_LANE')=='h':
+    from . import h as g
+else:
+    from . import g
 from p04.delivery import closed
 from p08.retire import verify_group
 

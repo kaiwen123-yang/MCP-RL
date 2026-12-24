@@ -53,6 +53,7 @@ def group(row):
 def priority(row):
     if row['kind']!='control':return (0,0,0)
     stage,parent,level=row['args']
+    if stage=='table':return (1,(parent-15712)/24,stage)
     first,n,b,q=TRIALS[stage]
     return (1,((parent-first)*b+level)/(n*b),stage)
 def await_inputs(report0):

@@ -94,7 +94,11 @@ class TestSurface(Capacity):
         return Scene.step(self,*a,**kw)
 
 def options(stage,parent,block):
-    from .g import selection
+    import os
+    if os.environ.get('P14_LANE')=='h':
+        from .h import selection
+    else:
+        from .g import selection
     config=selection()
     side=parent%2
     if stage=='table':
