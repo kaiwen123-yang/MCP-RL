@@ -47,6 +47,8 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 ## 3　执行图
 
+[Q 的两阶段策略与分叉校正](Q.md) 读取原 P3 结项记录，不单独启动物理实验。
+
 [N 短长程成对结果](../../../results/terrain_memory/p14/n-20261226/README.md) · [S 惯性、载荷及接触时钟](S.md) · [O 同起点回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-o-view-20261226)
 
 [P 同一落脚的完整分叉](P.md) 从 N 获取完整起点。O 的 144 个复本已验证，P 的前后动作另行对照。
