@@ -102,7 +102,7 @@ def bounds(x):
     z['per_field_all_failed']=(x.max(axis=(2,3))==0).sum(axis=0).tolist()
     z['means']=x.mean((0,1)).tolist()
     return z
-def report(groups):
+def report(groups,root=W):
     ans=dict(matched=sum(v['paired']for v in groups),identity=sum(v['replica']['identity']for v in groups),
          new_physical=sum(v['physical']for v in groups),changed=sum(a['changed']>=0 for v in groups for a in v['rows']),
          changed_before_24=sum(a['changed_by_slot']for v in groups for a in v['rows']),
@@ -110,7 +110,7 @@ def report(groups):
     if ans['matched']!=40:return ans
     A=[];B=[]
     for v in groups:
-        i=v['parent'];fn=W/job(i)/'additional.npz'
+        i=v['parent'];fn=root/job(i)/'additional.npz'
         d,x=old(i)
         check(d['table']==v['source']and sha(fn)==v['added'],'bank crosscheck')
         with np.load(fn)as z:B.append(z['utilities'])

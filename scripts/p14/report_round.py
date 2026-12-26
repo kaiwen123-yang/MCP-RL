@@ -39,7 +39,8 @@ def pair(records,A,B,column='variant'):
         common_delta={col:float(np.mean([a[k][col]-b[k][col]for k in complete])) if complete else None for col in
                       ['rmse','slip_m','work_J','projection_Nms','max_yield_m']})
 def export(lane,rev):
-    module={'s':s,'s2':s2,'y':y,'p2':p2,'p3':p3,'q':q,'z':z,'x':x}[lane]
+    from . import q2,x2,x3
+    module={'s':s,'s2':s2,'y':y,'p2':p2,'p3':p3,'q':q,'z':z,'x':x,'q2':q2,'x2':x2,'x3':x3}[lane]
     root=BASE/('MCP-RL-p04-'+rev[:12])/'work/p04'
     stage=root/module.LABEL
     meta=read(stage/'boundary.json')
@@ -119,6 +120,27 @@ def export(lane,rev):
             u=np.array([[r['utility']for r in z['rows']]for z in good]).reshape(-1,4,3,6)
             f,b,d=p.oracle(u)
             paired=dict(absolute_gap=[difference(d[:,j])for j in range(3)],eligible=len(good),physical=fresh,reused=borrowed)
+    if lane=='x2':
+        for phase,flag,label in [('check',False,'new'),('check',True,'pressure'),('long',False,'long')]:
+            subset=[a for a in rows if a['stage']==phase and a['pressure']==flag]
+            variants=sorted({a['variant'] for a in subset})
+            check(set(variants)==set(['base','Y5','mid']+(['search']if label!='long'else [])),'X2 variants')
+            for j,u in enumerate(variants):
+                for v in variants[:j]:paired[f'{label}_{u}-{v}']=pair(subset,u,v)
+    if lane=='x3':
+        check(summary['replicated']==24 and len(rows)==296,'X3 replicas')
+        for label in ['check','pressure','long']:
+            paired[label]={k:v for k,v in summary[label].items() if k.startswith('shear_')}
+    if lane=='q2':
+        table=[]
+        for k,d in sorted(summary['conditions'].items()):
+            for key,v in sorted(d['models'].items()):
+                g=[a[key]for a in d['gradient']if key in a]
+                table.append(dict(labels_per_six=k,method=key,mean_success_per_160=round(160*v['success'],4),
+                    mean_utility=v['utility'],mean_regret=v['macro_regret'],
+                    gradient_mse=float(np.mean([t['gradient_mse']for t in g]))if g else None,
+                    cosine=float(np.mean([t['cosine']for t in g]))if g else None))
+        save_csv(out/'labels.csv',table)
     if lane=='z'and rows:
         clocks=[]
         for a in arr:

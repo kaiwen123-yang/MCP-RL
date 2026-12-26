@@ -5,6 +5,8 @@ from pathlib import Path
 import csv,numpy as np
 from collections import Counter
 def decompose(y):
+    if y.ndim!=4 or min(y.shape)<1 or not np.isfinite(y).all():
+        raise ValueError("expected finite [parent,field,pre,post] tensor")
     # Observational upper bounds at *different* points in the control loop
     common=float(np.max(y.mean(axis=(0,1))))
     root=y.mean(axis=1).max(axis=(1,2))
@@ -14,7 +16,7 @@ def decompose(y):
     return dict(fixed=common,root=float(np.mean(root)),signal=float(np.mean(signal)),omniscient=float(np.mean(full)),
          net_packet=difference(np.where(abs(signal-root)<1e-12,0.,signal-root)),
          knows_before=difference(np.where(abs(full-signal)<1.e-12,0.,full-signal)),
-         best_fixed_pair=[int(k)for k in np.unravel_index(y.mean(axis=(0,1)).argmax(),(3,6))])
+         best_fixed_pair=[int(k)for k in np.unravel_index(y.mean(axis=(0,1)).argmax(),y.shape[2:])])
 def run():
     d=DEST/'p3'
     r=sorted(csv.DictReader((d/'trials.csv').open()),key=lambda m:tuple(int(m[k])for k in ('parent','field','pre','post')))

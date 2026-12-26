@@ -3,6 +3,17 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np,json,unittest
 class Menu(unittest.TestCase):
+    def test_general_menu_and_last_entry(self):
+        for ab in [(3,6),(3,10),(2,4)]:
+            for pair in np.ndindex(*ab):
+                tbl=np.zeros((2,4,*ab))
+                tbl[:,:,pair[0],pair[1]]=1.
+                summary=decision_bound.decompose(tbl)
+                self.assertEqual(tuple(summary['best_fixed_pair']),pair)
+                self.assertEqual(summary['fixed'],1.)
+                self.assertEqual(summary['net_packet']['mean'],0.)
+        for invalid in (np.ones((1,2,3)),np.zeros((2,3,1,0)),np.full((5,2,3,3),np.nan)):
+            with self.assertRaises(ValueError):decision_bound.decompose(invalid)
     def test_protocol(self):
         p4.await_inputs(p4.binding())
         rows,_=p4.load()
