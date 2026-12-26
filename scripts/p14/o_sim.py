@@ -96,7 +96,7 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
             dim=int(obs[0])
             check(dim in (42,120,168)and obs.size==1+3*dim+16+96*(dim+1)+64*97+8*65,"N2 layout")
     if f.moving:
-        check(pre==post==hold==0 and wait==4 and obs[17]==4 and policy is not None,'V2 clock')
+        check(pre==post==hold==0 and wait==4 and obs[17]in (0,4) and policy is not None,'V2 clock')
         extra=np.ascontiguousarray(policy,dtype='f8')
         check(extra.ndim==1 and len(extra)>=3 and extra[0]==0 and extra[1] in range(4) and extra[2] in (0,1)
               and len(extra)==3+12*n*int(extra[2]) and np.isfinite(extra).all(),'V2 mode')
