@@ -42,3 +42,35 @@ class Table(unittest.TestCase):
         self.assertTrue(np.array_equal(p.observe(z,e,a['event'],td,a['watch']),p.observe(v,w,b['event'],td,b['watch'])))
         self.assertEqual(len(p.milestones(a,z,e,ref)),24)
         self.assertEqual(len(p.loss(a)),2)
+
+    def test_end_to_end_ticket(self):
+        from . import p2,n
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        p2.await_inputs(p2.binding())
+        rows,_=p2.load()
+        self.assertEqual(len(rows),41)
+        self.assertFalse(set(rows)&set(p.build()))
+        self.assertEqual(sum(x['positions']for x in rows.values()),2960)
+        # Exercise the unmodified outer loop, including locator, all branches,
+        # pre/post equality, serialization, metadata and early error handling.
+        def fake(*args,**kwargs):
+            u=np.zeros((60,128));e=u.copy()
+            u[:,2]=.3;u[:,19]=.9;u[24:28,74]=1.
+            u[24:,37]=kwargs.get("post",0)*.02
+            u[20:,38]=kwargs.get("pre",0)*.01
+            return dict(event=20,watch=0,decision=24,patch_tick=19,consumed=24,
+              loaded_success=True,rmse=.04,slip_m=.04,target_m=4.,attainment=1.,
+              max_yield_m=.0,ctrl_hash=p.hash_rows(u[:,37:49])),u,e,np.zeros((60,3))
+        with TemporaryDirectory(dir=p.W) as d:
+            with patch.object(o_sim,"run",side_effect=fake) as mock,patch.object(o_sim,"save"):
+                rec=p2.run(Path(d),rows[p2.job(p.BEGIN)],'technical')
+                self.assertEqual(mock.call_count,74)
+                self.assertEqual(rec['physical'],74)
+                saved=read(Path(d)/'data.json')
+                self.assertTrue(saved['eligible'])
+                self.assertEqual(len(saved['rows']),72)
+                self.assertEqual(saved['table'],sha(Path(d)/'table.npz'))
+                self.assertTrue(all(x['paired_prefix']for x in saved['rows']))
+                self.assertEqual(sum(x['changed_by_slot'] for x in saved['rows']),60)

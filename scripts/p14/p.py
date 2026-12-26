@@ -151,8 +151,8 @@ def physical(out,i):
                 sim.save(out/(key+'.npz'),a,z,e,r)
                 if field==pre==post==0:
                     b,zz,ee,rr=sim.run(env,start,terrain='sham',map_params=params,offset=offset,length=spec['length'],**options)
-                    duplicate=bool(same(z,zz,n:=len(z)) and n==len(zz) and np.array_equal(e,ee) and
-                                   np.array_equal(z[:,117:],zz[:,117:]) and same(z,z0,n) and n==len(z0))
+                    duplicate=bool(same(z,zz,len(z)) and len(z)==len(zz) and np.array_equal(e,ee) and
+                                   np.array_equal(z[:,117:],zz[:,117:]) and same(z,z0,len(z)) and len(z)==len(z0))
                     put(out/'duplicate.json',dict(replica=b,base=a0['ctrl_hash'],match=duplicate))
                 tracks.append(h);outcomes.append(milestones(a,z,e,r));rows.append(a)
     features=np.array(tracks).reshape(4,3,6,8,52)
