@@ -47,6 +47,8 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 ## 3　执行图
 
+[O 运动、感知与时限实测](../../../results/terrain_memory/p14/o-20261226/README.md) · [O 发布复核](../../../results/terrain_memory/p14/audit-20261226/o.json)。后续冻结版本在完成后用 scripts/p14/certify.py 复核实际回执。不要在原票据中改名或补写文件。
+
 [Y 竖直重接触、转移与牵引反馈](Y.md) 依赖 O 已发布的运动数据，不改变原 M 的信息权限。
 
 [Q 的两阶段策略与分叉校正](Q.md) 读取原 P3 结项记录，不单独启动物理实验。

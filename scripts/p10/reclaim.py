@@ -38,6 +38,17 @@ def file_id(p):
     return [q.st_dev, q.st_ino, q.st_size, q.st_mtime_ns]
 
 
+def control_evidence(base, rec, prefix):
+    if rec["group"] != "control":
+        return False
+    if (base / "control.json").is_file():
+        return True
+    # P14 N and subsequent panels sign data.json in result.json.
+    f = base / "data.json"
+    return bool(prefix.startswith("P04-dev-PX14") and f.is_file() and f.resolve() == f
+                and rec.get("digest") == sha(f))
+
+
 def selection_for(k, rev, scope=plan):
     ticket = POOL / (k + ".json")
     source, files = closed(ticket)
@@ -52,7 +63,7 @@ def selection_for(k, rev, scope=plan):
         check((base / "outcomes.npz").is_file(), "missing compact evidence")
     else:
         check(
-            rec["group"] == "control" and (base / "control.json").is_file(), "missing control evidence"
+            control_evidence(base, rec, scope.PREFIX), "missing control evidence"
         )
     selected = {
         str(f.relative_to(base)): file_id(f) for f in files[2:] if eligible(k, str(f.relative_to(base)), scope)
