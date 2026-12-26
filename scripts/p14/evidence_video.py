@@ -9,23 +9,24 @@ from .m_speed import xml
 O='403a4d47f15aef791e6f326e4f2a9ac5e8f7f40c'
 OBASE=BASE/('MCP-RL-p04-'+O[:12])/'work/p04'
 PALETTE=['#39c8b6','#e59048']
-def case(root,which):
+def case(root,which,scene=None,route=0,speed=None):
     r=read(root/'result.json')
     check(sha(root/'data.json')==r['digest'] and not r['blocked'] and r['source'][:12]==root.parents[2].name[-12:],"closed source")
     key=root.name
     receipt=read(PUB/'complete'/(key+'.json'))
     check(r['source']==receipt['source'],"signed identity")
     v=read(root/'data.json')
-    row=next(x for x in v.get('arms',v.get('rows',[]))if x.get('variant',x['key'])==which and x['route']==0)
+    row=next(x for x in v.get('arms',v.get('rows',[]))if x.get('variant',x['key'])==which and x['route']==route and (scene is None or x['terrain']==scene) and (speed is None or x['speed']==speed))
     p=root/(row['key']+'.npz')
     check(sha(p)==row['trajectory_sha256'],'trajectory')
     with np.load(p)as z:
         a,b,c,t,r=z['state'],z['checks'],z['patch'],int(z['stride']),z['ref']
+        lifts=z['lifts']if 'lifts'in z else None
         check(hashlib.sha256(z['command'].tobytes()).hexdigest()==row['ctrl_hash'],'command')
     check(len(b)==row['ticks'] and t==5 and len(a)==(len(b)+4)//5 and len(a)<=len(r),'sample counts')
     slip=np.cumsum(b[:,5].astype(float))
     check(abs(slip[-1]-row['slip_m'])<1.e-5,'slip identity')
-    return dict(state=a,extra=c,checks=b,ref=r,slip=slip,row=row,job=key,source=receipt['source'],
+    return dict(state=a,lifts=lifts,extra=c,checks=b,ref=r,slip=slip,row=row,job=key,source=receipt['source'],
                 asset=[u['id']for u in receipt['assets']])
 def typ(s):return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',s)
 def bold(s):return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
@@ -33,6 +34,7 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
     check(np.array_equal(track[0]['state'][0],track[1]['state'][0]),"same paired entry")
     # The ground tint is a map overlay; floor geometry is not re-simulated for the camera.
     model=mj.MjModel.from_xml_path(str(xml));d=mj.MjData(model)
+    clocks=all(x.get('lifts')is not None for x in track)
     W,H=1440,828
     w,h=702,424
     model.vis.global_.offwidth=w;model.vis.global_.offheight=h
@@ -50,7 +52,7 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
         dra.text((x,66),labels[j],fill=PALETTE[j],font=hl)
         dra.text((x+2,543),'Body speed',font=normal,fill='#adc0cb')
         dra.text((x+230,543),'Cumulative foot slip',font=normal,fill='#adc0cb')
-        dra.text((x+490,543),'Peak cell sink',font=normal,fill='#adc0cb')
+        dra.text((x+490,543),'Failed load checks' if clocks else 'Peak cell sink',font=normal,fill='#adc0cb')
         for i in range(4):
             dra.line((x+40,711-i*28,x+w-5,711-i*28),fill='#344955')
             dra.text((x+33,711-i*28),f'{i*.4:.1f}',anchor='rm',font=tiny,fill='#adc0cb')
@@ -58,7 +60,7 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
         dra.text((x+w-5,720),f'{seconds:g} s',anchor='ra',font=tiny,fill='#adc0cb')
         dra.text((x+201,721),'Speed (m/s)     dashed = command',font=tiny,fill='#adc0cb')
     dra.line((14,754,W-14,754),fill='#3c555e')
-    dra.text((14,768),'Blue tint = test strip (horizontal extent only)     ·     Slip sums the contact-point travel of all stance feet.',font=normal,fill='#c3d4d9')
+    dra.text((14,768),('Failed checks = earlier liftoffs without verified physical support.    ·    Shown only after a lift is commanded.' if clocks else 'Blue tint = test strip (horizontal extent only)     ·     Slip sums the contact-point travel of all stance feet.'),font=normal,fill='#c3d4d9')
     dra.text((14,795),'A darkened final pose has no later samples. Robot state replay at 25 frames/s; physics step 0.2 ms.',font=tiny,fill='#adc0cb')
     video=folder/(name+'.mp4')
     proc=subprocess.Popen(['ffmpeg','-nostdin','-loglevel','error','-n','-f','rawvideo','-s',f'{W}x{H}',
@@ -94,7 +96,7 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
                         draw.text((x+34,278),stop,font=big,fill='white')
                         draw.text((x+34,325),f'Last sample at {(end-1)*.002:.3f} s   /   replay held',font=hl,fill='#f8c282')
                     draw.text((x+w-5,67),f'{ci*.002:4.2f} s',anchor='ra',font=hl,fill='#aec6cb')
-                    for off,text in [(2,f'{v:.3f} m/s'),(230,f'{c["slip"][ci]:.3f} m'),(490,f'{c["extra"][ci,21]*1000:.1f} mm')]:
+                    for off,text in [(2,f'{v:.3f} m/s'),(230,f'{c["slip"][ci]:.3f} m'),(490,str(int(((c["lifts"][:,0]<=ci)&(c["lifts"][:,7]==0)).sum())) if clocks else f'{c["extra"][ci,21]*1000:.1f} mm')]:
                         draw.text((x+off,567),text,font=num,fill=colors[j])
                     if not terminal:
                         curves[j].append((x+X(c,si),Y(v)))

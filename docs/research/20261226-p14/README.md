@@ -47,6 +47,8 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 ## 3　执行图
 
+[S、S2、Y、P2 配对结果](../../../results/terrain_memory/p14/round-20261226/README.md) · [分卷核对](../../../results/terrain_memory/p14/audit-20261226/README.md)
+
 [X 在完全相同场景交叉复测 M/Y5 与真值/S2](X.md)。核心问题是控制收益能否穿过感知误差。
 
 [Z 在线联合验证](Z.md) 在新入场上检验三项研究问题。运行条件和方法分开记录，真实状态以各自签收和汇总为准。
