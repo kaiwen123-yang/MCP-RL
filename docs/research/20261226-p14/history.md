@@ -2,7 +2,7 @@
 
 2026-12-26 北京时间。审查截点 [4c553776](https://github.com/kaiwen123-yang/MCP-RL/commit/4c55377615febdfd0124dfaef0b69d3be870a484)。以原始代码、任务票据、核验回执和实验记录为准。沿革按当时的任务定义分段，不能把不同分母连成一条学习曲线。
 
-[本轮执行与三项假设](README.md) · [340 个 Release 逐项表](releases.csv) · [分支及标签对应版本](refs.tsv) · [Git 对象复核](git-audit.json) · [逐日提交与结果入口](days.csv) · [抽查的发布文件](samples.csv) · [各批任务和上传核销](queues.csv)
+[本轮执行与三项假设](README.md) · [340 个 Release 逐项表](releases.csv) · [分支及标签对应版本](refs.tsv) · [Git 对象复核](git-audit.json) · [逐日提交与结果入口](days.csv) · [抽查的发布文件](samples.csv) · [各批任务和上传核销](queues.csv) · [9413 纠正、训练日志和中断追溯](legacy/README.md)
 
 ## 什么证据实际读到了
 
