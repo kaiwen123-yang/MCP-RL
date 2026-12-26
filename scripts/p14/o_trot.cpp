@@ -67,10 +67,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_SUPPORT
     int priorHit[4]={-1000,-1000,-1000,-1000};
     double ramp[4]{},slip[4]{};
-#ifdef MCP_CROSS
-    const double* gain=weights+4;
-#elif defined(MCP_TOOLKIT)
+#ifdef MCP_TOOLKIT
     const double* gain=cfg+18;
+#elif defined(MCP_CROSS)
+    const double* gain=weights+4;
 #else
     const double* gain=weights;
 #endif

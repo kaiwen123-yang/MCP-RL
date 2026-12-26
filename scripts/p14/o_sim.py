@@ -50,10 +50,11 @@ def environment(lib=LIB):
     f.argtypes=[ct.c_void_p,ct.c_void_p,ct.c_void_p,ct.c_int,ct.c_void_p,ct.c_void_p,
                 ct.POINTER(ct.c_int),ct.c_void_p,ct.c_void_p,ct.c_void_p]
     f.restype=ct.c_int
-    f.toolkit=Path(lib).name=='p4_trot.so'
+    f.restricted_toolkit=Path(lib).name=='p5_trot.so'
+    f.toolkit=f.restricted_toolkit or Path(lib).name=='p4_trot.so'
     f.joint=Path(lib).name=='z_trot.so'
     f.adapt=Path(lib).name=='x2_trot.so'
-    f.cross=f.adapt or Path(lib).name=='x_trot.so'
+    f.cross=f.restricted_toolkit or f.adapt or Path(lib).name=='x_trot.so'
     f.support=Path(lib).name=='y_trot.so'
     f.correct=Path(lib).name=='s2_trot.so'
     f.inertial=f.cross or f.support or f.correct or Path(lib).name=='s_trot.so'
@@ -87,7 +88,7 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
               and np.isfinite(flat).all(),'policy layout')
         cfg=np.r_[cfg,flat]
     elif f.toolkit:
-        check(obs is not None and policy is not None and len(policy)==5 and sense==hold==0,'toolkit input')
+        check(obs is not None and policy is not None and len(policy)==5 and sense==(3 if f.restricted_toolkit else 0) and hold==0,'toolkit input')
         check(policy[1] in (0,1,4,5) and np.isfinite(policy).all(),'toolkit policy')
         cfg=np.r_[cfg,np.zeros(8),policy]
     else:check(policy is None,'non-joint kernel')
