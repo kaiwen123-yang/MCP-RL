@@ -1,0 +1,50 @@
+{
+ "study": "W3 | equal-budget domain randomization on a learnable support decision",
+ "scope": "Three training distributions and three seeds. Identical three-sample veto architecture and actuator permissions, frozen .90 logit-averaged threshold. Test original no veto, original frozen broad archive veto, fixed ground, shuffled marginals and structured material. No fitting, hyperparameter selection or scene selection on W2, J3, the formal split, or delivery runs. This is a state/control dependency test, not IROS B credit.",
+ "W2": "875877a5ea7a14d5138a6c47ecf9d6e350797fb0",
+ "G3": "fa0700504b9b33acc7e13f241e946f06281bfb44",
+ "S3": "see signed S3 sources in J2 binding",
+ "nominal": "S2 inertial+accel, Y5, original swing and overlap. New models only change veto. All data-generation arms have no veto; truth supplies labels only. Continuous control profiles matched across training and evaluation. No teacher gate at test.",
+ "ranges": {
+  "train": [
+   15808,
+   15856
+  ],
+  "diagnostic": [
+   15856,
+   15872
+  ],
+  "delivery": [
+   15872,
+   15904
+  ]
+ },
+ "samples_per_trace": 1024,
+ "training_seeds": [
+  1226701,
+  1226702,
+  1226703
+ ],
+ "regimes": [
+  "fixed",
+  "shuffle",
+  "grouped"
+ ],
+ "tests": [
+  "no_veto",
+  "archive",
+  "fixed",
+  "shuffle",
+  "grouped"
+ ],
+ "ticks": 3200,
+ "assign_seed": 271226,
+ "steps": 3800,
+ "batch": 2048,
+ "randomization": "Fixed 0.5 hard floor vs two exactly marginal-matched sets. 384 profiles per set. Equal rigid/yielding split. Assign coherent stress groups within each family, then independently permute scalar columns inside the same family across parent and row. Latent variables encode broad coupling assumptions, not measured covariances. Keep identical motion/initial/clock, speed, patch location, physics solver and horizon per index. Material is held through a region and remembered by foot/cell. Zero training actuator bias and no tick-iid material redraw.",
+ "exposure": "Eight commands per training or diagnostic parent, all used, independent seeds for layout and motion. No fitted thresholds or model selection on diagnostic curves. Per parent and regime, choose exactly 1024 causal rows per trace, even spacing from third tick to last, repeats only if a trace is shorter. Report actual unique sample counts and failures. Current, previous and second previous measurements feed two diagonal probabilities. Each of the nine fits learns same-sized linear and one-hidden-layer models on exactly the same training-tick budget. All nonlinear seeds enter ensembles; linear models reported offline.",
+ "test": "32 different parents x 12 preassigned surface/mission/sensor rows x 5 veto variants. Retain before-contact failures. Baseline target is the original command, kinematic, force and motion thresholds. Primary contrast grouped vs fixed on those 32 parents. Secondary grouped vs shuffle and frozen archive. Also quantify movement, bad releases, mechanical activity, load-qualified veto blocks, missed and false positives on same calibration inputs, timing projections and velocity errors. Sensor shifts (2 ms FIFO, 1 kHz vs 5 kHz accumulation, or persistent IMU bias) are separate stress strata absent training. No field failure-rate claim.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
