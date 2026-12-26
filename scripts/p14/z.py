@@ -35,7 +35,7 @@ def verify(x):check(all(x[k]==v for k,v in binding().items()),'Z seal')
 def await_inputs(report):
     v=read(QW/q.LABEL/'boundary.json')
     check(v['source']==CFG['Q'] and v['registry']==report['registry_Q'],'Q owner')
-def local(k):return q.verified(k,W,os.environ['P04_SHA'])
+def local(k):return q.verified(k,W,read(D/'boundary.json')['source'])
 def before_admission(rows,tasks):
     if tasks[CHECK]['stage']=='done' and tasks[CHECK].get('assets') and not local(CHECK)['ready']:
         for k in rows:

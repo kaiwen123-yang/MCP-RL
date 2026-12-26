@@ -51,7 +51,8 @@ def environment(lib=LIB):
                 ct.POINTER(ct.c_int),ct.c_void_p,ct.c_void_p,ct.c_void_p]
     f.restype=ct.c_int
     f.joint=Path(lib).name=='z_trot.so'
-    f.cross=Path(lib).name=='x_trot.so'
+    f.adapt=Path(lib).name=='x2_trot.so'
+    f.cross=f.adapt or Path(lib).name=='x_trot.so'
     f.support=Path(lib).name=='y_trot.so'
     f.correct=Path(lib).name=='s2_trot.so'
     f.inertial=f.cross or f.support or f.correct or Path(lib).name=='s_trot.so'
@@ -69,7 +70,7 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
     x1=x0+length if terrain!='hard' or map_params is not None else x0
     check(0<cond[0]<=.8 and cond[1]>0 and cond[2]>=0 and cond[3]>=0,'physical patch')
     cfg=np.array([x0,x1,*cond,side,sense,lag,hold,pre,post,wait,cut,limit,arm_after,horizon,retain],dtype=np.float64)
-    if f.inertial:check(obs is not None and obs.shape==((17 if f.cross else 13 if f.support or f.correct else 9),),'inertial configuration')
+    if f.inertial:check(obs is not None and obs.shape==((19 if f.adapt else 17 if f.cross else 13 if f.support or f.correct else 9),),'inertial configuration')
     if obs is not None:
         check(obs.flags.c_contiguous and obs.dtype==np.float64 and np.isfinite(obs).all(),"observer input")
         if f.inertial:check(obs[5] in (1,2,5,10),"IMU subsampling")
@@ -85,7 +86,7 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
               and np.isfinite(flat).all(),'policy layout')
         cfg=np.r_[cfg,flat]
     else:check(policy is None,'non-joint kernel')
-    e=np.zeros((n,256 if f.joint else 240 if f.cross else 224 if f.support else 208 if f.correct else 192 if f.inertial else 128),dtype=np.float64)
+    e=np.zeros((n,256 if f.joint or f.adapt else 240 if f.cross else 224 if f.support else 208 if f.correct else 192 if f.inertial else 128),dtype=np.float64)
     def wrapper(*args):
         return f(*args,cfg.ctypes.data,obs.ctypes.data if obs is not None else None,e.ctypes.data)
     p=config(controller) if isinstance(controller,str) else controller

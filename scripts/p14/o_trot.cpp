@@ -61,6 +61,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     double queue[32][12]{},last[12];
     copy_n(world->ctrl,12,last);
     int watch=-1,arm=-1,event=-1,decision=-1,consumed=-1;
+#ifdef MCP_ADAPT
+    double travel[4]{},enabled_until=-1.;
+#endif
 #ifdef MCP_SUPPORT
     int priorHit[4]={-1000,-1000,-1000,-1000};
     double ramp[4]{},slip[4]{};
@@ -95,7 +98,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_INERTIAL
 #ifdef MCP_SUPPORT
 #ifdef MCP_CROSS
+#ifdef MCP_ADAPT
+        double*e=extra+it*256;
+#else
         double*e=extra+it*240;
+#endif
 #else
         double*e=extra+it*224;
 #endif
@@ -276,6 +283,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         qdd[3]=clip(-p[13]*roll-1.55*sqrt(p[13])*v[3],105.);
         qdd[4]=clip(-p[13]*pitch-1.55*sqrt(p[13])*v[4],105.);
         qdd[5]=clip(15*(omega-v[5]),45.);
+#ifdef MCP_ADAPT
+        bool use_shear=(flags&4) && (weights[17]<=0. || t<=enabled_until);
+        e[244]=double(use_shear);e[245]=enabled_until;
+#endif
         double level=0;
         for(int f=0;f<4;f++){
             Leg& l=leg[f]; int g=feet[f],body=m->geom_bodyid[g];
@@ -330,6 +341,15 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             if(!l.air && contact[f] && normal[f]>.1*bw && streak[f]>=3)
                 slip[f]=max(slip[f],clamp((vs-.075)/.32,.0,1.));
             e[200+f]=slip[f];e[204+f]=vs;
+#ifdef MCP_ADAPT
+            // Latch from past elapsed controller intervals only; the first new measurement
+            // at this tick may affect stance damping and shear no earlier than the next tick.
+            travel[f]*=exp(-.002/.04);
+            if(l.air)travel[f]=0.;
+            if(!l.air && contact[f] && normal[f]>.10*bw && streak[f]>=3)
+                travel[f]+=.002*clamp(vs-.09,0.,.8);
+            e[240+f]=travel[f];
+#endif
 #endif
             double rhs[3],hessian[9]{},right[3]{};
             for(int j=0;j<3;j++){
@@ -372,7 +392,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                         acc[f][b]+=seek;
                     }
 #ifdef MCP_SUPPORT
+#ifdef MCP_ADAPT
+                    if(b<2 && use_shear && contact[f])acc[f][b]-=slip[f]*clip(gain[11]*V[f][b],24.);
+#else
                     if(b<2 && (flags&4) && contact[f])acc[f][b]-=slip[f]*clip(gain[11]*V[f][b],24.);
+#endif
 #endif
                 }
                 rhs[b]=acc[f][b]-mju_dot(jd+18*b,v,18)-mju_dot(J[f]+18*b,qdd,6);
@@ -388,6 +412,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             for(int a=0;a<3;a++)qdd[6+3*f+a]=clip(qdd[6+3*f+a],600);
             level+=l.weight;
         }
+#ifdef MCP_ADAPT
+        if((flags&4) && *max_element(travel,travel+4)>=weights[17])enabled_until=t+weights[18];
+#endif
         mj_mulM(m,d,tau,qdd);
         for(int a=0;a<18;a++)tau[a]+=d->qfrc_bias[a]-d->qfrc_passive[a];
         double H[36]{},b[6],u[6],wgt[4];copy_n(tau,6,b);
@@ -417,7 +444,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             double lim=(ease && f==watch)?.072:p[16];
 #ifdef MCP_SUPPORT
             double norm=hypot(fr[0],fr[1]);
+#ifdef MCP_ADAPT
+            if(use_shear)lim=min(lim,p[16]-(p[16]-gain[12])*slip[f]);
+#else
             if(flags&4)lim=min(lim,p[16]-(p[16]-gain[12])*slip[f]);
+#endif
             e[216+f]=max(0.,norm-lim*fr[2]);
             e[220+f]=lim;
 #endif

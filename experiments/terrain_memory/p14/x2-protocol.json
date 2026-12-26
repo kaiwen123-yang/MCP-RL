@@ -1,0 +1,59 @@
+{
+  "study": "X2 · switch traction response only after sustained motion at a loaded foot",
+  "scope": "Only the restricted S2 strong state interface. Motivation: X showed a smaller Y5 benefit with S2 than truth and losses on nominal and firm surfaces. This tests a mechanical policy, not the benefit of an active probe. Reuse X to develop, new handovers to assess.",
+  "X": "aca5b754bf7dc0556f63560d3e24f8210b8b6779",
+  "Z": "e1e86e2fb6b42995d02743ba537e63c209324eb4",
+  "pulse": "Per foot while commanded stance, estimated contact 3 ticks and load >10% BW, accumulate 2ms*clamp(v_xy-0.09,0,0.8) with a 40ms exponential time constant. Reset at swing. If any foot passes the threshold, permit existing shear/damping adjustment on the next tick for 220 ms; a new crossing extends it. No ground labels or simulated contact. Always/never controls are separate.",
+  "levels": {
+    "base": [
+      0,
+      0
+    ],
+    "search": [
+      1,
+      0
+    ],
+    "shear": [
+      4,
+      0
+    ],
+    "Y5": [
+      5,
+      0
+    ],
+    "low": [
+      4,
+      0.0008
+    ],
+    "mid": [
+      4,
+      0.0025
+    ],
+    "high": [
+      4,
+      0.004
+    ],
+    "low_z": [
+      5,
+      0.0008
+    ],
+    "mid_z": [
+      5,
+      0.0025
+    ],
+    "high_z": [
+      5,
+      0.004
+    ]
+  },
+  "held": [
+    16464,
+    16487
+  ],
+  "development": "16 X parents, .9 m/s, same 12 conditions, original M/S2 and Y5/S2 referenced. Two identity checks plus eight alternatives x12 per parent =1568 new trajectories. No re-estimation of X policy. Motion and strict, time to trigger, saturation and slip separately.",
+  "selection": "Require 32/32 replicated commands. Rank by strict total, then motion and utility, requiring >= M/S2 minus 1 on sham + firm + grip32. If no eligible adaptive arm, carry strongest diagnostic only without qualification. Choose control from search/shear, adaptive from size 6. Same rules; never use held results to reselect.",
+  "confirmation": "24 new handovers. 16 same distribution with balanced direction and offsets, 8 pressure with unseen 1.65m strip and braking partly through the patch. All 12 conditions x four methods (M/S2,Y5/S2, selected component and selected adaptive). Eight 60s hard routes x three methods. Primary same-distribution endpoint is strict parent-level pass, comparison with all stationary controllers. Pressure separately. No hardware or formal holdout.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

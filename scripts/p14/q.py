@@ -34,7 +34,7 @@ def verified(k,root,source):
     check(folder==root/k and r['source']==source and r['digest']==sha(folder/'data.json'),'Q input')
     check(read(PUB/'complete'/(k+'.json'))['source']==source,'published predecessor')
     return read(folder/'data.json')
-def local(k):return verified(k,W,os.environ['P04_SHA'])
+def local(k):return verified(k,W,read(D/'boundary.json')['source'])
 def before_admission(rows,tasks):
     if not tasks[GATE].get('assets')or tasks[GATE]['stage']!='done':return
     if not local(GATE)['train']:
