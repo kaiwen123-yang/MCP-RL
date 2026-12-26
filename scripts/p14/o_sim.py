@@ -54,9 +54,10 @@ def environment(lib=LIB):
     f.toolkit=f.restricted_toolkit or Path(lib).name=='p4_trot.so'
     f.pulse=Path(lib).name=='a2_trot.so'
     f.joint=Path(lib).name=='z_trot.so'
+    f.rate=Path(lib).name=='s4_trot.so'
     f.history=Path(lib).name=='s3_trot.so'
     f.adapt=Path(lib).name=='x2_trot.so'
-    f.cross=f.history or f.restricted_toolkit or f.adapt or Path(lib).name=='x_trot.so'
+    f.cross=f.rate or f.history or f.restricted_toolkit or f.adapt or Path(lib).name=='x_trot.so'
     f.support=Path(lib).name=='y_trot.so'
     f.correct=Path(lib).name=='s2_trot.so'
     f.inertial=f.cross or f.support or f.correct or Path(lib).name=='s_trot.so'
@@ -75,7 +76,10 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
     x1=x0+length if terrain!='hard' or map_params is not None else x0
     check(0<cond[0]<=.8 and cond[1]>0 and cond[2]>=0 and cond[3]>=0,'physical patch')
     cfg=np.array([x0,x1,*cond,side,sense,lag,hold,pre,post,wait,cut,limit,arm_after,horizon,retain],dtype=np.float64)
-    if f.history:
+    if f.rate:
+        check(sense==3 and not lag and obs is not None and obs.shape==(18,),'S4 sensor clock')
+        check(obs[17] in (0,1,2,5,10)and obs[5]in (1,obs[17])and obs[7]==int(obs[17]>0),'S4 aligned tail')
+    elif f.history:
         check(obs is not None and obs.ndim==1 and obs.size>=20 and sense==3 and not lag,'S3 observation mode')
         mode,threshold,count=obs[17:20]
         check(mode in (0,1,2,3,4)and count==(3 if mode>=2 else 0) and (0<=threshold<=1 or mode==1),'S3 layout')

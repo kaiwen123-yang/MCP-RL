@@ -570,7 +570,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         for(int sub=0;sub<10;sub++){
             patch.locate();
 #ifdef MCP_INERTIAL
+#ifdef MCP_RATE
+            if(sub==10-bridge.width())bridge.encoder(d->qpos+7,d->qvel+6);
+#else
             if(sub==9)bridge.encoder(d->qpos+7,d->qvel+6);
+#endif
 #endif
             mj_step(m,d);
             patch.observe(e);

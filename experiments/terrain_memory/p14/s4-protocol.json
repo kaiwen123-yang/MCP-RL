@@ -1,0 +1,57 @@
+{
+  "study": "P14 S4 · What sensing rate is responsible for the high-speed result?",
+  "scope": "Separate the terminal force-observer interval from delta-velocity integration sampling on original X2 handovers, then repeat 1.2 m/s on the distinct Z handovers with ground, command delay and sustained motion. Same Y5 mechanics on the N geometry, same S2 load test. No learned classifier here. Clock sensitivity only, not hardware.",
+  "S3": "e2fa4e7e58057882a211a22373e0e35ba8ba92f2",
+  "A2": "b0be0d875f12498477ed324565cf04e06a50f544",
+  "Z": "e1e86e2fb6b42995d02743ba537e63c209324eb4",
+  "rates": {
+    "mean": [
+      0,
+      1
+    ],
+    "R5": [
+      1,
+      1
+    ],
+    "E25": [
+      2,
+      1
+    ],
+    "E1": [
+      5,
+      1
+    ],
+    "E05": [
+      10,
+      1
+    ],
+    "R25": [
+      2,
+      2
+    ],
+    "R1": [
+      5,
+      5
+    ],
+    "R05": [
+      10,
+      10
+    ]
+  },
+  "meaning": "Values are terminal difference interval (in .2 ms substeps, 0 selects original 2 ms averaged prior) and inertial sample spacing (also .2 ms). For nonzero intervals the motor prior uses the first encoder reading in the terminal interval. E retains full delta-v and R uses left-endpoint samples at the encoder rate. 500 Hz control, no extraneous truth, ideal gyro and attitude, current force correction always available, unlimited numeric precision. No bandwidth claim for hardware.",
+  "primary": "24 X2 parents, two hard speeds × eight conditions. Reuse all 96 mean/R5 original results, verify one 1.2 m/s R5 replica per parent and add six rate variants per speed. Report counts and rates before looking at any speed-conditioned controller.",
+  "transfer": "24 Z parents which had not been used in S3. 1.2 m/s, 5 observer configurations each: mean, R5, R25, R1, R05. 12 s hard, 12 s hard with single-tick command delay and seven 7.2 s strips. First 8 also have 60 s commands, no resets. Use identical world parameters and geometry per input. Keep misses in denominator. 5 rates x (24 x 9 + 8) = 1120, plus 312 in primary, 1432 new evaluations. Z origins known and not formal holdout.",
+  "strips": [
+    "sham",
+    "grip23",
+    "grip16",
+    "mild",
+    "yield",
+    "blend",
+    "both"
+  ],
+  "rule": "Bandwidth candidate needs >=20/24 strict on original and transferred hard 1.2, >=5/8 long 1.2, >=18/24 transferred FIFO, and no fewer strict strip successes than mean. Do not select a claim by speed, averaging or transfer successes alone. If all fail, report the distinct bottleneck.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

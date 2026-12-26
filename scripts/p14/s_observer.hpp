@@ -10,6 +10,20 @@ struct RobotSensors {
     double smoothed[4]{};
     int stance[4]{},samples=0;
     const double *options;
+#ifdef MCP_RATE
+    int width() const{return options[7]>.5 ? int(options[17]):10;}
+    void sample_tail(const double* gyro,const double*quat,const double*a,int sub){
+        int n=int(options[5]),start=10-width();
+        if(sub==start){
+            copy_n(gyro,3,wlast);
+            double r[3];mju_cross(r,gyro,model->site_pos);
+            mju_rotVecQuat(rlast,r,quat);
+            fill_n(lastdv,3,0.);
+        }
+        if(sub>=start && sub%n==0)for(int j=0;j<3;j++)
+            lastdv[j]+=n*.0002*(a[j]+model->opt.gravity[j]);
+    }
+#endif
     RobotSensors(const mjModel*m,const double *p):
        model(mj_copyModel(nullptr,m),mj_deleteModel),data(mj_makeData(model.get()),mj_deleteData),options(p) {
         model->opt.disableflags|=mjDSBL_CONTACT;
@@ -26,12 +40,16 @@ struct RobotSensors {
             body[j]=acc[j]+options[6]*(j==2?.5:(j==0?1.:-1.));
         }
         mju_rotVecQuat(inertial,body,quat);
+#ifdef MCP_RATE
+        sample_tail(gyro,quat,inertial,sub);
+#else
         if(sub==9){
             copy_n(gyro,3,wlast);
             double a[3];mju_cross(a,gyro,model->site_pos);
             mju_rotVecQuat(rlast,a,quat);
             for(int j=0;j<3;j++)lastdv[j]=.0002*(inertial[j]+model->opt.gravity[j]);
         }
+#endif
         if(sub%n!=0)return;
         for(int j=0;j<3;j++)dv[j]+=n*.0002*(inertial[j]+model->opt.gravity[j]);
         samples+=n;
@@ -64,11 +82,16 @@ struct RobotSensors {
         if(t)for(int j=3;j<18;j++)da[j]=(d->qvel[j]-priorVel[j])/dt;
         const bool fast=options[7]>0.5;
         if(fast && t){
+#ifdef MCP_RATE
+            const double interval=.0002*width();
+#else
+            const double interval=.0002;
+#endif
             for(int j=0;j<3;j++){
-                da[j]=(lastdv[j]-(lever[j]-rlast[j]))/.0002;
-                da[3+j]=(gyro[j]-wlast[j])/.0002;
+                da[j]=(lastdv[j]-(lever[j]-rlast[j]))/interval;
+                da[3+j]=(gyro[j]-wlast[j])/interval;
             }
-            for(int j=0;j<12;j++)da[6+j]=(speed[j]-vlast[j])/.0002;
+            for(int j=0;j<12;j++)da[6+j]=(speed[j]-vlast[j])/interval;
         }
         double inv[18];mj_mulM(m,d,inv,da);
         double feetVel[4][3]{},height_from_leg[4],force[4]{},conf[4]{},ferr=0;
