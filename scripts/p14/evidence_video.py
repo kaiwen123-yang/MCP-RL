@@ -30,7 +30,7 @@ def case(root,which,scene=None,route=0,speed=None):
                 asset=[u['id']for u in receipt['assets']])
 def typ(s):return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',s)
 def bold(s):return ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
-def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
+def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2,review=None):
     check(np.array_equal(track[0]['state'][0],track[1]['state'][0]),"same paired entry")
     # The ground tint is a map overlay; floor geometry is not re-simulated for the camera.
     model=mj.MjModel.from_xml_path(str(xml));d=mj.MjData(model)
@@ -50,7 +50,7 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
     for j,c in enumerate(track):
         x=12+j*714
         dra.text((x,66),labels[j],fill=PALETTE[j],font=hl)
-        dra.text((x+2,543),'Body speed',font=normal,fill='#adc0cb')
+        dra.text((x+2,543),'Along-route speed' if review else 'Body speed',font=normal,fill='#adc0cb')
         dra.text((x+230,543),'Cumulative foot slip',font=normal,fill='#adc0cb')
         dra.text((x+490,543),'Failed load checks' if clocks else 'Peak cell sink',font=normal,fill='#adc0cb')
         for i in range(4):
@@ -61,7 +61,12 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
         dra.text((x+201,721),'Speed (m/s)     dashed = command',font=tiny,fill='#adc0cb')
     dra.line((14,754,W-14,754),fill='#3c555e')
     dra.text((14,768),('Failed checks = earlier liftoffs without verified physical support.    ·    Shown only after a lift is commanded.' if clocks else 'Blue tint = test strip (horizontal extent only)     ·     Slip sums the contact-point travel of all stance feet.'),font=normal,fill='#c3d4d9')
-    dra.text((14,795),'A darkened final pose has no later samples. Robot state replay at 25 frames/s; physics step 0.2 ms.',font=tiny,fill='#adc0cb')
+    if review:
+        dra.rectangle((0,755,1439,827),fill='#101d26')
+        dra.text((14,763),review,font=normal,fill='#f9ddaa')
+        dra.text((14,794),'Blue = test strip. Gold = commit. White = first command difference. Speed uses a trailing 100 ms. Dark = stopped trajectory.',font=tiny,fill='#c2d4d9')
+    else:
+        dra.text((14,795),'A darkened final pose has no later samples. Robot state replay at 25 frames/s; physics step 0.2 ms.',font=tiny,fill='#adc0cb')
     video=folder/(name+'.mp4')
     proc=subprocess.Popen(['ffmpeg','-nostdin','-loglevel','error','-n','-f','rawvideo','-s',f'{W}x{H}',
         '-pix_fmt','rgb24','-r','25','-i','-','-an','-c:v','libx264','-crf','18','-preset','veryfast',
@@ -80,6 +85,9 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
                     si=min(tick//5,len(c['state'])-1)
                     ci=min(tick,end-1)
                     a=c['state'];u=c['ref'];v=np.mean(a[max(0,si-9):si+1,19])
+                    if review:
+                        sl=slice(max(0,si-9),si+1)
+                        v=np.mean(a[sl,19]*np.cos(u[sl,1])+a[sl,20]*np.sin(u[sl,1]))
                     d.qpos[:]=a[si,:19];d.qvel[:]=a[si,19:];mj.mj_forward(model,d)
                     cam.lookat[:]=[d.qpos[0]+.045,d.qpos[1],.175]
                     renderer.update_scene(d,camera=cam)
@@ -103,6 +111,11 @@ def draw_pair(folder,name,title,track,labels,x0,width,seconds=7.2):
                     if len(curves[j])>1:draw.line(curves[j],fill=PALETTE[j],width=3)
                     for k in range(0,len(u)-8,15):
                         draw.line((x+X(c,k),Y(u[k,0]),x+X(c,k+8),Y(u[k+8,0])),fill='#9daeb4',width=2)
+                    if review:
+                        for mark,col in [(c['row']['consumed'],'#ffd36a'),(c['first_difference'],'#ffffff')]:
+                            if mark>=0 and mark<=tick:
+                                xi=x+X(c,mark/5)
+                                draw.line((xi,616,xi,708),fill=col,width=2)
                     draw.line((x+X(c,si),619,x+X(c,si),712),fill='#a4bbc4',width=1)
                 proc.stdin.write(im.tobytes())
     finally:
