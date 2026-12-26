@@ -52,6 +52,7 @@ def environment(lib=LIB):
     f.restype=ct.c_int
     f.restricted_toolkit=Path(lib).name=='p5_trot.so'
     f.toolkit=f.restricted_toolkit or Path(lib).name=='p4_trot.so'
+    f.pulse=Path(lib).name=='a2_trot.so'
     f.joint=Path(lib).name=='z_trot.so'
     f.history=Path(lib).name=='s3_trot.so'
     f.adapt=Path(lib).name=='x2_trot.so'
@@ -66,7 +67,8 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
         length=1.10,offset=0.,side=0,n=3000,map_params=None,policy=None):
     m,f=env
     check((sense==0 or obs is not None)and 0<=sense<=3 and 0<=lag<32 and 0<=hold<32,'observer mode')
-    check(0<=pre<=2 and 0<=post<=5 and wait>=0 and limit>0 and n>=100,'menu')
+    if f.pulse:check(obs is not None and sense==lag==hold==0,'pulse observation')
+    check(0<=pre<=(6 if f.pulse else 2) and 0<=post<=5 and wait>=0 and limit>0 and n>=100,'menu')
     q0,state=start
     x0=.68+1.9*speed+offset
     cond=TERRAIN[terrain] if map_params is None else map_params
@@ -99,7 +101,7 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
         check(policy[1] in (0,1,4,5) and np.isfinite(policy).all(),'toolkit policy')
         cfg=np.r_[cfg,np.zeros(8),policy]
     else:check(policy is None,'non-joint kernel')
-    e=np.zeros((n,256 if f.joint or f.adapt or f.history else 240 if f.cross else 224 if f.support or f.toolkit else 208 if f.correct else 192 if f.inertial else 128),dtype=np.float64)
+    e=np.zeros((n,256 if f.joint or f.adapt or f.history else 240 if f.cross else 224 if f.support or f.toolkit else 208 if f.correct else 192 if f.inertial or f.pulse else 128),dtype=np.float64)
     def wrapper(*args):
         return f(*args,cfg.ctypes.data,obs.ctypes.data if obs is not None else None,e.ctypes.data)
     p=config(controller) if isinstance(controller,str) else controller

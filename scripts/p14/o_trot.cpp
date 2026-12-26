@@ -36,6 +36,9 @@ static void state(const mjData*d,double*out){
 #endif
 #endif
 #endif
+#ifdef MCP_PROBE
+#include "a2_probe.hpp"
+#endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra){
     std::lock_guard<std::mutex> serial(support_world::run_lock);
@@ -123,6 +126,8 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #else
 #ifdef MCP_JOINT
         double*e=extra+it*256;
+#elif defined(MCP_PROBE)
+        double*e=extra+it*192;
 #elif defined(MCP_TOOLKIT)
         double*e=extra+it*224;
 #else
@@ -481,6 +486,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             fr[0]*=ratio;fr[1]*=ratio;prevF[f]=fr[2];
             for(int ax=0;ax<3;ax++)for(int a=0;a<18;a++)tau[a]-=J[f][18*ax+a]*fr[ax];
         }
+#ifdef MCP_PROBE
+        for(int i=0;i<4;i++)copy_n(force[i],3,e+136+3*i);
+        if(probing)SupportProbe::inject(pre,watch,bw,p,m,q,v,feetpos,J,contact,force,tau,e);
+#endif
         int sat=0;
         for(int a=0;a<12;a++){
             double vel=v[6+a],pos=q[7+a],motor=p[10]*tanh(vel*5)*m->dof_frictionloss[6+a];

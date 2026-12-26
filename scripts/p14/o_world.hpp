@@ -80,6 +80,13 @@ struct Patch {
                 e[44+f]+=m->opt.timestep*hypot(v[1],v[2]);
                 e[48+f]=max(e[48+f],v[0]);
                 e[52+f]+=1;
+#ifdef MCP_PROBE
+                // ground is geom 0. Measure the force on the foot in world coordinates.
+                for(int j=0;j<2;j++){
+                    const double shear=con.frame[3+j]*v[1]+con.frame[6+j]*v[2];
+                    e[128+2*f+j]+=m->opt.timestep*(con.geom1==0?1.:-1.)*shear;
+                }
+#endif
                 e[56]=max(e[56],max(0.,hypot(v[1],v[2])-mu*v[0]));
             }
         }

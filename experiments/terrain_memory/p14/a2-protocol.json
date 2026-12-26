@@ -1,0 +1,21 @@
+{
+  "study": "P14 A2 · Does an intended excitation actually reach the loaded foot before a useful observation?",
+  "scope": "Mechanistic simulation on the P3 and Z2 parent sets. Same M protected state, ideal latched contact clock, post 0, 8 ms decision and 24 ms cutoff. No learned selector and no new formal parent. Physics-only prerequisite for A. Compare geometric and actuator feasibility and velocity tracking independently.",
+  "P3": "197696f6b420c0684ae0d75bbe8cd14bf2eb4db3",
+  "Z2": "8ca4cc911526de7c12bf99f2276577e253efbc9c",
+  "S3": "e2fa4e7e58057882a211a22373e0e35ba8ba92f2",
+  "budget": "64 parents x 4 hidden conditions x 6 trials: 1024 new interventions and 512 replicas of pre 0/2 with new signed tangent instrumentation. The old 1/2/0 amplitudes and trajectories remain available separately. No repeated movement counted twice in combined outcome metrics.",
+  "modes": {
+    "0": "natural load, signed telemetry replica",
+    "2": "original opposed fore-aft request, signed telemetry replica",
+    "3": "direct normal test up to .08 BW at current target",
+    "4": "vertical null direction by signed minors, only with four feet in contact and enough load",
+    "5": "outward along diagonal at up to .055 BW, only with two contacts",
+    "6": "inward along diagonal at up to .055 BW, only with two contacts"
+  },
+  "measures": "Integrate true contact forces of the target during 0 to 6 ms. Project world tangential response onto the requested direction. Use the matched baseline axis at the event. Count declined requests, requests after nominal cone and current servo limits, actual change before the last available packet, body and height deviations, commanded difference, strict success, work, slip and sink. Reuse old normal-only audit for pre 1.",
+  "rule": "For each mode separately: within P3 and independently within Z2, require signed median increment of at least 2 N on the intended axis and at least 2/3 of interventions with a >=1 N increment. Fail if sham strict performance loses more than one net outcome in either set or if median of absolute incremental body velocity by decision exceeds .03 m/s. Distinguish ability to apply meaningful stimulus from value to the controller. Failure never opens learning. A change of post is out of scope. If the prior support was already released before decision, retain the original 6 ms physical reading but count zero information opportunity for that action in the gate. The commanded test does not reopen the decision.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

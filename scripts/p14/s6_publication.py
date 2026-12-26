@@ -4,7 +4,7 @@ import fcntl,time
 from .common import *
 import importlib
 _lane=os.environ.get('P14_LANE','g')
-g=importlib.import_module('p14.'+(_lane if _lane in ('g','h','i','j','k','l','m','n','n2','o','p','p2','s','p3','q','y','s2','z','x','x2','p4','q2','x3','p5','z2','s3') else 'g'))
+g=importlib.import_module('p14.'+(_lane if _lane in ('g','h','i','j','k','l','m','n','n2','o','p','p2','s','p3','q','y','s2','z','x','x2','p4','q2','x3','p5','z2','s3','a2') else 'g'))
 from p04.delivery import closed
 from p08.retire import verify_group
 
