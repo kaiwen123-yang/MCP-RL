@@ -65,7 +65,8 @@ def setup(i,state,lib=LIB,custom=None):
     d=design(i)if custom is None else custom
     return d,dict(env=sim.environment(lib),parent=i,speed=.9,route=d['route'],start=state,n=3000,horizon=130,**params())
 def control(args,j=0,b=0,c=0,**surface):
-    return sim.run(**args,pre=PRE[j],post=b,policy=[c],**surface)
+    selected=[c,2,0]if args['env'][1].moving else [c]
+    return sim.run(**args,pre=PRE[j],post=b,policy=selected,**surface)
 def location(args):
     first,z,e,r=control(args)
     ev=first['event'];f=first['watch']
@@ -92,8 +93,8 @@ def sequence(a,tr,e,r):
     y=packet(e,r,c,f,arm)
     if c>=0:check(a['consumed']>=0 and c>a['consumed'] and tr[c,74]==1,'second choice time')
     return (arm,event,d,c),(u,v,y)
-def physical(out,i,state,sample=False):
-    spec,args=setup(i,state)
+def physical(out,i,state,sample=False,*,lib=LIB,custom=None):
+    spec,args=setup(i,state,lib,custom)
     loc,origin=location(args)
     rows=[];pairs=[];X=np.zeros((4,3,3,2,3,198),'f4')
     Y=np.zeros((4,3,3,2,3,8),'f4');U=np.zeros((4,3,3,2))
@@ -139,8 +140,13 @@ def physical(out,i,state,sample=False):
                pulse_mean=float(e[event:event+4,255].sum()/4)if event>=0 else 0.,
                first_contact_delta_ms=int(2*(event-d['patch_tick']))if min(event,d['patch_tick'])>=0 else None,
                first_close=int(np.argmax(e[:,29]))if e[:,29].any()else -1)
+            extra={}
+            if args['env'][1].moving:
+                check(not e[-1,186],'J3 moving geometry')
+                d.update(rate_error=float(max(e[-1,184],e[-1,188])),extra_sweeps=int(e[-1,190]))
+                extra['boundary']=e[:,180:191].astype('f4')
             path=out/(name+'.npz')
-            np.savez_compressed(path,state=z[::5,:37],command=z[:,37:49],stride=5,ref=r[::5],checks=z[:,112:128].astype('f4'),
+            np.savez_compressed(path,**extra,state=z[::5,:37],command=z[:,37:49],stride=5,ref=r[::5],checks=z[:,112:128].astype('f4'),
                    events=z[:,73:88].astype('f4'),clock=e[:,24:35].astype('f4'),loads=e[:,12:16].astype('f4'),
                    estimate=e[:,:12].astype('f4'),patch=e[:,36:61].astype('f4'),history=e[:,240:256].astype('f4'))
             d['trajectory_sha256']=sha(path);rows.append(d)

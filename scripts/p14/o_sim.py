@@ -56,7 +56,8 @@ def environment(lib=LIB):
     f.joint=Path(lib).name in ('z_trot.so','z3_trot.so')
     f.rate=Path(lib).name=='s4_trot.so'
     f.recover=Path(lib).name=='c2_trot.so'
-    f.moving=Path(lib).name in ('v2_trot.so','v5_trot.so')
+    f.refined=Path(lib).name=='v5_trot.so'
+    f.moving=f.refined or Path(lib).name=='v2_trot.so'
     f.chain=f.moving or f.recover or Path(lib).name=='j2_trot.so'
     f.history=f.chain or Path(lib).name=='s3_trot.so'
     f.adapt=Path(lib).name=='x2_trot.so'
@@ -96,10 +97,13 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
             dim=int(obs[0])
             check(dim in (42,120,168)and obs.size==1+3*dim+16+96*(dim+1)+64*97+8*65,"N2 layout")
     if f.moving:
-        check(pre==post==hold==0 and wait==4 and obs[17]in (0,4) and policy is not None,'V2 clock')
+        check(wait==4 and obs[17]in (0,4) and policy is not None,'V2 clock')
         extra=np.ascontiguousarray(policy,dtype='f8')
-        check(extra.ndim==1 and len(extra)>=3 and extra[0]==0 and extra[1] in range(4) and extra[2] in (0,1)
+        check(extra.ndim==1 and len(extra)>=3 and extra[0]in(0,1) and extra[1] in range(4) and extra[2] in (0,1)
               and len(extra)==3+12*n*int(extra[2]) and np.isfinite(extra).all(),'V2 mode')
+        if pre or post or extra[0] or hold:
+            check(f.refined and extra[1]==2 and not extra[2] and pre in (0,3,7) and post in (0,1,2)
+                  and (not hold or (hold==1 and pre==post==extra[0]==0)),'joint sensitivity only')
         if extra[2]:
             cmds=extra[3:].reshape(n,12)
             check(((cmds>=m.actuator_ctrlrange[:,0])&(cmds<=m.actuator_ctrlrange[:,1])).all(),'V2 replay bounds')
