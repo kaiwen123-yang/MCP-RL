@@ -1,0 +1,78 @@
+{
+ "study": "P14 W2 | balanced mission audit separated from action selection",
+ "scope": "Development. Route, physical parent, speed, material, boundary response and gait assigned before outcomes. No terrain label or position to pilot. Test real dry/wet sliding coefficient contrasts, model uncertainty, a second cadence, estimation, exposure, tracking and adverse cases. No fitting on W2 or J3. Check simulation and measurement gaps before interpreting any IROS gain.",
+ "G2": "8b3ece9904c112f87befdffcd7cc7652378c094f",
+ "D2": "cc5f30115ed4943780834aeec88e3f84e266b11c",
+ "D3": "1a56a9e523e6fd79f1b6c26ebe6ac1ef1216b127",
+ "J3": "ac54e0aeb1a6c2bc0b4e919a4b0d3ad430e0c60b",
+ "ids": [
+  [
+   16272,
+   16320
+  ],
+  [
+   16328,
+   16344
+  ]
+ ],
+ "assignment": "One native moving handover per physical parent. Four blocks with all 4 speeds x 4 command paths permuted independently. Sign of the arc is balanced inside the joint allocation. Sector geometry chosen before observed locomotion, by commanded along-track distance and fixed metre lengths. No locator or chosen touch. Terrain only acts in world. All 24 surfaces and all 3 controls crossed per parent. Population weights unknown. Report families separately, no overall deployment rate.",
+ "seed": 1226138,
+ "speeds": [
+  0.3,
+  0.5,
+  0.7,
+  0.9
+ ],
+ "tasks": [
+  "steady",
+  "arc",
+  "slow_recover",
+  "arc_slow"
+ ],
+ "ticks": 4000,
+ "layouts": [
+  "tile_0.36",
+  "lane_1.1",
+  "corridor_to_end",
+  "from_entry"
+ ],
+ "modes": [
+  "base",
+  "both",
+  "period"
+ ],
+ "arms": "base=S2. both=Y5 plus prior S3 veto. period=same as both, change swing and stance overlap to 0.20 s and 0.05 s respectively (nominal 2 Hz/60% as an external slow-trot reference, no trajectory matching). Compare commands and loaded lifts, body motion, estimator accuracy, phase and gait, torque projection, slip, work and safety together. No DR training yet.",
+ "pairs": [
+  [
+   0.95,
+   0.15
+  ],
+  [
+   0.6,
+   0.58
+  ],
+  [
+   0.6,
+   0.51
+  ],
+  [
+   0.71,
+   0.28
+  ],
+  [
+   0.58,
+   0.58
+  ],
+  [
+   0.6,
+   0.3
+  ]
+ ],
+ "pair_source": "Sudoł et al. 2021, Materials 14(22) 7064, Table 2, doi:10.3390/ma14227064, SBR dynamic slider dry and wet, 9±1 N/cm² nominal. These are external friction contrasts, not Go2 calibration. Annex C mentions sodium lauryl sulfate. Annex D does not establish pure-water friction for Go2.",
+ "uncertainty": "Four rate limits: T1 wet plus 0.15 and minus 0.09, T4 wet plus or minus 0.12. Relative transition v = 0.10 m/s. Carrying after a T1 wet patch decays at tau 0.35 s when selected. Rate and memory cases are scenarios, not calibrated constants. Dry and wet of T5 form an exact null pair.",
+ "law": "Normal comparisons on identical routes use J2 midrange thin layer (Y 78 N, k 0.00295 m/Ns, H 0.013 m, mu .5 or .15) with legacy versus implicit solver. A separate slow-anchor deep MW experiment uses Y 5 N, k .0016 and L 500 N/m from all ten D2 training folds and zero suction, 0.18 m cap. No friction measured for this material. No calibration at walking rates. No concatenation with D3 signed unloading model.",
+ "windows": "Previous loaded lift and movement success with velocity RMSE <=0.1 assigned speed. Fixed observations are S2, identical priorities. Exposure from measured contact and normalized overlap accumulated only under load. All registered entries counted, with attrition, failures before exposure, neutral and unperturbed cases. Also report load-time, step completion, control costs, independent two-second gait metrics, and 1e-5 m/s coupled residual. Absolute rates are diagnostic only. No proficiency on unknown surfaces inferred from an offline optimum.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

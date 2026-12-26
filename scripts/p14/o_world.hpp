@@ -23,6 +23,9 @@ struct Patch {
     double original_mu[4]{},offset[cols*width]{},maxerr=0,work=0,peak=0;
     int original_priority[4]{},visited=0;
     bool enabled;
+#ifdef MCP_WALKWAY
+    #include "w2_coating.hpp"
+#endif
 #ifdef MCP_SURFACE_RATE
     #ifdef MCP_POLISH
     #include "v5_boundary.hpp"
@@ -33,6 +36,9 @@ struct Patch {
     Patch(mjModel* model,mjData*d,const double*p):m(model),plant(d),x0(p[0]),x1(p[1]),
         mu(p[2]),capacity(p[3]),maxsink(p[4]),compliance(p[5]),dy(p[6]),enabled(x1>x0) {
 #ifdef MCP_POLISH
+#ifdef MCP_WALKWAY
+        walkway(p+21);
+#endif
         default_tolerance=m->opt.tolerance;default_ls_tolerance=m->opt.ls_tolerance;
 #endif
         for(int f=0;f<4;f++){
@@ -87,8 +93,12 @@ struct Patch {
                 const int j=clamp(int(floor((q[1]+1.2)/.12)),0,width-1);
                 id[f]=i*width+j;
             }
+#ifdef MCP_WALKWAY
+            position_friction(f,q);
+#else
             m->geom_priority[g]=id[f]>=0?1:original_priority[f];
             m->geom_friction[3*g]=id[f]>=0?mu:original_mu[f];
+#endif
         }
     }
     double depth(int f)const{return id[f]<0?0:offset[id[f]];}
@@ -102,7 +112,13 @@ struct Patch {
             for(int f=0;f<4;f++)if(g==feet[f]&&id[f]>=0){
                 double v[6];mj_contactForce(m,plant,c,v);
                 F[f]+=v[0]; visited++;
-                maxerr=max(maxerr,abs(con.friction[0]-mu));
+#ifdef MCP_WALKWAY
+                const double cone_mu=effective[f];
+                record_contact(f,v[0],hypot(v[1],v[2]));
+#else
+                const double cone_mu=mu;
+#endif
+                maxerr=max(maxerr,abs(con.friction[0]-cone_mu));
                 e[40+f]+=m->opt.timestep*v[0];
                 e[44+f]+=m->opt.timestep*hypot(v[1],v[2]);
                 e[48+f]=max(e[48+f],v[0]);
@@ -114,9 +130,12 @@ struct Patch {
                     e[128+2*f+j]+=m->opt.timestep*(con.geom1==0?1.:-1.)*shear;
                 }
 #endif
-                e[56]=max(e[56],max(0.,hypot(v[1],v[2])-mu*v[0]));
+                e[56]=max(e[56],max(0.,hypot(v[1],v[2])-cone_mu*v[0]));
             }
         }
+#ifdef MCP_WALKWAY
+        drain_film(F);
+#endif
 #ifdef MCP_SURFACE_RATE
 #ifdef MCP_TRANSPORT
         double*stats=e+210; // Online proposal and feedback telemetry occupies indices 128..203.
@@ -136,7 +155,12 @@ struct Patch {
                 // Synthetic one-sided yielding, fixed backlash-free stop at maxsink.
                 // Overload is permitted: capacity is a yield onset, not a hard force cap.
                 double &h=offset[id[f]];
-                double dh=min(maxsink-h,m->opt.timestep*min(.36,max(0.,total-capacity)*compliance));
+#ifdef MCP_WALKWAY
+                const double onset=capacity+hardening*h;
+#else
+                const double onset=capacity;
+#endif
+                double dh=min(maxsink-h,m->opt.timestep*min(.36,max(0.,total-onset)*compliance));
 #ifdef MCP_SURFACE_RATE
                 if(variant==2){
                     double v=0.;

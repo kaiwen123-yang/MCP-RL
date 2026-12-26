@@ -59,7 +59,12 @@ void evaluate(mjData*d){
         auto target=[&](int k){
             double load=0.;
             for(int j=0;j<n;j++)if(group[j]==k)load+=d->efc_force[adr[j]];
-            return clamp(compliance*(load-capacity),0.,bound[k]);
+#ifdef MCP_WALKWAY
+            double onset=capacity+hardening*offset[cell[k]];
+#else
+            double onset=capacity;
+#endif
+            return clamp(compliance*(load-onset),0.,bound[k]);
         };
         solve();
         // variant 3 does the same preview with v=0. No changed state or predictor.

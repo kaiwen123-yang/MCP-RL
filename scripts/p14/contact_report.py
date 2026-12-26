@@ -62,6 +62,28 @@ def export_d3():
     check(len(a['cycles'])==420 and len(a['early'])==2520 and min(t['work_J']for t in a['cycles'])>=0.,'loops')
     put(OUT/'d3-summary.json',dict(cycles=g,early=post,tracks=tracks,credit=a['credit']))
 
+def export_g2():
+    m,w,f=owner('g2');a=f(m.END)
+    check(len(a['sim'])==960 and len(a['bags'])==9,'gait endpoints')
+    put(OUT/'g2-bags.json',dict(bags=a['bags'],credit=a['credit']))
+    write('g2-windows.csv',a['real']);write('g2-j3.csv',a['sim'])
+    groups=[]
+    for label,rows,fields in [('real',a['real'],['trial','gait','terrain','speed_group','forward_straight']),
+        ('J3',a['sim'],['stage','variant','field','speed_group','forward_straight'])]:
+        sets={}
+        for r in rows:
+            if not r.get('window',True):continue
+            key=tuple(r[k]for k in fields)
+            sets.setdefault(key,[]).append(r)
+        for key,subset in sorted(sets.items()):
+            obj=dict(origin=label,n=len(subset))|dict(zip(fields,key))
+            for k in ('speed','forward','turn','load_hz','knee_hz','concentration','knee_sd_rad','diagonal_error_cycles','diagonal_only',
+             'duty','duty_lo','duty_hi','planned_duty','mismatch','zero','single','rp_rate_rms','z_std_mm','tilt_sd_deg','joint_speed_rms','joint_speed_p99'):
+                values=[s[k]for s in subset if s[k]is not None]
+                obj[k]=float(np.median(values))if values else None
+            groups.append(obj)
+    write('g2-groups.csv',groups)
+
 if __name__=='__main__':
     for label in sys.argv[1:]:
         check(re.fullmatch('[a-z][0-9]',label),'lane')

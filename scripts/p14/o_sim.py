@@ -56,7 +56,10 @@ def environment(lib=LIB):
     f.joint=Path(lib).name in ('z_trot.so','z3_trot.so')
     f.rate=Path(lib).name=='s4_trot.so'
     f.recover=Path(lib).name=='c2_trot.so'
-    f.refined=Path(lib).name=='v5_trot.so'
+    f.walkway=Path(lib).name=='w2_trot.so'
+    if f.walkway:f.argtypes=list(f.argtypes)+[ct.c_void_p]
+    f.refined=f.walkway or Path(lib).name=='v5_trot.so'
+
     f.moving=f.refined or Path(lib).name=='v2_trot.so'
     f.chain=f.moving or f.recover or Path(lib).name=='j2_trot.so'
     f.history=f.chain or Path(lib).name=='s3_trot.so'
@@ -69,7 +72,7 @@ def environment(lib=LIB):
 
 def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None,sense=0,
         lag=0,hold=0,pre=0,post=0,wait=4,cut=12,limit=4.,arm_after=3.35,horizon=90,retain=8,
-        length=1.10,offset=0.,side=0,n=3000,map_params=None,policy=None):
+        length=1.10,offset=0.,side=0,n=3000,map_params=None,policy=None,walkway=None,material_log=None,commands=None):
     m,f=env
     check((sense==0 or obs is not None)and 0<=sense<=3 and 0<=lag<32 and 0<=hold<32,'observer mode')
     if f.pulse:check(obs is not None and sense==lag==hold==0,'pulse observation')
@@ -78,7 +81,7 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
     x0=.68+1.9*speed+offset
     cond=TERRAIN[terrain] if map_params is None else map_params
     x1=x0+length if terrain!='hard' or map_params is not None else x0
-    check(0<cond[0]<=.8 and cond[1]>0 and cond[2]>=0 and cond[3]>=0,'physical patch')
+    check(0<cond[0]<=(1.2 if f.walkway else .8) and cond[1]>0 and cond[2]>=0 and cond[3]>=0,'physical patch')
     cfg=np.array([x0,x1,*cond,side,sense,lag,hold,pre,post,wait,cut,limit,arm_after,horizon,retain],dtype=np.float64)
     if f.rate:
         check(sense==3 and not lag and obs is not None and obs.shape==(18,),'S4 sensor clock')
@@ -127,10 +130,21 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
         cfg=np.r_[cfg,np.zeros(8),policy]
     else:check(policy is None,'non-joint kernel')
     e=np.zeros((n,256 if f.joint or f.adapt or f.history else 240 if f.cross else 224 if f.support or f.toolkit else 208 if f.correct else 192 if f.inertial or f.pulse else 128),dtype=np.float64)
+    tail=[]
+    if f.walkway:
+        check(walkway is not None and len(walkway)==5 and np.isfinite(walkway).all(),'coating description')
+        spatial,delta,scale,life,strength=walkway
+        check(spatial in (0,1)and (not spatial or cond[2]==0==cond[3]) and 0.<cond[0]+delta<=1.2
+              and scale>0 and min(life,strength)>=0 and (spatial or not life)and len(cfg)==21,'passive friction')
+        cfg=np.ascontiguousarray(np.r_[cfg,walkway],dtype='f8')
+        check(material_log is not None and material_log.dtype==np.float64 and material_log.shape==(n,32)
+              and material_log.flags.c_contiguous and material_log.flags.writeable and not np.any(material_log),'log')
+        tail=[material_log.ctypes.data]
+    else:check(walkway is None and material_log is None,'wrong ABI')
     def wrapper(*args):
-        return f(*args,cfg.ctypes.data,obs.ctypes.data if obs is not None else None,e.ctypes.data)
+        return f(*args,cfg.ctypes.data,obs.ctypes.data if obs is not None else None,e.ctypes.data,*tail)
     p=config(controller) if isinstance(controller,str) else controller
-    a,z,ref=sim.episode((m,wrapper),q0,p,speed,route,1 if parent%2 else -1,n,state)
+    a,z,ref=sim.episode((m,wrapper),q0,p,speed,route,1 if parent%2 else -1,n,state,commands)
     e=e[:len(z)]
     check(np.isfinite(e).all() and e[:,59].max()<1e-10,'effective friction/telemetry')
     check(not np.any(m.geom_priority[[26,39,52,65]]) and np.all(m.geom_friction[[26,39,52,65],0]==.5),'plant not restored')

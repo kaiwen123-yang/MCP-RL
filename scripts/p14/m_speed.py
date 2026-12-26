@@ -49,7 +49,7 @@ def entry(parent,b=0,t=0):
     with np.load(p/'motion.npz')as z:
         return z['physical'][0,:38].copy()
 
-def episode(env,q0,param=frozen,speed=.9,task=0,bend=1,n=6000,initial=None):
+def episode(env,q0,param=frozen,speed=.9,task=0,bend=1,n=6000,initial=None,command_path=None):
     m,run=env
     d=mj.MjData(m);d.time=q0[0];d.qpos[:]=q0[1:20];d.qvel[:]=q0[20:38]
     if initial is not None:
@@ -60,7 +60,8 @@ def episode(env,q0,param=frozen,speed=.9,task=0,bend=1,n=6000,initial=None):
     prm=np.ascontiguousarray(param,dtype=np.float64)
     check(prm.shape==(len(defaults),) and prm[-1]==2 and .10<prm[0]<.3 and prm[1]>0 and prm[14]>0 and np.isfinite(prm).all(),'parameters')
     log=np.zeros((n,128),np.float64);rc=ct.c_int()
-    ref=commands(speed,task,bend,n)
+    ref=commands(speed,task,bend,n) if command_path is None else np.ascontiguousarray(command_path,dtype='f8')
+    check(ref.shape==(n,3)and np.isfinite(ref).all()and (ref[:,0]>=0).all()and ref[:,0].sum()>0,'path')
     tic=time.monotonic()
     used=run(m._address,d._address,ref.ctypes.data,n,prm.ctypes.data,log.ctypes.data,ct.byref(rc))
     wall=time.monotonic()-tic

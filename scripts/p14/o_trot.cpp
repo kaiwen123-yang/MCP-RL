@@ -40,7 +40,11 @@ static void state(const mjData*d,double*out){
 #include "a2_probe.hpp"
 #endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
-        const double*cfg,const double*weights,double*extra){
+        const double*cfg,const double*weights,double*extra
+#ifdef MCP_WALKWAY
+        ,double*material_log
+#endif
+        ){
     std::lock_guard<std::mutex> serial(support_world::run_lock);
     mjData*d=world;
     const int sense=int(cfg[7]),lag=int(cfg[8]),hold=int(cfg[9]);
@@ -111,6 +115,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         auto begin=Clock::now();
         double t=it*.002;
         d=world;
+#ifdef MCP_WALKWAY
+        patch.record=material_log+it*32;
+#endif
         patch.locate();
         mj_forward(m,d);
 #ifdef MCP_INERTIAL
