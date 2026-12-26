@@ -1,5 +1,11 @@
 # P14 运行交接
 
+## 2026-12-26 北京 · N 开发
+
+[以此处的状态为准](../../../docs/CURRENT_STATE.md) · [N 设计与旧 M 投影复算](../../../docs/research/20261226-p14/README.md) · [历史与回执](../../../docs/research/20261226-p14/history.md)。旧阶段记录保留，N 的任务另行登记。
+
+## 旧版
+
 ## 2026-12-24 北京 19:42 · 06.2 和 M 结项，无待签发作业
 
 [速度复核和回放](062-velocity/README.md) · [M 全部 256 条](062-velocity/M-256.csv) · [逐拍检查汇总](062-velocity/M-audit.json) · [M 最终验收和 29 份回执](062-velocity/M-closeout.json)

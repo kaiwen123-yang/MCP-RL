@@ -1,5 +1,11 @@
 # P14 当前状态
 
+## 2026-12-26 北京 · N 设计及旧数据复核
+
+[研究方案](research/20261226-p14/README.md) · [历史与证据表](research/20261226-p14/history.md) · [任务交接](../results/terrain_memory/p14/README.md)。研发和 D57 仿真已获授权。先做 M 上的同源复算、摆腿与伺服边界、受限感知和可控接触。原 06.2 的 K/J 结论不改。尚未签发 N 物理任务。后续按研究记录更新。本页新记录覆盖下方历史状态。
+
+## 12 月 24 日历史结项
+
 2026-12-24 北京 19:42 · **K、J、L、M 全部结项**。I 保留局部 HOLD，不重复派发。01 校验、02 故障与求解复现和 04 接触标定通过，03 速度未过。J 生成 11 结项，跳过 455 个条件节点。L 仅缩短摆腿未通过高速。M 在同一硬地仿真模型上更换控制架构，192 条短程与 16 条无重置长程均通过。16 条仅收紧原力矩余量的对照均未通过。32 条消融另列。
 
 [硬地诊断、指标和回放](../results/terrain_memory/p14/062-velocity/README.md) · [签收](../results/terrain_memory/p14/062-velocity/M-closeout.json) · [研究主线](research/IROS.md) · [运行交接](../results/terrain_memory/p14/README.md)
