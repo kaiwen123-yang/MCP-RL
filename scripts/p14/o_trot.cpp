@@ -24,6 +24,9 @@ static void state(const mjData*d,double*out){
     copy_n(d->qvel,18,out+19);
 }
 #include "o_world.hpp"
+#ifdef MCP_INERTIAL
+#include "s_observer.hpp"
+#endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra){
     std::lock_guard<std::mutex> serial(support_world::run_lock);
@@ -32,7 +35,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     if(sense<0||sense>3||lag<0||lag>=32||hold<0||hold>=32||m->nsensordata<85)return -1;
     const int pre=int(cfg[10]),post=int(cfg[11]),wait=int(cfg[12]),cut=int(cfg[13]);
     support_world::Patch patch(m,world,cfg);
+#ifdef MCP_INERTIAL
+    if(!weights)return -1;
+    RobotSensors bridge(m,weights);
+#else
     LearnedObserver observer(weights);
+#endif
     unique_ptr<mjData,decltype(&mj_deleteData)> estimate((sense&1)?mj_makeData(m):nullptr,mj_deleteData);
     double queue[32][12]{},last[12];
     copy_n(world->ctrl,12,last);
@@ -55,7 +63,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         d=world;
         patch.locate();
         mj_forward(m,d);
+#ifdef MCP_INERTIAL
+        double*e=extra+it*192;
+#else
         double*e=extra+it*128;
+#endif
         double *out=log+it*128;
         state(world,out);
         bool touch[4]{};double actual[4]{};
@@ -73,12 +85,16 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             e[16+f]=touch[f];
             e[20+f]=patch.id[f];
         }
+#ifdef MCP_INERTIAL
+        if(!bridge.measure(it,e+64,e+76,imu,gyro,last,lag,e))return -1;
+#else
         if(weights){
             observer.infer(it,e+64,e+76,imu,gyro,last);
             double R[9];mju_quat2Mat(R,imu);
             observer.estimate(it,lag,atan2(R[3],R[0]),e);
             e[10]=max(0,it-lag);
         } else if(sense)return -1;
+#endif
         if(sense&1){
             d=estimate.get();
             d->time=t;
@@ -86,7 +102,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             copy_n(imu,4,d->qpos+3);copy_n(e+64,12,d->qpos+7);
             copy_n(e,3,d->qvel);copy_n(gyro,3,d->qvel+3);copy_n(e+76,12,d->qvel+6);
             // Only kinematics, inertia, bias/passive forces are used from this predicted state.
+#ifdef MCP_INERTIAL
+            mj_fwdPosition(bridge.model.get(),d);mj_fwdVelocity(bridge.model.get(),d);
+#else
             mj_forward(m,d);
+#endif
         }
         const double *r=ref+it*3,*q=d->qpos,*v=d->qvel;
         double yaw=atan2(d->xmat[9+3],d->xmat[9]);
@@ -126,12 +146,20 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         double bw=m->body_subtreemass[1]*9.81;
         int a=1-cand,bfoot=3-a;
         for(int f=0; f<4; ++f){
+#ifdef MCP_INERTIAL
+            bearing[f]=(normal[f]>=(.10+weights[3])*bw)?bearing[f]+1:0;
+#else
             bearing[f]=(normal[f]>=.10*bw)?bearing[f]+1:0;
+#endif
             out[122+f]=normal[f];
         }
         bool measured=bearing[a]>=3 && bearing[bfoot]>=3 && (normal[a]+normal[bfoot])>=.65*bw;
         bool planned=prevF[a]+prevF[bfoot]>=.80*bw && prevF[cand]+prevF[3-cand]<=.20*bw;
         out[126]=int(measured)+2*int(planned);
+#ifdef MCP_INERTIAL
+        measured=measured && (normal[a]+normal[bfoot])>=(.65+weights[4])*bw;
+        out[126]=int(measured)+2*int(planned);
+#endif
         bool grant=measured && planned;
         bool lift=t>=due-1.e-8 && ready && grant;
         if(retain && age<wait+int(cfg[17]))lift=false;
@@ -283,8 +311,24 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         xref+=.002*(r[0]*cos(r[1]));yref+=.002*(r[0]*sin(r[1]));
         for(int sub=0;sub<10;sub++){
             patch.locate();
+#ifdef MCP_INERTIAL
+            if(sub==9)bridge.encoder(d->qpos+7,d->qvel+6);
+#endif
             mj_step(m,d);
             patch.observe(e);
+#ifdef MCP_INERTIAL
+            bridge.acceleration(d->sensordata+72,d->sensordata+81,d->sensordata+75,sub);
+            // Truth is logged only for independent scoring. It never enters RobotSensors.
+            for(int ci=0;ci<d->ncon;ci++){
+                auto &cc=d->contact[ci];
+                int g=max(cc.geom1,cc.geom2);
+                if(min(cc.geom1,cc.geom2)!=0)continue;
+                for(int f=0;f<4;f++)if(g==feet[f]){
+                    double w[6];mj_contactForce(m,d,ci,w);
+                    e[128+sub*4+f]+=w[0];
+                }
+            }
+#endif
             out[127]++;
             bool nonfoot=false,on[4]{};
             for(int ci=0; ci<d->ncon;ci++){

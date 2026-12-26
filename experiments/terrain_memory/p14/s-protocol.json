@@ -1,0 +1,185 @@
+{
+  "study": "P14 S: inertial velocity, per-leg impulse, command delay, and load verification",
+  "scope": "Analytical observer and gait development. Protected and unprotected motion and estimation reported separately. No policy claim. No real hardware. Ideal synthetic encoders, attitudes and rates. 5kHz IMU aggregation on original simulated 0.2ms ticks unless sampling intervention. Hard-floor pose uses the scheduled FL/RR support at handover. The handover itself is still native/privileged.",
+  "source_O": "403a4d47f15aef791e6f326e4f2a9ac5e8f7f40c",
+  "source_N": "503bf5d680bf46e2849f6f0c03ea530176f40da7",
+  "source_P2": "328c81059f66449922710bd836424848c3eda072",
+  "research": "Instantaneous reaction and mean impulse over prior ticks are different supervision clocks. Keep the M hard load rule and report alternative clock checks only as diagnostics.",
+  "development": {
+    "parents": [
+      16320,
+      16327
+    ],
+    "routes": [
+      "straight",
+      "turn",
+      "brake ending during commanded deceleration"
+    ],
+    "speeds": [
+      0.5,
+      0.9,
+      1.2
+    ],
+    "ticks": 3600,
+    "arms": {
+      "reference": [
+        "M",
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "kinematic": [
+        "M",
+        1,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "residual": [
+        "M",
+        2,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "mean": [
+        "M",
+        3,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fast": [
+        "M",
+        3,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "strict": [
+        "M",
+        3,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0.035,
+        0.08
+      ],
+      "strict_fast": [
+        "M",
+        3,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0.035,
+        0.08
+      ],
+      "bias": [
+        "M",
+        3,
+        0,
+        0,
+        1,
+        0.05,
+        0,
+        0,
+        0
+      ],
+      "decimate": [
+        "M",
+        3,
+        0,
+        0,
+        10,
+        0,
+        0,
+        0,
+        0
+      ],
+      "delay": [
+        "M",
+        3,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "both_mean": [
+        "both",
+        3,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "both_fast": [
+        "both",
+        3,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    "schema": [
+      "gait",
+      "feedback_bits:1 estimated translation,2 estimated loads",
+      "observation_lag_ticks",
+      "output_hold_ticks",
+      "IMU stride",
+      "accelerometer bias scale m/s2",
+      "use_final_encoder_pair",
+      "individual_guard_delta_bw",
+      "sum_guard_delta_bw"
+    ]
+  },
+  "pick": [
+    "mean",
+    "fast",
+    "strict",
+    "strict_fast",
+    "both_mean",
+    "both_fast"
+  ],
+  "selection": "At .9 m/s, rank the six predeclared fully restricted arms by M motion successes, then originally verified loaded successes, then fewer false support grants per actual lift, then smaller RMSE. Do not qualify unless both .5 and .9 reach 22/24 qualified incl. actual 3-tick force validation and median RMSE <=10%. Failing selection is carried as stress observation only.",
+  "confirmation": "Eight different N entry states 16376-16383, not involved in observer selection. Each speed .5,.9,1.2: 12s hard floor both protected and selected (same gait). At .9: 7.2s original paired strip with grip32/grip23/grip16/firm/mild/blend, same gait with or without body/load truth. Only report as operating-region checks, no independent statistical superiority claim.",
+  "units": "8x3x3x12=864 short. 8x(6+12)=144 disjoint. Matched shadows must exactly reproduce the 72 archived M paths at the same length before interpreting confirmation.",
+  "sensor_detail": "Translation and per-foot normal-load inference from IMU increments, ideal encoder velocities and last servo target with robot inertial parameters. Reference stance is not given to estimator after the handover. Averaged residual uses encoder endpoints across a control tick. Fast uses endpoints of the last 0.2 ms. No motor-current measurements, no measured hardware noise calibration.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-26 北京 · P2 承接 P 的零物理故障**　P 首张票据因局部 n 遮蔽起点模块，在仿真前失败。旧 P 维持 HOLD，不重启。P2 使用相同协议、物理内核和 40 个起点，编号隔离。N、N2 与 O 按原约定推进。 [研究方案与版本](docs/research/20261226-p14/README.md)
+**2026-12-26 北京 · 新起点长程确认，S 接入受限估计**　N 的 624 条短程、32 条长程已逐条复算，both 降低硬地机械功、滑移和投影修正，0.9 m/s 跟踪误差有微小代价。O 和 P2 继续运行。原 P 必须保持 HOLD，采用 P2。S 记录十个真实力子步，比较惯性和残差估计。 [研究方案与版本](docs/research/20261226-p14/README.md)
 <!-- end live -->
 
 **2026-12-26 北京 · N 阶段已授权，执行以最新状态为准。** [当前进度](docs/CURRENT_STATE.md) · [全历史与 Release](docs/research/20261226-p14/history.md) · [推导与实验图](docs/research/20261226-p14/README.md) · [近期近邻](docs/research/20261226-p14/literature.md)
