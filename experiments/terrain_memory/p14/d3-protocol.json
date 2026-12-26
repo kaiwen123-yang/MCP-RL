@@ -1,0 +1,62 @@
+{
+ "study": "P14 D3 | measured release and value of a partial intrusion",
+ "scope": "Can a passive signed history model improve load-release work on repeated soft wet materials? What does a measured prefix predict? Raw force and depth never flow to a deployed controller. Secondary independent foot shapes and archived Go1 track outcomes remain separate from original-foot primary and Go2.",
+ "D2": "cc5f30115ed4943780834aeec88e3f84e266b11c",
+ "credit": "Godon S, Ristolainen A and Kruusmaa M, 2024, Dataset for the article Robotic Feet Modeled After Ungulates Improve Locomotion on Soft Wet Grounds, CC BY 4.0. Derived metrics here. Full data stay at the DOI.",
+ "source": "https://doi.org/10.5281/zenodo.12673097",
+ "sha256": "2b7448738e9ad757ea057fa5b3344109dfcb5d40bccbce9dbc1beefd5fd602a0",
+ "sets": [
+  "lw",
+  "mw",
+  "vw"
+ ],
+ "feet": [
+  "o",
+  "r",
+  "a",
+  "f"
+ ],
+ "depth_mm": [
+  1,
+  3,
+  5,
+  10
+ ],
+ "cuts": "Up to and including first crossing, force at four equally spaced fractions interpolated from first crossings only. Three-class nearest centroid in N with a common scale floor 1 N and pooled within-class variances estimated on training folds only. Conditional mean predictor using softmax over the three Gaussian distances. No per-test standardization, true class or endpoint. Report same measured path continuation and supply late indicators if 45 N preceded measurement. Whole fitting procedure excludes all repetitions with the same index across three moisture classes; splits do not guarantee different batches.",
+ "history": "A*x^n trained on loading. Discharge multiplies this by exp(-(z-x)/b); tensile head -S*(1-exp(-(z-x)/L))*(1-exp(-x/E))*(x/z)^p, z = largest previous positive depth. Nonnegative amplitudes, forces zero outside soil. Per-class leave-one distinct replicate number; same training targets, unload grids for compression-only and signed. Also apply the original-foot fits without further adjustment to all other foot shapes, kept as a separate stress group. Fit z from history, no access to future trajectory.",
+ "b_mm": [
+  0.15,
+  0.3,
+  0.6,
+  1.2,
+  2.4,
+  4.8,
+  9.6
+ ],
+ "L_mm": [
+  0.5,
+  1,
+  2,
+  4,
+  8,
+  16,
+  32
+ ],
+ "E_mm": [
+  1,
+  4,
+  12,
+  48
+ ],
+ "p": [
+  0,
+  0.25,
+  0.5,
+  1,
+  2
+ ],
+ "readout": "Primary withdrawal error and cycle work error per held trace. Whole-curve forecasts use known imposed displacement. Compare with unilateral tension lower bound. The millimetre prefixes are slow instrumentation, not a permitted sensing privilege, action or control time window. Conditions and original traces inspected in D2, and shape ranges known before registration. Structural exploration only. Go1 track joint power integrated twice using actual timestamps and a uniform timing sensitivity. No foot contact, battery energy or inferred Go2 claims from motor telemetry.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

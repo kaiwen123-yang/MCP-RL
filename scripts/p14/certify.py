@@ -15,7 +15,7 @@ def github(path):
         if not r.returncode:return json.loads(r.stdout)
         time.sleep(2**j)
     raise ValueError(path)
-def certify(rev,lane):
+def certify(rev,lane,contact=False):
     check(re.fullmatch(r'[a-f0-9]{40}',rev) and re.fullmatch(r'[a-z][0-9]?',lane),'identity')
     root=BASE/('MCP-RL-p04-'+rev[:12])
     w=root/'work/p04'
@@ -34,7 +34,8 @@ def certify(rev,lane):
         page=github("releases/%s/assets?per_page=100&page=%d"%(g['id'],index))
         assets.update({v['id']:v for v in page})
         if len(page)<100:break
-    store=ROOT/'results/terrain_memory/p14/audit-20261226';store.mkdir(exist_ok=True)
+    store=ROOT/'results/terrain_memory/p14'/('contact-20261226/receipts'if contact else'audit-20261226')
+    store.mkdir(exist_ok=True,parents=True)
     rows=[];fail=[];compact=0;other=collections.Counter()
     for k,t in sorted(status['tasks'].items()):
         check(k.startswith(prefix),'ticket scope')
@@ -83,5 +84,6 @@ def certify(rev,lane):
         c=csv.DictWriter(f,fieldnames=list(rows[0]),lineterminator='\n');c.writeheader();c.writerows(rows)
     print(tag,len(rows),compact,result['members'],result['bytes'],len(fail),'legacy issues',result['legacy_storage_checks_with_errors'],flush=True)
 if __name__=='__main__':
-    for arg in sys.argv[1:]:
-        lane,rev=arg.split('=',1);certify(rev,lane)
+    contact=sys.argv[1:2]==['--contact']
+    for arg in sys.argv[1+int(contact):]:
+        lane,rev=arg.split('=',1);certify(rev,lane,contact)
