@@ -1,0 +1,164 @@
+// Physical world extension for P14-O. Each evaluation owns one MuJoCo model
+// and one serial simulation process. Material is never passed to the controller.
+#pragma once
+#include <array>
+#include <memory>
+#include <numeric>
+#include <mutex>
+#include <vector>
+#include <stdexcept>
+namespace support_world {
+constexpr int cols=64, width=20;
+struct Patch;
+static thread_local Patch* active=nullptr;
+static std::mutex run_lock;
+static mjfCollision stock=nullptr;
+static int collide(const mjModel*,const mjData*,mjContact*,int,int,mjtNum);
+
+struct Patch {
+    mjModel*m;
+    mjData*plant;
+    double x0,x1,mu,capacity,maxsink,compliance,dy;
+    int id[4]{-1,-1,-1,-1};
+    double original_mu[4]{},offset[cols*width]{},maxerr=0,work=0,peak=0;
+    int original_priority[4]{},visited=0;
+    bool enabled;
+    Patch(mjModel* model,mjData*d,const double*p):m(model),plant(d),x0(p[0]),x1(p[1]),
+        mu(p[2]),capacity(p[3]),maxsink(p[4]),compliance(p[5]),dy(p[6]),enabled(x1>x0) {
+        for(int f=0;f<4;f++){
+            original_mu[f]=m->geom_friction[3*feet[f]];
+            original_priority[f]=m->geom_priority[feet[f]];
+        }
+        if(enabled){
+            active=this;
+            stock=mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE];
+            mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE]=collide;
+        }
+    }
+    ~Patch(){
+        for(int f=0;f<4;f++){
+            m->geom_friction[3*feet[f]]=original_mu[f];
+            m->geom_priority[feet[f]]=original_priority[f];
+        }
+        if(enabled){
+            mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE]=stock;
+            active=nullptr;
+        }
+    }
+    // A cell is identified at approach and held while the foot remains low.
+    // No height impulses from changing cells during a slide. X/Y locations
+    // are plant coordinates, not observations. Subsequent visits retain sink.
+    void locate(){
+        if(!enabled)return;
+        for(int f=0;f<4;f++){
+            int g=feet[f];
+            const double *q=plant->geom_xpos+3*g;
+            if(q[2]>.034)id[f]=-1;
+            if(id[f]<0 && q[0]>=x0 && q[0]<x1 && q[2]<=.034 && q[2]>.022001 &&
+                    (dy==0 || dy*q[1]>0)){
+                const int i=clamp(int((q[0]-x0)/.12),0,cols-1);
+                const int j=clamp(int(floor((q[1]+1.2)/.12)),0,width-1);
+                id[f]=i*width+j;
+            }
+            m->geom_priority[g]=id[f]>=0?1:original_priority[f];
+            m->geom_friction[3*g]=id[f]>=0?mu:original_mu[f];
+        }
+    }
+    double depth(int f)const{return id[f]<0?0:offset[id[f]];}
+    void observe(double*e){
+        if(!enabled)return;
+        double F[4]{};
+        for(int c=0;c<plant->ncon;c++){
+            auto& con=plant->contact[c];
+            if(con.geom1!=0 && con.geom2!=0)continue;
+            int g=max(con.geom1,con.geom2);
+            for(int f=0;f<4;f++)if(g==feet[f]&&id[f]>=0){
+                double v[6];mj_contactForce(m,plant,c,v);
+                F[f]+=v[0]; visited++;
+                maxerr=max(maxerr,abs(con.friction[0]-mu));
+                e[40+f]+=m->opt.timestep*v[0];
+                e[44+f]+=m->opt.timestep*hypot(v[1],v[2]);
+                e[48+f]=max(e[48+f],v[0]);
+                e[52+f]+=1;
+                e[56]=max(e[56],max(0.,hypot(v[1],v[2])-mu*v[0]));
+            }
+        }
+        for(int f=0;f<4;f++)if(id[f]>=0){
+            double total=0;
+            bool first=true;
+            for(int j=0;j<4;j++) if(id[f]==id[j]){
+                total+=F[j];
+                if(j<f)first=false;
+            }
+            if(first){
+                // Synthetic one-sided yielding, fixed backlash-free stop at maxsink.
+                // Overload is permitted: capacity is a yield onset, not a hard force cap.
+                double &h=offset[id[f]];
+                double dh=min(maxsink-h,m->opt.timestep*min(.36,max(0.,total-capacity)*compliance));
+                h+=dh;work+=dh*total;peak=max(peak,h);
+            }
+            e[36+f]=depth(f);
+        }
+        e[57]=peak;e[58]=work;e[59]=maxerr;
+    }
+};
+static int collide(const mjModel*m,const mjData*d,mjContact*c,int a,int b,mjtNum margin){
+    int n=stock(m,d,c,a,b,margin);
+    if(!n||!active||active->plant!=d||a!=0)return n;
+    for(int f=0;f<4;f++) if(b==feet[f]){
+        double h=active->depth(f);
+        if(h>0){
+            if(c->dist+h>=margin)return 0;
+            c->dist+=h;
+            c->pos[2]-=.5*h;
+        }
+    }
+    return n;
+}
+} // namespace support_world
+
+// Optional observer. No information about patch location, friction, capacity,
+// base velocity, global translation or contact is accepted by this interface.
+struct LearnedObserver{
+    double features[9][42]{};
+    double predicted[32][8]{};
+    double xy[2]{};
+    const double* params;
+    LearnedObserver(const double* weights):params(weights){}
+    void infer(int t,const double*joint,const double*speed,const double*quat,const double*gyro,
+               const double*previous){
+        auto x=features[t%9];
+        copy_n(joint,12,x);copy_n(speed,12,x+12);copy_n(gyro,3,x+24);
+        double R[9];mju_quat2Mat(R,quat);
+        copy_n(R+6,3,x+27);copy_n(t?previous:joint,12,x+30);
+        int n=int(params[0]),lag[4]={0,1,3,8};
+        auto ix=params+1;auto center=ix+n;auto spread=center+n;
+        auto mu=spread+n;auto scale=mu+8;auto w=scale+8;
+        double z[168],h[96],b[64];
+        for(int k=0;k<n;k++){
+            int f=int(ix[k]);int a=max(0,t-lag[f/42]);
+            z[k]=(features[a%9][f%42]-center[k])/spread[k];
+        }
+        auto layer=[&](const double*x,int d,double*y,int m,bool relu){
+            const double *bias=w+d*m;
+            for(int i=0;i<m;i++){
+                double v=bias[i]+mju_dot(w+i*d,x,d);
+                y[i]=relu?max(0.,v):v;
+            }
+            w=bias+m;
+        };
+        layer(z,n,h,96,true); layer(h,96,b,64,true);
+        auto y=predicted[t%32];
+        layer(b,64,y,8,false);
+        for(int j=0;j<8;j++)y[j]=y[j]*scale[j]+mu[j];
+    }
+    void estimate(int t,int lag,double yaw,double*e){
+        const double* y=predicted[max(0,t-lag)%32];
+        e[0]=cos(yaw)*y[0]-sin(yaw)*y[1];
+        e[1]=sin(yaw)*y[0]+cos(yaw)*y[1];
+        e[2]=y[2];e[3]=y[3];
+        for(int j=0;j<4;j++)e[4+j]=max(0.,149.17486248*y[4+j]);
+        e[8]=xy[0];e[9]=xy[1];
+        xy[0]+=.002*e[0];xy[1]+=.002*e[1];
+    }
+};

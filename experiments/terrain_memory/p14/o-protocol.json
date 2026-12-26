@@ -1,0 +1,146 @@
+{
+  "study": "P14 O controlled friction and irreversible yield, estimator ablations and timing sensitivity",
+  "plan_date": "2026-12-26",
+  "development": true,
+  "authority": "CPU native simulated Go2. Existing M handovers, no formal holdout. No changes to N, K or J.",
+  "N": "503bf5d680bf46e2849f6f0c03ea530176f40da7",
+  "N2": "f943ba8fd6cef50a79f97a3cba9cbbc2419f15aa",
+  "parents": [
+    16320,
+    16321,
+    16322,
+    16323,
+    16324,
+    16325,
+    16326,
+    16327
+  ],
+  "speeds": [
+    0.5,
+    0.9,
+    1.2
+  ],
+  "routes": [
+    "straight",
+    "turn",
+    "brake"
+  ],
+  "ticks": 3600,
+  "step_s": 0.0002,
+  "tick_s": 0.002,
+  "geometry": "M",
+  "design": "144 rigid/sham identities, 864 physical combinations, 432 masked/lagged physical checks. 1440 registered trajectories. Same physical prefix for matched arms. No estimation training on O.",
+  "contact": "Whole-width band from world x=0.68+1.9*commanded_peak + offset over 1.10 m. Offset -0.018/+0.018 crossed with turn side. Latch at low approach. World-fixed 0.12 m square cells, one-sided yielding with depth increment dt min(0.36,k max(0,Fz-Fyield)), irreversible, bounded depth. Rigid sphere/plane solver, higher-priority coefficient on an engaged foot. Horizontal traction and vertical yield parameters crossed.",
+  "media": {
+    "grip32": [
+      0.32,
+      10000,
+      0,
+      0
+    ],
+    "grip23": [
+      0.23,
+      10000,
+      0,
+      0
+    ],
+    "grip16": [
+      0.16,
+      10000,
+      0,
+      0
+    ],
+    "slick": [
+      0.11,
+      10000,
+      0,
+      0
+    ],
+    "ice": [
+      0.055,
+      10000,
+      0,
+      0
+    ],
+    "firm": [
+      0.5,
+      85,
+      0.006,
+      0.0015
+    ],
+    "mild": [
+      0.5,
+      65,
+      0.012,
+      0.003
+    ],
+    "yield": [
+      0.5,
+      55,
+      0.018,
+      0.004
+    ],
+    "weak": [
+      0.5,
+      34,
+      0.032,
+      0.007
+    ],
+    "blend": [
+      0.23,
+      65,
+      0.012,
+      0.003
+    ],
+    "both": [
+      0.11,
+      55,
+      0.018,
+      0.004
+    ],
+    "severe": [
+      0.055,
+      34,
+      0.032,
+      0.007
+    ]
+  },
+  "sensing": {
+    "estimate-body": [
+      1,
+      0,
+      0
+    ],
+    "estimate-load": [
+      2,
+      0,
+      0
+    ],
+    "estimate-both": [
+      3,
+      0,
+      0
+    ],
+    "observer4ms": [
+      3,
+      2,
+      0
+    ],
+    "hold2ms": [
+      0,
+      0,
+      1
+    ],
+    "hold4ms": [
+      0,
+      0,
+      2
+    ]
+  },
+  "model_key": "history_2601",
+  "observer_notes": "N2 first preassigned seed. Ideal IMU attitude and angular rate, joint state, previous sent targets. Body = translation from integration of inferred world velocity plus estimated height. Only estimate-both and observer4ms remove both base translation/velocity truth and normal-force/contact truth from M. True plant checks never select actions. M has no observer delay; injected estimate lag leaves fast encoders current; command delay uses actual FIFO. All sensors simulated. No hardware claim.",
+  "decision": "Do not train a policy on terminally saturated outcomes. Report attempts, event exposure, matched identities, nominal success, extra true support checks, first failure, time, true work, integrated slip and sink. Calibrate working points by development failure and task differences only. Normal threshold denotes yield onset, not a hard cap.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
