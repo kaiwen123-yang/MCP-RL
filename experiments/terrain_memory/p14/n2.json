@@ -1,0 +1,50 @@
+{
+ "deadline": null,
+ "kill_on_conversation_end": false,
+ "label": "P14N2",
+ "rows": {
+  "P04-dev-PX14N2-fit-observer": {
+   "args": [
+    "fit"
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14N2-fit-observer"
+   ],
+   "cost": [
+    1,
+    6,
+    6144,
+    1
+   ],
+   "kind": "fit",
+   "needs": [],
+   "positions": 0
+  },
+  "P04-dev-PX14N2-summary": {
+   "args": [
+    "summary"
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14N2-summary"
+   ],
+   "cost": [
+    1,
+    1,
+    0,
+    1
+   ],
+   "kind": "summary",
+   "needs": [
+    "P04-dev-PX14N2-fit-observer"
+   ],
+   "positions": 0
+  }
+ },
+ "scope": "Recover N observer parsing before the first update. Read N physical tickets; never restart N.",
+ "source_plan": "f9cafb91815e387b97494fa9cf443c37466fdfd3f6f5b88160c4bb89c5adb77a",
+ "wall_deadline_enabled": false
+}

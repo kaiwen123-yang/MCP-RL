@@ -20,7 +20,10 @@ def sample(x,u,normal,lag,commands=True):
 def load_m():
     data=[];proof=[]
     for stage in ("replay","fresh"):
-        for folder in sorted(FRESH.glob("P04-dev-PX14M-control-"+stage+"-*")):
+        parents=range(15800,15808) if stage=="replay" else range(16320,16328)
+        for parent in parents:
+            folder=FRESH/f"P04-dev-PX14M-control-{stage}-{parent}"
+            check(folder.is_dir() and read(folder/"result.json")["digest"]==sha(folder/"control.json"),"M signed directory")
             for arm in read(folder/"control.json")["arms"]:
                 f=folder/("run-"+arm["key"])/"rollout.npz"
                 check(sha(f)==arm["digest"] and arm["success"],"M labels")

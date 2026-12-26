@@ -52,3 +52,11 @@ class TestInputs(unittest.TestCase):
         a,L,_=s.episode(s.plant(),q0,n.config('M'),.9,0,-1,120,state)
         np.testing.assert_array_equal(L[:,37:49],u)
         self.assertEqual(a['steps'],1200)
+    def test_recovery(self):
+        from . import n2
+        original,_=n.load();repair,_=n2.load()
+        self.assertEqual(len(repair),2)
+        self.assertFalse(set(repair)&set(original))
+        self.assertEqual(sum(x['positions']for x in repair.values()),0)
+        self.assertEqual(repair[n2.END]['needs'],[n2.FIT])
+        n2.await_inputs(n2.binding())
