@@ -1,8 +1,17 @@
-# P14-N 研究方案与执行顺序
+# P14 受限感知、接触求解和联合决策研究
 
-2026-12-26 北京。以 [M](../../../results/terrain_memory/p14/062-velocity/README.md) 为新的硬地对照。完整历史见 [时间线和 Release 盘点](history.md)。[A、B、C 的原始问题](../IROS.md) 维持原定义，执行只在 D57 仿真。N 是 06.2 后新架构的开发实验，不能重新解释 K/J、续发旧任务或开启正式留出。
+2026 年 12 月 26 日，北京。按[研究定义](../IROS.md)保留主动接触、多步分叉学习、全身可执行性和恢复反馈三个问题。下方前两节为开始 N 时的原推导。最新取舍见[联合算法和下一阶段](next.md)，开发证据按同权限、同一地面实现分开读。
 
-[联合算法和下一阶段](next.md) · [IROS 英文工作稿](iros/README.md) · [结果、反例和分母](../../../results/terrain_memory/p14/round-20261226/README.md)
+|问题|协议及证据|
+|---|---|
+|现在做到了哪一步|[当前状态](../../CURRENT_STATE.md) · [详细结果、代价与反例](../../../results/terrain_memory/p14/round-20261226/README.md) · [签收与恢复](../../../results/terrain_memory/p14/audit-20261226/README.md)|
+|为什么需要重审仿真|[V2 接触速度](V2.md) · [V3 三档积分步长](V3.md) · [V4 与 V5 交叉和精度](V4.md)|
+|能否在未知地面真正改进运动|[O 承托与牵引](O.md) · [Y 找地与切向](Y.md) · [S](S.md) · [S2](S2.md) · [S3](S3.md) · [S4 带宽](S4.md) · [X](X.md) · [X2 与 X3](X2.md)|
+|激励、选择范围和学习|[P 系列](P.md) · [P4](P4.md) · [P5](P5.md) · [A2 的真实受力](A2.md) · [Q 与 Q2](Q.md) · [B2 条件学习](B2.md)|
+|在线政策和反馈|[Z 在线控制](Z.md) · [Z2 同前缀对照](Z2.md) · [Z3 与 Z4 冻结策略恢复](Z3.md)|
+|受限权限的多次动作|[J2](J2.md) · [C2 的三因素分析](C2.md) · [J3 不同起点](J3.md)|
+|从最初开发到现在|[时间线、分支和 Release](history.md) · [9413 与旧任务](legacy/README.md) · [日志](../../S1_DAILY_WORKLOG.md)|
+|论文和外部对照|[IROS 工作稿](iros/README.md) · [近期文献](literature.md) · [原始 07–29 计划](../20261224-p14/after-06/experiments.md)|
 
 ## 1　问题、纠错与最小可发表结论
 
@@ -47,59 +56,9 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 足触地前准备多种载荷和牵引分配，运动中持续接收编码器、惯性量和已发命令。A 判定是否值得追加激励及何时锁定。B 比较前后段候选的运动代价。C 把时间不足、不可执行或无恢复选择的方向传回选择层。最终将真实消费的命令和后续运动写回同一事件。每项都留下关掉它的同权限对照。
 
-## 3　执行图
+## 3　最初的 N 系列规划对照
 
-[J3 新起点与同一地面求解下的迁移](J3.md)。
-
-[V4 双模型、双控制因素交叉](V4.md)。
-
-[Z3 冻结策略跨接触实现复测](Z3.md)。
-
-[V3 时间步与力冲量](V3.md)。
-
-[V2 求解沉降边界的速度](V2.md)。
-
-[C2 换支窗口、分配与行程保护](C2.md)。
-
-[B2 多步预测校正与自动准入](B2.md)。
-
-[J2 第二次起摆决策](J2.md)。
-
-[S4 高速传感时钟](S4.md)。
-
-[A2 实际加载和有符号剪力](A2.md)。
-
-[S3 三拍许可与换支代价](S3.md)。
-
-[Z2 核对同一提议下的全部替代](Z2.md)。
-
-[P5 固定控制的迁移和观测对照](P5.md)。
-
-[P4 在相同观测前缀后扩展机械选择](P4.md) · [P3、Q、Z、X 结论](../../../results/terrain_memory/p14/round-20261226/README.md)。
-
-[X2 条件式牵引反馈](X2.md) 使用 S2 的相同观测权限。
-
-[S、S2、Y、P2 配对结果](../../../results/terrain_memory/p14/round-20261226/README.md) · [分卷核对](../../../results/terrain_memory/p14/audit-20261226/README.md)
-
-[X 在完全相同场景交叉复测 M/Y5 与真值/S2](X.md)。核心问题是控制收益能否穿过感知误差。
-
-[Z 在线联合验证](Z.md) 在新入场上检验三项研究问题。运行条件和方法分开记录，真实状态以各自签收和汇总为准。
-
-[O 运动、感知与时限实测](../../../results/terrain_memory/p14/o-20261226/README.md) · [O 发布复核](../../../results/terrain_memory/p14/audit-20261226/o.json)。后续冻结版本在完成后用 scripts/p14/certify.py 复核实际回执。不要在原票据中改名或补写文件。
-
-[Y 竖直重接触、转移与牵引反馈](Y.md) 依赖 O 已发布的运动数据，不改变原 M 的信息权限。
-
-[Q 的两阶段策略与分叉校正](Q.md) 读取原 P3 结项记录，不单独启动物理实验。
-
-[N 短长程成对结果](../../../results/terrain_memory/p14/n-20261226/README.md) · [S 惯性、载荷及接触时钟](S.md) · [S2 当前比力修正](S2.md) · [O 同起点回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-o-view-20261226)
-
-[P 同一落脚的完整分叉](P.md) 从 N 获取完整起点。O 的 144 个复本已验证，P 的前后动作另行对照。
-
-[N2 估计器](../../../results/terrain_memory/p14/n-20261226/observer.csv) · [发布回执](../../../results/terrain_memory/p14/n-20261226/observer-receipt.json) · [历史证据修订](legacy/README.md)
-
-第二批 [O 受控足地与估计器检验](O.md) 使用旧 M 开发起点，原 N 物理队列继续运行，N2 恢复受 .issued 文件影响的估计器训练和汇总。
-
-首批 [N1 协议](../../../experiments/terrain_memory/p14/n-protocol.json) 和 [票据](../../../experiments/terrain_memory/p14/n.json)。N1 物理运动使用 M 的仿真状态，受限观测先做离线训练。独立的受限闭环和接触试验使用后续新编号。通过 W61 租约调度，tmux 窗口 controller、storage 和 collection 分别控制计算、回收和发布审查。没有后台完成时限。
+以下是启动时的工作划分。实际版本、决策条件与结果以上方链接和[签收总表](../../../results/terrain_memory/p14/audit-20261226/batches.csv)为准。
 
 |阶段|主要设计与判据|后续|
 |---|---|---|

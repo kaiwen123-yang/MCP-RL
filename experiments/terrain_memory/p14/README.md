@@ -1,18 +1,52 @@
-# P14 实验版本索引
+# P14 实验版本与分母
 
 <!-- P14 live -->
-**2026-12-26 北京 · D57 计算和发布完成**　J3 新起点 0.9 m/s 参考 80/96，Y5 加否决 90/96，增加 2 ms 等待后为 70/96。按父固定程序已可覆盖全部严格成功，完知地面额外增量为零。本轮 31 个编号批次、1,206 个发布分卷均已逐卷校验。 [研究方案与版本](../../../docs/research/20261226-p14/README.md)
+**2026-12-26 北京 · 本轮已完成**　以 0.9 m/s 为主。受限信息下机械反馈和载荷否决在新起点 90/96，对照 80/96。独立的冻结联合方案在另一组合上 88/96，统一动作 94/96。IROS 三项增量仍待验证。 [实验和证据](../../../docs/research/20261226-p14/README.md)
 <!-- end live -->
 
-## 2026-12-26 北京 · N 开发
+[研究目标](../../../docs/research/IROS.md) · [联合设计](../../../docs/research/20261226-p14/next.md) · [计算签收](../../../results/terrain_memory/p14/audit-20261226/README.md) · [结果与修订](../../../results/terrain_memory/p14/round-20261226/README.md)
 
-[以此处的状态为准](../../../docs/CURRENT_STATE.md) · [N 设计与旧 M 投影复算](../../../docs/research/20261226-p14/README.md) · [历史与回执](../../../docs/research/20261226-p14/history.md)。旧阶段记录保留，N 的任务另行登记。
+按首次开始时间排列。每个编号的条件与数量以所属冻结提交为准。表内计数不等于独立样本数。已跳过的拟合、早期作业的错误、Z3 的技术失败前调用和共享的轨迹另见计算签收。
+
+|编号|设计|签收物理位置|有回执任务|复核|
+|---|---|---:|---:|---|
+|P14N|[任务图](n.json) · [协议](n-protocol.json)|720|90|[分卷](../../../results/terrain_memory/p14/audit-20261226/n.json)|
+|P14N2|[任务图](n2.json) · [来源](../../../docs/research/20261226-p14/README.md)|0|2|[分卷](../../../results/terrain_memory/p14/audit-20261226/n2.json)|
+|P14O|[任务图](o.json) · [协议](o-protocol.json)|1440|58|[分卷](../../../results/terrain_memory/p14/audit-20261226/o.json)|
+|P14P|[任务图](p.json) · [协议](p-protocol.json)|0|1|[分卷](../../../results/terrain_memory/p14/audit-20261226/p.json)|
+|P14P2|[任务图](p2.json) · [来源](../../../docs/research/20261226-p14/README.md)|2960|41|[分卷](../../../results/terrain_memory/p14/audit-20261226/p2.json)|
+|P14P3|[任务图](p3.json) · [协议](p3-protocol.json)|512|41|[分卷](../../../results/terrain_memory/p14/audit-20261226/p3.json)|
+|P14S|[任务图](s.json) · [协议](s-protocol.json)|1008|34|[分卷](../../../results/terrain_memory/p14/audit-20261226/s.json)|
+|P14Y|[任务图](y.json) · [协议](y-protocol.json)|1552|26|[分卷](../../../results/terrain_memory/p14/audit-20261226/y.json)|
+|P14S2|[任务图](s2.json) · [协议](s2-protocol.json)|616|34|[分卷](../../../results/terrain_memory/p14/audit-20261226/s2.json)|
+|P14Z|[任务图](z.json) · [协议](z-protocol.json)|1584|50|[分卷](../../../results/terrain_memory/p14/audit-20261226/z.json)|
+|P14X|[任务图](x.json) · [协议](x-protocol.json)|992|57|[分卷](../../../results/terrain_memory/p14/audit-20261226/x.json)|
+|P14Q|[任务图](q.json) · [协议](q-protocol.json)|0|7|[分卷](../../../results/terrain_memory/p14/audit-20261226/q.json)|
+|P14X2|[任务图](x2.json) · [协议](x2-protocol.json)|2768|74|[分卷](../../../results/terrain_memory/p14/audit-20261226/x2.json)|
+|P14P4|[任务图](p4.json) · [协议](p4-protocol.json)|1960|41|[分卷](../../../results/terrain_memory/p14/audit-20261226/p4.json)|
+|P14Q2|[任务图](q2.json) · [协议](q2-protocol.json)|0|16|[分卷](../../../results/terrain_memory/p14/audit-20261226/q2.json)|
+|P14X3|[任务图](x3.json) · [协议](x3-protocol.json)|320|9|[分卷](../../../results/terrain_memory/p14/audit-20261226/x3.json)|
+|P14P5|[任务图](p5.json) · [协议](p5-protocol.json)|2160|49|[分卷](../../../results/terrain_memory/p14/audit-20261226/p5.json)|
+|P14Z2|[任务图](z2.json) · [协议](z2-protocol.json)|1028|25|[分卷](../../../results/terrain_memory/p14/audit-20261226/z2.json)|
+|P14S3|[任务图](s3.json) · [协议](s3-protocol.json)|2928|37|[分卷](../../../results/terrain_memory/p14/audit-20261226/s3.json)|
+|P14A2|[任务图](a2.json) · [协议](a2-protocol.json)|1536|65|[分卷](../../../results/terrain_memory/p14/audit-20261226/a2.json)|
+|P14S4|[任务图](s4.json) · [协议](s4-protocol.json)|1432|49|[分卷](../../../results/terrain_memory/p14/audit-20261226/s4.json)|
+|P14J2|[任务图](j2.json) · [协议](j2-protocol.json)|3552|97|[分卷](../../../results/terrain_memory/p14/audit-20261226/j2.json)|
+|P14C2|[任务图](c2.json) · [协议](c2-protocol.json)|1392|49|[分卷](../../../results/terrain_memory/p14/audit-20261226/c2.json)|
+|P14V2|[任务图](v2.json) · [协议](v2-protocol.json)|720|49|[分卷](../../../results/terrain_memory/p14/audit-20261226/v2.json)|
+|P14B2|[任务图](b2.json) · [协议](b2-protocol.json)|0|2|[分卷](../../../results/terrain_memory/p14/audit-20261226/b2.json)|
+|P14V3|[任务图](v3.json) · [协议](v3-protocol.json)|576|49|[分卷](../../../results/terrain_memory/p14/audit-20261226/v3.json)|
+|P14Z3|[任务图](z3.json) · [协议](z3-protocol.json)|0|6|[分卷](../../../results/terrain_memory/p14/audit-20261226/z3.json)|
+|P14V4|[任务图](v4.json) · [协议](v4-protocol.json)|912|25|[分卷](../../../results/terrain_memory/p14/audit-20261226/v4.json)|
+|P14Z4|[任务图](z4.json) · [协议](z4-protocol.json)|792|25|[分卷](../../../results/terrain_memory/p14/audit-20261226/z4.json)|
+|P14V5|[任务图](v5.json) · [协议](v5-protocol.json)|32|25|[分卷](../../../results/terrain_memory/p14/audit-20261226/v5.json)|
+|P14J3|[任务图](j3.json) · [协议](j3-protocol.json)|2664|73|[分卷](../../../results/terrain_memory/p14/audit-20261226/j3.json)|
 
 ## 旧版
 
 2026-12-24 北京 19:42 · I 已交接，K 速度失败，J 与 L 已结项。[M 独立硬地验证](m-speed.json) 和 [M 登记](m.json) 已完成，见[结果](../../../results/terrain_memory/p14/062-velocity/README.md)。下列为历史设计。
 
-**06.2 已运行。** 当前清单为 [K 先导](k.json)、[J 条件衔接](j.json)及 [L 步态诊断](l.json)。[I](i.json) 仅保留已签发项，不能重新派发。先查[实际版本和统计](../../../results/terrain_memory/p14/README.md)。
+**06.2 已运行。** 当时清单为 [K 先导](k.json)、[J 条件衔接](j.json)及 [L 步态诊断](l.json)。[I](i.json) 仅保留已签发项，不能重新派发。先查[实际版本和统计](../../../results/terrain_memory/p14/README.md)。
 
 先读 [当前状态](../../../docs/CURRENT_STATE.md) 和 [结项报告](../../../results/terrain_memory/p14/closeout-06/README.md)。
 

@@ -1,18 +1,28 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-26 北京 · D57 计算和发布完成**　J3 新起点 0.9 m/s 参考 80/96，Y5 加否决 90/96，增加 2 ms 等待后为 70/96。按父固定程序已可覆盖全部严格成功，完知地面额外增量为零。本轮 31 个编号批次、1,206 个发布分卷均已逐卷校验。 [研究方案与版本](docs/research/20261226-p14/README.md)
+**2026-12-26 北京 · 本轮已完成**　以 0.9 m/s 为主。受限信息下机械反馈和载荷否决在新起点 90/96，对照 80/96。独立的冻结联合方案在另一组合上 88/96，统一动作 94/96。IROS 三项增量仍待验证。 [实验和证据](docs/research/20261226-p14/README.md)
 <!-- end live -->
 
-**2026-12-26 北京 · N 阶段已授权，执行以最新状态为准。** [当前进度](docs/CURRENT_STATE.md) · [全历史与 Release](docs/research/20261226-p14/history.md) · [推导与实验图](docs/research/20261226-p14/README.md) · [近期近邻](docs/research/20261226-p14/literature.md)
+研究未知承托和牵引条件下的四足连续运动。机器人要在地面属性不可预知、测量可能迟到、支撑即将不可撤回时，维持速度和方向，同时减少滑移、沉降、错误释放与恢复代价。
 
-## 截至 M 的硬地基础
+[当前状态](docs/CURRENT_STATE.md) · [三项研究问题](docs/research/IROS.md) · [联合设计与下一步](docs/research/20261226-p14/next.md) · [IROS 英文工作稿](docs/research/20261226-p14/iros/README.md) · [开发约定](AGENTS.md)
 
-四足机器人如何在连续快速运动中，发现新支撑还能承多少重量、提供多少牵引力，并赶在动作无法撤回前保留恢复选择？
+## 先看同一种接触实现上的比较
 
-**2026-12-24 北京 · P14-06 已结项。** 456 条尝试，429 条完整，27 条限载求解中断。06.2 的 K 先导未通过高速门槛，J 已正确结项，L 短摆腿未解决高速失稳。独立新控制器 [M 硬地仿真 208 条主试验通过](results/terrain_memory/p14/062-velocity/README.md)。尚未验证实机或未知地面。
+- [接触模型和观测时钟](docs/research/20261226-p14/V2.md)。同一控制器在 96 个屈服场景的严格通过从 27 变为 92，固定原命令、数值步长和额外求解复本表明存在较大的模拟因素。这个差异不计为控制收益。真实材料尚未标定。
+- [同权限控制器交叉](docs/research/20261226-p14/V4.md)。0.9 m/s 的普通条带开发组，联立求解下的 S2 参考 100/192，机械反馈与网络否决共同开启 155/192。宽条带减速时，额外否决的增量没有保持。
+- [在线学习与执行回传](docs/research/20261226-p14/Z3.md)。受保护底层上的冻结联合策略 88/96，固定动作 94/96。三个研究命题还没有同时取得净收益。固定低层程序、先验完知的上限和学习控制器分别评分。
+- [新起点验证](docs/research/20261226-p14/J3.md)。保留了准备、第一次承重与下一摆动三个实际时刻。每个程序遵守执行时间，缺失后续事件仍计入原分母。
 
-- [当前状态](docs/CURRENT_STATE.md) · [开发约定](AGENTS.md) · [研究问题与三项创新](docs/research/IROS.md)
-- [算法推导](docs/research/20261224-p14/after-06/README.md) · [实验矩阵及后续 07–29](docs/research/20261224-p14/after-06/experiments.md) · [近期文献](docs/research/20261224-p14/after-06/literature.md)
-- [06 结项与原始记录](results/terrain_memory/p14/closeout-06/README.md) · [运行交接](results/terrain_memory/p14/README.md) · [01–05 先导](results/terrain_memory/p14/20261224-pilots.md) · [原始发布](https://github.com/kaiwen123-yang/MCP-RL/releases)
-- [实验版本索引](experiments/terrain_memory/p14/README.md) · [历史计划和工作簿](docs/research/20261224-p14/README.md) · [早期材料研究](docs/TERRAIN_MEMORY_PLAN.md)
+## 查阅证据
+
+|要查什么|入口|
+|---|---|
+|最新逐条结果、配对和反例|[本轮结果](results/terrain_memory/p14/round-20261226/README.md) · [发布与核验](results/terrain_memory/p14/audit-20261226/README.md) · [实验清单](experiments/terrain_memory/p14/README.md)|
+|从首个提交、R1、R2、S 系列到 W 和 P|[完整沿革与 Release](docs/research/20261226-p14/history.md) · [9413 纠正](docs/research/20261226-p14/legacy/README.md) · [GitHub Releases](https://github.com/kaiwen123-yang/MCP-RL/releases)|
+|运动底座|[06 结项](results/terrain_memory/p14/closeout-06/README.md) · [M 硬地](results/terrain_memory/p14/062-velocity/README.md) · [N 和离线估计](results/terrain_memory/p14/n-20261226/README.md)|
+|逐日记录与历史设计|[每日工作日志](docs/S1_DAILY_WORKLOG.md) · [原始 07–29 计划](docs/research/20261224-p14/after-06/experiments.md) · [研究范围](docs/RESEARCH_BOUNDARIES.md)|
+|原始状态回放|[接触求解](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-rate-view-20261226) · [联合得失](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-joint-view-20261226) · [机械反馈和承重](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-transfer-view-20261226)|
+
+全部运动结果均为仿真。当前优先形成有同权限对照、机制证据和真实边界说明的 IROS 工作稿。T-RO 长线保留跨足记忆、重复加载、可恢复性和独立平台外检。
