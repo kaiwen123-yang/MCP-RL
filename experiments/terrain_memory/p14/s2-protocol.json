@@ -1,0 +1,87 @@
+{
+  "study": "P14 S2 · Can the last available accelerometer sample guard an otherwise unsafe support transfer?",
+  "scope": "Causal simulated measurements. Test current vs past-interval estimates without changing the true M support check. Compare the S observer, an acceleration veto and low-rank per-leg correction, with and without extra packet age. No change to terrain or motor authority.",
+  "S": "8dde62a97aeae51285601f119ae5cafce99c3ada",
+  "Y": "f449c9b7717ea0d599f398091630f50892e5fbf7",
+  "Q": "6ebf40c79b83d05be4e44128e4604320fdf5ac97",
+  "P3": "197696f6b420c0684ae0d75bbe8cd14bf2eb4db3",
+  "modes": {
+    "prior": [
+      0,
+      1000,
+      0.024,
+      0,
+      0,
+      0
+    ],
+    "veto": [
+      0,
+      2.7,
+      0.024,
+      0,
+      0,
+      0
+    ],
+    "project": [
+      1,
+      1000,
+      0.024,
+      0,
+      0,
+      0
+    ],
+    "joint": [
+      1,
+      2.7,
+      0.024,
+      0,
+      0.02,
+      0.04
+    ],
+    "strong": [
+      1,
+      1.45,
+      0.024,
+      0,
+      0.04,
+      0.075
+    ],
+    "late": [
+      1,
+      2.7,
+      0.024,
+      1,
+      0.02,
+      0.04
+    ],
+    "margin": [
+      0,
+      1000,
+      0.024,
+      0,
+      0.02,
+      0.04
+    ]
+  },
+  "fields": [
+    "conservative directional blend",
+    "negative vertical innovation veto m/s2",
+    "residual scale",
+    "extra packet age ticks",
+    "additional individual BW margin",
+    "additional pair BW margin"
+  ],
+  "pick": [
+    "veto",
+    "project",
+    "joint",
+    "strong",
+    "margin"
+  ],
+  "confirm": "8 other initial states from N 16376-83; at 0.5,0.9 and 1.2 m/s repeat prior and selected under hard, 0.9 stripes grip23, grip16, firm and mild. 112 physical trajectories, same M geometry. Evaluate against S prior independently from selection.",
+  "selection": "Choose by 0.9 m/s count of motion successes then strictly qualified including true load and RMSE, then false gate rate and tracking. Require 22/24 on both .5 and .9, exact baseline replay in every group. Carry an unqualified winner only to diagnose transfer failure. No inference about unknown ground from hard-floor performance.",
+  "timing": "Causal only under ideal synchronized pre-command readings. No physical force or floating-base translation. Report that one sample of delay can change decisions. Added acceleration innovation estimates only a 3D projection.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

@@ -26,6 +26,9 @@ static void state(const mjData*d,double*out){
 #include "o_world.hpp"
 #ifdef MCP_INERTIAL
 #include "s_observer.hpp"
+#ifdef MCP_CORRECT
+#include "s2_accel.hpp"
+#endif
 #endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra){
@@ -38,6 +41,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_INERTIAL
     if(!weights)return -1;
     RobotSensors bridge(m,weights);
+#ifdef MCP_CORRECT
+    AccelCorrection correction;
+#endif
 #else
     LearnedObserver observer(weights);
 #endif
@@ -74,6 +80,8 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_INERTIAL
 #ifdef MCP_SUPPORT
         double*e=extra+it*224;
+#elif defined(MCP_CORRECT)
+        double*e=extra+it*208;
 #else
         double*e=extra+it*192;
 #endif
@@ -99,6 +107,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         }
 #ifdef MCP_INERTIAL
         if(!bridge.measure(it,e+64,e+76,imu,gyro,last,lag,e))return -1;
+#ifdef MCP_CORRECT
+        correction.correct(bridge,last,world->sensordata+72,imu,weights,it,e);
+#endif
 #else
         if(weights){
             observer.infer(it,e+64,e+76,imu,gyro,last);
@@ -163,9 +174,20 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         }
         double bw=m->body_subtreemass[1]*9.81;
         int a=1-cand,bfoot=3-a;
+#ifdef MCP_CORRECT
+        double guard[4];
+        for(int j=0;j<4;j++){
+            guard[j]=normal[j]+weights[9]*(min(e[196+j],normal[j])-normal[j]);
+            if(e[202]<-weights[10])guard[j]=0.;
+        }
+#endif
         for(int f=0; f<4; ++f){
 #ifdef MCP_INERTIAL
+#ifdef MCP_CORRECT
+            bearing[f]=(guard[f]>=(.10+weights[3])*bw)?bearing[f]+1:0;
+#else
             bearing[f]=(normal[f]>=(.10+weights[3])*bw)?bearing[f]+1:0;
+#endif
 #else
             bearing[f]=(normal[f]>=.10*bw)?bearing[f]+1:0;
 #endif
@@ -175,7 +197,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         bool planned=prevF[a]+prevF[bfoot]>=.80*bw && prevF[cand]+prevF[3-cand]<=.20*bw;
         out[126]=int(measured)+2*int(planned);
 #ifdef MCP_INERTIAL
+#ifdef MCP_CORRECT
+        measured=measured && (guard[a]+guard[bfoot])>=(.65+weights[4])*bw;
+#else
         measured=measured && (normal[a]+normal[bfoot])>=(.65+weights[4])*bw;
+#endif
         out[126]=int(measured)+2*int(planned);
 #endif
         bool grant=measured && planned;
