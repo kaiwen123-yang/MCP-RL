@@ -47,6 +47,8 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 ## 3　执行图
 
+[P 同一落脚的完整分叉](P.md) 从 N 获取完整起点。O 的 144 个复本已验证，P 的前后动作另行对照。
+
 [N2 估计器](../../../results/terrain_memory/p14/n-20261226/observer.csv) · [发布回执](../../../results/terrain_memory/p14/n-20261226/observer-receipt.json) · [历史证据修订](legacy/README.md)
 
 第二批 [O 受控足地与估计器检验](O.md) 使用旧 M 开发起点，原 N 物理队列继续运行，N2 恢复受 .issued 文件影响的估计器训练和汇总。

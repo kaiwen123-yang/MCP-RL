@@ -1,0 +1,37 @@
+{
+  "study": "P14 P · signed within-contact action tables under hidden support and traction",
+  "scope": "Development only. Fixed M protected low-level controller consumes simulated base and normal-load feedback. No test of deployability or formal held-out arms. Top-level observation is causal history, not floor or attitude truth beyond ideal IMU.",
+  "N": "503bf5d680bf46e2849f6f0c03ea530176f40da7",
+  "N2": "f943ba8fd6cef50a79f97a3cba9cbbc2419f15aa",
+  "O": "403a4d47f15aef791e6f326e4f2a9ac5e8f7f40c",
+  "parents": [
+    16384,
+    16423
+  ],
+  "folds": 5,
+  "split": "Five disjoint 8-parent blocks. Each parent crosses four hidden conditions x 3 probes x 6 continuations. Unique continuously varied parameters, normal and tangential changes crossed. No selection for reversals.",
+  "design": "40 x (1 hard locator, 1 exact duplicate of sham, 4 x 3 x 6 hidden physical branches) = 2960. One 6 s episode per branch, shared deterministic approach replayed from full integration state. .9 m/s peak, straight and gentle turn, fixed opposite side balance. Width and material severity blocked.",
+  "speed": 0.9,
+  "ticks": 3000,
+  "probe": [
+    "natural transfer",
+    "1.55x receiving weight capped at 1",
+    "opposed fore-aft demand 4.2% body weight"
+  ],
+  "post": [
+    "M",
+    "limit load on watched foot",
+    "ease traction on watched foot",
+    "both limits",
+    "hold old pair for 16 ms",
+    "hold and reduce velocity request to 88%"
+  ],
+  "history": "No map labels. Observe ideal joint and IMU, relative leg kinematics, prior issued command and learned body/load at -16,-8,-4,-2,0,2,4,6 ms relative to the M protected touchdown event. Decision +8 ms, lock +24 ms or actual prior lift; failed and late cases retained.",
+  "material": "Disjoint 0.135/0.315 m stripe starting 55 mm behind the nominal incoming front foot. Location is fixed by a same-parent unperturbed pass, not available to policy. Nominal rigid mu=.5. Slick mu=.110 to .200. Yield onset 52 to 84 N, finite max settlement 6 to 18 mm. Conditions independently crossed. Route, orientation and strength assignment are deterministic. Previous pose, step and hidden-ground IDs unavailable to scorer.",
+  "outcome": "Primary velocity-qualified loaded success = M completion including pose and trajectory requirements, all true paired loads, RMSE <=.09 m/s. Secondary same definition as M without added RMSE. U=0 on primary failure else 1-L/(1+L), L=RMSE/.9 + slip/target + 4*maxsink + .1*abs(attainment-1). Also report slip and work on pairs completed by both. Record first divergences, irreversible events and 1/2/4 exchange outcomes. Authority fixed, no physical clock claim.",
+  "selection": "Explore estimation and learning only if >=32/40 aligned parents, >=320 physical arms change joint outputs by slot, maximum probe-wise mean perfect-information gain >=.002 U and maximum count of parents gaining >1e-6 at least 8. This controls admission to model research, not a statistical claim.",
+  "clock": "Hardware-free. Teacher forced physical actions at frozen slot with 2 ms data age. No wall-time controller claim.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
