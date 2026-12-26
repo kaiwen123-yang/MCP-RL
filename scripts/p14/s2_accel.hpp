@@ -46,7 +46,11 @@ struct AccelCorrection {
         }
         copy_n(rhs,3,temp+8);copy_n(y,3,temp+11);
         temp[14]=mju_norm3(rhs);temp[15]=t;
+#ifdef MCP_CROSS
+        copy_n(options[12]>.5 && t?last:temp,16,e+224);
+#else
         copy_n(options[12]>.5 && t?last:temp,16,e+192);
+#endif
         copy_n(temp,16,last);
     }
 };

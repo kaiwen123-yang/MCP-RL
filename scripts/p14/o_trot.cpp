@@ -64,7 +64,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_SUPPORT
     int priorHit[4]={-1000,-1000,-1000,-1000};
     double ramp[4]{},slip[4]{};
-    const int flags=int(weights[9]);  // 1 search, 2 ramp memory, 4 traction response
+#ifdef MCP_CROSS
+    const double* gain=weights+4;
+#else
+    const double* gain=weights;
+#endif
+    const int flags=int(gain[9]);  // 1 search, 2 ramp memory, 4 traction response
 #endif
 #ifdef MCP_LATCH
     int seen[4]={-2,-2,-2,-2};
@@ -89,7 +94,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         mj_forward(m,d);
 #ifdef MCP_INERTIAL
 #ifdef MCP_SUPPORT
+#ifdef MCP_CROSS
+        double*e=extra+it*240;
+#else
         double*e=extra+it*224;
+#endif
 #elif defined(MCP_CORRECT)
         double*e=extra+it*208;
 #else
@@ -212,9 +221,14 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         int a=1-cand,bfoot=3-a;
 #ifdef MCP_CORRECT
         double guard[4];
+#ifdef MCP_CROSS
+        const double*innovation=e+224;
+#else
+        const double*innovation=e+192;
+#endif
         for(int j=0;j<4;j++){
-            guard[j]=normal[j]+weights[9]*(min(e[196+j],normal[j])-normal[j]);
-            if(e[202]<-weights[10])guard[j]=0.;
+            guard[j]=normal[j]+weights[9]*(min(innovation[4+j],normal[j])-normal[j]);
+            if(innovation[10]<-weights[10])guard[j]=0.;
         }
 #endif
         for(int f=0; f<4; ++f){
@@ -347,7 +361,7 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                                 int joint=3*f+2;
                                 double slack=m->jnt_range[2*(joint+1)+1]-q[7+joint]-.012*max(v[6+joint],0.);
                                 double extension=clamp((slack-.035)/.15,0.,1.);
-                                double vdown=weights[10]*extension*clamp((pos[b]+.012)/.007,0.,1.);
+                                double vdown=gain[10]*extension*clamp((pos[b]+.012)/.007,0.,1.);
                                 double requested=-p[15]*vdown;
                                 e[192+f]=requested-seek;
                                 e[212+f]=extension;
@@ -358,7 +372,7 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                         acc[f][b]+=seek;
                     }
 #ifdef MCP_SUPPORT
-                    if(b<2 && (flags&4) && contact[f])acc[f][b]-=slip[f]*clip(weights[11]*V[f][b],24.);
+                    if(b<2 && (flags&4) && contact[f])acc[f][b]-=slip[f]*clip(gain[11]*V[f][b],24.);
 #endif
                 }
                 rhs[b]=acc[f][b]-mju_dot(jd+18*b,v,18)-mju_dot(J[f]+18*b,qdd,6);
@@ -403,7 +417,7 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             double lim=(ease && f==watch)?.072:p[16];
 #ifdef MCP_SUPPORT
             double norm=hypot(fr[0],fr[1]);
-            if(flags&4)lim=min(lim,p[16]-(p[16]-weights[12])*slip[f]);
+            if(flags&4)lim=min(lim,p[16]-(p[16]-gain[12])*slip[f]);
             e[216+f]=max(0.,norm-lim*fr[2]);
             e[220+f]=lim;
 #endif

@@ -1,0 +1,25 @@
+{
+  "study": "P14 X: joint state and mechanical control transfer under matched authority",
+  "scope": "Fresh 16 moving starts for developmental confirmation, not the formal test set. Full feedback includes ideal attitude and 5 kHz IMU substep integration. Entry uses original 6201. Test if 500 Hz joint dynamics support and IMU gate permit the observed Y benefit without supplying ground-contact forces or global translation. No policy learning.",
+  "Y": "f449c9b7717ea0d599f398091630f50892e5fbf7",
+  "S2": "efaa1300585ab94344a4db3183c7c2f9b31a7c94",
+  "Z": "e1e86e2fb6b42995d02743ba537e63c209324eb4",
+  "Q": "6ebf40c79b83d05be4e44128e4604320fdf5ac97",
+  "P3": "197696f6b420c0684ae0d75bbe8cd14bf2eb4db3",
+  "P2": "328c81059f66449922710bd836424848c3eda072",
+  "S": "8dde62a97aeae51285601f119ae5cafce99c3ada",
+  "parents": [
+    16448,
+    16463
+  ],
+  "hardware": false,
+  "actuator": "Identical 5 kHz M simulation, 500 Hz position targets, original gain, saturation and physical interruption flags. No change to recorded load-verification rule.",
+  "choice": "Y5 chosen by the original Y selection (correction of support search plus traction response). S2 strong specified after observing its .9 development results. No substitutions on these additional roots. Mark selection as post-development and show all failures.",
+  "groups": "16 full native entries, 16 x 12 hard 12s trials, 16 x 12 strips x 4 methods at 7.2s, plus 8 x 2 continuous 60s hard trails = 976 trajectories. One parent per pair for descriptive uncertainty. Native approaches counted independently. Orientation and field offset balanced; straight and gentle turn in the strip. Additional hard 1.2 stress separate.",
+  "factorial": "All 8 combinations for the conservative force projection, acceleration veto (-1.45 m/s^2) and +.040/+ .075 body-weight leg/pair margins. Four additional checks at all-on: accelerometer correction aged 2 ms, accelerometer bias [.05,-.05,.025] m/s2, command delay 2 ms, 1.2 m/s pressure. Nominal .9 unless stated.",
+  "transfer": "On 12 matched O conditions compare M/truth, Y5/truth, M/S2 strong and Y5/S2 strong. Exact same material and initial state. No per-environment retuning. Include sham zone and 11 nontrivial fields. Separate bottoming out from retaining support with no plastic yield.",
+  "success": "Original M motion and strict pair-load verification with velocity RMSE <=10% of target. Also report every support grant and false grant, per-foot slips, failures, sink and paired common-completer energy. No claim of authority-preserving benefit from an improvement only seen under truth.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
