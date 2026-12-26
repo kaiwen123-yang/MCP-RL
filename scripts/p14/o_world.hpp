@@ -24,10 +24,17 @@ struct Patch {
     int original_priority[4]{},visited=0;
     bool enabled;
 #ifdef MCP_SURFACE_RATE
+    #ifdef MCP_POLISH
+    #include "v5_boundary.hpp"
+    #else
     #include "v2_boundary.hpp"
+    #endif
 #endif
     Patch(mjModel* model,mjData*d,const double*p):m(model),plant(d),x0(p[0]),x1(p[1]),
         mu(p[2]),capacity(p[3]),maxsink(p[4]),compliance(p[5]),dy(p[6]),enabled(x1>x0) {
+#ifdef MCP_POLISH
+        default_tolerance=m->opt.tolerance;default_ls_tolerance=m->opt.ls_tolerance;
+#endif
         for(int f=0;f<4;f++){
             original_mu[f]=m->geom_friction[3*feet[f]];
             original_priority[f]=m->geom_priority[feet[f]];
@@ -47,6 +54,9 @@ struct Patch {
         }
     }
     ~Patch(){
+#ifdef MCP_POLISH
+        restore_precision();
+#endif
         for(int f=0;f<4;f++){
             m->geom_friction[3*feet[f]]=original_mu[f];
             m->geom_priority[feet[f]]=original_priority[f];
@@ -63,6 +73,9 @@ struct Patch {
     // No height impulses from changing cells during a slide. X/Y locations
     // are plant coordinates, not observations. Subsequent visits retain sink.
     void locate(){
+#ifdef MCP_POLISH
+        restore_precision();
+#endif
         if(!enabled)return;
         for(int f=0;f<4;f++){
             int g=feet[f];
@@ -140,6 +153,9 @@ struct Patch {
 #ifdef MCP_SURFACE_RATE
         stats[4]=worst;stats[5]=probes;stats[6]=invalid;stats[7]=scalePeak;
         stats[8]=postError;stats[9]=stepsWithRate;
+#ifdef MCP_POLISH
+        stats[10]=extra_sweeps;
+#endif
 #endif
         e[57]=peak;e[58]=work;e[59]=maxerr;
     }

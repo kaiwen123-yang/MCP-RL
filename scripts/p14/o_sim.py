@@ -56,7 +56,7 @@ def environment(lib=LIB):
     f.joint=Path(lib).name in ('z_trot.so','z3_trot.so')
     f.rate=Path(lib).name=='s4_trot.so'
     f.recover=Path(lib).name=='c2_trot.so'
-    f.moving=Path(lib).name=='v2_trot.so'
+    f.moving=Path(lib).name in ('v2_trot.so','v5_trot.so')
     f.chain=f.moving or f.recover or Path(lib).name=='j2_trot.so'
     f.history=f.chain or Path(lib).name=='s3_trot.so'
     f.adapt=Path(lib).name=='x2_trot.so'

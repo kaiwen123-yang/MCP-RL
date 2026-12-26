@@ -58,9 +58,9 @@ def original(i):
     check(sha(path/'integration.npz')==meta['state'],'X2 entry')
     with np.load(path/'integration.npz')as t:state=t['q0'],t['state']
     return state,old
-def setup(i):
+def setup(i,lib=v2.LIB):
     state,old=original(i);sim=v2.sim
-    env=sim.environment(v2.LIB)
+    env=sim.environment(lib)
     guard=j2.params()
     def scene(field,name,mode):
         v=guard.copy()if name in ('guard','both')else s3.params('S2',None,'normal')

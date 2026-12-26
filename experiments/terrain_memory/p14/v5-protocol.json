@@ -1,0 +1,12 @@
+{
+  "study": "P14 V5 · Numerical sensitivity of V4's larger simultaneous contact sets",
+  "scope": "Keep every V4 row and its failed numerical gate in the record. A separate, conditional accuracy check, never a retuned control. Keep the same 1e-5 m/s acceptance limit. Evaluate all V4 controllers and parents. Do not choose episodes by outcomes.",
+  "V4": "cd372e97a7c8514391b1a044a8b441578e5e56b6",
+  "Z4": "1c70a3f13161f7206f8ee053aecf3c9a95fc16d9",
+  "settings": "Original ten coordinate sweeps and constraints first. Only if the residual after ten exceeds the frozen tolerance: on this evaluation alone set the existing MuJoCo solver tolerance to min(current, 1e-12) and line-search tolerance to min(current, 1e-5), then allow up to 50 additional coordinate sweeps. Restore both options on each new evaluation and at episode end. More sweeps alone left early residuals unchanged. No changes to steady support law, control frequency, gait, observation, torque or stopping tests.",
+  "schedule": "For each of 24 parents independently recompute every row with recorded mismatch greater than 1e-5 m/s and one rotating control known to be below the threshold. No other complete paths. The table of planned positions gives a conservative maximum of 25 (24 changed-model yielding cells plus one sentinel) per parent until the predecessor is done. Use measured counts in reports. Verify full rollout identities on sentinels and identical command prefix up to the first over-tolerance time.",
+  "decision": "If the numerical test fails for any row, do not promote the factorial. Otherwise report the corrected table separately as an exploratory sensitivity check. A shift in success resulting from tighter solution accuracy is not a controller gain. No training.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

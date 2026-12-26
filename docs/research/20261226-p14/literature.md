@@ -31,3 +31,11 @@
 - [OCELOT](https://arxiv.org/pdf/2605.21863)，摘要与图示。只有负载和运动学静止同时可靠的支撑才适合更新里程计。该文有力传感器，S 仅有动力学残差，两种权限不同。[Four Simple Proprioceptive Estimators](https://arxiv.org/pdf/2605.23100) 对惯性漂移及间歇接触给出不同层次的估计思路，支持保留轻量物理估计对照。
 - [PrePARE](https://arxiv.org/pdf/2208.00322) 将故障预测与切换保守运动方式联系起来。风险降低可能来自主动降速，需单列速度代价。
 - [Huang 与 Jiang，ICML 2020](https://proceedings.mlr.press/v119/huang20b.html) 从评估量推导策略梯度，[Q-Prop](https://arxiv.org/pdf/1611.02247) 用离策略评论器作为控制变量。Q 采用离散有限候选的已知抽样概率与跨组训练。不能将已有控制变量公式包装为本项目原创。
+
+## 退让地面需要怎样的独立检验
+
+- [Nabian 等，Scalable Simulation of Humanoid Walking on Sand with Learned Contact](https://arxiv.org/pdf/2612.12146)，12 月 7 日，摘要、5.3 节和第 5 页表 2。用给定入侵运动核对接触力，再把不同训练得到的控制器放入同一个完整材料点法沙床检验。论文还报告三次硬件演示。对本项目最有价值的是保持运动输入一致的接触试验和跨求解器比较应分别完成。V2 的同关节目标与给定足端轨迹仍有区别，伺服相同也会因接触改变足端运动。
+- [Luo 等，MILD](https://arxiv.org/abs/2608.19955)，摘要。离散元地面和带本体估计的控制器分别建模，硬件用于检查跨表面适应。我们的同一子步联立是数值敏感性对照，没有外部测力或压入记录。
+- [Chen 等，A Foot Resistive Force Model for Legged Locomotion on Muddy Terrains](https://arxiv.org/abs/2604.12006)，摘要。黏弹、剪切历史和拔足吸力都可能影响失去支撑后的恢复。本轮单向沉降律未表示这些机制，不能由一次软地成功推广到泥泞地面。
+
+在论文里单独列示仿真积分误差、材料模型差异、控制器变化和硬件实测。V2 与 V3 只能覆盖其中前两项的部分条件。现有真实数据若不能提供同一脚的力、位置、速度及承载历史，应在独立试验或现有公开数据上校准，再决定哪些仿真假设可以外推。
