@@ -24,6 +24,9 @@ static void state(const mjData*d,double*out){
     copy_n(d->qvel,18,out+19);
 }
 #include "o_world.hpp"
+#ifdef MCP_JOINT
+#include "z_policy.hpp"
+#endif
 #ifdef MCP_INERTIAL
 #include "s_observer.hpp"
 #ifdef MCP_CORRECT
@@ -36,7 +39,14 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     mjData*d=world;
     const int sense=int(cfg[7]),lag=int(cfg[8]),hold=int(cfg[9]);
     if(sense<0||sense>3||lag<0||lag>=32||hold<0||hold>=32||m->nsensordata<85)return -1;
+#ifdef MCP_JOINT
+    // Protected M low level, packet at -2 ms, controlled early and late actions.
+    if(sense!=0 || hold!=0 || int(cfg[12])!=4 || !weights)return -1;
+    EventActor actor(cfg+18);
+    int pre=0,post=0;const int wait=int(cfg[12]),cut=int(cfg[13]);
+#else
     const int pre=int(cfg[10]),post=int(cfg[11]),wait=int(cfg[12]),cut=int(cfg[13]);
+#endif
     support_world::Patch patch(m,world,cfg);
 #ifdef MCP_INERTIAL
     if(!weights)return -1;
@@ -86,7 +96,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         double*e=extra+it*192;
 #endif
 #else
+#ifdef MCP_JOINT
+        double*e=extra+it*256;
+#else
         double*e=extra+it*128;
+#endif
 #endif
         double *out=log+it*128;
         state(world,out);
@@ -134,7 +148,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         const double *r=ref+it*3,*q=d->qpos,*v=d->qvel;
         double yaw=atan2(d->xmat[9+3],d->xmat[9]);
         double roll=atan2(d->xmat[9+7],d->xmat[9+8]),pitch=asin(clamp(-d->xmat[9+6],-1.,1.));
+#ifdef MCP_JOINT
+        double yawerr=remainder(r[1]-yaw,2*M_PI);
+#else
         double ex=r[0]*cos(r[1]),ey=r[0]*sin(r[1]),yawerr=remainder(r[1]-yaw,2*M_PI);
+#endif
         double omega=clip(r[2]+2.7*yawerr,1.);
 
         double J[4][54],V[4][3],jd[54],feetpos[4][3],qdd[18]{},tau[18];
@@ -159,7 +177,25 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             if(!closed && age+hold<=cut)consumed=decision+hold;
         }
         bool probing=age>=0 && age<wait;
+#ifdef MCP_JOINT
+        auto elapsed=[&](){return chrono::duration<double,micro>(Clock::now()-begin).count();};
+        if(age==0){
+            if(event<9)return -1;
+            pre=actor.request(extra,log,event,watch,false);
+            actor.elapsed_first=elapsed();
+            if(actor.elapsed_first>actor.cfg[5]){actor.missed_first=true;pre=0;}
+            actor.initial=pre;
+        }
+        bool choose=(decision==it && consumed>=0);
+        if(choose)post=actor.request(extra,log,event,watch,true);
+        if(decision==it && !choose)actor.missed_second=true;
+        // Reuse the same inverse-dynamics path. Only the last evaluation may send a command.
+        auto solve=[&](int action,bool preview)->int{
+        std::fill_n(qdd,18,0.);
+        double ex=r[0]*cos(r[1]),ey=r[0]*sin(r[1]);
+#else
         int action=(decision>=0 && consumed>=0 && it<decision+int(cfg[16]))?post:0;
+#endif
         bool unload=(action==1||action==3);
         bool ease=(action==2||action==3);
         bool retain=(action==4||action==5);
@@ -381,13 +417,27 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             double need=tau[6+a]+motor;
             double lo=max(m->actuator_forcerange[2*a],60*(m->actuator_ctrlrange[2*a]+1e-6-pos)-5*vel);
             double hi=min(m->actuator_forcerange[2*a+1],60*(m->actuator_ctrlrange[2*a+1]-1e-6-pos)-5*vel);
+#ifdef MCP_JOINT
+            if(!isfinite(need)||lo>hi)return 3;
+#else
             if(!isfinite(need)||lo>hi){*reason=3;return it;}
+#endif
             double use=clamp(need,lo,hi);
             sat+=abs(use-need)>1e-7;
             double input=pos+(use+5*vel)/60;
             if(!isfinite(input)||input<m->actuator_ctrlrange[2*a]||input>m->actuator_ctrlrange[2*a+1]){
+#ifdef MCP_JOINT
+                return 4;
+#else
                 *reason=4;return it;
+#endif
             }
+#ifdef MCP_JOINT
+            if(preview){
+                out[37+a]=input;out[49+a]=use;out[61+a]=need;
+                continue;
+            }
+#endif
             queue[it%32][a]=input;
             world->ctrl[a]=it>=hold?queue[(it-hold)%32][a]:last[a];
             last[a]=world->ctrl[a];
@@ -395,6 +445,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             out[37+a]=last[a];out[49+a]=use;out[61+a]=need;
             cmdmargin=min(cmdmargin,min(input-m->actuator_ctrlrange[2*a],m->actuator_ctrlrange[2*a+1]-input));
         }
+#ifdef MCP_JOINT
+        if(preview){
+            actor.feedback(action,m,q,v,leg,contact,J,force,tau,out,extra+256*(it-1),watch,bw);
+            return 0;
+        }
+#endif
         d=world;
         out[73]=sat;out[74]=lift;out[75]=level;
         for(int f=0;f<4;f++){
@@ -403,6 +459,33 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             for(int i=0;i<3;i++)out[100+3*f+i]=feetpos[f][i];
         }
         out[112]=xerr;out[113]=yerr;out[114]=yawerr;out[115]=omega;
+#ifdef MCP_JOINT
+        return 0;
+        };
+        if(choose){
+            if(int(actor.cfg[4])!=0){
+                Leg saved[4];int a[4],b[4];double prev[4];
+                copy_n(leg,4,saved);copy_n(streak,4,a);copy_n(bearing,4,b);copy_n(prevF,4,prev);
+                const int last_next=next;const double plan_due=due;const bool locked=closed;
+                for(int j=0;j<6;j++){
+                    int invalid=solve(j,true);
+                    if(invalid){actor.score[j]=1.e5;actor.metric[j][0]=1.e5;}
+                    copy_n(saved,4,leg);copy_n(a,4,streak);copy_n(b,4,bearing);copy_n(prev,4,prevF);
+                    next=last_next;due=plan_due;closed=locked;
+                }
+            }
+            post=actor.rank();
+            actor.elapsed_second=elapsed();
+            if(actor.elapsed_second>actor.cfg[5]){
+                actor.missed_second=true;post=0;consumed=-1;
+            }
+            actor.chosen=post;
+        }
+        int action=(decision>=0 && consumed>=0 && it<decision+int(cfg[16]))?post:0;
+        const int failure=solve(action,false);
+        if(failure){*reason=failure;return it;}
+        actor.record(e);
+#endif
         out[116]=chrono::duration<double,micro>(Clock::now()-begin).count();
         xref+=.002*(r[0]*cos(r[1]));yref+=.002*(r[0]*sin(r[1]));
         for(int sub=0;sub<10;sub++){

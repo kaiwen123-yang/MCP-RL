@@ -50,6 +50,7 @@ def environment(lib=LIB):
     f.argtypes=[ct.c_void_p,ct.c_void_p,ct.c_void_p,ct.c_int,ct.c_void_p,ct.c_void_p,
                 ct.POINTER(ct.c_int),ct.c_void_p,ct.c_void_p,ct.c_void_p]
     f.restype=ct.c_int
+    f.joint=Path(lib).name=='z_trot.so'
     f.support=Path(lib).name=='y_trot.so'
     f.correct=Path(lib).name=='s2_trot.so'
     f.inertial=f.support or f.correct or Path(lib).name=='s_trot.so'
@@ -57,7 +58,7 @@ def environment(lib=LIB):
 
 def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None,sense=0,
         lag=0,hold=0,pre=0,post=0,wait=4,cut=12,limit=4.,arm_after=3.35,horizon=90,retain=8,
-        length=1.10,offset=0.,side=0,n=3000,map_params=None):
+        length=1.10,offset=0.,side=0,n=3000,map_params=None,policy=None):
     m,f=env
     check((sense==0 or obs is not None)and 0<=sense<=3 and 0<=lag<32 and 0<=hold<32,'observer mode')
     check(0<=pre<=2 and 0<=post<=5 and wait>=0 and limit>0 and n>=100,'menu')
@@ -74,7 +75,16 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
         else:
             dim=int(obs[0])
             check(dim in (42,120,168)and obs.size==1+3*dim+16+96*(dim+1)+64*97+8*65,"N2 layout")
-    e=np.zeros((n,224 if f.support else 208 if f.correct else 192 if f.inertial else 128),dtype=np.float64)
+    if f.joint:
+        check(obs is not None and policy is not None and sense==hold==0 and wait==4,'joint configuration')
+        flat=np.asarray(policy,dtype=float)
+        check(flat.ndim==1 and flat.size>=8 and int(flat[0])in range(26) and flat[0]==int(flat[0]) and
+              flat.size==8+int(flat[0])*(2*104+104*32+32+32*3+3+2*218+218*32+32+32*6+6)
+              and int(flat[1])in(-1,0,1,2) and int(flat[2])in range(-1,6) and int(flat[4])in (0,1,2)
+              and np.isfinite(flat).all(),'policy layout')
+        cfg=np.r_[cfg,flat]
+    else:check(policy is None,'non-joint kernel')
+    e=np.zeros((n,256 if f.joint else 224 if f.support else 208 if f.correct else 192 if f.inertial else 128),dtype=np.float64)
     def wrapper(*args):
         return f(*args,cfg.ctypes.data,obs.ctypes.data if obs is not None else None,e.ctypes.data)
     p=config(controller) if isinstance(controller,str) else controller
