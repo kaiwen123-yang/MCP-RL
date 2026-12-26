@@ -1,0 +1,12 @@
+{
+  "study": "P14 V3 · Numerical sensitivity at fixed input under receding surfaces",
+  "scope": "Mechanism audit only. No policy call or gain claim. Separate replay code, same MuJoCo 3.2.3 Euler solver. Reconstruct the initial state of every yielding J2 baseline and apply its exact recorded commands. Step-size dependence is not an experimental validation of a constitutive model.",
+  "J2": "7a9b0a580794b42cfd8f9f7f65579e22a1dfe05a",
+  "V2": "a5909eacdfd0a2d9bc05b62707a76e04c572bc08",
+  "design": "48 J2 parents x two yielding surfaces x original and simultaneous contact models x 0.20/0.10/0.05 ms. 576 instrumented replays. Keep original .20 ms history through two control ticks before the first material or 8 ticks before the original trigger, whichever comes first. No later than the first original material contact. Replay input remains 500 Hz. Terminal states are not extended.",
+  "checks": "0.2 ms must reproduce V2 original and imposed-command coupled force records before each policy sample and after every physics substep, with matching float32 serialization. Refined and coarse pre-grid states must be identical. Test non-finite values, unexpected constraint types, common window coverage, true discomfort on final fine scale, maximum force-law speed residual <=1e-5 m/s.",
+  "endpoints": "Compare the paired coarse vs finest and middle vs finest timing, near-zero samples, loading impulse, depth, peak force and vertical/horizontal state during the same 120 ms. The finest is only a reference. Substep crossings and frequency use matched 2 ms sampling. No retuning. Report preselected full 48 group and number that stop early.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
