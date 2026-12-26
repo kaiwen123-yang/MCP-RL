@@ -1,0 +1,15 @@
+{
+ "study": "P14 G3 | timing exclusions, support duty and late lift decomposition",
+ "scope": "Follow-up to G2. Recheck all 1023 Go2 windows using local clocks without Vicon. For J3 mark the actual succession of due/late/unloaded ticks and estimate stance release opportunity. No policy selection on J3. No additional physics positions.",
+ "W2": "875877a5ea7a14d5138a6c47ecf9d6e350797fb0",
+ "G2": "8b3ece9904c112f87befdffcd7cc7652378c094f",
+ "J3": "ac54e0aeb1a6c2bc0b4e919a4b0d3ad430e0c60b",
+ "credit": "Popescu et al., Unitree Go2 Quadruped State Estimation. CC BY 4.0. Reported derived metrics, not redistribution of the bags.",
+ "source": "https://doi.org/10.5281/zenodo.19336009",
+ "sha256": "946a23f9f9e2d2768fcf9b3eba0610c07af5d99458b29b34af4f2c463ad44df5",
+ "field": "Apply prior thresholds without refitting. Count 2 s motor, IMU and foot/gait-only windows. Report differences for G2 valid vs invalid within each route, never impute Vicon speed from cyclic frequency. A further common-clock support estimate omits Vicon but requires four valid streams. Stationary and moving remain mixed where absolute speed is missing. No new frame chosen near a desired observation.",
+ "simulation": "500 Hz late-release opportunities at the same 4-6 s endpoint as G2, and at all entries from 3.2 s to termination with early loss retained. Nominal support = not in programmed swing. Physical support = actual reaction >=15 N with 10/20 N sensitivity. Waiting means due AND not lifted, split exclusively into two-leg estimate not ready, previous weight plan invalid, corrected load invalid, vetoed, and other. Also record all overlapping failures and simulator-only evidence for the same three-tick load and pair check. Measure source timing, diagonal inter-lift intervals, delayed offloading, torque projections and non-arrivals. No late branch captures after-the-fact action benefits.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

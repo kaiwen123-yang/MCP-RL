@@ -92,12 +92,12 @@ def summarize(bag):
         gyro_mocap_error=float(np.median([abs(a['yaw_rate']-a['estimator_angular_reference'])for a in out]))if out else None,
         contact_q05=base.tolist(),contact_q95=high.tolist(),proxy_span_ok=bool(np.min(high-base)>8.),
         threshold=levels[1].tolist(),invalid_intervals=missing,remainder_s=(len(grid)%SIZE)*.01,windows=out)
-def read_trial(path,k,scratch):
+def read_trial(path,k,scratch,handler=summarize):
     with zipfile.ZipFile(path)as z:
         member,=[a for a in z.infolist()if a.filename.startswith(f'indoors/{k:02}_')and a.filename.endswith('.db3')]
         with tempfile.TemporaryDirectory(dir=scratch,prefix='read-db-')as d:
             f=Path(d)/'data.db3'
             with f.open('xb')as sink,z.open(member)as b:shutil.copyfileobj(b,sink,2**21)
             check(f.stat().st_size==member.file_size,'full DB')
-            a=summarize(read_all(f))
+            a=handler(read_all(f))
             return dict(path=member.filename,bytes=member.file_size,crc32=member.CRC,**a)
