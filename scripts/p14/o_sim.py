@@ -55,7 +55,8 @@ def environment(lib=LIB):
     f.pulse=Path(lib).name=='a2_trot.so'
     f.joint=Path(lib).name=='z_trot.so'
     f.rate=Path(lib).name=='s4_trot.so'
-    f.history=Path(lib).name=='s3_trot.so'
+    f.chain=Path(lib).name=='j2_trot.so'
+    f.history=f.chain or Path(lib).name=='s3_trot.so'
     f.adapt=Path(lib).name=='x2_trot.so'
     f.cross=f.rate or f.history or f.restricted_toolkit or f.adapt or Path(lib).name=='x_trot.so'
     f.support=Path(lib).name=='y_trot.so'
@@ -69,7 +70,7 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
     m,f=env
     check((sense==0 or obs is not None)and 0<=sense<=3 and 0<=lag<32 and 0<=hold<32,'observer mode')
     if f.pulse:check(obs is not None and sense==lag==hold==0,'pulse observation')
-    check(0<=pre<=(6 if f.pulse else 2) and 0<=post<=5 and wait>=0 and limit>0 and n>=100,'menu')
+    check(0<=pre<=(7 if f.chain else 6 if f.pulse else 2) and 0<=post<=5 and wait>=0 and limit>0 and n>=100,'menu')
     q0,state=start
     x0=.68+1.9*speed+offset
     cond=TERRAIN[terrain] if map_params is None else map_params
@@ -92,7 +93,11 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
         else:
             dim=int(obs[0])
             check(dim in (42,120,168)and obs.size==1+3*dim+16+96*(dim+1)+64*97+8*65,"N2 layout")
-    if f.joint:
+    if f.chain:
+        check(pre in (0,3,7) and post in (0,1,2) and wait==4 and not hold and obs[17]==4 and
+              policy is not None and len(policy)==1 and policy[0] in (0,1),'J2 layout')
+        cfg=np.r_[cfg,policy]
+    elif f.joint:
         check(obs is not None and policy is not None and sense==hold==0 and wait==4,'joint configuration')
         flat=np.asarray(policy,dtype=float)
         check(flat.ndim==1 and flat.size>=8 and int(flat[0])in range(26) and flat[0]==int(flat[0]) and

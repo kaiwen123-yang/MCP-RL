@@ -8,8 +8,20 @@ struct SupportProbe {
         const int f=watch,g=3-f;
         double d[4][3]{},corr[12]{};
         e[160]=mode;
+#ifdef MCP_CHAIN
+        if((mode!=3 && mode!=7)||!contact[f])return;
+#else
         if(mode<3 || mode>6 || !contact[f])return;
+#endif
         double scale=1.;const double mu=config[16];
+#ifdef MCP_CHAIN
+        if(mode==7){
+            // Fore-aft trial from the measured IMU attitude, bounded within the planned cone.
+            double yaw=atan2(2*(q[3]*q[6]+q[4]*q[5]),1.-2*(q[5]*q[5]+q[6]*q[6]));
+            d[f][2]=.08*bw;
+            d[f][0]=.36*d[f][2]*cos(yaw);d[f][1]=.36*d[f][2]*sin(yaw);
+        }else
+#endif
         if(mode==3){
             // Positive bounded test. Net incremental vertical impulse is intentional.
             d[f][2]=.08*bw;
@@ -43,6 +55,10 @@ struct SupportProbe {
             if(s[2]>0.)scale=min(scale,(180.-b[2])/s[2]);
             if(s[2]<0.)scale=min(scale,(b[2]-h/mu)/(-s[2]));
             double a=s[0]*s[0]+s[1]*s[1];
+#ifdef MCP_CHAIN
+            // A vector inside the same convex cone preserves membership under addition.
+            if(a>1.e-14 && sqrt(a)<=mu*s[2])a=0.;
+#endif
             if(a>1.e-14){
                 // Intersect the line segment with the planned friction disk.
                 double l=b[0]*s[0]+b[1]*s[1],c=max(0.,mu*mu*b[2]*b[2]-h*h);

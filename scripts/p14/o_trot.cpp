@@ -36,7 +36,7 @@ static void state(const mjData*d,double*out){
 #endif
 #endif
 #endif
-#ifdef MCP_PROBE
+#if defined(MCP_PROBE) || defined(MCP_CHAIN)
 #include "a2_probe.hpp"
 #endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
@@ -90,6 +90,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     int seen[4]={-2,-2,-2,-2};
 #endif
     bool closed=false;
+#ifdef MCP_CHAIN
+    int swing_choice=-1;
+#endif
 
     using Clock=chrono::steady_clock;
     *reason=0;
@@ -234,6 +237,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #else
         int action=(decision>=0 && consumed>=0 && it<decision+int(cfg[16]))?post:0;
 #endif
+#ifdef MCP_CHAIN
+        const bool crouch=action==1;
+        if(crouch)action=0;
+#endif
         bool unload=(action==1||action==3);
         bool ease=(action==2||action==3);
         bool retain=(action==4||action==5);
@@ -294,12 +301,24 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         bool grant=measured && planned;
         bool lift=t>=due-1.e-8 && ready && grant;
         if(retain && age<wait+int(cfg[17]))lift=false;
+#ifdef MCP_CHAIN
+        // The second irreversible choice is made on the next actual support handover.
+        if(lift && swing_choice==-1 && event>=0){
+            swing_choice=(consumed>=0 && it>consumed)?it:-2;
+        }
+        bool compress=swing_choice==it && cfg[18]==1.;
+        e[251]=swing_choice;e[252]=double(compress);
+        e[253]=crouch?1.:action;
+#endif
         if(lift){
             if(watch>=0 && event>=0)closed=true;
             if(watch<0 && t>=cfg[15]){
                 watch=cand;arm=it;
             }
             next=1-next;due=t+period;
+#ifdef MCP_CHAIN
+            if(compress)due-=.024;
+#endif
         }
         e[24]=watch;e[25]=arm;e[26]=event;e[27]=decision;e[28]=consumed;e[29]=closed;e[30]=action;
         e[31]=probing?pre:0;e[32]=due-t;e[33]=age;e[34]=it-hold;
@@ -310,6 +329,15 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         qdd[0]=clip(p[7]*(ex-v[0])+p[12]*xerr,3.5);
         qdd[1]=clip(p[7]*(ey-v[1])+p[12]*yerr,3.5);
         qdd[2]=clip(kz*(p[2]-q[2])-1.6*sqrt(kz)*v[2],10.);
+#ifdef MCP_CHAIN
+        if(crouch){
+            // Bounded height reference with 40 ms rise, hold then 80 ms release.
+            double a=clamp((it-consumed+1)/20.,0.,1.);
+            double b=clamp((consumed+int(cfg[16])-it)/40.,0.,1.);
+            double shift=.016*min(a*a*(3-2*a),b*b*(3-2*b));
+            qdd[2]=clip(kz*(p[2]-shift-q[2])-1.6*sqrt(kz)*v[2],10.);
+        }
+#endif
         qdd[3]=clip(-p[13]*roll-1.55*sqrt(p[13])*v[3],105.);
         qdd[4]=clip(-p[13]*pitch-1.55*sqrt(p[13])*v[4],105.);
         qdd[5]=clip(15*(omega-v[5]),45.);
@@ -324,6 +352,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             bool initial=!it&&(f==1||f==2);
             if(initial || (lift&&(f==cand||f==3-cand))){
                 l.t0=t;l.T=initial?.097:T;l.air=true;l.hit=false;
+#ifdef MCP_CHAIN
+                if(!initial && compress)l.T-=.024;
+#endif
 #ifdef MCP_SUPPORT
                 priorHit[f]=-1000;ramp[f]=0.;slip[f]=0.;
 #endif
@@ -486,6 +517,13 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             fr[0]*=ratio;fr[1]*=ratio;prevF[f]=fr[2];
             for(int ax=0;ax<3;ax++)for(int a=0;a<18;a++)tau[a]-=J[f][18*ax+a]*fr[ax];
         }
+#ifdef MCP_CHAIN
+        if(probing && pre && !closed){
+            double request[164]{};
+            SupportProbe::inject(pre,watch,bw,p,m,q,v,feetpos,J,contact,force,tau,request);
+            e[254]=request[161];e[255]=request[163];
+        }
+#endif
 #ifdef MCP_PROBE
         for(int i=0;i<4;i++)copy_n(force[i],3,e+136+3*i);
         if(probing)SupportProbe::inject(pre,watch,bw,p,m,q,v,feetpos,J,contact,force,tau,e);
