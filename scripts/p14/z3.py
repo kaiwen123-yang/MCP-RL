@@ -66,13 +66,13 @@ def inputs(i):
            old_score=old['qualified'],old_utility=old['utility'],old_pre=old['pre'],old_post=old['post'])
         return a,tr,e,r
     return d,bank,config,run
-def control(out,i):
+def control(out,i,persist=sim.save):
     d,bank,config,run=inputs(i)
     # Assignment rotated among the non-learned and learned dry controllers, preserving deadlines.
     test=config[(i-z.PARENTS.start)%16];h=(i-z.PARENTS.start)//4%2
-    r,*_=run(h,test);old=bank[h,test[0]]
-    matched=all(r[k]==old[k]for k in ('ctrl_hash','stop','ticks','slip_m','qualified'))
-    check(matched or r['pre_late']or (r['post_late']and r['cut']==12),'unexpected dry discrepancy')
+    sentinel,*_=run(h,test);old=bank[h,test[0]]
+    matched=all(sentinel[k]==old[k]for k in ('ctrl_hash','stop','ticks','slip_m','qualified'))
+    check(matched or sentinel['pre_late']or (sentinel['post_late']and sentinel['cut']==12),'unexpected dry discrepancy')
     rows=[];count=1
     for k,a in bank.items():
         if k[0]>=2:continue
@@ -84,7 +84,7 @@ def control(out,i):
         for v in config[(i+h)%16:]+config[:(i+h)%16]:
             name=v[0];put(out/'live.json',dict(at=now(),phase=f'{h}_{name}',completed=count,planned=33))
             a,tr,e,r=run(h,v)
-            sim.save(out/(a['key']+'.npz'),a,tr,e,r)
+            persist(out/(a['key']+'.npz'),a,tr,e,r)
             by[name]=a;u[name]=tr[:,37:49].copy()
             rows.append(a);count+=1
         for left,right in [('return','screen'),('screen','multi'),('return','multi'),('multi','M'),
@@ -98,7 +98,7 @@ def control(out,i):
             a.setdefault('contrasts',{})[right]=dict(first_change=t,common_prefix=same,changed=len(idx),
                     shift=t-a['decision']if t>=0 and a['decision']>=0 else None)
         check(not by['closed']['valid_slot'] and by['closed']['post']==0,'late command')
-    return dict(arms=rows,parent=i,physical=count,identity=matched,replica=test[0],field=r['field'])
+    return dict(arms=rows,parent=i,physical=count,identity=matched,replica=test[0],field=sentinel['field'])
 def report(groups):
     total=z.compare(groups)
     new=[v for g in groups for v in g['arms']if not v['borrowed']]
