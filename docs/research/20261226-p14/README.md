@@ -47,6 +47,8 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 ## 3　执行图
 
+首批 [N1 协议](../../../experiments/terrain_memory/p14/n-protocol.json) 和 [票据](../../../experiments/terrain_memory/p14/n.json)。N1 物理运动使用 M 的仿真状态，受限观测先做离线训练。独立的受限闭环和接触试验使用后续新编号。通过 W61 租约调度，tmux 窗口 controller、storage 和 collection 分别控制计算、回收和发布审查。没有后台完成时限。
+
 |阶段|主要设计与判据|后续|
 |---|---|---|
 |N0|旧 M 208 条逐拍重建、硬地零差复本、足地参数刺激与接触力核验。记录仿真真值的依赖。|零差不过先修复。|

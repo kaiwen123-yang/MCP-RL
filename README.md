@@ -1,5 +1,9 @@
 # MCP-RL
 
+<!-- P14 live -->
+**2026-12-26 北京 · N1 首批登记**　冻结 M 控制版、64 个新入场、624 个短程和至多 32 个长程位置。另做 3 种输入 × 3 种子 GPU 离线状态估计。91 张 W61 票据按前置结果衔接。不续发旧 J。 [研究方案与版本](docs/research/20261226-p14/README.md)
+<!-- end live -->
+
 **2026-12-26 北京 · N 阶段已授权，执行以最新状态为准。** [当前进度](docs/CURRENT_STATE.md) · [全历史与 Release](docs/research/20261226-p14/history.md) · [推导与实验图](docs/research/20261226-p14/README.md) · [近期近邻](docs/research/20261226-p14/literature.md)
 
 ## 截至 M 的硬地基础
