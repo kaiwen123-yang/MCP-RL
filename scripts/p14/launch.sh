@@ -3,7 +3,7 @@ set -eo pipefail
 umask 077
 cd "$(dirname "$0")/../.."
 source scripts/p14/env.sh
-case "$1" in a|b|r|t|u|v|e|f|g|i|j|k|l|m|n|n2|o|p|p2|s|p3|q|y|s2|z|x|x2|p4|q2|x3|p5) export P14_LANE="$1";; *) exit 2;; esac
+case "$1" in a|b|r|t|u|v|e|f|g|i|j|k|l|m|n|n2|o|p|p2|s|p3|q|y|s2|z|x|x2|p4|q2|x3|p5|z2) export P14_LANE="$1";; *) exit 2;; esac
 export CUDA_VISIBLE_DEVICES=''
 export P14_CPU_WORKERS="${2:-12}"
 [[ $P14_CPU_WORKERS =~ ^[0-9]+$ && $P14_CPU_WORKERS -gt 0 && $P14_CPU_WORKERS -le 16 ]]
@@ -18,6 +18,6 @@ rev=$(git rev-parse HEAD)
 launch="source scripts/p14/env.sh; export P04_SHA=$rev CUDA_VISIBLE_DEVICES='' P14_LANE=$1 P14_CPU_WORKERS=$P14_CPU_WORKERS; exec python -B -u -m p14.queue"
 tmux new-session -d -s "$name" -n controller -c "$PWD" "$launch >> $D/controller.log 2>&1"
 tmux new-window -d -t "$name" -n storage -c "$PWD" "$launch storage >> $D/storage.log 2>&1"
-if [[ "$1" == g || "$1" == i || "$1" == j || "$1" == k || "$1" == l || "$1" == m || "$1" == n || "$1" == n2 || "$1" == o || "$1" == p || "$1" == p2 || "$1" == s || "$1" == p3 || "$1" == q || "$1" == y || "$1" == s2 || "$1" == z || "$1" == x || "$1" == x2 || "$1" == p4 || "$1" == q2 || "$1" == x3 || "$1" == p5 ]]; then
+if [[ "$1" == g || "$1" == i || "$1" == j || "$1" == k || "$1" == l || "$1" == m || "$1" == n || "$1" == n2 || "$1" == o || "$1" == p || "$1" == p2 || "$1" == s || "$1" == p3 || "$1" == q || "$1" == y || "$1" == s2 || "$1" == z || "$1" == x || "$1" == x2 || "$1" == p4 || "$1" == q2 || "$1" == x3 || "$1" == p5 || "$1" == z2 ]]; then
     tmux new-window -d -t "$name" -n collection -c "$PWD" "source scripts/p14/env.sh; export CUDA_VISIBLE_DEVICES='' P14_LANE=$1; exec nice -n 15 python -B -u -m p14.s6_publication >> $D/collection.log 2>&1"
 fi
