@@ -84,6 +84,23 @@ def export_g2():
             groups.append(obj)
     write('g2-groups.csv',groups)
 
+def export_g3():
+    m,w,f=owner('g3');q=f(m.END)
+    check(len(q['rows'])==1920 and len(q['segments'])==1023,'G3 totals')
+    write('g3-clocks.csv',q['rows']);write('g3-local.csv',q['segments'])
+    rows=[]
+    for stage in ['normal','fifo','slow']:
+        for variant in ('base','both','guard','Y5'):
+            for field in range(4):
+                z=[r for r in q['rows'] if r['stage']==stage and r['field']==field and r['slice']=='G2'and r['variant']==variant]
+                a=[r for r in z if r['reached']]
+                if not a:continue
+                keys=['ticks','lifts','late','actual_possible','first_ready','first_plan','first_load','first_permit','first_other','only_veto_loaded','sat','missed_15','missed_wait_15']
+                rows.append(dict(stage=stage,variant=variant,field=field,n_total=len(z),n_reached=len(a),
+                  median_peak_wait_ms=float(np.median([r['max_wait_ms']for r in a])),
+                  **{k:sum(r[k]for r in a)for k in keys}))
+    write('g3-episodes.csv',rows)
+
 if __name__=='__main__':
     for label in sys.argv[1:]:
         check(re.fullmatch('[a-z][0-9]',label),'lane')

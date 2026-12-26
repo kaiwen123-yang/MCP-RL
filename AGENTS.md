@@ -1,12 +1,14 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-26 北京 · W3 域随机化训练登记**　W3 三组训练分布、三种子和 32 个交付父。冻结旧控制、无否决和新学习方案，先打包同预算真实仿真标签，再训练和交付。W2 与 G3 并行，保留低速实机与更高速模拟差距。 [研究方案与版本](docs/research/20261226-contact/README.md)
+**2026-12-26 北京 · 外部复核交接，W2 和 W3 自行衔接**　D2、D3、G2、G3 共 145 个任务及相应发布件核验通过。J3 高速无突变组 7,523 个晚拍中 6,550 个未达实际承重条件。后续优先查摆腿和交接。W2、W3 仍在 tmux 运行，含独立地面、门控训练和闭环评价。预计北京时间 12 月 27 日 00:30 适合复查。 [研究方案与版本](docs/research/20261226-contact/README.md)
 <!-- end live -->
 
 [中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
 ## 当前外部验证
+
+先看[运行交接](docs/research/20261226-contact/handoff.md)和[物理依据](docs/research/20261226-contact/interpretation.md)。D57 的 p14-w2、p14-w3、p04-delivery 由各自冻结版本运行。开发目录加载 scripts/p14/env.sh 后用 python -m p14.contact_status 查实际状态，未完成时不得重发或把中间计数当结果。W2 的 16272–16319 和 16328–16343、W3 的 15808–15903 已分配。三个训练域同预算，测试父与训练分离。预计时间只供查阅。
 
 从[接触与任务协议](docs/research/20261226-contact/README.md)和[签收结果](results/terrain_memory/p14/contact-20261226/README.md)继续。原 27/96 和 92/96 只提供物理敏感性，不能按运动成绩认定地面真实。J3 不作训练集。选择任务不得用任何方法的输赢倒选地面，训练域与评价域分开，保留湿滑无效、未曝光、延迟与异常步态。
 
