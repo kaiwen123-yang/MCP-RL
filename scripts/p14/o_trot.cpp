@@ -69,10 +69,16 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     double ramp[4]{},slip[4]{};
 #ifdef MCP_CROSS
     const double* gain=weights+4;
+#elif defined(MCP_TOOLKIT)
+    const double* gain=cfg+18;
 #else
     const double* gain=weights;
 #endif
+#ifdef MCP_TOOLKIT
+    int flags=0;
+#else
     const int flags=int(gain[9]);  // 1 search, 2 ramp memory, 4 traction response
+#endif
 #endif
 #ifdef MCP_LATCH
     int seen[4]={-2,-2,-2,-2};
@@ -114,6 +120,8 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #else
 #ifdef MCP_JOINT
         double*e=extra+it*256;
+#elif defined(MCP_TOOLKIT)
+        double*e=extra+it*224;
 #else
         double*e=extra+it*128;
 #endif
@@ -193,6 +201,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             if(!closed && age+hold<=cut)consumed=decision+hold;
         }
         bool probing=age>=0 && age<wait;
+#ifdef MCP_TOOLKIT
+        // New mechanical continuations can first act after legal commitment. Memory
+        // of the incoming leg and slip signal is updated in all arms identically.
+        flags=(consumed>=0 && it>=consumed && it<consumed+int(gain[8]))?int(gain[9]):0;
+        e[61]=flags;
+#endif
 #ifdef MCP_JOINT
         auto elapsed=[&](){return chrono::duration<double,micro>(Clock::now()-begin).count();};
         if(age==0){

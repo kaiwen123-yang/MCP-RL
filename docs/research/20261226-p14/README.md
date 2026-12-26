@@ -47,6 +47,8 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 ## 3　执行图
 
+[P4 在相同观测前缀后扩展机械选择](P4.md) · [P3、Q、Z、X 结论](../../../results/terrain_memory/p14/round-20261226/README.md)。
+
 [X2 条件式牵引反馈](X2.md) 使用 S2 的相同观测权限。
 
 [S、S2、Y、P2 配对结果](../../../results/terrain_memory/p14/round-20261226/README.md) · [分卷核对](../../../results/terrain_memory/p14/audit-20261226/README.md)
