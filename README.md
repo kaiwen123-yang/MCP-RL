@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-26 北京 · Q2 分离观测预算与模型误差**　Q2 在旧 P3 六动作表上测试每次只暴露 1、2、3、6 个真实动作标签。原 Q 的 2/6 五个种子按原始回执复用，新增 15 个 GPU 任务，不重跑物理，不使用 P4 新动作或 Z 评测标签。 [研究方案与版本](docs/research/20261226-p14/README.md)
+**2026-12-26 北京 · X3 补充分量对照，保留 X2 选择**　X2 开发选择 mid 和 search。16 个新起点的原分布中 mid 严格通过 89/192，Y5 为 90/192。X3 补充持续切向反馈但关闭找地的方案，不能在事后改判 X2。P4 与 Q2 分别检验动作覆盖与标签预算。 [研究方案与版本](docs/research/20261226-p14/README.md)
 <!-- end live -->
 
 **2026-12-26 北京 · N 阶段已授权，执行以最新状态为准。** [当前进度](docs/CURRENT_STATE.md) · [全历史与 Release](docs/research/20261226-p14/history.md) · [推导与实验图](docs/research/20261226-p14/README.md) · [近期近邻](docs/research/20261226-p14/literature.md)
