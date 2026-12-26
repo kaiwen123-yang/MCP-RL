@@ -35,7 +35,11 @@ struct Patch {
         if(enabled){
             active=this;
 #ifdef MCP_SURFACE_RATE
+#ifdef MCP_TRANSPORT
+            variant=2;
+#else
             variant=int(p[19]);
+#endif
             if(variant){previous=mjcb_control;mjcb_control=relative;}
 #endif
             stock=mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE];
@@ -101,7 +105,12 @@ struct Patch {
             }
         }
 #ifdef MCP_SURFACE_RATE
-        for(int f=0;f<4;f++)if(id[f]>=0)e[180+f]+=rate[f]*m->opt.timestep;
+#ifdef MCP_TRANSPORT
+        double*stats=e+210; // Online proposal and feedback telemetry occupies indices 128..203.
+#else
+        double*stats=e+180;
+#endif
+        for(int f=0;f<4;f++)if(id[f]>=0)stats[f]+=rate[f]*m->opt.timestep;
 #endif
         for(int f=0;f<4;f++)if(id[f]>=0){
             double total=0;
@@ -129,8 +138,8 @@ struct Patch {
             e[36+f]=depth(f);
         }
 #ifdef MCP_SURFACE_RATE
-        e[184]=worst;e[185]=probes;e[186]=invalid;e[187]=scalePeak;
-        e[188]=postError;e[189]=stepsWithRate;
+        stats[4]=worst;stats[5]=probes;stats[6]=invalid;stats[7]=scalePeak;
+        stats[8]=postError;stats[9]=stepsWithRate;
 #endif
         e[57]=peak;e[58]=work;e[59]=maxerr;
     }

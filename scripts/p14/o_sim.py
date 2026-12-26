@@ -53,7 +53,7 @@ def environment(lib=LIB):
     f.restricted_toolkit=Path(lib).name=='p5_trot.so'
     f.toolkit=f.restricted_toolkit or Path(lib).name=='p4_trot.so'
     f.pulse=Path(lib).name=='a2_trot.so'
-    f.joint=Path(lib).name=='z_trot.so'
+    f.joint=Path(lib).name in ('z_trot.so','z3_trot.so')
     f.rate=Path(lib).name=='s4_trot.so'
     f.recover=Path(lib).name=='c2_trot.so'
     f.moving=Path(lib).name=='v2_trot.so'

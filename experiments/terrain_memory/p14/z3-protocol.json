@@ -1,0 +1,13 @@
+{
+  "study": "P14 Z3 · Frozen online joint policy under a rate-dependent contact boundary",
+  "scope": "Model sensitivity of the original complete 16-arm Z protocol. Same starts, sensor and privileged M controller permissions, 1650 microsecond software fallback, exported Q seed and scores. The V2 coupled step changes ground mechanics only. No retraining, no formal holdout. Report the cross-over of controller effects rather than crediting a new simulator for a policy change.",
+  "Z": "e1e86e2fb6b42995d02743ba537e63c209324eb4",
+  "V2": "a5909eacdfd0a2d9bc05b62707a76e04c572bc08",
+  "V3": "84314f95f43be6bf12f4a0198a41211e9c7e2aa5",
+  "design": "For each of the 24 Z parents, verify a rotating dry control. Reuse all 768 non-yielding motions because the velocity law is zero there. Re-run all 16 online arms in each of 48 original yielding cases. 792 physical executions. Unchanged 500 Hz control, actual sensing packet, original localizer, pre-commit cutoff and six subsequent choices. Keep the low-level ideal latch and truth protections explicit.",
+  "checks": "Record original and new realized actions, proposal, step times, position target stream, hold and fallbacks. Recheck nominal packet identity, plant rate residual <=1e-5 m/s, classifier export, pre-command prefix and timing. If a budget miss occurs keep it as an outcome, never remove to make a comparison. Simulation solve time can contribute to the full-world software check.",
+  "primary": "Recompute the original 96 paired cases and a separate comparison on the 48 changed environments. Report fixed, M, multi, direct, screening and feedback with gains and losses. For contact feedback check clock versus first actually changed target. Compare A interaction / net utility, B same-cost direct and C over screening across models. No extrapolation to new robots or hardware.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
