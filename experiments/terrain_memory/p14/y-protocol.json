@@ -1,0 +1,53 @@
+{
+  "study": "P14-Y: contact reacquisition, contact-weight history and traction response",
+  "scope": "Mechanical development on the same protected M controller without ground labels. Orthogonal tests on the 0.9 m/s band. O results for 16320-16327 are historical development only. 16360-16367 N hard-floor starts have not been used for this surface comparison. No formal holdout.",
+  "o": "403a4d47f15aef791e6f326e4f2a9ac5e8f7f40c",
+  "s": "8dde62a97aeae51285601f119ae5cafce99c3ada",
+  "p2": "328c81059f66449922710bd836424848c3eda072",
+  "p3": "197696f6b420c0684ae0d75bbe8cd14bf2eb4db3",
+  "gait": "M",
+  "speed": 0.9,
+  "routes": [
+    0,
+    1
+  ],
+  "ticks": 3600,
+  "dev": [
+    16320,
+    16327
+  ],
+  "confirm": [
+    16360,
+    16367
+  ],
+  "worlds": [
+    "sham",
+    "grip32",
+    "grip23",
+    "grip16",
+    "slick",
+    "ice",
+    "firm",
+    "mild",
+    "yield",
+    "weak",
+    "blend",
+    "both"
+  ],
+  "bits": {
+    "1": "Replace fixed ungrounded 18 mm world height target below 22 mm toe center with reach-limited downward 0.33 m/s search, reducing to zero as extension or lower travel is exhausted. Force cap, servo law, feedback rates, true load gate fixed.",
+    "2": "Recall a subset of ramp weight on re-contact if separated by 2 to 7 controller ticks. No force assigned to a physically missing contact.",
+    "4": "When loaded toe horizontal speed is high, attenuate proposed shear and increase damping, limited by original joint projection. Same state information as M. No access to the model friction coefficient."
+  },
+  "args": [
+    0.33,
+    90,
+    0.1
+  ],
+  "design": "16 route groups x (7 interventions x 12 conditions plus 1 unchanged reconstruction, 7.2 s). Reference 192 O arms reused. 8 disjoint parents x 2 variants x 12 conditions, straight. 1552 new maximum. Reuse and actual compute counted separately.",
+  "outcome": "Original M gate and additional RMSE<=.09 with verified support. Report backing stop reach and sink energy together with task success. No claim of avoiding yielding when supported by reaching the configured lower stop.",
+  "selection": "Only if all 16 unchanged branches reproduce signed O. Candidate eligible if retains 16/16 strict sham, loses at most one additional qualified path in grip32 + firm and does not increase total falls + joint-limit terminations. Rank by total strictly qualified then total M success, then lowest normalized cost on successful paths. Confirm best eligible non-reference automatically against original M even if development signal is negative. Report all variants including failing ones. No weak-ground gain claim without disjoint corroboration.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

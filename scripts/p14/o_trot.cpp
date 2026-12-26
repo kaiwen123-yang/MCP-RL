@@ -45,6 +45,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     double queue[32][12]{},last[12];
     copy_n(world->ctrl,12,last);
     int watch=-1,arm=-1,event=-1,decision=-1,consumed=-1;
+#ifdef MCP_SUPPORT
+    int priorHit[4]={-1000,-1000,-1000,-1000};
+    double ramp[4]{},slip[4]{};
+    const int flags=int(weights[9]);  // 1 search, 2 ramp memory, 4 traction response
+#endif
 #ifdef MCP_LATCH
     int seen[4]={-2,-2,-2,-2};
 #endif
@@ -67,7 +72,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         patch.locate();
         mj_forward(m,d);
 #ifdef MCP_INERTIAL
+#ifdef MCP_SUPPORT
+        double*e=extra+it*224;
+#else
         double*e=extra+it*192;
+#endif
 #else
         double*e=extra+it*128;
 #endif
@@ -198,6 +207,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             bool initial=!it&&(f==1||f==2);
             if(initial || (lift&&(f==cand||f==3-cand))){
                 l.t0=t;l.T=initial?.097:T;l.air=true;l.hit=false;
+#ifdef MCP_SUPPORT
+                priorHit[f]=-1000;ramp[f]=0.;slip[f]=0.;
+#endif
                 copy_n(pos,3,l.start);
                 double sv[6];mj_objectVelocity(m,d,mjOBJ_GEOM,g,sv,0);copy_n(sv+3,3,l.speed);
                 double step=l.T+.5*(T+2*overlap);
@@ -213,6 +225,18 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             if(l.air)l.weight=0;
             else {
                 l.weight=contact[f]?clamp(l.weight+.002/p[14],.0,1.):0.;
+#ifdef MCP_SUPPORT
+                // Remember prior confirmed contact, never assign a force to an airborne foot.
+                if(contact[f]){
+                    const int dticks=it-priorHit[f];
+                    if((flags&2) && dticks>=2 && dticks<=7 && pos[2]<.0222){
+                        const double retain=min(.70,ramp[f]*exp(-.16*(dticks-1)));
+                        e[196+f]=max(0.,retain-l.weight);
+                        l.weight=max(l.weight,retain);
+                    }
+                    priorHit[f]=it;ramp[f]=l.weight;
+                }
+#endif
                 if(f==(next?1:0)||f==3-(next?1:0)){
                     if(due-t<p[14] && ready)l.weight*=clamp((due-t)/p[14],.08,1.);
                 }
@@ -223,6 +247,14 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             mj_jac(m,d,J[f],nullptr,pt,body);
             mj_jacDot(m,d,jd,nullptr,pt,body);
             mju_mulMatVec(V[f],J[f],v,3,18);
+#ifdef MCP_SUPPORT
+            // Slip estimate from relative leg kinematics and the current body-state channel.
+            const double vs=hypot(V[f][0],V[f][1]);
+            slip[f]*=.956;
+            if(!l.air && contact[f] && normal[f]>.1*bw && streak[f]>=3)
+                slip[f]=max(slip[f],clamp((vs-.075)/.32,.0,1.));
+            e[200+f]=slip[f];e[204+f]=vs;
+#endif
             double rhs[3],hessian[9]{},right[3]{};
             for(int j=0;j<3;j++){
                 e[88+3*f+j]=V[f][j]-v[j]; // local leg velocity incl. known angular motion
@@ -242,7 +274,30 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                     acc[f][b]=target[2]+p[9]*(target[0]-pos[b])+1.65*sqrt(p[9])*(target[1]-V[f][b]);
                 } else {
                     acc[f][b]=-p[15]*V[f][b];
-                    if(b==2&&!contact[f])acc[f][b]+=max(-50.,-2400.*(pos[b]-.018));
+                    if(b==2&&!contact[f]){
+                        double seek=max(-50.,-2400.*(pos[b]-.018));
+#ifdef MCP_SUPPORT
+                        // The former equilibrium is 4 mm below the nominal plane. Compare a
+                        // bounded continuation only when an ungrounded toe has crossed that plane.
+                        if(pos[b]<.022){
+                            e[208+f]=seek;
+                            if(flags&1){
+                                int joint=3*f+2;
+                                double slack=m->jnt_range[2*(joint+1)+1]-q[7+joint]-.012*max(v[6+joint],0.);
+                                double extension=clamp((slack-.035)/.15,0.,1.);
+                                double vdown=weights[10]*extension*clamp((pos[b]+.012)/.007,0.,1.);
+                                double requested=-p[15]*vdown;
+                                e[192+f]=requested-seek;
+                                e[212+f]=extension;
+                                seek=requested;
+                            }
+                        }
+#endif
+                        acc[f][b]+=seek;
+                    }
+#ifdef MCP_SUPPORT
+                    if(b<2 && (flags&4) && contact[f])acc[f][b]-=slip[f]*clip(weights[11]*V[f][b],24.);
+#endif
                 }
                 rhs[b]=acc[f][b]-mju_dot(jd+18*b,v,18)-mju_dot(J[f]+18*b,qdd,6);
                 auto j=J[f]+18*b+6+3*f;
@@ -284,6 +339,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 fr[0]+=test*cos(yaw);fr[1]+=test*sin(yaw);
             }
             double lim=(ease && f==watch)?.072:p[16];
+#ifdef MCP_SUPPORT
+            double norm=hypot(fr[0],fr[1]);
+            if(flags&4)lim=min(lim,p[16]-(p[16]-weights[12])*slip[f]);
+            e[216+f]=max(0.,norm-lim*fr[2]);
+            e[220+f]=lim;
+#endif
             double ratio=min(1.,lim*fr[2]/max(hypot(fr[0],fr[1]),1e-10));
             fr[0]*=ratio;fr[1]*=ratio;prevF[f]=fr[2];
             for(int ax=0;ax<3;ax++)for(int a=0;a<18;a++)tau[a]-=J[f][18*ax+a]*fr[ax];

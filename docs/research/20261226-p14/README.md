@@ -47,6 +47,8 @@ V̂ = Σ_b π(b|h)m(h,b) + π(b|h)/ρ(b|h)·[G_b−m(h,b)]。
 
 ## 3　执行图
 
+[Y 竖直重接触、转移与牵引反馈](Y.md) 依赖 O 已发布的运动数据，不改变原 M 的信息权限。
+
 [Q 的两阶段策略与分叉校正](Q.md) 读取原 P3 结项记录，不单独启动物理实验。
 
 [N 短长程成对结果](../../../results/terrain_memory/p14/n-20261226/README.md) · [S 惯性、载荷及接触时钟](S.md) · [O 同起点回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-o-view-20261226)
