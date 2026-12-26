@@ -45,6 +45,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     double queue[32][12]{},last[12];
     copy_n(world->ctrl,12,last);
     int watch=-1,arm=-1,event=-1,decision=-1,consumed=-1;
+#ifdef MCP_LATCH
+    int seen[4]={-2,-2,-2,-2};
+#endif
     bool closed=false;
 
     using Clock=chrono::steady_clock;
@@ -122,7 +125,13 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             normal[f]=(sense&2)?e[4+f]:actual[f];
             contact[f]=(sense&2)?normal[f]>cfg[14]:touch[f];
         }
+#ifdef MCP_LATCH
+        // Only this event clock changes. No ground ID, magnitude or future contacts.
+        if(watch>=0 && event<0 && it>arm+int(.80*T/.002) &&
+             (contact[watch] || seen[watch]==it-1))event=it;
+#else
         if(watch>=0 && event<0 && it>arm+int(.80*T/.002) && contact[watch])event=it;
+#endif
         int age=event<0?-1:it-event;
         if(age>=0 && age>=wait && decision<0){
             decision=it;
@@ -339,6 +348,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 if(k>=4)nonfoot=true;else on[k]=true;
             }
             for(int f=0;f<4;f++) if(on[f]){
+#ifdef MCP_LATCH
+                seen[f]=it;
+#endif
                 double sv[6];mj_objectVelocity(m,d,mjOBJ_GEOM,feet[f],sv,0);
                 out[117]+=.0002*hypot(sv[3]-.022*sv[1],sv[4]+.022*sv[0]);
             }
