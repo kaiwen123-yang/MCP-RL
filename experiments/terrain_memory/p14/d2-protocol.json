@@ -1,0 +1,62 @@
+{
+  "study": "P14 D2 / external load and withdrawal, measured physical trajectories",
+  "scope": "Does including retreat velocity predict measured foot–soil normal force on the same imposed motion? This is an independent mechanistic one-DOF restriction, not a replay of the complete robot or a Go2 hardware test. No command policy tuning.",
+  "source": "https://doi.org/10.5281/zenodo.12673097",
+  "credit": "Godon S, Ristolainen A and Kruusmaa M, 2024, Dataset for the article Robotic Feet Modeled After Ungulates Improve Locomotion on Soft Wet Grounds, CC BY 4.0. Derived metrics here. Full data stay at the DOI.",
+  "file": "dataset_with_readme.zip",
+  "sha256": "2b7448738e9ad757ea057fa5b3344109dfcb5d40bccbce9dbc1beefd5fd602a0",
+  "md5": "da835fc580bcfb0fe5b4373bd4a9bebf",
+  "J3": "ac54e0aeb1a6c2bc0b4e919a4b0d3ad430e0c60b",
+  "conditions": [
+    "lw",
+    "mw",
+    "vw"
+  ],
+  "foot": "original Go1 (o)",
+  "n": 30,
+  "folds": "All repeats used for outer leave-one-repeat-index-out. Within each water class fit nine and predict the remaining trace. Aggregate class and equal-class mean. Also transfer to each excluded moisture class with no labels in that class. Preliminary inspection included ranges and reversals for all repeats. No claim of pristine blind evaluation.",
+  "mechanics": "Downward x = reported position, compressive force = negative raw load. Preserve withdrawal and sign. Reconstruct smooth velocity with a cubic 23-sample centered Savitzky-Golay filter on position, offline only. Test against filtered force using a 21 ms mean within loading, whole insertion, first 10 mm, and withdrawal. Time alignment from supplied timestamps. Peak penetration splits phases. Do not divide by observed peak or fit test offsets.",
+  "mass": [
+    0.87,
+    1.05,
+    1.32
+  ],
+  "reference": "One vertical contact, g=h-x. MuJoCo 3.2.3 normal reference same solimp .99,.999,.001,.5,2 and .002,1 time constant. Fit hdot=clip(k*(F-Y-Kh),0,.36) until depth stop; only coupled version subtracts ground rate in damping. K>0 measures whether yield strengthening is necessary. K=0 gives the earlier two. Common soft parameters, fixed grid and independent empirical power curve for context.",
+  "grid": {
+    "Y_N": [
+      0,
+      5,
+      10,
+      20,
+      30,
+      40,
+      50,
+      60
+    ],
+    "k_m_per_Ns": [
+      0.0001,
+      0.0002,
+      0.0004,
+      0.0008,
+      0.0016,
+      0.0032,
+      0.0064
+    ],
+    "K_N_per_m": [
+      0,
+      150,
+      300,
+      500,
+      900,
+      1800,
+      3400,
+      5000
+    ],
+    "depth": 0.18
+  },
+  "dt": 0.0002,
+  "objectives": "For every held repetition measure loading RMSE in N, matched impulse difference, time at each force threshold, withdrawal error and suction force. Compare same parameters and best-per-family calibration, convergence at 0.10 ms for selected parameters, and an empirical depth model. A smaller score on a specific slow penetration does not establish higher-speed validity. Reject a global choice from these data unless differences between grid-matched solver families exceed repeated-trial variability and persist across water contents, mass sensitivity and phases. No wall deadline.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

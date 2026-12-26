@@ -1,12 +1,16 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-26 北京 · 本轮已完成**　以 0.9 m/s 为主。受限信息下机械反馈和载荷否决在新起点 90/96，对照 80/96。独立的冻结联合方案在另一组合上 88/96，统一动作 94/96。IROS 三项增量仍待验证。 [实验和证据](docs/research/20261226-p14/README.md)
+**2026-12-26 北京 · 外部物理核对与新任务设计**　三个 IROS 命题原文不变。主线转入外部足地实测、独立任务抽样、干湿差异、步态与训练分布。D2 将原装 Go1 足三种含水条件的 30 次实测轨迹与原几何和联立退让对比。 [研究方案与版本](docs/research/20261226-contact/README.md)
 <!-- end live -->
 
 [中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
-## 从这里继续
+## 当前外部验证
+
+从[接触与任务协议](docs/research/20261226-contact/README.md)和[签收结果](results/terrain_memory/p14/contact-20261226/README.md)继续。原 27/96 和 92/96 只提供物理敏感性，不能按运动成绩认定地面真实。J3 不作训练集。选择任务不得用任何方法的输赢倒选地面，训练域与评价域分开，保留湿滑无效、未曝光、延迟与异常步态。
+
+## 研究定义和前序证据
 
 1. 先核对 [现场与结论](docs/CURRENT_STATE.md)、[三项创新的准确定义](docs/research/IROS.md)、[联合算法和后续](docs/research/20261226-p14/next.md) 与 [本轮证据](results/terrain_memory/p14/round-20261226/README.md)。[执行协议](experiments/terrain_memory/p14/README.md)、[逐项签收](results/terrain_memory/p14/audit-20261226/README.md)、[历史和 Release](docs/research/20261226-p14/history.md) 分别回答预设、完成和来源问题。
 2. 用户目标为未知地面上的 Go2 连续运动。A 主动加载和牵引探测与限时重选，B 同父物理分叉校正的多步世界模型和事件强化学习，C 提交前全身可执行性及恢复反馈。IROS 优先，保留 T-RO 长期目标。方法、网络和控制求解器可替换，三项科学问题不改。受限估计、仿真模型修正、硬地走稳和大量训练都不能替代三项独立闭环增量。
