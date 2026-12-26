@@ -1,6 +1,6 @@
 """Two-decision policy updates on the finite P3 intervention table.
 Every outer test parent is excluded from normalization, fitting and policy updates.
-Training can read only 2 uniformly sampled continuations per legal probe.
+Q uses two measured continuations per legal probe. Q2 varies this count.
 """
 import json,math
 from pathlib import Path
@@ -26,9 +26,10 @@ def scaled_milestones(Y):
     y[...,6]-=.29
     return np.clip(y/np.array([1,.6,.20,.15,125.,.012,.04,.2],np.float32),-4.,4.)
 
-def sampled(n,seed):
-    m=np.random.default_rng(seed).random((n,4,3,6)).argsort(axis=-1).argsort(axis=-1)<2
-    assert np.all(m.sum(-1)==2)
+def sampled(n,seed,budget=2):
+    check(1<=budget<=6,'sampling budget')
+    m=np.random.default_rng(seed).random((n,4,3,6)).argsort(axis=-1).argsort(axis=-1)<budget
+    assert np.all(m.sum(-1)==budget)
     return m
 
 class BatchModel(torch.nn.Module):
@@ -122,7 +123,10 @@ def baselines(X,folds,U,M):
     return fixed,ridge.reshape(U.shape),nearest.reshape(U.shape),mean
 
 def adjusted(m,U,M):
-    return m+3.*M*(U-m)
+    k=M.sum(axis=-1,keepdims=True)
+    check(k.min()>0,'positive selection probability')
+    if np.all(k==M.shape[-1]):return np.broadcast_to(U,np.broadcast_shapes(m.shape,U.shape)).copy()
+    return m+(M.shape[-1]/k)*M*(U-m)
 
 def policy_gradient_agreement(z,u):
     # Gradient at a uniform conditional policy, w.r.t. each row's six logits.
@@ -191,17 +195,17 @@ def evaluate(U,a,b):
         forced_values=selected.tolist(),forced_regret=float(regret.mean()),
         missed_feasible=int(((selected==0)&(U.max(3)>0)).sum()))
 
-def train(X,Y,U,folds,seed,device='cuda',predict_steps=200,actor_steps=180,out=None):
+def train(X,Y,U,folds,seed,device='cuda',predict_steps=200,actor_steps=180,out=None,budget=2):
     check(set(folds)==set(range(5)) and np.isfinite(U).all() and np.isfinite(X).all() and np.isfinite(Y).all(),'frozen input')
     torch.set_num_threads(1)
     if device=='cuda':
         check(torch.cuda.is_available(),'CUDA lease');torch.backends.cuda.matmul.allow_tf32=False
-    N=len(folds);mask=sampled(N,seed)
+    N=len(folds);mask=sampled(N,seed,budget)
     x,old,pre=inputs(X)
     fixed,ridge,knn,mean=baselines(x,folds,U,mask)
     truth=np.broadcast_to(U,(5,)+U.shape)
     # No network uses complete U. Full returns are used after optimization only for scoring.
-    targets={'ips':3.*truth*mask,'constant_dr':adjusted(mean,U,mask)}
+    targets={'ips':(6./budget)*truth*mask,'constant_dr':adjusted(mean,U,mask)}
     logs={};tests={};optim={}
     for kind in ['direct','first','multi']:
         z,oof,loss=cross_models(device,x,folds,U,Y,mask,kind,seed,predict_steps,out)
