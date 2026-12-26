@@ -4,6 +4,8 @@
 **2026-12-26 北京 · 本轮已完成**　以 0.9 m/s 为主。受限信息下机械反馈和载荷否决在新起点 90/96，对照 80/96。独立的冻结联合方案在另一组合上 88/96，统一动作 94/96。IROS 三项增量仍待验证。 [实验和证据](../../../docs/research/20261226-p14/README.md)
 <!-- end live -->
 
+[中文复核报告，11 页 PDF](../../../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../../../docs/research/20261226-p14/evidence-zh.html)
+
 [研究目标](../../../docs/research/IROS.md) · [联合设计](../../../docs/research/20261226-p14/next.md) · [计算签收](../../../results/terrain_memory/p14/audit-20261226/README.md) · [结果与修订](../../../results/terrain_memory/p14/round-20261226/README.md)
 
 按首次开始时间排列。每个编号的条件与数量以所属冻结提交为准。表内计数不等于独立样本数。已跳过的拟合、早期作业的错误、Z3 的技术失败前调用和共享的轨迹另见计算签收。

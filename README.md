@@ -4,6 +4,8 @@
 **2026-12-26 北京 · 本轮已完成**　以 0.9 m/s 为主。受限信息下机械反馈和载荷否决在新起点 90/96，对照 80/96。独立的冻结联合方案在另一组合上 88/96，统一动作 94/96。IROS 三项增量仍待验证。 [实验和证据](docs/research/20261226-p14/README.md)
 <!-- end live -->
 
+[中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
+
 研究未知承托和牵引条件下的四足连续运动。机器人要在地面属性不可预知、测量可能迟到、支撑即将不可撤回时，维持速度和方向，同时减少滑移、沉降、错误释放与恢复代价。
 
 [当前状态](docs/CURRENT_STATE.md) · [三项研究问题](docs/research/IROS.md) · [联合设计与下一步](docs/research/20261226-p14/next.md) · [IROS 英文工作稿](docs/research/20261226-p14/iros/README.md) · [开发约定](AGENTS.md)

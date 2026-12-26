@@ -1,5 +1,9 @@
 # S1 每日工作日志
 
+### 2026-12-26 北京 · 阅读材料与最终交接
+
+[11 页中文报告](research/20261226-p14/overview-zh.pdf)和[离线证据索引](research/20261226-p14/evidence-zh.html)以 3e944783 的科学快照为索引基准。校验 PDF 的内容与 47 个链接、34 项页面交互和版式、两文件本地及 D57 哈希。对照原研究定义，A、B、C 三行和中心问题原文未变。全部分卷及计算已复核，清理后 212 个完整积分输入都能验证。上条详细交接记录中的分母与限制继续适用。
+
 ### 2026-12-26 北京 · P14 本轮复核交接
 
 [当前判断](CURRENT_STATE.md) · [A、B、C 定义](research/IROS.md) · [英文论文工作稿](research/20261226-p14/iros/README.md) · [逐批证据](../results/terrain_memory/p14/round-20261226/README.md) · [签收及清理](../results/terrain_memory/p14/audit-20261226/README.md)

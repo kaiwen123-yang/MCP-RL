@@ -4,6 +4,8 @@
 **2026-12-26 北京 · 本轮已完成**　以 0.9 m/s 为主。受限信息下机械反馈和载荷否决在新起点 90/96，对照 80/96。独立的冻结联合方案在另一组合上 88/96，统一动作 94/96。IROS 三项增量仍待验证。 [实验和证据](docs/research/20261226-p14/README.md)
 <!-- end live -->
 
+[中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
+
 ## 从这里继续
 
 1. 先核对 [现场与结论](docs/CURRENT_STATE.md)、[三项创新的准确定义](docs/research/IROS.md)、[联合算法和后续](docs/research/20261226-p14/next.md) 与 [本轮证据](results/terrain_memory/p14/round-20261226/README.md)。[执行协议](experiments/terrain_memory/p14/README.md)、[逐项签收](results/terrain_memory/p14/audit-20261226/README.md)、[历史和 Release](docs/research/20261226-p14/history.md) 分别回答预设、完成和来源问题。
