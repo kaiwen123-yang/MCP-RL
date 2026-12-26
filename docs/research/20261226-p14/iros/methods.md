@@ -108,3 +108,48 @@ For protocols with identical initial states, exogenous evolution and cost defini
 The primary locomotion endpoint combines trajectory completion, progress, direction, attainable speed, actuator validity, the original support gate and a tracking error limit of 10% of the commanded peak speed. The physical table uses $U=0$ on failure and $U=1/(1+L)$ otherwise, with $L$ defined in the [frozen protocol](../P.md). We report changes in pass rate, gains, new failures and differences in motion quality. Comparing mechanical cost only on pairs where both methods complete the trial is a descriptive conditional analysis.
 
 Repeated surfaces, velocities and continuations within one parent are paired observations. We resample whole parents and aggregate training replicas within each parent. Intervals for development data and cross-fitted models describe the observed group distribution. Confirmatory claims will require independently sampled routes, physical parameters and a fully specified sensor interface.
+
+## A decomposition that separates information from action availability
+
+The original online controller has a single response slot. For each fixed parent, let $a_i$ be the early choice actually made, and $b_{is}$ the continuation realized on surface $s$. Verify that $a_i$ is the same on all four surfaces. Define
+
+$$
+W_i=E_s\max_b U_{is a_i b},\qquad J_i=E_s U_{is a_i b_{is}}.
+$$
+
+Since $U$ is in $[0,1]$ and each maximization relaxes a decision constraint, the following identity has nonnegative terms:
+
+$$
+1-J_i=(1-V_i^2)+(V_i^2-V_i^1)+(V_i^1-W_i)+(W_i-J_i).
+$$
+
+The first term measures the residual loss even with full information and all available actions. The second is the price of acting before the surface can be known. The third measures the gap between the best early choice and the one used when later selection is perfect. The final term measures the remaining opportunity at the actual continuation. These are table-based attributions. The final term includes everything that prevents the controller from executing the best available continuation, including partial observability and model error. It cannot be assigned to one component without an intervention.
+
+For sequential decisions, a legal continuation is a complete response program with fixed behavior on missing events. In the later tree, $b$ is a pair comprising a post-loading response and a first subsequent swing. Enumerating both indices defines a surface-aware upper envelope, even when the second event never occurs. Alternatives at a missing event must produce identical motor commands and returns. An unexecuted alternative contributes no additional control authority.
+
+## A second clock inside the contact model
+
+The simulated cell recedes by $h$ in the positive downward direction. Let $z$ be the vertical position of the foot center, $r$ its radius, $Y$ a yield onset, $\kappa$ a rate coefficient, and $H$ a hard depth limit. The local gap is $g=z-r+h$, and its derivative for a continuously moving plane is $\dot g=\dot z+\dot h$. The original discrete model updates the collision gap and contact point after each substep but retains the static-plane damping velocity. This represents a geometry change between solves. We compare it to a first-order moving-boundary model.
+
+For a substep $\Delta t$, set $v_{\max}=\min(0.36,(H-h)/\Delta t)$ in SI units. A trial speed $v$ changes the normal reference acceleration by $-Bv$, using the original damping coefficient $B$ for that constraint. We add the rate only to the normal direction of verified foot–plane contacts. This is consistent with the velocity term in the [MuJoCo 3.2.3 reference calculation](https://github.com/google-deepmind/mujoco/blob/3.2.3/src/engine/engine_core_constraint.c#L1987-L2000). We leave the tangential law unchanged. The summed force on the cell $F(v)$ then determines the rate by
+
+$$
+v=\mathrm{clip}\big(\kappa [F(v)-Y],\,0,\,v_{\max}\big),
+\qquad h_{\mathrm{next}}=h+\Delta t\,v.
+$$
+
+For one active cell, the residual at zero is nonpositive and the residual at the upper bound is nonnegative. The implementation brackets the root and updates multiple active cells by coordinate solves. Each trial restores the incoming acceleration and warm start. The final load from the actual dynamics update is checked again against the rate equation. Bracketing alone does not establish existence in a discontinuous solver or uniqueness in a coupled system. We log the residual and apply the registered tolerance to every trajectory. This reference model omits acceleration of the substrate, inertial and lateral material dynamics, suction and rebound.
+
+Three checks separate numerical behavior from policy behavior. A zero-rate solver preview must reproduce the original motion. An imposed-input experiment holds the entire position-target sequence fixed while the body and feet evolve using the alternative contact law. Finally, we reproduce the same integration history in a separate, policy-free loop and refine the physical step while keeping the control period at 2 ms. The finest grid is a numerical reference. Neither the grid nor the rate law supplies a measured ground-truth force.
+
+### Distinguishing consequences of a different simulator
+
+With policy $p$, baseline $q$, legacy implementation $L$, coupled implementation $R$ and a paired outcome $S$, estimate
+
+$$
+D_{p,q}= E_i E_{s|i}[(S_{ipsR}-S_{iqsR})-(S_{ipsL}-S_{iqsL})].
+$$
+
+This difference concerns the sensitivity of a controller comparison to the model. It is distinct from the main effect of a model change on either controller. We use all assigned trials for the strict endpoint. A rollout that misses the strip counts separately as no exposure. Because motion controls contact, conditioning on exposure alone can select a method-dependent subset.
+
+[Nabian et al.](https://arxiv.org/abs/2612.12146) separate contact prediction at prescribed motion from transfer of locomotion policies to a common particle simulation. Our imposed commands leave the foot trajectory free to evolve. [Luo et al.](https://arxiv.org/abs/2608.19955) combine a discrete-element substrate with proprioceptive estimation and hardware tests. [Chen et al.](https://arxiv.org/abs/2604.12006) study mud-specific effects including suction. These distinctions limit any material interpretation of our unilateral law. No external material validation is implied.
