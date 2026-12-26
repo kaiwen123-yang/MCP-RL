@@ -39,8 +39,8 @@ def pair(records,A,B,column='variant'):
         common_delta={col:float(np.mean([a[k][col]-b[k][col]for k in complete])) if complete else None for col in
                       ['rmse','slip_m','work_J','projection_Nms','max_yield_m']})
 def export(lane,rev):
-    from . import q2,x2,x3
-    module={'s':s,'s2':s2,'y':y,'p2':p2,'p3':p3,'q':q,'z':z,'x':x,'q2':q2,'x2':x2,'x3':x3}[lane]
+    from . import q2,x2,x3,z2,p5,s3
+    module={'s':s,'s2':s2,'y':y,'p2':p2,'p3':p3,'q':q,'z':z,'x':x,'q2':q2,'x2':x2,'x3':x3,'p5':p5,'z2':z2,'s3':s3}[lane]
     root=BASE/('MCP-RL-p04-'+rev[:12])/'work/p04'
     stage=root/module.LABEL
     meta=read(stage/'boundary.json')
