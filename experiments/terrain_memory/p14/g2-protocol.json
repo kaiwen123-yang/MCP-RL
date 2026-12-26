@@ -1,0 +1,74 @@
+{
+ "study": "P14 G2 | offline gait comparison from real Go2 and locked J3",
+ "scope": "Extract real Go2 gait envelopes and compare 960 existing fixed settings using common two-second movement windows. Never select controllers or train on J3. No privileged simulator observation for the controller, no real robot deployment.",
+ "source": "https://doi.org/10.5281/zenodo.19336009",
+ "credit": "Popescu et al., Unitree Go2 Quadruped State Estimation. CC BY 4.0. Reported derived metrics, not redistribution of the bags.",
+ "file": "indoors.zip",
+ "bytes": 1869784053,
+ "md5": "d08ca5829451da85426cf921a8f6f6f8",
+ "messages": "https://github.com/dfki-ric-underactuated-lab/dfki-quad/tree/dcf53c596339afd45b82f12c54b1e93e8273c2f4/ws/src",
+ "J3": "ac54e0aeb1a6c2bc0b4e919a4b0d3ad430e0c60b",
+ "trajectories": [
+  [
+   "trot",
+   "flat",
+   "random",
+   22
+  ],
+  [
+   "trot",
+   "stones",
+   "random",
+   31.1
+  ],
+  [
+   "trot",
+   "flat",
+   "ccw",
+   51.4
+  ],
+  [
+   "trot",
+   "flat",
+   "cw",
+   64.7
+  ],
+  [
+   "adaptive",
+   "flat",
+   "random",
+   26.4
+  ],
+  [
+   "adaptive",
+   "stones",
+   "random",
+   35.5
+  ],
+  [
+   "trot",
+   "flat",
+   "long_line",
+   175.2
+  ],
+  [
+   "trot",
+   "flat",
+   "long_turn",
+   104.5
+  ],
+  [
+   "adaptive",
+   "flat",
+   "long_line",
+   167.2
+  ]
+ ],
+ "time": "Receive timestamps on common 100 Hz grid. Nearest offline alignment. Vicon, joints, IMU, contact and commanded gait max separation 25/5/5/5/20 ms. Keep all nonoverlapping complete 2 s windows; count incomplete, invalid, static and moving separately. L1 inspected for decode and diagnostic. Remaining L2-9 not used to set metrics. Simulation 4-6 s aligned by nominal time. Preserve early stops and incomplete segments even when no comparable window. No phase registration to a chosen gait.",
+ "indicators": "Velocity from smoothed Vicon XY and simulation XY. Report realized speeds and turning, not an assumed command. Body angle standard deviations, gyro RMS, dominant knee stride frequency and prominence, pair phase deviations, per-leg load proxy, diagonal and single-leg support, planned versus loaded. Vicon pose is a tracked body target, not necessarily the exact simulated base frame. Sensor threshold leg-specific full-record P05+0.25*(P95-P05), lower/upper 0.15/0.35. Simulation uses 15 N with 10/20 N sensitivity. Duty thresholds are proxies, not a shared force calibration.",
+ "grouping": "Primary descriptive stratum flat trot moving, within turn <0.25 rad/s, forward component >0.8 of planar speed, by [0,.12,.35,.65,.825,1.05,inf) m/s. Retain stones, turning, adaptive, nonperiodic, stopped and unrepresented strata. Descriptive trajectories and parents are units. J3 both, Y5, base and guard examined separately; scores do not define the task or fit reward weights.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false,
+ "sha256": "946a23f9f9e2d2768fcf9b3eba0610c07af5d99458b29b34af4f2c463ad44df5"
+}

@@ -44,6 +44,23 @@ def export_d2():
                           geom_N=z[:,j].mean(),coupled_N=y[:,j].mean(),coupled_sd_N=y[:,j].std(ddof=1),
                           mean_pair_N=d.mean(),min_N=d.min(),max_N=d.max(),wins=int(sum(d<0)),pairs=len(d)))
     write('d2-paired.csv',rows)
+def export_d3():
+    _,_,f=owner('d3')
+    a=f('P04-dev-PX14D3-summary')
+    for name in ('cycles','early','tracks'):write('d3-'+name+'.csv',a[name])
+    def grouped(z,fields,vals):
+        out=[]
+        for u in sorted({tuple(r[k]for k in fields)for r in z}):
+            rows=[r for r in z if tuple(r[k]for k in fields)==u]
+            out.append(dict(zip(fields,u))|{'n':len(rows)}|{n:float(np.mean([r[n]for r in rows]))for n in vals})
+        return out
+    g=grouped(a['cycles'],['foot','trained_foot','water','model'],
+       ['load_rmse','release_rmse','one_sided_floor','abs_work_error_J','work_J','true_work_J','tension_obs','tension_pred'])
+    post=grouped(a['early'],['foot','trained_foot','depth','method'],
+       ['observed_time_s','abs_depth45_mm','abs_tension_N','abs_work_J','late_45','brier'])
+    tracks=grouped(a['tracks'],['track'],['duration_s','mean_mm_s','absolute_joint_J_m','uniform_J_m','dt_under_01ms'])
+    check(len(a['cycles'])==420 and len(a['early'])==2520 and min(t['work_J']for t in a['cycles'])>=0.,'loops')
+    put(OUT/'d3-summary.json',dict(cycles=g,early=post,tracks=tracks,credit=a['credit']))
 
 if __name__=='__main__':
     for label in sys.argv[1:]:
