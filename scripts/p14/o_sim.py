@@ -55,7 +55,8 @@ def environment(lib=LIB):
     f.pulse=Path(lib).name=='a2_trot.so'
     f.joint=Path(lib).name=='z_trot.so'
     f.rate=Path(lib).name=='s4_trot.so'
-    f.chain=Path(lib).name=='j2_trot.so'
+    f.recover=Path(lib).name=='c2_trot.so'
+    f.chain=f.recover or Path(lib).name=='j2_trot.so'
     f.history=f.chain or Path(lib).name=='s3_trot.so'
     f.adapt=Path(lib).name=='x2_trot.so'
     f.cross=f.rate or f.history or f.restricted_toolkit or f.adapt or Path(lib).name=='x_trot.so'
@@ -95,7 +96,8 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
             check(dim in (42,120,168)and obs.size==1+3*dim+16+96*(dim+1)+64*97+8*65,"N2 layout")
     if f.chain:
         check(pre in (0,3,7) and post in (0,1,2) and wait==4 and not hold and obs[17]==4 and
-              policy is not None and len(policy)==1 and policy[0] in (0,1),'J2 layout')
+              policy is not None and len(policy)==(2 if f.recover else 1) and policy[0] in (0,1),'J2 layout')
+        if f.recover:check(policy[1] in range(8) and pre==post==policy[0]==0,'C2 factor layout')
         cfg=np.r_[cfg,policy]
     elif f.joint:
         check(obs is not None and policy is not None and sense==hold==0 and wait==4,'joint configuration')

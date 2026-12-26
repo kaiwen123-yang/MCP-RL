@@ -92,6 +92,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     bool closed=false;
 #ifdef MCP_CHAIN
     int swing_choice=-1;
+#ifdef MCP_RECOVER
+    double lowering=0.;
+#endif
 #endif
 
     using Clock=chrono::steady_clock;
@@ -298,9 +301,37 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         measured=measured && permitted;
         out[126]=int(measured)+2*int(planned);
 #endif
+#ifdef MCP_RECOVER
+        const int enabled=(consumed>=0 && it>=consumed && it<consumed+700)?int(cfg[19]):0;
+        const bool overdue=t>=due-1.e-8;
+        const bool extra_ready=(enabled&1) && overdue && t-due>=.01-1.e-8 && ready && planned
+                && normal[a]>=.10*bw && normal[bfoot]>=.10*bw && normal[a]+normal[bfoot]>=.65*bw && e[244+a]>=.97;
+        if(!measured && extra_ready){
+            measured=true;e[61]=1.;
+            // The real load and the original decision flags remain separately logged.
+            out[126]=int(measured)+2*int(planned);
+        }
+        bool changed_weights=false;
+#endif
         bool grant=measured && planned;
         bool lift=t>=due-1.e-8 && ready && grant;
         if(retain && age<wait+int(cfg[17]))lift=false;
+#ifdef MCP_RECOVER
+        changed_weights=(enabled&2) && overdue && !lift && ready
+                && normal[a]>=.08*bw && normal[bfoot]>=.08*bw;
+        e[62]=double(changed_weights);
+        double goal=0.;
+        if((enabled&4)&&overdue&&!lift){
+            for(int f: {cand,3-cand}){
+                const int k=3*f+2;
+                double gap=m->jnt_range[2*(k+1)+1]-q[7+k]-.040*max(0.,v[6+k]);
+                goal=max(goal,.024*clamp((.42-gap)/.30,0.,1.));
+            }
+        }
+        lowering+=(goal>lowering?.095:.031)*(goal-lowering);
+        if(lowering<1.e-8)lowering=0.;
+        e[63]=lowering;
+#endif
 #ifdef MCP_CHAIN
         // The second irreversible choice is made on the next actual support handover.
         if(lift && swing_choice==-1 && event>=0){
@@ -337,6 +368,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             double shift=.016*min(a*a*(3-2*a),b*b*(3-2*b));
             qdd[2]=clip(kz*(p[2]-shift-q[2])-1.6*sqrt(kz)*v[2],10.);
         }
+#endif
+#ifdef MCP_RECOVER
+        if(lowering>0.)qdd[2]=clip(kz*(p[2]-lowering-q[2])-1.6*sqrt(kz)*v[2],10.);
 #endif
         qdd[3]=clip(-p[13]*roll-1.55*sqrt(p[13])*v[3],105.);
         qdd[4]=clip(-p[13]*pitch-1.55*sqrt(p[13])*v[4],105.);
@@ -480,6 +514,14 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         for(int a=0;a<18;a++)tau[a]+=d->qfrc_bias[a]-d->qfrc_passive[a];
         double H[36]{},b[6],u[6],wgt[4];copy_n(tau,6,b);
         for(int f=0;f<4;f++)wgt[f]=leg[f].weight;
+#ifdef MCP_RECOVER
+        if(changed_weights){
+            for(int f=0;f<4;f++){
+                if((f==a || f==bfoot) && contact[f] && !leg[f].air)wgt[f]=max(wgt[f],.88);
+                if(f==cand||f==3-cand)wgt[f]=min(wgt[f],.018);
+            }
+        }
+#endif
         if(watch>=0){
             if(probing && pre==1)wgt[watch]=min(1.0,1.55*wgt[watch]);
             if(unload)wgt[watch]*=.38;
