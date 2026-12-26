@@ -1,0 +1,14 @@
+{
+  "study": "P14 V2 · Sensitivity to the time derivative of an internally receding contact boundary",
+  "scope": "Simulator diagnostic. The controller, its gains, event choice (0,0,0), S3 veto, command, physical starts and previous ground coefficients are fixed. This is not an algorithm improvement or calibration to hardware. Prior J2 and C2 outcomes stand separately.",
+  "J2": "7a9b0a580794b42cfd8f9f7f65579e22a1dfe05a",
+  "C2": "9dc32d1ca4cb06ce2861cd5ef135da01e9346e42",
+  "A2": "b0be0d875f12498477ed324565cf04e06a50f544",
+  "design": "After seeing the oscillatory 16200 trace and one exploratory rerun, cover all 48 J2 parents. Report 16200 separately and the other 47 together. Each parent: four original replays with extra telemetry, two inert-geometry coupled controls on rigid and low friction, one zero-rate extra-solver control on a rotating yielding case, plus two closed-loop and two imposed-command variants for each of the two yielding surfaces. 720 attempted trajectories. Neither measured labels nor hidden state enter the movement policy.",
+  "modes": "0 prior geometric offset and explicit depth update. 1 previous-substep rate in the normal reference, clipped at the remaining travel. 2 simultaneous scalar rate and force per cell by bracketed coordinate solves. 3 zero-rate extra-solver identity. Predicted rates in m/s. Original synthetic onset and compliance, finite depth and .36 m/s maximum. No inertial boundary, rebound or tangential substrate dynamics.",
+  "verification": "Restore incoming qacc and warm start on repeated solves. All 192 legacy/96 dry controls/48 zero-preview controls must have identical commanded streams, termination and scoring. Reject incompatible constraints, non-finite traces or any coupling mismatch beyond 1e-5 m/s; report without treating those as qualified model evidence. No change to production integration or common solver. Imposed branch must match the entire available command prefix exactly and stops at its actual termination. No imposed branch scored as a policy.",
+  "measures": "Measure actual normal below 1 N, in particular when the immediately preceding 2 ms average exceeded 15 N. Compare first 60 ticks after the original event (120 ms), target foot of the baseline, same prefix length for each pair. Keep true first strip timing and exposure. Count flips, impulse and load change. Whole route motion, strict success, control continuity, joint stops, bad lifts and hard bottom reported separately. Quantiles and paired mean differences clustered by parent. New simulations cannot establish which constitutive law is more realistic.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

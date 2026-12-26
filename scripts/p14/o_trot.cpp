@@ -599,6 +599,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #endif
             queue[it%32][a]=input;
             world->ctrl[a]=it>=hold?queue[(it-hold)%32][a]:last[a];
+#ifdef MCP_SURFACE_RATE
+            // Open-loop diagnostic only. The recorded target sequence is supplied in full.
+            if(cfg[20]==1.)world->ctrl[a]=cfg[21+12*it+a];
+#endif
             last[a]=world->ctrl[a];
             e[60]=max(e[60],abs(input-last[a]));
             out[37+a]=last[a];out[49+a]=use;out[61+a]=need;

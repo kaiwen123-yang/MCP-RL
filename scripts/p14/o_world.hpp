@@ -23,6 +23,9 @@ struct Patch {
     double original_mu[4]{},offset[cols*width]{},maxerr=0,work=0,peak=0;
     int original_priority[4]{},visited=0;
     bool enabled;
+#ifdef MCP_SURFACE_RATE
+    #include "v2_boundary.hpp"
+#endif
     Patch(mjModel* model,mjData*d,const double*p):m(model),plant(d),x0(p[0]),x1(p[1]),
         mu(p[2]),capacity(p[3]),maxsink(p[4]),compliance(p[5]),dy(p[6]),enabled(x1>x0) {
         for(int f=0;f<4;f++){
@@ -31,6 +34,10 @@ struct Patch {
         }
         if(enabled){
             active=this;
+#ifdef MCP_SURFACE_RATE
+            variant=int(p[19]);
+            if(variant){previous=mjcb_control;mjcb_control=relative;}
+#endif
             stock=mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE];
             mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE]=collide;
         }
@@ -42,6 +49,9 @@ struct Patch {
         }
         if(enabled){
             mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE]=stock;
+#ifdef MCP_SURFACE_RATE
+            if(variant)mjcb_control=previous;
+#endif
             active=nullptr;
         }
     }
@@ -90,6 +100,9 @@ struct Patch {
                 e[56]=max(e[56],max(0.,hypot(v[1],v[2])-mu*v[0]));
             }
         }
+#ifdef MCP_SURFACE_RATE
+        for(int f=0;f<4;f++)if(id[f]>=0)e[180+f]+=rate[f]*m->opt.timestep;
+#endif
         for(int f=0;f<4;f++)if(id[f]>=0){
             double total=0;
             bool first=true;
@@ -102,10 +115,23 @@ struct Patch {
                 // Overload is permitted: capacity is a yield onset, not a hard force cap.
                 double &h=offset[id[f]];
                 double dh=min(maxsink-h,m->opt.timestep*min(.36,max(0.,total-capacity)*compliance));
+#ifdef MCP_SURFACE_RATE
+                if(variant==2){
+                    double v=0.;
+                    for(int j=0;j<4;j++)if(id[j]==id[f])v=max(v,rate[j]);
+                    postError=max(postError,abs(v-dh/m->opt.timestep));
+                    dh=min(maxsink-h,v*m->opt.timestep);
+                }
+                last[id[f]]=dh/m->opt.timestep;
+#endif
                 h+=dh;work+=dh*total;peak=max(peak,h);
             }
             e[36+f]=depth(f);
         }
+#ifdef MCP_SURFACE_RATE
+        e[184]=worst;e[185]=probes;e[186]=invalid;e[187]=scalePeak;
+        e[188]=postError;e[189]=stepsWithRate;
+#endif
         e[57]=peak;e[58]=work;e[59]=maxerr;
     }
 };
