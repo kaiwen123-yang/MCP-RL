@@ -31,6 +31,9 @@ static void state(const mjData*d,double*out){
 #include "s_observer.hpp"
 #ifdef MCP_CORRECT
 #include "s2_accel.hpp"
+#ifdef MCP_HISTORY
+#include "s3_pair.hpp"
+#endif
 #endif
 #endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
@@ -104,7 +107,7 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_INERTIAL
 #ifdef MCP_SUPPORT
 #ifdef MCP_CROSS
-#ifdef MCP_ADAPT
+#if defined(MCP_ADAPT) || defined(MCP_HISTORY)
         double*e=extra+it*256;
 #else
         double*e=extra+it*240;
@@ -273,6 +276,14 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #else
         measured=measured && (normal[a]+normal[bfoot])>=(.65+weights[4])*bw;
 #endif
+        out[126]=int(measured)+2*int(planned);
+#endif
+#ifdef MCP_HISTORY
+        // Diagonals (0,3) or (1,2) remain in support. No simulated load enters the check.
+        const bool permitted=SupportHistory().permit(weights,e,it,a);
+        e[246]=double(permitted);e[247]=double(measured);e[248]=double(planned);
+        e[249]=double(ready);e[250]=double(t>=due-1.e-8);
+        measured=measured && permitted;
         out[126]=int(measured)+2*int(planned);
 #endif
         bool grant=measured && planned;

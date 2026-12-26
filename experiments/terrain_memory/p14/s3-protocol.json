@@ -1,0 +1,87 @@
+{
+  "study": "P14 S3 · Causal readiness of a support pair at the exact handover tick",
+  "scope": "Estimate the original three-tick load criterion from estimated forces and inertial innovations. Additional evidence for the state and permission interface. This is not an extra paper contribution and does not replace any A, B or C intervention. Original independent MuJoCo loads continue to score all liftoffs.",
+  "X": "aca5b754bf7dc0556f63560d3e24f8210b8b6779",
+  "X2": "abd7c23f6d02b082e21b2cf0ae848613c055e882",
+  "S2": "efaa1300585ab94344a4db3183c7c2f9b31a7c94",
+  "Z2": "8ca4cc911526de7c12bf99f2276577e253efbc9c",
+  "fit": "S2 sensor group excluding late (8 roots, 3 speeds, 3 routes, 6 methods). Plus M_S2 and Y_S2 trajectories and b7 and stress from X 16448-16455. Predict both diagonal binary indicators from three consecutive ticks of estimated Fz, acceleration-corrected estimates, IMU innovation, residual measurement, estimated vertical speed and height. No contact, ground label or actual force at inference. Linear and 48-hidden-unit models each with three fixed seeds; average logits. Supervision uses actual normal loads for labels only.",
+  "validation": "X 16456-16463. Report pooled all-tick and potential-support errors on 208 recorded trajectories, not 208 independent observations. Use 8 parents for physical diagnostic selection. No material or parent of X2 in fit or selection. X2 is an already exposed development bank, not the formal holdout.",
+  "sampling": "Half uniform, half rows with an estimated diagonal total > 65 N and both estimated loads > 7 N. BCE, same batches, clipping standardized inputs at 6. The outputs are scores, not calibrated probabilities under deployment shift.",
+  "seeds": [
+    262631,
+    262632,
+    262633
+  ],
+  "steps": 3800,
+  "batch": 2048,
+  "arms": {
+    "S2": [
+      "M",
+      0,
+      0,
+      0
+    ],
+    "N": [
+      "both",
+      0,
+      0,
+      0
+    ],
+    "norm": [
+      "M",
+      0,
+      1,
+      1.35
+    ],
+    "normN": [
+      "both",
+      0,
+      1,
+      1.35
+    ],
+    "fast": [
+      "M",
+      1,
+      0,
+      0
+    ],
+    "fastN": [
+      "both",
+      1,
+      0,
+      0
+    ],
+    "linear": [
+      "M",
+      0,
+      2,
+      0.9
+    ],
+    "net": [
+      "M",
+      0,
+      3,
+      0.9
+    ],
+    "veto": [
+      "M",
+      0,
+      4,
+      0.9
+    ],
+    "vetoN": [
+      "both",
+      0,
+      4,
+      0.9
+    ]
+  },
+  "meaning": "All controllers have continuous Y5. Norm limits the largest current or previous two 3-D IMU residual norms, while retaining S2. Mode 2 linear and mode 3 neural use a learned criterion alongside raw estimated load and original planned-force requirements. Mode 4 applies a neural veto in addition to S2. Fast uses the last 0.2 ms of encoder data, an ideal boundary. All other force priors are at 2 ms, with ideal high-rate delta-v integration unless specifically decimated.",
+  "selection": "Always test S2, fixed linear, fixed net. Additionally one analytic-only alternative from N/norm/normN, one fast variant from fast/fastN, and one neural veto from veto/vetoN. Rank by sum of strict successes at .9 m/s, then 1.2 m/s, fewer failed liftoffs, more motion completions, then listed order. This continues even if the best candidate loses; report losses relative to S2.",
+  "cohort": "Development: per X selection parent 3 .9 and 3 1.2 m/s hard routes and 3 .9 strips (grip16, mild, blend). Reuse three exact Y5 strip outcomes and rotate one replica. 8 x 88 = 704. Transfer: 24 X2 parents with 12 original strips, 5 new hard conditions, plus 60 s on first 8. Use prior Y5 strips and 60 s trials, repeat one matched strip per parent. 24 x (6 x 17 - 12 + 1) + 8 x 5 = 2224. Original, wider, hard and long are separate strata. Five hard conditions .5, .9, 1.2, .9 with a 2 ms command FIFO, .9 with decimated IMU integration; no claim on fully band-limited sensing.",
+  "gate": "If a replica disagrees, a current score fails independent inference parity, or a source is unverified, block acceptance. At least 5/8 on 60 s and at least 12/16 in nominal hard .9, no reduction in number of qualified trials on the original 192 strips or under 1.2 stress versus matched S2 are engineering admission checks, never a formal success threshold.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}
