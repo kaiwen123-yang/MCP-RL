@@ -1,0 +1,50 @@
+{
+ "study": "P14 H7 | Does a sensor-only change improve actual locomotion under matched commands and controller settings?",
+ "scope": "Matched simulation on the H5, U6, and conditional B5 development starts, no fresh parent count, no training and no hardware test. Selected after L1 and L2 K7 outputs and before inspecting L3-L9 recovery results. K7 uses public measured effort, here the instrument uses the preceding issued target. Never pool these sources as one domain.",
+ "H5": "329bba749e5bf24ff253505a4a6961efecc25899",
+ "U6": "4eea607c78fd5b5a0f4605ae2a9a8ce6aad740d8",
+ "B5": "2eda25b97f5724972352b50297b967ac21183e0a",
+ "K7": "60a469a1a1b68a9d266c71ddba60ea8056c9a63b",
+ "U5": "e0b6623e1040e32f9893a513af50727c6b46f56b",
+ "primary": "At scale 1 in H5, same 32 parents crossed with all 6 materials, force_pair vs force_only and vs force_dwell. Compare strict motion, gains and harms, executed liftoff load, speed and slip. Retain paired state/torque diagnostics on common completion and nuisance comparisons separately.",
+ "stress": "Keep H5 efforts at 0.85 and 1.15 and U6 and B5 queued timing. Do not choose perturbation, speed, gait, terrain, trigger or successful subset by performance. Kinematic correction in the state path does not relax any liftoff criterion.",
+ "observer": {
+  "force_pair": [
+   "force_only",
+   3
+  ],
+  "force_dwell": [
+   "force_only",
+   1
+  ],
+  "force_all": [
+   "force_only",
+   2
+  ],
+  "right_pair": [
+   "right",
+   3
+  ]
+ },
+ "policy_observers": {
+  "force_pair": 3,
+  "force_dwell": 1
+ },
+ "rule": [
+  "origin",
+  "rule_0_screen",
+  "rule_0_return",
+  "rule_2_screen",
+  "rule_2_return"
+ ],
+ "learned": [
+  "delayed_multi_return",
+  "delayed_joint_screen",
+  "delayed_joint_return"
+ ],
+ "claim": "H5 isolates estimation and sensitivity to effort scale. U6 keeps the hand-coded policy including natural and active support tests. B5 is offered only when original trained actors exist. For screen-vs-return, recompute both release and off-load timing under the new observation streams. Do not treat a changed incoming observation or an increased admissible set as a timely rescue.",
+ "denominators": "Use all signed entries per donor, including failed entries. No duplicated entry, acquired policy reward, regenerated writer state or selected clock. Count every intervention rollout. Reference trajectories are read by signed identifiers. If B5 closes, skip all learned jobs.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
