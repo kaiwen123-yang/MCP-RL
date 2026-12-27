@@ -2,6 +2,9 @@
 // No simulated contact, true base translation, patch coordinate or future command enters.
 #pragma once
 #include "j4_return.hpp"
+#ifdef MCP_C6
+#include "c6_reserve.hpp"
+#endif
 namespace joint4 {
 static thread_local const double* opts=nullptr;
 static thread_local double* trace=nullptr;
@@ -62,6 +65,9 @@ struct Actor {
         // All menu comparisons have the same packet and same return calculation.
         Return feedback(m,d,p,r,E+(it-1)*256,E+it*256,normal,f);
         feedback.calculate(trace+200);
+#ifdef MCP_C6
+        c6::adjust(trace+200);
+#endif
         double x[Full],values[K]{};copy_n(feature,Full,x);
         if(opts[2]>.5)fill_n(x+100,96,0.);
         const int n=int(opts[4]);
