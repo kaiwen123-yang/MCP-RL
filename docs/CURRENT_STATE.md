@@ -1,7 +1,7 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-27 北京 · 区分探测带来的信息和物理改变**　H4 已在 D57 接续。A5 对同一个自然运动目标比较主动与自然探测包，保留来不及、未接触和无收益。它只评估感知，B4 的训练与 Z5 的交付条件保持原样。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-27 北京 · 清点未合并版本与包内历史文件**　核对 366 个旧检出和 7 个未合并提交。1,478 个历史包内文件逐个解压校验。55 个缺失版本以一次 90,636 字节差异保存，已在空目录还原并逐字节核对。A5 已接入，共 15 批。 [进展与证据](research/20261227-motion/README.md)
 <!-- end live -->
 
 [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)

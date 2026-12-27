@@ -267,6 +267,57 @@ def h4_report():
     paired_summary('h4',rows,[['clock','variant'],['clock','variant','speed'],['clock','variant','profile']],rep,paired)
 
 
+def a5_report():
+    m,w,get=owner('a5')
+    parts={}
+    for ids,group in ((m.TRAIN,'train'),(m.VAL,'validation')):
+        items=[];pieces=[];entries=[];missing=[]
+        for i in m.blocks(ids):
+            key=m.groupkey(i)
+            v=get(key);d=w/key/'packets.npz'
+            check(sha(d)==v['packets']and v['first']==i,'A5 packets')
+            with np.load(d)as z:x=z['x']
+            check(len(x)==len(v['rows']),'A5 count')
+            for a,r in zip(x,v['rows']):
+                raw,obs=m.extract(r['parent'],r['field'])
+                check(raw==r and np.array_equal(a,obs),'A5 original reference')
+            pieces.append(x);items.extend(v['rows']);entries.extend(v['entries']);missing.extend(v['missing'])
+        check(len(set(entries))==len(entries) and len(entries)+len(missing)==len(ids),'A5 denominator')
+        write('a5/'+group+'-inputs.csv',items)
+        parts[group]=items,np.concatenate(pieces),entries
+    train,x0,in0=parts['train'];outer,x,in1=parts['validation']
+    check(not set(in0)&set(in1),'different starts')
+    fit=get(m.FIT);file=w/m.FIT/'frozen.npz'
+    check(sha(file)==fit['weights']and fit['entries']==in0,'A5 model')
+    with np.load(file)as z:params={k:z[v]for k,v in fit['keys'].items()}
+    check(all(np.isfinite(v).all() for v in params.values()),'finite weights')
+    q,size=m.fit_models(x0,*m.matrices(train))
+    check(size==fit['sizes']and set(q)==set(params)and
+          all(np.allclose(v,params[k],atol=1e-7,rtol=1e-8)for k,v in q.items()),'A5 rebuild')
+    report=get(m.END)
+    check(sha(w/m.END/'readout.npz')==report['predictions'],'prediction file')
+    pred,mean=m.readout(params,x,m.matrices(outer)[1])
+    with np.load(w/m.END/'readout.npz')as f:
+        check(np.allclose(f['predictions'],pred,equal_nan=True)and
+             np.allclose(f['mean'],np.asarray(mean,dtype=float),equal_nan=True),'A5 outputs')
+    scores,paired=m.evaluation(outer,pred,mean)
+    check(json.loads(json.dumps(scores))==report['scores']and
+          json.loads(json.dumps(paired))==report['contrasts'],'A5 metrics')
+    rows=[]
+    for i,r in enumerate(outer):
+        for k,name in enumerate(m.TARGETS):
+            for h,model in enumerate(m.MODELS):
+                row=dict(parent=r['parent'],speed=r['speed'],field=r['field'],natural_exposure=r['natural_exposure'],
+                         model=model,target=name,observed=r['labels'][k],constant=mean[k])
+                for j,key in enumerate(m.RECEIVERS):
+                    value=pred[i,h,j,k]
+                    row[key]=float(value)if np.isfinite(value)else None
+                rows.append(row)
+    write('a5/endpoints.csv',rows);write('a5/validation-scores.csv',scores);write('a5/paired.csv',paired)
+    put(OUT/'a5/checks.json',{k:v for k,v in report.items()if k not in ('scores','contrasts')})
+    print('A5 predictions rechecked',len(outer),'natural conditions')
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -488,7 +539,7 @@ def z5_report():
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

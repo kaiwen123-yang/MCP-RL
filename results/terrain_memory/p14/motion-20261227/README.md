@@ -33,7 +33,7 @@ python -B -m p14.motion_status --json
 |[G4](https://github.com/kaiwen123-yang/MCP-RL/commit/58d7e20902c210c8d691e81bb708c7b0c8ff0a22)|双点接触力矩可行性与姿态|289|6112|原时序、紧凑节律与延迟交叉|
 |[E6](https://github.com/kaiwen123-yang/MCP-RL/commit/2bae5d446a7e4f07aa08504f9ab5d0e908c36568)|软件估计限幅敏感性|49|1152|逐父等待 E5，未使用法向力校正的两臂不重跑|
 |[H4](https://github.com/kaiwen123-yang/MCP-RL/commit/43a366167569b23a9d1bfe10c38b728a9fdb919c)|单包读数与全身动量估计|129|3840|G4 主组按已签收的父和材料块接续，已有参照不重跑|
-|[A5](../../../../experiments/terrain_memory/p14/a5-protocol.json)|不同探测包预测同一个自然后果|10|0|直接复用 J4 已有父，先训练再读开发验证|
+|[A5](https://github.com/kaiwen123-yang/MCP-RL/commit/bb1e21fb426a9d630ebbd380741de961b418edff)|不同探测包预测同一个自然后果|10|0|直接复用 J4 已有父，先训练再读开发验证|
 
 15 批共 2,544 项任务，物理登记位置最多 48,068，另有最多 31 个 GPU 拟合作业。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 
