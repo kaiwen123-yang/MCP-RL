@@ -1,10 +1,10 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-27 北京 · 12 批已登记，逐拍核查入口更新**　D4 已结束并核验。其余按物理与训练依赖分批执行，见新的中文报告及签收入口。整体研究仍处 P14 开发阶段，公开实机数据与模拟器测试分开。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-27 北京 · IROS 英文工作稿与起摆时钟核验**　W2/W3 逐拍复核覆盖 230,602 次起摆，268 次承重不合格中有 251 次当拍已满足即时载荷条件，先前两拍曾不足。原结果不改。 [进展与证据](research/20261227-motion/README.md)
 <!-- end live -->
 
-[12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [十二批任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)
+[IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [十二批任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../docs/research/20261226-p14/evidence-zh.html)
 
