@@ -1,7 +1,7 @@
 # P14 实验版本与分母
 
 <!-- P14 live -->
-**2026-12-27 北京 · P14 进度逐项审查与联合决策证据**　20 批共登记 3,127 项，开发研究仍在 06.2。高层筛选应区分程序选择和真正撤脚。已见估计器漂移及程序过早排除，正式留出继续隔离。 [进展与证据](../../../docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 先检查换支时钟，再解释估计与运动**　80 个开发入场的 6,624 条已计算仿真显示，一拍延迟能逆转步态差异。计划前馈在另五个 0.9 m/s 入场中救回 10 条，低速和高速仍有反例。 [进展与证据](../../../docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
