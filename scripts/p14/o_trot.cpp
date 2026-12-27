@@ -27,6 +27,9 @@ static void state(const mjData*d,double*out){
 #include "d4_contact.hpp"
 #endif
 #include "o_world.hpp"
+#ifdef MCP_D6
+#include "d6_contact.hpp"
+#endif
 #ifdef MCP_JOINT
 #include "z_policy.hpp"
 #endif
@@ -798,6 +801,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                     e[128+sub*4+f]+=w[0];
                 }
             }
+#endif
+#ifdef MCP_D6
+            if(!d6::sample(m,d,it))return -1;
 #endif
             out[127]++;
             bool nonfoot=false,on[4]{};

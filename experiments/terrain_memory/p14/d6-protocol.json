@@ -1,0 +1,21 @@
+{
+ "study": "D6 | signed tangential excitation and load-conditioned contact distance",
+ "scope": "Accounting diagnosis motivated by the W59 point/center discrepancy and the small early J4 training gap. W2 and J4 replays only. The full W2 original scoring and all A/B/C definitions remain fixed. Do not fit, tune or issue new policies from this audit. No use of J4 delivery. No experiments with hardware.",
+ "W2": "875877a5ea7a14d5138a6c47ecf9d6e350797fb0",
+ "J4": "aafcc68ef9bc789a4ccca2ea45c4904e2ab82810",
+ "modes": [
+  "both",
+  "period"
+ ],
+ "sensitivity": [
+  5,
+  15,
+  30
+ ],
+ "queries": "Every W2 parent, all 24 materials for the short and period gait. Reuse t5d for t5w and plain for sham only after verification against both original commanded and recorded paths, ticks and loads. 64*2*22 = 2816 planned replays for 3072 assignments. Every J4 train/validation parent across 4 worlds, 3 probes, post-0. 1536 replays. No additional copies of original paths.",
+ "score": "Accumulate 0.2 ms quantities at the simulated contact point, at the conventional lower pole and at the center separately. Measure 5/15/30 N support-conditioned slip, absolute slip, effective impulse, positive and negative tangential work and friction-cone occupancy. Use the 15 N cut as the main sensitivity, not a replacement for any endpoint. Recompute matched dry-wet within period and period-minus-short within assigned scenes, preserve all outcomes, report common completions and sensitivity at 0.03 m/m.",
+ "probe": "Primary mechanism: compare forward traction impulse under normal-plus-tangential vs normal, at equal 0 through 6 ms of sensor-accessible evolution before high-level choice. Use the forward body axis measured at event onset from the IMU. Compare commanded force increment against signed contact impulse, inferred shear, slip and actual normal impulse. Report 8 ms separately. Normalize by nominal window, record any unavailable interval. Do not infer that an actual difference improves the information criterion. Include profiles never contacted and baseline exposure. Split train and validation.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
