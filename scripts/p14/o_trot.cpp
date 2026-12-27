@@ -287,7 +287,13 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         }
 #ifdef MCP_U5
         // No new pulse after the last observation at the start of event+3.
+#ifdef MCP_U6
+        // A command issued at age k first acts during [k+hold,k+hold+1).
+        // The last measurement available to the high-level policy is taken at age 3.
+        bool probing=age>=0 && age+hold<3 && age<wait;
+#else
         bool probing=age>=0 && age<3 && age<wait;
+#endif
 #else
         bool probing=age>=0 && age<wait;
 #endif

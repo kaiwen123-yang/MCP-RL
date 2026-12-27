@@ -1,0 +1,48 @@
+{
+ "study": "P14 U6 | actuator-aligned probe and support reserve under a queued time step",
+ "scope": "Development only. Fixed U5 actors, no new training or held-out access. Independent rule stage never waits for training. Previously reviewed W4, L4, E5 and G4 opening panels informed this targeted intervention.",
+ "U5": "e0b6623e1040e32f9893a513af50727c6b46f56b",
+ "C6": "fec629143a657d0044d8ad9c0e70a1f63adbbd78",
+ "L4": "5cd9da36903dd12cc93aa49e153ce7eff018e688",
+ "H5": "329bba749e5bf24ff253505a4a6961efecc25899",
+ "parent_range": [
+  15184,
+  15216
+ ],
+ "worlds": 4,
+ "base_clock": "planned",
+ "sensor": "force_only",
+ "comparators": {
+  "instant": [
+   0,
+   0
+  ],
+  "fifo": [
+   1,
+   0
+  ],
+  "planned": [
+   1,
+   3
+  ],
+  "blend": [
+   1,
+   5
+  ]
+ },
+ "low_load_bw": 0.1,
+ "low_load_ticks": 2,
+ "actuator_threshold_Nm": 0.1,
+ "record_seconds": 0.2,
+ "go2_weight_N": 149.17486248,
+ "primary_rule": "planned versus uncorrected FIFO, force_only sensor, natural contact and guarded original program. Report 0.9 m/s separately.",
+ "primary_learned": "Frozen U5 multi-stage + conditional C6 recovery versus U5 training-best fixed at the same clock and same single-packet observer. Transfer only. No refitting, conditional on the original U5 training gate.",
+ "timing": "Control 2 ms. Commands age 0, 1 (also age 2 only in instantaneous comparison if applicable) before packet 3. Queued commands take effect one tick after issue. First real change before lift and loss of old diagonal load is scored separately.",
+ "A": "Each forced prefix with/without high-level packets, feedback off. Report net and interaction. The extra sensor packet after 2 ms cannot contain a change due to a just-applied queued stimulus.",
+ "B": "U5 signed 2/6 actor ensemble, same labels and same command budget. Direct, one-event, model-free, constant, kNN and training-best fixed retained. Transfer under a changed clock and sensor distribution.",
+ "C": "Exact same waiting-guarded C6 mask, screen vs return. Raw actor and tactile contraindications. Realized directional first change prior to lift and prior to the first two intervals of low old-support load.",
+ "holdout": false,
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

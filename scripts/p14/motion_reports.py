@@ -468,16 +468,24 @@ def u5_report():
         write('u5/learning.csv',fits);write('u5/offline.csv',scores)
 
 
-def k5_report():
-    m,w,get=owner('k5')
+def k5_report(recovery=False):
+    lane='k6' if recovery else 'k5'
+    m,w,get=owner(lane)
+    source=m.old if recovery else m
     bag=[];metrics=[];witnesses=[];cadence=[];horizons=[]
-    for j in m.IDS:
-        key=m.job(j);q=get(key);bag.append(q)
-        f=w/key/'windows.npz'
+    for j in source.IDS:
+        if recovery and j==m.ID:
+            key=m.REPAIR;q=get(key);root=w
+            write(lane+'/reasons.csv',q['reasons'])
+        elif recovery:
+            key=source.job(j);q=m.prior(j);root=m.UP
+        else:key=source.job(j);q=get(key);root=w
+        bag.append(q)
+        f=root/key/'windows.npz'
         check(q['windows']==sha(f)and q['trial']==j,'K5 original')
         flags={n:q[n]for n in ('trial','role','gait','terrain','route')}
         with np.load(f)as z:
-            times=sorted(m.CFG['windows_ticks'])
+            times=sorted(source.CFG['windows_ticks'])
             for n in times:
                 base=z[f'w{n}_observed']
                 has={r['method']:r for r in q['metrics']if r['case']=='as_recorded'and r['phase_ns']==0 and r['ticks']==n}
@@ -485,6 +493,10 @@ def k5_report():
                 clips=[]
                 for name,r in has.items():
                     y=z[f'w{n}_'+name]
+                    if not len(base):
+                        check(recovery and j==m.ID and n==1000 and r['valid']==0 and r['rmse']is None
+                              and y.shape==(0,4)and base.shape==(0,5),'missing window')
+                        continue
                     e=y[:,0]-base[:,1]
                     mae=np.mean(abs(e));rmse=np.mean(e**2)**.5
                     vrmse=np.mean(np.sum((y[:,1:3]-base[:,2:4])**2,axis=1))**.5
@@ -509,9 +521,9 @@ def k5_report():
              int(a['phase_ns'])==r['phase_ns'] and abs(float(a['rmse'])-r['rmse'])<1.e-8,'L1 repeated')
     for name,data in [('trials',metrics),('observers',witnesses),('timing',cadence),('windows',horizons),
        ('averages',summary['methods']),('paired',summary['contrasts']),('drift',summary['observer'])]:
-        write('k5/'+name+'.csv',data)
-    put(OUT/'k5/checks.json',summary)
-    print('K5',len(bag),'public recordings',len(metrics),'scores',len(horizons),'windows checked')
+        write(lane+'/'+name+'.csv',data)
+    put(OUT/lane/'checks.json',summary)
+    print(lane.upper(),len(bag),'public recordings',len(metrics),'scores',len(horizons),'windows checked')
 
 
 def h5_report():
@@ -612,6 +624,10 @@ def c6_report():
         paired_summary('c6/'+label,records,[['variant'],['variant','speed'],['variant','profile']],ref,paired)
         write('c6/'+label+'/timing.csv',timing)
     put(OUT/'c6/checks.json',summary)
+
+
+def k6_report():
+    return k5_report(recovery=True)
 
 
 def d5_report():
@@ -841,7 +857,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

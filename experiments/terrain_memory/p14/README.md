@@ -1,7 +1,7 @@
 # P14 实验版本与分母
 
 <!-- P14 live -->
-**2026-12-27 北京 · K5 第七份记录的长窗缺测，K6 保留原始标准**　0.2 s 主比较仍有 1,319 个有效窗口。2 s 为 0/216，按缺测处理，不能补零。保留原技术错误，K6 重算该条后复用其他已签收记录。 [进展与证据](../../../docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · U6 把一拍指令延迟放进联合控制**　主组用单包端点积分与动量力校正，排队发出前先做计划前馈。自然与主动、遮蔽与可见、只筛选与恢复重排保持配对。另测冻结 U5 权重在新时钟下的迁移。 [进展与证据](../../../docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
