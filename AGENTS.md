@@ -1,7 +1,7 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · K7 先验证速度估计能否恢复**　原 balance 估计对九条公开记录的 1,025,628 拍重算，首次越过 1 m/s 后，原纠正界不能将任何一条拉回 ±0.5 m/s。只修正力在部分记录仍会发散。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 九份实机日志逐窗读数与 E4 全量签收**　K6 复核保留 7,772 个主比较窗口。原端点与只修正力的按记录水平误差为 0.746 与 0.907 m/s，相同通道的足心膝力矩对照为 0.0227 m/s。U6 保留压力试验角色。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

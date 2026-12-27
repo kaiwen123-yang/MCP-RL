@@ -81,6 +81,7 @@ def pack():
     obj['replay']=[[r['lane'],r['study'],r['parent'],r['original_key'],r['material'],r['cause'],r['body'],
       round(1000*float(r['depth']),2),round(float(r['time']),4),r['job']]for r in csvread(OUT/'d4/terminal.csv')]
     obj['proof']=read(DOC/'coverage.json')
+    obj['external']=external_measurements()
     obj['stamp']=now()
     status.REVS.update(SOURCES)
     obj['opening']=[r for r in csvread(OUT/'opening/counts.csv')if r['split']=='all'or r['split'].startswith('speed=')]
@@ -97,6 +98,54 @@ def pack():
              stamp=a['snapshot'],phase=a['phase'],verified=(OUT/'receipts'/(lane+'.json')).is_file()))
     obj['result']=read(OUT/'reader.json') if (OUT/'reader.json').exists() else []
     return obj
+
+
+def external_measurements():
+    # Include only derived window speeds and candidate counts. Preserve the original epoch of missing windows.
+    def load(path):
+        values=csvread(path)
+        return {(int(r['trial']),int(r['ticks']),int(r['start_tick'])):r for r in values}
+    root=OUT/'k6'
+    metrics=csvread(root/'trials.csv')
+    rows=load(root/'windows.csv')
+    methods=['right','balance','force_only','highpass','center_knee','center_pressure','center_gait','leg_right','zero']
+    preferred='force_only'
+    if (OUT/'k7/trials.csv').is_file():
+        extra=load(OUT/'k7/windows.csv')
+        check(rows.keys()==extra.keys(),'same reference')
+        for key,v in extra.items():rows[key].update(v)
+        metrics+=csvread(OUT/'k7/trials.csv')
+        methods+=['force_pair','force_dwell','force_all','force_center','force_dwell_center','right_pair']
+        preferred='force_pair'
+    recorded={}
+    for item in metrics:
+        if item['case']!='as_recorded'or int(item['phase_ns'])!=0 or item['method']not in methods:continue
+        duration=int(item['ticks']);i=int(item['trial']);n=int(item['candidates'])
+        case=str(i)+'-'+str(duration)
+        q=recorded.setdefault(case,dict(n=n,valid=int(item['valid']),gait=item['gait'],terrain=item['terrain'],rmse={}))
+        check(n==q['n'] and q['valid']==int(item['valid']),'same window counts')
+        q['rmse'][item['method']]=float(item['rmse'])if item['rmse']else None
+    check(len(recorded)==18,'nine logs')
+    for label,o in recorded.items():
+        i,duration=map(int,label.split('-'))
+        columns=['marker_mps',*methods]
+        values=np.full((o['n'],len(columns)),-1,dtype='<i4')
+        for idx in range(o['n']):
+            key=i,duration,500+idx*duration
+            if key in rows:
+                v=np.array([float(rows[key][name])for name in columns])
+                check(np.all(np.isfinite(v))and min(v)>=0. and max(v)<20000.,'speed scale')
+                values[idx]=np.rint(v*1.e5)
+        active=values[:,0]>=0
+        check(active.sum()==o['valid']and set(o['rmse'])==set(methods),'all visible windows')
+        if not active.any():
+            check(i==7 and duration==1000 and not any(o['rmse'].values()),'all missing')
+        else:
+            error=values[active,1:].astype('f8')-values[active,:1]
+            scores=np.sqrt(np.mean(error**2,axis=0))*.00001
+            check(np.max(abs(scores-np.asarray([o['rmse'][name]for name in methods])))<=1.01e-5,'reader scores')
+        o['data']=base64.b64encode(values.tobytes()).decode('ascii')
+    return dict(fields=methods,recorded=recorded,preferred=preferred)
 
 
 def build():

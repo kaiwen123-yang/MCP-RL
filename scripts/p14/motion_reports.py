@@ -701,6 +701,54 @@ def u6_report():
     put(OUT/'u6/checks.json',q)
 
 
+def k7_report():
+    m,w,get=owner('k7')
+    suite=[];sensors=[];scores=[];predictions=[]
+    keys=['rmse','mae','heading_vector_rmse','vertical_rmse']
+    for i in m.IDS:
+        a=get(m.job(i));suite.append(a)
+        b=m.prior.external(i)
+        labels={k:a[k]for k in ['trial','role','gait','terrain','route']}
+        check(a['crc32']==b['crc32'] and b['windows']==a['base_sha'],'K7 records')
+        legacy=(BASE/('MCP-RL-p04-'+SOURCES['k6'][:12])/'work/p04'/m.k6.REPAIR if i==7 else
+                m.k6.UP/m.k5.job(i))/'windows.npz'
+        extra=w/m.job(i)/'additional.npz'
+        check(sha(legacy)==b['windows'] and sha(extra)==a['added'],'K7 window records')
+        with np.load(legacy)as x,np.load(extra)as y:
+            for ticks in [100,1000]:
+                name='w'+str(ticks)+'_'
+                truth=x[name+'observed']
+                selected={q['method']:q for q in a['metrics']if q['ticks']==ticks and q['case']=='as_recorded'
+                          and q['phase_ns']==0 and not q['method'].endswith('_unchanged')}
+                check(len(selected)==14,'K7 main')
+                frame={}
+                for arm,detail in selected.items():
+                    u=y[name+arm];frame[arm]=u
+                    check(len(u)==len(truth)==detail['valid'],'same denominator')
+                    if not len(u):
+                        check(i==7 and ticks==1000 and detail['rmse']is None,'coverage')
+                        continue
+                    e=u[:,0]-truth[:,1]
+                    mae=float(np.mean(abs(e)));mse=float(np.mean(e*e)**.5)
+                    vector=float(np.mean(np.sum((u[:,1:3]-truth[:,2:4])**2,axis=1))**.5)
+                    error=float(np.mean(u[:,3]**2)**.5)
+                    check(np.allclose([mse,mae,vector,error],[detail[k]for k in keys],rtol=1.e-10,atol=1.e-10),
+                         'K7 re-scoring')
+                for j,v in enumerate(truth):
+                    predictions.append(dict(trial=i,ticks=ticks,start_tick=int(v[0]),
+                       **{key:float(val[j,0])for key,val in frame.items()}))
+        sensors.extend(dict(**labels,**v)for v in a['sensors'])
+        scores.extend(dict(**labels,**v)for v in a['metrics'])
+    result=m.combine(suite)
+    check(json.loads(json.dumps(result))==get(m.END),'K7 aggregation')
+    check(len(scores)==738 and len(sensors)==369,'K7 profile grid')
+    for name,rows in [('trials',scores),('observers',sensors),('windows',predictions),
+                      ('averages',result['groups']),('paired',result['contrasts'])]:
+        write('k7/'+name+'.csv',rows)
+    put(OUT/'k7/checks.json',result)
+    print('K7 verified',len(predictions),'windows',len(scores),'scores',len(result['contrasts']),'contrasts')
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -928,7 +976,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

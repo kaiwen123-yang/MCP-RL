@@ -12,6 +12,9 @@
 @media print{.nav,.controls,.switches,button,input{display:none}main,.wrap{max-width:none;padding:0}.top{background:white;color:var(--ink)}.hero p,.stamp,.stamp b{color:var(--ink)}section{margin-top:24px}.box,.strip,.fact{break-inside:avoid}.scroll{max-height:none}.grid,.split{display:block}.box{margin-bottom:10px}.chart{max-width:640px}.brand{color:var(--ink)}}
 .opening{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}.opening>*{min-width:0}.microgrid{display:grid;grid-template-columns:1fr;gap:8px;margin:18px 0}.micro{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(85px,2fr) 60px;align-items:center;gap:9px;line-height:1.5;font-size:13px}.micro>strong{text-align:right;font-variant-numeric:tabular-nums}.micro .rail{height:13px;background:#ebf1ef;border-radius:2px}.micro .rail i{display:block;height:100%;border-radius:2px;background:#819199}.micro.hi .rail i{background:#00766a}.micro.hi strong,.micro.hi b{color:#006b62}.micro.low .rail i{background:#af5835}.micro.low strong{color:#934122}.microgrid hr{border:0;border-top:1px solid #dfe5e3;width:100%;margin:3px 0}.box .foot{font-size:13px;line-height:1.6;color:#4e686a;margin:12px 0}.box .legendText{margin:18px 0 9px;font-size:13px;color:#4e686a}.opening .controls{display:flex;flex-wrap:wrap;min-width:0;gap:12px;margin-top:12px}.opening .controls label,.opening select{max-width:100%}.opening .controls label{flex:1 0 auto;min-width:100px}.opening .controls select{width:100%}.opening .table table{min-width:440px}
 @media(max-width:910px){.opening{grid-template-columns:1fr}}@media(max-width:450px){.micro{font-size:12px;grid-template-columns:97px minmax(64px,1fr) 53px;gap:6px}.opening .controls{display:grid;grid-template-columns:1fr}.opening .table table{min-width:392px}}
+#choicesK{display:grid;grid-template-columns:1.1fr .9fr 1.25fr 1.25fr 1fr;gap:12px}#choicesK label,#choicesK select{min-width:0;max-width:100%;width:100%}#readingK{display:flex;gap:18px;align-items:center;margin-top:0}#readingK input{width:auto;flex:1;min-width:55px}#logGraph{position:relative;width:100%;min-width:0}#xK{display:block;cursor:crosshair;width:100%;height:260px;touch-action:pan-y}#seriesK tbody tr:nth-child(even){background:#f9faf9}#seriesK tr.rowFocus{background:#ddecdf!important}#seriesK td:first-child{font-weight:600}#seriesK table{min-width:600px}#scoreK b{font-size:26px}
+@media(max-width:870px){#choicesK{grid-template-columns:1fr 1fr}#scoreK b{font-size:22px}#scoreK>div{min-width:0}}
+@media(max-width:440px){#scoreK b{font-size:16px}#scoreK small{font-size:11px}#readingK{gap:5px}#readingK .subkey{font-size:11px}#xK{height:228px}}
 </style></head>
 <body>
 <header class="top"><div class="wrap">
@@ -19,7 +22,7 @@
 <div class="hero"><div><div class="kicker">Go2　 /　 P14　 /　 IROS 研究记录</div><h1>未知地面上的换支控制</h1>
 <p>落脚时能承多少力，下一次抬腿前还来得及改变什么？把同一条路线的运动、受力和实发命令对齐。</p></div>
 <div class="stamp">数据截点 · 北京时间<b id="stamp"></b>受限本体感知 · 开发仿真<br>外部实测仅用于比较</div></div></div></header>
-<nav class="nav"><div class="wrap" id="nav"><a href="#evidence">控制效果</a><a href="#actuation">延迟与估计</a><a href="#replay">逐拍复核</a><a href="#gait">步态</a><a href="#stops">终止归因</a><a href="#claims">三项创新</a><a href="#run">实验交接</a><a href="#history">历史与原件</a></div></nav>
+<nav class="nav"><div class="wrap" id="nav"><a href="#evidence">控制效果</a><a href="#actuation">延迟与估计</a><a href="#replay">逐拍复核</a><a href="#gait">步态</a><a href="#stops">终止归因</a><a href="#observer">实机记录</a><a href="#claims">三项创新</a><a href="#run">实验交接</a><a href="#history">历史与原件</a></div></nav>
 <main>
 <section id="evidence"><div class="kicker">01　/　同一控制器的时序比较</div><h2>换支等待缩短，跟踪代价因速度而异</h2>
 <p class="lead">W2 固定 S2 估计、Y5 找地和牵引反馈、原 S3 承重否决。把摆腿和重叠由 152 / 24 ms 一起改为 200 / 50 ms。两组各 64 个起点，每个起点有同一组 24 种地面。</p>
@@ -74,6 +77,28 @@
 <div class="row between"><b id="faultCount"></b><small>接触发生后即终止，无法据此判断继续走会不会倒地。</small></div><div id="faults" class="table scroll"></div>
 <p class="note">同一子步可有多个接触，部位按求解器记录次序取首个非足接触，机身阈值优先。峰值沉降属于全路径，不表示触发时小腿的实际埋深。D5 另查小腿附近的平面是否应该随地面压痕变化。</p>
 <a data-doc="motion-20261227/d4/README.md">终止对账与分卷 ↗</a></div></section>
+<section id="observer"><div class="kicker">实机记录　/　九条 Go2 轨迹</div>
+<h2>平均误差掩盖了哪些持续漂移</h2>
+<p class="lead">用室内实机记录检验估计器。位置来自公开动捕，仅作事后评分。每个点表示一个完整时间窗内，水平净位移长度除以时长所得的速率。转弯后回到起点时，这个读数也可以接近零。</p>
+<div class="box">
+<div class="controls" id="choicesK">
+<label>记录<select id="logK"></select></label>
+<label>读数时长<select id="windowK"><option value="100">0.2 秒 · 主比较</option><option value="1000">2 秒 · 辅助</option></select></label>
+<label>候选估计器<select id="algoK"></select></label>
+<label>共同参照<select id="refK"></select></label>
+<label>纵轴<select id="scaleK"><option value="log">非线性 · 看细节</option><option value="linear">线性 · 看量级</option></select></label>
+</div>
+<div class="metrics" id="scoreK"></div>
+<div class="legend"><span><i class="dot" style="background:#456478"></i>动捕</span><span><i class="dot" style="background:#007768"></i>候选</span><span><i class="dot" style="background:#b0522c"></i>共同参照</span><span>浅灰阴影为缺测</span></div>
+<div id="logGraph" class="gap"><canvas id="xK" aria-label="逐窗位移速率，含缺测区间"></canvas></div>
+<div id="readingK"><label for="idxK" class="subkey" id="hintK">检查原时间窗</label><input id="idxK" type="range" min="0" max="1" value="0" aria-labelledby="hintK"></div>
+<div id="detailK" class="highlight" aria-live="polite"></div>
+<p id="scopeK" class="note"></p>
+<div class="table" id="seriesK"></div>
+<p class="note">L1 用于开发排错。汇总先按每条记录计算均方根误差，再对 L2–L9 等权平均。L7 的 2 秒窗口全部缺测，长窗只计七条。压力和计划接触增加了可用输入。膝力矩使用相同的记录通道。新控制器未在这些实机上运行。</p>
+<div class="linkrow"><a data-doc="motion-20261227/k6/README.md">九条记录的对照 ↗</a><a data-research="basin.md">纠正能力的下界 ↗</a><a data-research="K7.md">脚间一致性 ↗</a><a href="https://doi.org/10.5281/zenodo.19336009">原始数据 · Popescu 等 ↗</a></div>
+</div>
+</section>
 <section id="claims"><div class="kicker">05　/　IROS 三项固定研究问题</div><h2>多得到的信息，必须有机会改善运动</h2>
 <div class="split"><div class="box">
 <div class="fact"><span class="letter">A</span><div><h3>主动加载、牵引探测与限时重选</h3><p>保持相同的等待和执行权限，比较主动或自然接触，以及能否看到新增的测量。只有净收益和信息交互同时成立，才能把收益归给主动信息。</p><a data-research="J4.md">查看四格比较与信息上限 ↗</a></div></div>
@@ -281,7 +306,98 @@ for(const id of ['trialSpeed','passRule'])$(id).onchange=()=>selectOpening(false
 for(const id of ['originalActor','sensorClock','observerMetric'])$(id).onchange=observerBars;
 selectOpening(true);observerBars();
 
-const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放',H5:'力矩偏差闭环压力',C6:'保留程序与等待时钟',K6:'外部窗口分母',U6:'一拍延迟与真实卸载'};
+const ext=D.external,knames={right:'端点与原权重',balance:'力与积分同时修正',force_only:'只修正力',highpass:'积分限幅高通',center_knee:'足心与膝力矩',center_pressure:'足心与足压',center_gait:'足心与步态计划',leg_right:'足底与反解力',zero:'假定静止',force_pair:'只修正力加两脚补偿',force_dwell:'只修正力加直接承重',force_all:'只修正力加多脚补偿',force_center:'只修正力加足心补偿',force_dwell_center:'足心与连续承重',right_pair:'端点加两脚补偿'};
+for(const key of ['algoK','refK'])for(const method of ext.fields)$(key).add(new Option(knames[method],method));
+for(let i=1;i<=9;i++){
+ const q=ext.recorded[i+'-100'];
+ $('logK').add(new Option('L'+i+' · '+(q.gait==='trot'?'小跑':'自适应')+' · '+(q.terrain==='flat'?'平地':'石块'),i));
+}
+$('algoK').value=ext.preferred;$('refK').value=ext.preferred==='force_pair'?'force_only':'right';$('logK').value='8';
+let kData;
+function drawK(){
+ const el=$('xK'),kt=kData;if(!kt)return;
+ const {u,n,d,valid,a,b}=kt,idx=+$('idxK').value,ctx=el.getContext('2d');
+ const width=el.clientWidth,height=el.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+ if(width<1)return;
+ el.width=Math.round(width*dpr);el.height=Math.round(height*dpr);ctx.scale(dpr,dpr);
+ const left=43,right=width-9,top=25,base=height-31,W=right-left,H=base-top;
+ const px=t=>left+t*W/n,log=$('scaleK').value==='log';
+ let peak=.01;
+ for(const row of u)for(const v of row)peak=Math.max(peak,v);
+ const ticks=log?[0,.01,.03,.1,.3,1,3,10,30,100,300,1000,3000]:[];
+ let max=log?(ticks.find(x=>x>peak*1.04)||peak*1.04):Math.ceil(peak*11)/10;
+ if(log){while(ticks[ticks.length-1]>max)ticks.pop();if(!ticks.includes(max))ticks.push(max);}
+ else for(let i=0;i<=4;i++)ticks.push(i*max/4);
+ const y=v=>base-H*(log?Math.log1p(100*v)/Math.log1p(100*max):v/max);
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
+ if(!valid){ctx.fillStyle='#596d72';ctx.font="14px 'Microsoft YaHei',sans-serif";ctx.textAlign='center';ctx.fillText('本记录没有完整的 2 秒动捕对照',width/2,height/2);return}
+ function line(x,y,X,Y,c,l=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.strokeStyle=c;ctx.lineWidth=l;ctx.stroke()}
+ ctx.fillStyle='#e6e9e8';
+ for(let i=0;i<n;i++)if(u[i][0]<0)ctx.fillRect(px(i),top,Math.max(.55,W/n),H);
+ ctx.font="12px Arial,'Microsoft YaHei'";ctx.fillStyle='#536970';ctx.textAlign='right';
+ let last=base+28;
+ for(const t of ticks){let ty=y(t);if(last-ty<17&&t!==max)continue;
+  line(left,ty,right,ty,'#d8e0df');ctx.fillText(Number(t.toFixed(3)),left-6,ty+4);last=ty;}
+ ctx.fillText('m/s',left-6,top-12);
+ const nt=width<460?3:6;
+ for(let j=0;j<=nt;j++){
+  const t=j*n/nt;
+  ctx.textAlign=j===nt?'right':j===0?'left':'center';
+  ctx.fillText(round(1+t*d,1)+' s',px(t),base+20)
+ }
+ const palette=['#456478','#007768','#b0522c'];
+ for(const j of [2,1,0]){
+  let prev=null;
+  for(let i=0;i<n;i++){
+   if(u[i][j]<0){prev=null;continue}
+   const X=px(i+.5),Y=y(u[i][j]);
+   if(prev)line(prev[0],prev[1],X,Y,palette[j],j===0?1.8:1.45);
+   ctx.fillStyle=palette[j];ctx.fillRect(X-.7,Y-.7,1.4,1.4);prev=[X,Y]
+  }
+ }
+ line(px(idx+.5),top,px(idx+.5),base,'#193239',1);
+ if(u[idx][0]>=0){
+  for(const j of [0,2,1]){ctx.fillStyle=palette[j];ctx.strokeStyle='white';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(px(idx+.5),y(u[idx][j]),3.4,0,Math.PI*2);ctx.fill();ctx.stroke();}
+ }
+}
+function highlightK(){
+ const {u,n,d,valid,a,b}=kData,j=+$('idxK').value,t=1+j*d;
+ if(!valid)html('detailK','这条记录的 '+n+' 个 2 秒窗口全部有缺测。保留空值，0.2 秒比较仍可查看。');
+ else if(u[j][0]<0)html('detailK',round(t,1)+'–'+round(t+d,1)+' s　此窗动捕缺测或异常，所有方法均排除。');
+ else html('detailK',round(t,1)+'–'+round(t+d,1)+' s　动捕 '+round(u[j][0],4)+'　·　候选 '+round(u[j][1],4)+'　·　参照 '+round(u[j][2],4)+' m/s');
+ drawK()
+}
+function reviewK(reset){
+ const t=$('windowK').value,log=$('logK').value,k=ext.recorded[log+'-'+t],a=$('algoK').value,b=$('refK').value;
+ const cols=ext.fields.length+1,ia=1+ext.fields.indexOf(a),ib=1+ext.fields.indexOf(b);
+ const raw=Uint8Array.from(atob(k.data),ch=>ch.charCodeAt(0));const pack=new DataView(raw.buffer);
+ const values=Array.from({length:k.n},(_,j)=>[0,ia,ib].map(i=>pack.getInt32((cols*j+i)*4,true)/100000));
+ const d=+t*.002;
+ kData={u:values,n:k.n,d,valid:k.valid,a,b};
+ $('idxK').max=k.n-1;$('idxK').disabled=!k.valid;
+ if(reset)$('idxK').value=Math.floor(.74*k.n);
+ const score=x=>x==null?'缺测':round(x,5);
+ html('scoreK',metric(num(k.valid)+' / '+num(k.n),'可评分窗口')+metric(score(k.rmse[a]),'候选 RMSE · m/s')+metric(score(k.rmse[b]),'参照 RMSE · m/s'));
+ html('scopeK','折线保留原时间轴，不跨缺测连接。使用原始相位与原始力矩标度。'+($('scaleK').value==='log'?'纵轴间距按 log(1 + 100v) 绘制，刻度为实际 m/s。':'纵轴为等距线性。')+'可点选或拖动检查数值。');
+ const lines=[],avg=[[],[]];
+ for(let j=1;j<=9;j++){
+  const f=ext.recorded[j+'-'+t],x=f.rmse[a],y=f.rmse[b];
+  if(j>1&&x!=null&&y!=null){avg[0].push(x);avg[1].push(y)}
+  lines.push(['L'+j+(j===1?' · 开发':''),f.valid+' / '+f.n,score(x),score(y),x==null?'缺测':(x>y?'+':'')+round(x-y,5)]);
+ }
+ const mean=z=>z.reduce((p,q)=>p+q,0)/z.length;
+ lines.push(['等权平均',avg[0].length+' 条',score(mean(avg[0])),score(mean(avg[1])),round(mean(avg[0])-mean(avg[1]),5)]);
+ html('seriesK',tbl(['记录','有效窗口','候选 RMSE','参照 RMSE','候选减参照'],lines));
+ $('seriesK').querySelectorAll('tbody tr')[Number(log)-1].classList.add('rowFocus');highlightK();
+}
+for(const key of ['windowK','logK'])$(key).onchange=()=>reviewK(true);
+for(const key of ['algoK','refK','scaleK'])$(key).onchange=()=>reviewK(false);
+$('idxK').oninput=highlightK;
+$('xK').addEventListener('pointerdown',e=>{if(!kData.valid)return;const w=e.currentTarget.getBoundingClientRect();$('idxK').value=Math.floor((e.clientX-w.left-43)*kData.n/(w.width-52));highlightK()});
+window.addEventListener('resize',drawK);
+reviewK(true);
+
+const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放',H5:'力矩偏差闭环压力',C6:'保留程序与等待时钟',K6:'外部窗口分母',U6:'一拍延迟与真实卸载',K7:'脚间一致性与漂移恢复'};
 const total=k=>D.lanes.reduce((s,r)=>s+r[k],0);
 html('headline',D.lanes.length+' 批 · '+num(total('jobs'))+' 个登记任务');
 html('when',stamp+' 快照，未连接实时队列');

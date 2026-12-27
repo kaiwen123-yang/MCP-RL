@@ -21,7 +21,7 @@ python -B -m p14.motion_status --json
 |---|---|---:|---:|---|
 |[W4](https://github.com/kaiwen123-yang/MCP-RL/commit/297a4f325b7ab2b5b38dd438b736785a82a916aa)|摆期 × 重叠 × 时钟，独立 60 s 复测|450|10880|按 64 主父自动生成仅依赖速度的规则|
 |[D4](https://github.com/kaiwen123-yang/MCP-RL/commit/0533828d1572b50b91ef37caf13efe6a1c97a245)|复原旧提前终止|39|532|[全部核验](d4/README.md)|
-|[E4](https://github.com/kaiwen123-yang/MCP-RL/commit/55a85c2e53df78894b0a57854494df6effe8041d)|历史输入与未来监督|118|0|96 个输入任务，再做 21 个 GPU 拟合与评分|
+|[E4](https://github.com/kaiwen123-yang/MCP-RL/commit/55a85c2e53df78894b0a57854494df6effe8041d)|历史输入与未来监督|118|0|[118 项全部核验](e4/README.md)，21 个 GPU 拟合及评分|
 |[J4](https://github.com/kaiwen123-yang/MCP-RL/commit/aafcc68ef9bc789a4ccca2ea45c4904e2ab82810)|三种加载和六个后段的全部分叉|641|9344|96 个训练父，32 个开发验证父|
 |[B4](https://github.com/kaiwen123-yang/MCP-RL/commit/b55360b9f713a709864f5e89528cd5cb495b769a)|配对的后果预测与事件学习|23|0|只看训练表的机会门槛，最多 10 个 GPU 作业，另做诊断|
 |[D5](https://github.com/kaiwen123-yang/MCP-RL/commit/71f25c95a6ade5868f9f1605cd0bd639591fdff4)|下腿与局部压痕的几何对照|97|288|完整固定面板，保留无变化对照|
@@ -41,13 +41,13 @@ python -B -m p14.motion_status --json
 |[C6](https://github.com/kaiwen123-yang/MCP-RL/commit/fec629143a657d0044d8ad9c0e70a1f63adbbd78)|保护下的程序选择与恢复重排|99|9120|32 个新父立即可排，另 64 个按 U5 是否产生学习权重接续|
 |[K6](https://github.com/kaiwen123-yang/MCP-RL/commit/fb1992b5f605ff595b0f5800e66988e8336d03dc)|第七条外部记录的分时域缺测处理|2|0|保留 K5 技术失败，仅重算 L7，再按原签收合并|
 |[U6](https://github.com/kaiwen123-yang/MCP-RL/commit/4eea607c78fd5b5a0f4605ae2a9a8ce6aad740d8)|排队执行的联合方案与真实承重窗口|67|7200|32 个新父固定 22 臂，按 U5 学习机会再接 34 臂迁移|
-|[K7](../../../../experiments/terrain_memory/p14/k7-protocol.json)|双脚相互印证与速度恢复|10|0|原九条公开记录，每条 41 种估计条件，L7 长窗缺测保留|
+|[K7](https://github.com/kaiwen123-yang/MCP-RL/commit/60a469a1a1b68a9d266c71ddba60ea8056c9a63b)|双脚相互印证与速度恢复|10|0|原九条公开记录，每条 41 种估计条件，L7 长窗缺测保留|
 
 23 批共 3,206 项任务，包含最多 41 个 GPU 拟合作业，物理登记位置最多 91,876。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 
 ## 结果读取规则
 
-[速度漂移的逐拍下界](../../../../docs/research/20261227-motion/basin.md) · [W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
+[原九条里程计记录与缺测处理](k6/README.md) · [E4 全部核验](e4/README.md) · [速度漂移的逐拍下界](../../../../docs/research/20261227-motion/basin.md) · [W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
 
 - 以物理入场为聚类单位，先在父内对指派的材料或时钟求差。95% 区间基于等权父有放回百分位重采样，20,000 次，种子 20261227。效应正负按数值差，不把时间、功、滑移和错误数增加解释为改善。零分母或完全缺失的连续指标不推断。分组比较属于开发诊断，不作多重比较后的全局显著性声明。
 - 运动、严格承重门槛与数值残差分别报告。连续代价重点比较双方都走完全程的对子，报告其样本数以及对应全体失效情况。完成者比较存在幸存选择，未完成路径的低能耗不计为节能。对规定速度跟踪和滑移上限另作敏感性，不取代原判据。
