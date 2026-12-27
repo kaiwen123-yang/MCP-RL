@@ -53,7 +53,7 @@ python -B -m p14.motion_status --json
 
 ## 结果读取规则
 
-[K7 的 L3 原始案例](k7/README.md) · [C6 原始分数与实发](c6/README.md) · [原九条里程计记录与缺测处理](k6/README.md) · [E4 全部核验](e4/README.md) · [速度漂移的逐拍下界](../../../../docs/research/20261227-motion/basin.md) · [W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
+[T4 完整 64 入场](t4/README.md) · [K7 的 L3 原始案例](k7/README.md) · [C6 原始分数与实发](c6/README.md) · [原九条里程计记录与缺测处理](k6/README.md) · [E4 全部核验](e4/README.md) · [速度漂移的逐拍下界](../../../../docs/research/20261227-motion/basin.md) · [W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
 
 - 以物理入场为聚类单位，先在父内对指派的材料或时钟求差。95% 区间基于等权父有放回百分位重采样，20,000 次，种子 20261227。效应正负按数值差，不把时间、功、滑移和错误数增加解释为改善。零分母或完全缺失的连续指标不推断。分组比较属于开发诊断，不作多重比较后的全局显著性声明。
 - 运动、严格承重门槛与数值残差分别报告。连续代价重点比较双方都走完全程的对子，报告其样本数以及对应全体失效情况。完成者比较存在幸存选择，未完成路径的低能耗不计为节能。对规定速度跟踪和滑移上限另作敏感性，不取代原判据。
