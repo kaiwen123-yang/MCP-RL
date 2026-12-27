@@ -4,6 +4,9 @@
 #ifdef MCP_H5
 #include "h5_split.hpp"
 #endif
+#ifdef MCP_K7
+#include "k7_pair.hpp"
+#endif
 struct RobotSensors {
 #ifdef MCP_H5
     h5::Split split;
@@ -153,6 +156,10 @@ struct RobotSensors {
             for(int j=0;j<3;j++)target[j]-=conf[f]*feetVel[f][j];
         }
         const double availability=min(1.,sum/.90);
+#ifdef MCP_K7
+        double pre_correction[3];
+        copy_n(velocity,3,pre_correction);
+#endif
         if(sum>1.e-12){
             for(int j=0;j<3;j++){
                 double prior=velocity[j],err=target[j]/sum-prior;
@@ -162,6 +169,10 @@ struct RobotSensors {
             height+=t?options[1]*availability*clamp(gap,-.014,.014):gap;
         }
         if(t){
+#ifdef MCP_K7
+            if(!k7::correct(t,m,d,pre_correction,velocity,e+119,stance,feetVel,bw,
+                            sum>1.e-12?availability:0.,options[0]))return false;
+#endif
             xy[0]+=dt*velocity[0];xy[1]+=dt*velocity[1];
         }
         double *packet=buffer[t%32];

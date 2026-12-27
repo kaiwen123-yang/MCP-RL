@@ -41,12 +41,13 @@ python -B -m p14.motion_status --json
 |[C6](https://github.com/kaiwen123-yang/MCP-RL/commit/fec629143a657d0044d8ad9c0e70a1f63adbbd78)|保护下的程序选择与恢复重排|99|9120|32 个新父立即可排，另 64 个按 U5 是否产生学习权重接续|
 |[K6](https://github.com/kaiwen123-yang/MCP-RL/commit/fb1992b5f605ff595b0f5800e66988e8336d03dc)|第七条外部记录的分时域缺测处理|2|0|保留 K5 技术失败，仅重算 L7，再按原签收合并|
 |[U6](https://github.com/kaiwen123-yang/MCP-RL/commit/4eea607c78fd5b5a0f4605ae2a9a8ce6aad740d8)|排队执行的联合方案与真实承重窗口|67|7200|32 个新父固定 22 臂，按 U5 学习机会再接 34 臂迁移|
+|[K7](../../../../experiments/terrain_memory/p14/k7-protocol.json)|双脚相互印证与速度恢复|10|0|原九条公开记录，每条 41 种估计条件，L7 长窗缺测保留|
 
-22 批共 3,196 项任务，包含最多 41 个 GPU 拟合作业，物理登记位置最多 91,876。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
+23 批共 3,206 项任务，包含最多 41 个 GPU 拟合作业，物理登记位置最多 91,876。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 
 ## 结果读取规则
 
-[W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
+[速度漂移的逐拍下界](../../../../docs/research/20261227-motion/basin.md) · [W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
 
 - 以物理入场为聚类单位，先在父内对指派的材料或时钟求差。95% 区间基于等权父有放回百分位重采样，20,000 次，种子 20261227。效应正负按数值差，不把时间、功、滑移和错误数增加解释为改善。零分母或完全缺失的连续指标不推断。分组比较属于开发诊断，不作多重比较后的全局显著性声明。
 - 运动、严格承重门槛与数值残差分别报告。连续代价重点比较双方都走完全程的对子，报告其样本数以及对应全体失效情况。完成者比较存在幸存选择，未完成路径的低能耗不计为节能。对规定速度跟踪和滑移上限另作敏感性，不取代原判据。
