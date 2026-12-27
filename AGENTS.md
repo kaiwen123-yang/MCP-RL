@@ -1,10 +1,10 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · IROS 英文工作稿与起摆时钟核验**　W2/W3 逐拍复核覆盖 230,602 次起摆，268 次承重不合格中有 251 次当拍已满足即时载荷条件，先前两拍曾不足。原结果不改。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 核对法向力读出，E6 按 E5 签收接续**　E4 三个指定预测器的低误差和写入控制器的误差必须分开。按 W3 无否决轨迹全时钟，未限幅、估计残差限 ±30 N 及 IMU 修正读数分别为 3.35、12.08、11.69 N。原有 E5 不改。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
-[IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [十二批任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
+[IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 

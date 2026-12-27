@@ -36,7 +36,11 @@ struct Correction {
         double*log=diagnostics+24*tick;
         copy_n(prediction,K,log);
         for(int k=0;k<4;k++)
+#ifdef MCP_E6
+            log[14+k]=max(0.,e[4+k]+20.*prediction[k]);
+#else
             log[14+k]=max(0.,e[4+k]+clip(20.*prediction[k],30.));
+#endif
         for(int k=0;k<2;k++){
             const double shift=clip(.012*prediction[k+4],.08);
             if(tick>0)position[k]+=.002*shift;

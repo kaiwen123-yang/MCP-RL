@@ -92,16 +92,16 @@ def design(i):
                 bend=1 if (l+route+b)%2 else -1)
 
 
-def test_one(env,d,start,m,ref,clock,arm,pack):
+def test_one(env,d,start,m,ref,clock,arm,pack,lib=LIB):
     weights,models,_=pack
     n=len(ref);v=CFG['variants'].index(arm)
-    call=ct.CDLL(str(LIB)).e5_config;call.restype=None;call.argtypes=[ct.c_void_p,ct.c_int,ct.c_void_p]
+    call=ct.CDLL(str(lib)).e5_config;call.restype=None;call.argtypes=[ct.c_void_p,ct.c_int,ct.c_void_p]
     q=np.zeros((n,24))
     call(weights.ctypes.data,v,q.ctypes.data)
     try:
         params=w4.options(d,env,'period',clock,n)
         a,z,e,r,wet=w2.invoke(params,d,start,m,ref)
-        diag=d4.read_diagnostic(LIB)
+        diag=d4.read_diagnostic(lib)
     finally:call(None,0,None)
     q=q[:len(z)]
     lifts=w2.measure(a,z,e,r,wet);w4.observe(a,z,e)

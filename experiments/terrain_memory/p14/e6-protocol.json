@@ -1,0 +1,10 @@
+{
+ "study": "E6 | post hoc sensitivity of force estimation to residual clipping",
+ "scope": "Compare the published 30 N limit on the estimated force residual to the positive part of the original ensemble output. This is a bound on a software estimate, not an actuator parameter. The independent physical scorer, motion objectives, load thresholds, original S3 veto, torque and position limits stay fixed. No increase in actuator permission. Restricted trajectory simulation only. Triggered by the observed mismatch in the W2 and W3 static forecasts, before E5 movements were scored.",
+ "E4": "55a85c2e53df78894b0a57854494df6effe8041d",
+ "E5": "1e9fd5ac2040df936174a7a8e0ac65c17ede4f80",
+ "paired": "Use all E5 motion assignments affected by the force residual bound: 48 parents x six surfaces x two clocks x two arms. No retraining and no re-evaluation of unaffected controls. Wait for each upstream comparison and retain all outcomes, including any harmed valid motion, solver sensitivity, missing starts or inability to transfer the offline gain. Unit tests use 16320. Main contrast within-force-arm deployed vs revised, before considering velocity correction. Report arm-specific open-loop readouts and closed-loop effects separately.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
