@@ -1,7 +1,7 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-27 北京 · 核对法向力读出，E6 按 E5 签收接续**　E4 三个指定预测器的低误差和写入控制器的误差必须分开。按 W3 无否决轨迹全时钟，未限幅、估计残差限 ±30 N 及 IMU 修正读数分别为 3.35、12.08、11.69 N。原有 E5 不改。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-27 北京 · 核对探测能改变的动作与同包反馈能力**　W4 到 E6 共 13 批已按各自提交接续。给 J4 增加按相同观测分组的事后动作上限，分开此前已知、新包增量、许可排除和风险排序。原三个问题及 B4 门槛不动。 [进展与证据](research/20261227-motion/README.md)
 <!-- end live -->
 
 [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)

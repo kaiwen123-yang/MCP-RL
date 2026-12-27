@@ -145,6 +145,77 @@ def motions(lane):
     paired_summary(lane,rows,blocks,rep,pairs(lane,rows))
 
 
+def match_force(base,run):
+    """One comparison per assignment, retaining the E5 shadow as the common reference."""
+    identity=['parent','key','input_sha','clock','profile','speed','variant']
+    old={r['key']:r for r in base}
+    targets={k for k,r in old.items()if r['variant']in ('joint','force')}
+    check(len(old)==len(base) and len(targets)==len(run) and targets=={r['key']for r in run},'E6 factorial coverage')
+    for a in run:
+        prior=old[a['source_arm']]
+        check(all(prior[k]==a[k] for k in identity) and a['before']==prior['trajectory_sha256'],'E6 upstream condition')
+        check((a['ctrl_hash']==prior['ctrl_hash'])==a['unchanged'],'command identity')
+        if a['first_change']is not None:
+            check(a['first_clipped']is not None and a['first_change']>=a['first_clipped']+a['hold'],'force causality')
+        if a['unchanged']:
+            for k in ['qualified','completed','unverified_lifts','stop','rmse','work_J','slip_m']:
+                check(a.get(k)==prior.get(k),'same command, different outcome')
+        yield dict(stats.enrich(a),bound='positive_only',variant=a['variant']+'_positive',
+                   source_trajectory=prior['trajectory_sha256'] if a['unchanged'] else a['trajectory_sha256'])
+    for a in base:
+        yield dict(stats.enrich(a),bound='30N' if a['variant'] in ('force','joint') else 'unaffected',
+                   source_trajectory=a['trajectory_sha256'])
+
+
+def force_effects(rows):
+    outcomes=[]
+    for clock in [None,'clean','band_fifo']:
+        for speed in [None,.5,.7,.9]:
+            panel=[r for r in rows if (clock is None or r['clock']==clock)and (speed is None or r['speed']==speed)]
+            desc='/'.join([clock or 'pooled',str(speed or 'all')])
+            for arm,ref in [('force_positive','force'),('joint_positive','joint'),
+                            ('force_positive','shadow'),('joint_positive','shadow'),('joint_positive','velocity')]:
+                outcomes+=stats.paired_set(panel,['clock','profile'],arm,ref,desc,
+                          stats.METRICS+['per_m','energy_per_m','position_drift','force_clip'])
+            for effect,coef in [('bound_by_velocity',dict(joint_positive=1,force_positive=-1,joint=-1,force=1)),
+                      ('unbounded_interaction',dict(joint_positive=1,force_positive=-1,velocity=-1,shadow=1))]:
+                outcomes+=stats.paired_set(panel,['clock','profile'],effect,'components',desc,weights=coef)
+    return outcomes
+
+
+def e6_report():
+    m,w,get=owner('e6')
+    p,w0,old=owner('e5')
+    rows=[];counts=collections.defaultdict(collections.Counter);missing=[];starts=set()
+    for i in m.IDS:
+        a=get(m.job(i));b=old(p.job(i));init=old(p.entry(i))
+        check(a['parent']==b['parent']==i and a['entered']==b['entered']==init['entered'],'entry')
+        if not a['entered']:
+            check(not a['rows'] and not b['rows'],'unexpected comparison');missing.append(i);continue
+        check(init['state']not in starts and sha(w0/p.entry(i)/'integration.npz')==init['state'],'integration')
+        starts.add(init['state'])
+        check(a['assignment']==b['assignment']==p.design(i)and len(a['rows'])==24 and len(b['rows'])==48,'panel')
+        for r in match_force(b['rows'],a['rows']):
+            revised=r['bound']=='positive_only'
+            r['job']=m.job(i) if revised else p.job(i)
+            if revised:
+                prior=next(x for x in b['rows']if x['key']==r['key'])
+                counts[prior['variant']+'_'+r['clock']].update(n=1,old=prior['qualified'],updated=r['qualified'],
+                  gains=r['qualified'] and not prior['qualified'],losses=prior['qualified']and not r['qualified'],
+                  same=r['unchanged'],invalid=not r['numerical_ok'],bad=r['unverified_lifts'])
+                if not r['unchanged']:
+                    check(sha(w/r['job']/(r['key']+'.npz'))==r['source_trajectory'],'E6 motion')
+                    check(sha(w/r['job']/(r['key']+'-estimate.npz'))==r['estimate_sha256'],'E6 force')
+            else:
+                check(sha(w0/r['job']/(r['saved_as']+'.npz'))==r['source_trajectory'],'E5 motion')
+                check(sha(w0/r['job']/(r['saved_as']+'-estimate.npz'))==r['estimate_sha256'],'E5 force')
+            rows.append(r)
+    report=get(m.END)
+    check(report['groups']==counts and report['missing']==missing,'E6 independent aggregate')
+    blocks=[['variant'],['clock','variant'],['speed','clock','variant'],['profile','clock','variant']]
+    paired_summary('e6',rows,blocks,report,force_effects(rows))
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -366,7 +437,7 @@ def z5_report():
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)
