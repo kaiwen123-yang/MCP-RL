@@ -960,6 +960,46 @@ def h7_report():
     put(OUT/'h7/checks.json',end)
 
 
+def k8_report():
+    m,w,get=owner('k8');v=get(m.END)
+    bag=[];events=[];scores=[];series=[]
+    for i in m.IDS:
+        key=m.job(i);d=get(key);bag.append(d)
+        prior=m.donor.external(i)
+        x=m.k6.UP/m.k5.job(i)/'windows.npz';y=w/key/'switch.npz'
+        check(sha(x)==prior['windows']==d['source_windows']and sha(y)==d['trace'],'window provenance')
+        check(d['first']==round(m.inherited(prior)['first_abs_vz_above_1_s']/.002),'activation witness')
+        check(len(d['details'])==8 and len(d['scores'])==30,'panel')
+        with np.load(x)as q,np.load(y)as a:
+            reference=q['w100_observed'];f=q['w100_force_only']
+            for lag in m.CFG['delays']:
+                start=d['first']+1+lag
+                detail=[r for r in d['details']if r['wait_ticks']==lag]
+                check(len(detail)==4 and len({r['prefix_sha']for r in detail})==1 and
+                      all(r['first']==d['first']and r['activation']==start for r in detail),'pre-state')
+                events.extend(dict(r,record=i,job=key)for r in detail)
+                idx=reference[:,0]>=start;z=reference[idx];joined={}
+                for name in m.CFG['modes']:
+                    y0=f[idx]if name=='baseline'else a['from'+str(lag)+'_'+name]
+                    check(y0.shape==(len(z),4),'suffix shape')
+                    err=np.sqrt(np.sum((y0[:,1:3]-z[:,2:4])**2,axis=1)+y0[:,3]**2)
+                    joined[name]=err
+                    for threshold in m.LEVELS:
+                        item=next(r for r in d['scores'] if (r['wait_ticks'],r['method'],r['bound'])==(lag,name,threshold))
+                        new=m.score(z[:,0],err,start,threshold)
+                        check(all(item[k]==val or (isinstance(val,float)and abs(item[k]-val)<1.e-10)for k,val in new.items()),
+                              'independent confirmation')
+                        scores.append(dict(item,record=i,activation=start))
+                for j,r in enumerate(z):
+                    series.append(dict(record=i,wait_ticks=lag,start=int(r[0]),end_s=.002*(r[0]+100-start),
+                                  **{k:float(v[j])for k,v in joined.items()}))
+    check(m.combine(bag)==v,'K8 aggregation')
+    for name,records in [('groups',v['groups']),('signals',events),('criteria',scores),('windows',series)]:
+        write('k8/'+name+'.csv',records)
+    put(OUT/'k8/checks.json',v)
+    print('K8 verified',len(events),'interventions',len(scores),'criteria',len(series),'paired valid times')
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -1187,7 +1227,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,h7=h7_report,t5=t5_report,b5=b5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,k8=k8_report,h7=h7_report,t5=t5_report,b5=b5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-27 北京 · K8 区分预防漂移与事后恢复**　K7 的 L3 看到双脚修正和简单连续承重都能避免原来的漂移。K8 从同一个已越界的速度状态发出一次触发，另测延迟两秒。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · L3 分窗复核与越界后启用的对照入口**　K7 首个暴露原持续漂移的 L3 记录，双脚补偿与直接连续承重短窗均远好于旧法。直接承重在基线越界后的 553 个窗口及 2 秒长窗上误差略低。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

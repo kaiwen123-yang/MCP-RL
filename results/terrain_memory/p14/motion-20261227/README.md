@@ -47,13 +47,13 @@ python -B -m p14.motion_status --json
 |[B5](https://github.com/kaiwen123-yang/MCP-RL/commit/2eda25b97f5724972352b50297b967ac21183e0a)|在相同候选集合内联合训练探测和后续策略|41|5536|按 U5 门槛决定是否训练五组配对策略并实发，未开放保留两个签收|
 |[T5](https://github.com/kaiwen123-yang/MCP-RL/commit/7edcb67b9d107c01f425df74bb045cf9956155ed)|格长与原点的跨脚材料历史对照|65|1808|等相应 T4 父签收，复用 256 个已有位置，另含 16 个身份复演|
 |[H7](https://github.com/kaiwen123-yang/MCP-RL/commit/34af48a5befce14add8501854e241cdce8f362e3)|同一恢复估计器进入实际行走、排队和策略控制|164|4352|逐父复用 H5、U6 和条件 B5 的入场与原对照|
-|[K8](../../../../experiments/terrain_memory/p14/k8-protocol.json)|同一漂移历史上的延迟启用与重新捕获|5|0|原九份输入中全部四条触发记录，原真值窗与一次重置对照|
+|[K8](https://github.com/kaiwen123-yang/MCP-RL/commit/15189a266b67ceb699fdf0e56a9aaf337c31383e)|同一漂移历史上的延迟启用与重新捕获|5|0|原九份输入中全部四条触发记录，原真值窗与一次重置对照|
 
 27 批共 3,481 项任务，包含最多 46 个 GPU 拟合作业，物理登记位置最多 103,572。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 
 ## 结果读取规则
 
-[C6 原始分数与实发](c6/README.md) · [原九条里程计记录与缺测处理](k6/README.md) · [E4 全部核验](e4/README.md) · [速度漂移的逐拍下界](../../../../docs/research/20261227-motion/basin.md) · [W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
+[K7 的 L3 原始案例](k7/README.md) · [C6 原始分数与实发](c6/README.md) · [原九条里程计记录与缺测处理](k6/README.md) · [E4 全部核验](e4/README.md) · [速度漂移的逐拍下界](../../../../docs/research/20261227-motion/basin.md) · [W4、L4、G4、E5 的前缀诊断](opening/README.md) · [U5 训练反例视频](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-u5-view-20261227) · [U5 分叉与过早排除](u5/early/README.md) · [实机日志与估计漂移](../../../../docs/research/20261227-motion/K5.md) · [W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
 
 - 以物理入场为聚类单位，先在父内对指派的材料或时钟求差。95% 区间基于等权父有放回百分位重采样，20,000 次，种子 20261227。效应正负按数值差，不把时间、功、滑移和错误数增加解释为改善。零分母或完全缺失的连续指标不推断。分组比较属于开发诊断，不作多重比较后的全局显著性声明。
 - 运动、严格承重门槛与数值残差分别报告。连续代价重点比较双方都走完全程的对子，报告其样本数以及对应全体失效情况。完成者比较存在幸存选择，未完成路径的低能耗不计为节能。对规定速度跟踪和滑移上限另作敏感性，不取代原判据。

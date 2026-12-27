@@ -31,7 +31,8 @@ SOURCES={
   "k7": "60a469a1a1b68a9d266c71ddba60ea8056c9a63b",
   "b5": "2eda25b97f5724972352b50297b967ac21183e0a",
   "t5": "7edcb67b9d107c01f425df74bb045cf9956155ed",
-  "h7": "34af48a5befce14add8501854e241cdce8f362e3"
+  "h7": "34af48a5befce14add8501854e241cdce8f362e3",
+  "k8": "15189a266b67ceb699fdf0e56a9aaf337c31383e"
 }
 
 
