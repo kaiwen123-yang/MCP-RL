@@ -48,6 +48,9 @@ static void state(const mjData*d,double*out){
 #ifdef MCP_E5
 #include "e5_residual.hpp"
 #endif
+#ifdef MCP_L4
+#include "l4_compensation.hpp"
+#endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra
 #ifdef MCP_WALKWAY
@@ -659,10 +662,19 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         for(int i=0;i<4;i++)copy_n(force[i],3,e+136+3*i);
         if(probing)SupportProbe::inject(pre,watch,bw,p,m,q,v,feetpos,J,contact,force,tau,e);
 #endif
+#ifdef MCP_L4
+        if(!latency4::audit||hold>1||sense!=3)return -1;
+        latency4::Compensation correction4;
+        if(it)correction4.forecast(hold,it,m,d,e-256,queue[(it-1)%32],last,qdd);
+#endif
         int sat=0;
         for(int a=0;a<12;a++){
             double vel=v[6+a],pos=q[7+a],motor=p[10]*tanh(vel*5)*m->dof_frictionloss[6+a];
             double need=tau[6+a]+motor;
+#ifdef MCP_L4
+            latency4::audit[60*it+a]=need;
+            need+=correction4.correction[a];
+#endif
             double lo=max(m->actuator_forcerange[2*a],60*(m->actuator_ctrlrange[2*a]+1e-6-pos)-5*vel);
             double hi=min(m->actuator_forcerange[2*a+1],60*(m->actuator_ctrlrange[2*a+1]-1e-6-pos)-5*vel);
 #ifdef MCP_JOINT

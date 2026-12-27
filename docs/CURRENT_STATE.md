@@ -1,7 +1,7 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-27 北京 · 跨足记忆 T4 单列，IROS 主线不变**　W4→W5、E4→E5、J4→B4→Z5 与 D4、D5 各按实测余量调度。E5 为 1e9fd5ac2。T4 对照 120 mm 材料单元与足底投影直径，检查离开后的跨脚影响。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-27 北京 · D4 全部核验，L4 延迟补偿登记**　D4 已对 GitHub 核验 39 个分卷和 272 个成员。T4 使用 72d08fe02。L4 对实际等待的关节命令进行因果前馈，保留未补偿对照和物理硬约束。 [进展与证据](research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文复核报告，11 页 PDF](../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../docs/research/20261226-p14/evidence-zh.html)

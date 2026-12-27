@@ -1,0 +1,59 @@
+{
+ "study": "L4 | known actuator queue compensation inferred from measured joints and pending inputs",
+ "scope": "Development simulation after observing initial W4 timing sensitivity. New starts only. Retain all material, speed and clock assignments, including adverse outcomes. W4 continues unmodified. Keep S2, original S3, Y5, 200/50 gait and all command limits fixed. One FIFO insertion is known and constant. No claim for unknown latency, hardware or IROS mechanism.",
+ "W4": "297a4f325b7ab2b5b38dd438b736785a82a916aa",
+ "W5": "1410bc74e9cb0ea71931a61505d6c92ca2e94c3e",
+ "J4": "aafcc68ef9bc789a4ccca2ea45c4904e2ab82810",
+ "E5": "1e9fd5ac2040df936174a7a8e0ac65c17ede4f80",
+ "range": [
+  14768,
+  14816
+ ],
+ "long": [
+  14816,
+  14832
+ ],
+ "seed": 271614,
+ "speeds": [
+  0.5,
+  0.9,
+  1.2
+ ],
+ "surfaces": [
+  "hard",
+  "smooth",
+  "weakening",
+  "carry",
+  "both",
+  "pliant"
+ ],
+ "ticks": 3200,
+ "clocks": [
+  "fifo",
+  "band_fifo"
+ ],
+ "arms": [
+  "raw",
+  "position",
+  "difference",
+  "planned",
+  "queued",
+  "blend"
+ ],
+ "long_arms": [
+  "raw",
+  "planned",
+  "blend"
+ ],
+ "long_surfaces": [
+  "hard",
+  "smooth"
+ ],
+ "long_ticks": 30000,
+ "primary": "For 0.9 m/s with a 2 ms FIFO and native sensor aggregation, compare planned vs raw on strict success over all six surfaces per parent. Secondary blend, queued, velocity difference, position lead, low and stress speeds, 1 kHz inertial aggregation, and 60 s routes. Retain the no-delay reference and pairwise harm, new failures, loaded, movement and speed gates separately. Model-based lead is not a changed latency model.",
+ "clock": "Read current and last joint position/velocity, last sent command, present pending request and nominal desired joint acceleration only. Torque lead = clip(60 dt (v+dv/2) + 5 dv, [-4,4]) Nm, dt=0.002, dv clipped to +/-0.8 rad/s. Preserve the intersection of original actuator torque and current PD position constraints. Prediction has no access to t+1. Score transmitted PD torque on actual next states, compare with no-lead targets projected at the same prior state and with fully uncorrected routes.",
+ "computation": "Per short assignment one original clean baseline and six interventions including uncorrected delayed control under each clock. Long paired, 8 new starts each at 0.9/1.2, no reset, hard and sustained smooth region, same curve as M's 60 s turning and braking test. Frozen engineering fixture 16320 excluded.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
