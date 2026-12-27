@@ -1,10 +1,16 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · G4 全身力学检验，L4 已启动**　L4 冻结 5cd9da369，G4 登记独立对角支撑的机身加速度修正，原低层、时钟、投影和承重判断继续保留。三项创新仍以 J4、B4、Z5 和独立实发证据检验。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 12 批已登记，逐拍核查入口更新**　D4 已结束并核验。其余按物理与训练依赖分批执行，见新的中文报告及签收入口。整体研究仍处 P14 开发阶段，公开实机数据与模拟器测试分开。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
-[中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
+[12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [十二批任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
+
+[12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
+
+## 当前运行和检查
+
+在 D57 的 P14-dev-20261226 检出加载 scripts/p14/env.sh，用 python -m p14.motion_status --json 读取已发布的版本。原件签收后按上述结果索引做复核。J4、B4、Z5 已接续，E4、E5 也已接续。W4 安排了新起点复测，W5 按需扩展网格。D4 复核的 491 个机身或非足接触终止中有 483 个先记录小腿，勿统称倾倒，勿取消碰撞判停。T4 用于长期记忆，L4/G4 用于控制与受力改进。不要将任一改动直接计作 A、B 或 C 的独立收益。已分配的全新编号含 14400–14927，原版本及各具体范围以登记图为准。脚本的汇总和网页均为快照。
 
 ## 当前外部验证
 

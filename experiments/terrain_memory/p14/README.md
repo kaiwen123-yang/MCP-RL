@@ -1,10 +1,12 @@
 # P14 实验版本与分母
 
 <!-- P14 live -->
-**2026-12-27 北京 · G4 全身力学检验，L4 已启动**　L4 冻结 5cd9da369，G4 登记独立对角支撑的机身加速度修正，原低层、时钟、投影和承重判断继续保留。三项创新仍以 J4、B4、Z5 和独立实发证据检验。 [进展与证据](../../../docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 12 批已登记，逐拍核查入口更新**　D4 已结束并核验。其余按物理与训练依赖分批执行，见新的中文报告及签收入口。整体研究仍处 P14 开发阶段，公开实机数据与模拟器测试分开。 [进展与证据](../../../docs/research/20261227-motion/README.md)
 <!-- end live -->
 
-[中文复核报告，11 页 PDF](../../../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../../../docs/research/20261226-p14/evidence-zh.html)
+[12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [十二批任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
+
+[12 月 26 日历史复核，11 页 PDF](../../../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../../../docs/research/20261226-p14/evidence-zh.html)
 
 [研究目标](../../../docs/research/IROS.md) · [联合设计](../../../docs/research/20261226-p14/next.md) · [计算签收](../../../results/terrain_memory/p14/audit-20261226/README.md) · [结果与修订](../../../results/terrain_memory/p14/round-20261226/README.md)
 

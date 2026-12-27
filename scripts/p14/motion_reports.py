@@ -1,0 +1,372 @@
+"""Recompute reports from immutable signed batches. Invoke with lower-case lane names."""
+from .common import *
+from .motion_export import OUT, owner, write, diagnostic
+from . import motion_stats as stats
+import numpy as np, csv, itertools, collections
+from pathlib import Path
+
+
+def paired_summary(lane,rows,blocks,report,pairs):
+    out=OUT/lane
+    out.mkdir(exist_ok=True,parents=True)
+    for n,r in enumerate(rows):
+        check(r['qualified']==(r['success'] and r['unverified_lifts']==0 and r['rmse']<=r['speed']*.1),'scoring')
+    put(out/'checks.json',report)
+    # Each path can be traced to a signed job and trajectory, including reused trajectories.
+    write(lane+'/groups.csv',(row for keys in blocks for row in stats.grouped(rows,keys)))
+    for i in range(0,len(rows),3200):
+        write(lane+'/rows-%02d.csv'%(i//3200+1),rows[i:i+3200])
+    if pairs:
+        for i in range(0,len(pairs),4500):
+            write(lane+'/contrasts-%02d.csv'%(i//4500+1),pairs[i:i+4500])
+    print(lane,len(rows),'logical',sum(r.get('qualified',False)for r in rows),'strict',len(pairs),'contrasts')
+
+
+def prior_rows(lane):
+    m,w,get=owner(lane)
+    groups=get(m.END)
+    rows=[];seen=set();physical=0
+    for i in m.IDS:
+        if lane=='w4':jobs=[m.job(i,3)]if i in m.BLOCKS['long']else [m.job(i,g) for g in range(3)]
+        elif lane in ('w5','e5'):jobs=[m.job(i)]
+        elif lane in ('l4','g4'):jobs=[m.job(i,g)for g in m.parts(i)]
+        elif lane in ('j4','z5'):jobs=[m.job(i,h)for h in range(4)]
+        else:raise ValueError(lane)
+        if lane!='w5':
+            entry=get(m.entry(i))
+            if not entry['entered']:continue
+            check(entry['state']not in seen,'same entry');seen.add(entry['state'])
+        for job in jobs:
+            a=get(job);physical+=a['physical']
+            for x in a['rows']:
+                path=w/job
+                if lane=='w5' and x['same']:
+                    check(len(x['source_sha'])==64,'original identity')
+                else:
+                    filename=x.get('saved_as',x.get('reused')or x['key'])+'.npz'
+                    check(sha(path/filename)==x['trajectory_sha256'],'trajectory '+filename)
+                if lane=='g4':check(sha(path/(x['key']+'-axis.npz'))==x['projection_sha'],'geometry receipt')
+                if lane=='l4':check(sha(path/(x['key']+'-pd.npz'))==x['pd_sha'],'servo receipt')
+                if lane=='e5':check(sha(path/(x['saved_as']+'-estimate.npz'))==x['estimate_sha256'],'state receipt')
+                check(x['parent']==i,'parent')
+                q=stats.enrich(x)
+                q['job']=job
+                rows.append(q)
+    print(lane,'actual physical paths',physical,'plus starts',len(seen))
+    return m,w,groups,rows
+
+
+def gait_effects(rows):
+    paired=[]
+    for cohort in ('grid','fast','stress','long'):
+        population=[r for r in rows if r['cohort']==cohort]
+        pools=[(cohort,population)] if cohort!='grid'else [('grid',population)]+[
+            (f'grid_{v}',[r for r in population if r['speed']==v])for v in [.3,.5,.7,.9]]
+        for stage,tp in pools:
+            for clock in sorted({r['clock']for r in tp}):
+                group=[r for r in tp if r['clock']==clock]
+                key=['profile']
+                c=stage+'/'+clock
+                if clock=='clean' and cohort=='long':
+                    for base in ['period','short']:
+                        paired.extend(stats.paired_set(group,key,'selected',base,c))
+                paired.extend(stats.paired_set(group,key,'period','short',c))
+                if clock=='band_fifo' or cohort=='long':continue
+                for kind,weights in [
+                    ('swing_factor',dict(swing=.5,period=.5,short=-.5,overlap=-.5)),
+                    ('overlap_factor',dict(overlap=.5,period=.5,short=-.5,swing=-.5)),
+                    ('interaction',dict(period=1.,short=1.,overlap=-1.,swing=-1.))]:
+                    paired.extend(stats.paired_set(group,key,kind,'balanced',c,weights=weights))
+                paired.extend(stats.paired_set(group,key,'middle','short',c))
+            if cohort!='long':
+                for arm in ('short','swing','overlap','period','middle'):
+                    q=[r for r in tp if r['variant']==arm]
+                    paired.extend(stats.paired_set(q,['profile'],'fifo','clean',stage+'/'+arm,choice='clock'))
+                    if arm in ('short','period'):
+                        paired.extend(stats.paired_set(q,['profile'],'band_fifo','fifo',stage+'/'+arm,choice='clock'))
+    return paired
+
+
+def pairs(lane,rows):
+    endpoints=stats.METRICS+['per_m','energy_per_m','along','lateral','increment_residual','rms_all']
+    if lane=='w4':return gait_effects(rows)
+    out=[]
+    if lane=='w5':
+        for r in rows:
+            r['grid']='wide'
+        for region in ('long','stress'):
+            for kind in ['both','pliant','thin','deep']:
+                t=[r for r in rows if r['cohort']==region and r['profile']==kind]
+                if not t:continue
+                for key in ['qualified','completed','slip_m','rmse','timing_loss']:
+                    before=dict(qualified='before_qualified',completed='before_completed',slip_m='before_slip',rmse='before_rmse',timing_loss='before_utility_loss')[key]
+                    delta=collections.defaultdict(list)
+                    for v in t:
+                        if key in ['slip_m','rmse']and not (v['before_completed'] and v['completed']):continue
+                        delta[v['parent']].append(float(v[key])-float(v[before]))
+                    if delta:out.append(stats.paired_values(delta,len(t),key,'wide','original',region+'/'+kind,
+                        'common completion' if key in ['slip_m','rmse']else 'all assigned'))
+        return out
+    for stage in sorted({r.get('cohort','main') for r in rows}):
+        panel=[r for r in rows if r.get('cohort','main')==stage]
+        for clock in sorted({r['clock']for r in panel}):
+            group=[r for r in panel if r['clock']==clock]
+            for speed in [None]+sorted({r['speed']for r in group}):
+                t=group if speed is None else [r for r in group if r['speed']==speed]
+                desc='/'.join([stage,clock,str(speed or 'all')])
+                if lane=='e5':
+                    for x in ('joint','velocity','force'):
+                        out+=stats.paired_set(t,['profile'],x,'shadow',desc,endpoints)
+                    out+=stats.paired_set(t,['profile'],'interaction','components',desc,endpoints,
+                            weights=dict(joint=1.,velocity=-1.,force=-1.,shadow=1.))
+                if lane=='l4' and clock!='clean':
+                    for x in sorted({r['variant']for r in t}-{'raw'}):
+                        out+=stats.paired_set(t,['profile'],x,'raw',desc,endpoints)
+                if lane=='g4':
+                    for x in ['period_50','period_100','compact_100']:
+                        if not any(v['variant']==x for v in t):continue
+                        out+=stats.paired_set(t,['profile'],x,x.split('_')[0]+'_0',desc,endpoints)
+                    if clock!='fifo':out+=stats.paired_set(t,['profile'],'compact_100','period_100',desc,endpoints)
+    return out
+
+
+def motions(lane):
+    m,w,rep,rows=prior_rows(lane)
+    blocks=[['cohort','clock','variant'],['cohort','speed','clock','variant'],
+            ['cohort','profile','clock','variant'],['cohort','speed','clock','variant','profile']]
+    if lane=='e5':
+        for r in rows:r['cohort']='main'
+    if lane=='w5':
+        sums=collections.Counter()
+        for r in rows:
+            sums.update(positions=1,material_queries=r['old_domain_queries'],clamped=r['first_outside_tick']is not None,
+                        changed=not r['same'],reused=bool(r['reused']))
+        rep=dict(rep,geometry_counts=sums)
+    paired_summary(lane,rows,blocks,rep,pairs(lane,rows))
+
+
+def d5_report():
+    m,w,get=owner('d5')
+    rows=[];groups=[]
+    for i in m.PARENTS:
+        for r in get(m.job(i))['rows']:
+            if not r['unchanged']:check(r['trajectory_sha256']==sha(w/m.job(i)/(r['key']+'.npz')),'new path')
+            rows.append(dict(r,job=m.job(i)))
+    summary=get(m.END)
+    for lab in m.PROFILES:
+        for h in (1,2):
+            a=[r for r in rows if r['profile']==lab and r['mode']==h]
+            g=dict(profile=lab,mode=h,n=len(a),positions_with_changed_query=sum(r['modified_queries']>0 for r in a),
+                   matched=sum(r['unchanged'] for r in a),changed_stop=sum(r['stop']!=r['prior_stop']for r in a),
+                   longer=sum(r['ticks']>r['prior_ticks']for r in a),shorter=sum(r['ticks']<r['prior_ticks']for r in a),
+                   median_ticks_delta=float(np.median([r['ticks']-r['prior_ticks']for r in a])),
+                   stops=collections.Counter(str(r['stop'])for r in a))
+            for field in ('qualified','completed'):
+                dx={r['parent']:[int(r[field])-int(r['prior_'+field])]for r in a}
+                g.update({field+'_'+k:v for k,v in stats.paired_values(dx,len(a),field,str(h),'original',lab).items()
+                    if k in ('mean','lower','upper','positive','negative')})
+            groups.append(g)
+    write('d5/panel.csv',rows);write('d5/paired.csv',groups)
+    put(OUT/'d5/checks.json',summary)
+    print(len(rows),len(groups),summary['physical'])
+
+
+def t4_report():
+    m,w,get=owner('t4')
+    rows=[];events=[];paired=[];groups=[]
+    for i in m.IDS:
+        k=m.job(i);a=get(k)
+        for r in a['rows']:
+            if r.get('trajectory_sha256'):check(r['trajectory_sha256']==sha(w/k/(r['key']+'.npz')),'history')
+            rows.append(dict(stats.enrich(r),job=k))
+        for r in a['events']:
+            events.append(dict(r,parent=i,job=k))
+    for material in m.CFG['profiles']:
+        sample=[z for z in rows if z['profile']==material]
+        for arm in m.CFG['modes'][1:]:
+            paired.extend(stats.paired_set(sample,[],arm,'persistent',material))
+        for speed in [None,.3,.5,.7,.9]:
+            selected=[r for r in sample if r['mode']==0 and (speed is None or r['speed']==speed)]
+            ids={r['parent']for r in selected}
+            q=[z for z in events if z['parent']in ids and z['profile']==material and z['mode']==0]
+            e=[v for v in q if v['inherited'] and v['loaded']]
+            c=[v for v in e if v['cross']]
+            out=dict(profile=material,speed=speed,parents=len(ids),booked=len(q),loaded=sum(v['loaded']for v in q),
+                busy=sum(v['busy']for v in q),inherited=sum(v['inherited']for v in q),
+                loaded_reuse=len(e),different_foot=len(c),front_to_rear=sum(v['front_to_rear']for v in c),
+                multi_writer=sum(v['previous_sources']>1 for v in c),within_44=sum(v['same_disk']for v in c),
+                affected_parents=len({v['parent'] for v in c}))
+            if c:
+                out.update({k:float(np.median([r[k]for r in c]))for k in ['time_since_prior_s','separation_at_load',
+                    'estimated_separation','incoming_mm','idle_s']})
+                out['median_absolute_difference_m']=float(np.median([abs(r['separation_at_load']-r['estimated_separation'])for r in c]))
+            groups.append(out)
+    write('t4/visits.csv',groups)
+    write('t4/events.csv',events)
+    paired_summary('t4',rows,[['variant'],['variant','profile'],['variant','speed']],get(m.END),paired)
+
+def e4_report():
+    m,w,get=owner('e4')
+    estimates=[];models=[]
+    output=OUT/'e4';output.mkdir(parents=True,exist_ok=True)
+    for mode,seed in m.CASES:
+        k=m.model(mode,seed);a=get(k)
+        check(sha(w/k/'model.npz')==a['digest'] and a['updates']==m.CFG['updates'] and
+              a['seed']==seed and a['training_parents']==list(m.w3.TRAIN),'training receipt')
+        info=dict(a);series=info.pop('reports')
+        check(len(series)==896,'complete transfer')
+        models.append(dict(job=k,**info))
+        for r in series:
+            estimates.append(dict(mode=mode,seed=seed,job=k,**r))
+    write('e4/models.csv',models)
+    for block,name in [('diagnostic','diagnostic'),('transfer','transfer')]:
+        write('e4/'+name+'.csv',(r for r in estimates if r['split']==block))
+    summary=get(m.END)
+    put(output/'checks.json',summary)
+    metrics=['load_raw','load_pred','v_raw','v_pred','z_raw','z_pred','brier','load20_rmse','slip80_log_rmse']
+    results=[];paired=[]
+    for variant in ('no_veto','archive'):
+        transfer=[r for r in estimates if r['split']=='transfer'and r['variant']==variant]
+        for clock in ['all']+sorted({r['clock']for r in transfer}):
+            t=transfer if clock=='all'else [r for r in transfer if r['clock']==clock]
+            packs=collections.defaultdict(list)
+            for r in t:packs[(r['parent'],r['slot'],r['mode'])].append(r)
+            rows=[]
+            for (i,slot,mode),series in packs.items():
+                check(len(series)==len(m.CFG['seeds'])and len({v['source_sha256']for v in series})==1,'seed grouping')
+                a=dict(parent=i,slot=slot,variant=mode,clock=clock)
+                for key in metrics:
+                    if all(r[key]is not None for r in series):
+                        a[key]=float(np.mean([r[key]for r in series]))
+                rows.append(a)
+            for mode in m.CFG['network']:
+                group=[r for r in rows if r['variant']==mode]
+                item=dict(controller=variant,mode=mode,clock=clock,trajectories=len(group),
+                    parents=len({v['parent']for v in group}))
+                for key in metrics:
+                    vals=[r[key] for r in group if key in r]
+                    if vals:item[key]=float(np.mean(vals))
+                for key in ('load','v','z'):
+                    gaps=collections.defaultdict(list)
+                    for q in group:gaps[q['parent']].append(q[key+'_pred']-q[key+'_raw'])
+                    paired.append(stats.paired_values(gaps,len(group),key,mode,'mechanical',variant+'/'+clock))
+                results.append(item)
+            for reference in ['history','short','instant','rigid','grouped','shuffle']:
+                paired.extend(stats.paired_set(rows,['slot'],'forecast',reference,variant+'/'+clock,
+                     ['load_pred','v_pred','z_pred','brier','load20_rmse','slip80_log_rmse']))
+    write('e4/comparison.csv',results);write('e4/paired.csv',paired)
+    print(len(models),len(estimates),'model by trajectory evaluations')
+
+
+def j4_report():
+    from . import b4_table
+    m,w,rep,rows=prior_rows('j4')
+    pairs=[];exposure=[];counts=[]
+    for split,group in [('train',m.TRAIN),('validation',m.VAL)]:
+        t=[dict(r,variant='p'+str(r['pre'])+'_'+str(r['assigned_post'])) for r in rows if r['parent'] in group]
+        ref=rep[split]
+        check(ref==m.review(t),'report matches outcomes')
+        known=sorted({r['parent']for r in t})
+        for key in ('qualified','utility'):
+            v=ref[key]
+            for j in range(3):
+                effects={i:[x[j]]for i,x in zip(known,v['per_parent'])}
+                pairs.append(stats.paired_values(effects,len(known),key,'perfect','parent_constant',split+'/pre'+str(j)))
+        for i in known:
+            for h in range(4):
+                r,(x,y,v,u,allowed,meta)=b4_table.read_tree(i,h)
+                natural=r[0]
+                for j in range(3):
+                    a=r[j*6]
+                    check(a['event']==natural['event'],'event clock changed before opportunity')
+                    options=r[6*j:6*(j+1)]
+                    counts.append(dict(split=split,parent=i,speed=a['speed'],material=a['profile'],pre_index=j,
+                        available=bool(allowed[j]),all_pass=bool((u[j]>0).all()),none_pass=bool((u[j]==0).all()),
+                        mixed=bool((u[j]==0).any()and (u[j]>0).any()),best=float(u[j].max()),worst=float(u[j].min()),
+                        pass_choices=int((u[j]>0).sum()),unique=len({q['ctrl_hash']for q in options}),
+                        screen=int((v[j,:,6]>.5).sum()),distinct_before_lift=sum(q['distinct_before_release']for q in options),
+                        weighted_risk=v[j,:,7].tolist()))
+                    if j==0:continue
+                    row=dict(parent=i,split=split,field=h,material=a['profile'],pre=a['pre'],speed=a['speed'],
+                             pulse=a.get('stimulated_ticks',0),same_entry=a['input_sha']==natural['input_sha'],
+                             active_strip=a.get('contact_on_strip',False),natural_strip=natural.get('contact_on_strip',False),
+                             opportunity=bool(allowed[0] and allowed[j]),
+                             actual_preswitch=a['first_difference']is not None and a['first_difference']>=0,
+                             motion_change_at_post0=int(a['qualified'])-int(natural['qualified']),
+                             utility_change_at_post0=a['utility']-natural['utility'])
+                    for metric in ('observed_force','physical_force','prior_impulse_Ns','slip_early_m'):
+                        if a.get(metric)is not None and natural.get(metric)is not None:
+                            row['delta_'+metric]=a[metric]-natural[metric]
+                    exposure.append(row)
+        for j in (3,7):
+            pairs.extend(stats.paired_set(t,['profile'],'p'+str(j)+'_0','p0_0',split+'/matched_continuation'))
+    write('j4/menus.csv',counts);write('j4/exposures.csv',exposure)
+    for r in rows:r.update(variant=f"p{r['pre']}_{r['assigned_post']}",split='train' if r['parent']in m.TRAIN else 'validation')
+    paired_summary('j4',rows,[['split','variant'],['split','speed','variant'],['split','profile','variant']],rep,pairs)
+
+
+def b4_report():
+    m,w,get=owner('b4')
+    a=get(m.END)
+    dest=OUT/'b4';dest.mkdir(exist_ok=True,parents=True)
+    put(dest/'checks.json',a)
+    for k,stage in [(m.GATE,'train'),(m.OUTER,'validation')]:
+        q=get(k);put(dest/(stage+'.json'),q)
+    if a['train']:
+        fits=[];evaluations=[];rank=[];contrasts=[]
+        for budget,seed in m.PAIRS:
+            key=m.model(budget,seed)
+            record=get(key)
+            check(all(sha(w/key/p)==h for p,h in record['files'].items()),'fit artifacts')
+            fits.append(dict(job=key,**record))
+            test=m.evaluate(budget,seed);v=get(test)
+            check(sha(w/test/'decisions.npz')==v['decisions'],'choices')
+            for name,r in v['rows'].items():
+                evaluations.append(dict(job=test,budget=budget,seed=seed,policy=name,**r))
+            for name,r in v['metrics'].items():
+                rank.append(dict(job=test,budget=budget,seed=seed,method=name,**r))
+        for b in m.CFG['budgets']:
+            for metric,pairs in a['budget_'+str(b)]['paired'].items():
+                for name,entry in pairs.items():
+                    contrasts.append(dict(name=name,metric=metric,budget=b,**entry))
+        write('b4/fits.csv',fits);write('b4/evaluation.csv',evaluations);write('b4/world.csv',rank)
+        write('b4/contrasts.csv',contrasts)
+    print('fits',a['fits'])
+
+
+def z5_report():
+    m,w,rep,rows=prior_rows('z5')
+    pairs=[];comps=[('rule_2_0','rule_0_0'),('rule_return','rule_screen'),('rule_0_0','fixed'),('grip','origin'),('fixed','origin')]
+    if rep['learned']:
+        comps.append(('multi_return','fixed'))
+        comps.extend([('multi',t) for t in ['ips','direct','knn','one','constant','origin','fixed','masked']])
+        comps.extend([('multi_return','multi_screen'),('multi_return','multi'),('multi_p2','multi_p0'),('multi_p1','multi_p0')])
+        for kind in ('direct','multi'):
+            for probe in (0,2):comps.append((kind+'_p'+str(probe)+'_return',kind+'_p'+str(probe)+'_screen'))
+    for arm,ref in comps:
+        for vv in [None,.5,.9]:
+            t=rows if vv is None else [r for r in rows if r['speed']==vv]
+            pairs+=stats.paired_set(t,['profile'],arm,ref,'all' if vv is None else str(vv))
+    def interact(name,weights):
+        return stats.paired_set(rows,['profile'],name,'balanced','interaction',
+                ['qualified','utility','success','completed','strict_3cm','slip_m','work_J'],weights=weights)
+    pairs+=interact('rule_info_traction',dict(rule_2_0=1,rule_2_1=-1,rule_0_0=-1,rule_0_1=1))
+    pairs+=interact('rule_info_normal',dict(rule_1_0=1,rule_1_1=-1,rule_0_0=-1,rule_0_1=1))
+    if rep['learned']:
+        pairs+=interact('A_info_traction',dict(multi_p2=1,masked_p2=-1,multi_p0=-1,masked_p0=1))
+        pairs+=interact('A_info_normal',dict(multi_p1=1,masked_p1=-1,multi_p0=-1,masked_p0=1))
+        for labels in ('A','B','C','AB','AC','BC','ABC'):
+            # Average over all factors not named in the contrast. ABC is the difference of two differences of differences.
+            weights={}
+            for i,j,k in itertools.product((0,1),repeat=3):
+                name=('multi' if j else 'direct')+'_p'+('2'if i else'0')+('_return'if k else'_screen')
+                weights[name]=float(np.prod([(2*f-1)if c in labels else .5 for c,f in zip('ABC',[i,j,k])]))
+            pairs+=interact(labels,weights)
+    paired_summary('z5',rows,[['variant'],['variant','speed'],['variant','profile']],rep,pairs)
+
+
+if __name__=='__main__':
+    methods=dict(d4=diagnostic,d5=d5_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    for key in sys.argv[1:]:
+        if key in methods:methods[key]()
+        else:motions(key)

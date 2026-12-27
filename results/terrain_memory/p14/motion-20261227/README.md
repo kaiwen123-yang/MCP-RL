@@ -1,0 +1,43 @@
+# P14 · 12 月 27 日运动、估计与联合控制
+
+[研究和协议](../../../../docs/research/20261227-motion/README.md) · [三项 IROS 定义](../../../../docs/research/IROS.md) · [离线中文报告](../../../../docs/research/20261227-motion/report-zh.html) · [同期主线结果](../contact-20261226/walk.md)
+
+## 如何查
+
+每一批有单独提交、任务图和独立工作目录。在 D57 开发目录中执行以下命令，可以查看实际进度。第一条只配置当前进程的环境。状态读取不发单，不修改实验。
+
+```bash
+cd /root/autodl-tmp/P14-dev-20261226
+source scripts/p14/env.sh
+python -B -m p14.motion_status
+python -B -m p14.motion_status --json
+```
+
+实验由 W61 和 tmux 自主推进。等待上游、等待资源、运行、已计算待上传、回执已齐、独立重算通过属于不同情况。每批推送完成后，才按署名提交从原件和 GitHub 分卷重算，见 [分卷工具](../../../../scripts/p14/certify.py)、[结果读取](../../../../scripts/p14/motion_export.py)、[按父配对](../../../../scripts/p14/motion_stats.py)和[分批导出](../../../../scripts/p14/motion_reports.py)。既有 12 月 26 日晚的预计检查时间不控制任何任务的运行。所有批次的墙钟截止为空，退出会话不会结束进程。
+
+## 登记图
+
+|批次与版本|作用|任务|物理位置上限|接续条件|
+|---|---|---:|---:|---|
+|[W4](https://github.com/kaiwen123-yang/MCP-RL/commit/297a4f325b7ab2b5b38dd438b736785a82a916aa)|摆期 × 重叠 × 时钟，独立 60 s 复测|450|10880|按 64 主父自动生成仅依赖速度的规则|
+|[D4](https://github.com/kaiwen123-yang/MCP-RL/commit/0533828d1572b50b91ef37caf13efe6a1c97a245)|复原旧提前终止|39|532|[全部核验](d4/README.md)|
+|[E4](https://github.com/kaiwen123-yang/MCP-RL/commit/55a85c2e53df78894b0a57854494df6effe8041d)|历史输入与未来监督|118|0|96 个输入任务，再做 21 个 GPU 拟合与评分|
+|[J4](https://github.com/kaiwen123-yang/MCP-RL/commit/aafcc68ef9bc789a4ccca2ea45c4904e2ab82810)|三种加载和六个后段的全部分叉|641|9344|96 个训练父，32 个开发验证父|
+|[B4](https://github.com/kaiwen123-yang/MCP-RL/commit/b55360b9f713a709864f5e89528cd5cb495b769a)|配对的后果预测与事件学习|23|0|只看训练表的机会门槛，最多 10 个 GPU 作业，另做诊断|
+|[D5](https://github.com/kaiwen123-yang/MCP-RL/commit/71f25c95a6ade5868f9f1605cd0bd639591fdff4)|下腿与局部压痕的几何对照|97|288|完整固定面板，保留无变化对照|
+|[W5](https://github.com/kaiwen123-yang/MCP-RL/commit/1410bc74e9cb0ea71931a61505d6c92ca2e94c3e)|延展沉降图的覆盖范围|37|384|逐父等待 W4 签收，复用相同程序|
+|[Z5](https://github.com/kaiwen123-yang/MCP-RL/commit/6326ff202424e960179d8edb95bda00ca662a2f2)|新父上的独立在线实发|322|8768|B4 达标用 34 臂，未达标仍运行 11 臂非学习对照|
+|[E5](https://github.com/kaiwen123-yang/MCP-RL/commit/1e9fd5ac2040df936174a7a8e0ac65c17ede4f80)|运动与载荷状态修正的闭环替换|98|2352|E4 的三个 forecast 权重签收|
+|[T4](https://github.com/kaiwen123-yang/MCP-RL/commit/72d08fe02eb03ba0c73679a3a91dd12fd51726ed)|跨足沉降记忆的长期方向|65|512|无干预触发的结果明确登记复用|
+|[L4](https://github.com/kaiwen123-yang/MCP-RL/commit/5cd9da36903dd12cc93aa49e153ce7eff018e688)|延迟伺服前馈|177|3904|原始、补偿与传感压力，另测长程|
+|[G4](https://github.com/kaiwen123-yang/MCP-RL/commit/58d7e20902c210c8d691e81bb708c7b0c8ff0a22)|双点接触力矩可行性与姿态|289|6112|原时序、紧凑节律与延迟交叉|
+
+共 2,356 项任务，物理登记位置最多 43,076，另有最多 31 个 GPU 拟合作业。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
+
+## 结果读取规则
+
+[同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
+
+- 以物理入场为聚类单位，先在父内对指派的材料或时钟求差。95% 区间基于等权父有放回百分位重采样，20,000 次，种子 20261227。效应正负按数值差，不把时间、功、滑移和错误数增加解释为改善。零分母或完全缺失的连续指标不推断。分组比较属于开发诊断，不作多重比较后的全局显著性声明。
+- 运动、严格承重门槛与数值残差分别报告。连续代价重点比较双方都走完全程的对子，报告其样本数以及对应全体失效情况。完成者比较存在幸存选择，未完成路径的低能耗不计为节能。对规定速度跟踪和滑移上限另作敏感性，不取代原判据。
+- 一份作业输出可以被多个对照引用。入场、指令、真实载荷、逐拍轨迹、训练与恢复输入继续保留。上传后只回收有原件恢复证明、当前任务不再依赖的诊断副本。[W2 视频发布回执](walk-videos.json)与[渲染副本回收](walk-reclaim.json)分开记录。

@@ -16,7 +16,8 @@ SOURCES={
   "z5": "6326ff202424e960179d8edb95bda00ca662a2f2",
   "e5": "1e9fd5ac2040df936174a7a8e0ac65c17ede4f80",
   "t4": "72d08fe02eb03ba0c73679a3a91dd12fd51726ed",
-  "l4": "5cd9da36903dd12cc93aa49e153ce7eff018e688"
+  "l4": "5cd9da36903dd12cc93aa49e153ce7eff018e688",
+  "g4": "58d7e20902c210c8d691e81bb708c7b0c8ff0a22"
 }
 
 

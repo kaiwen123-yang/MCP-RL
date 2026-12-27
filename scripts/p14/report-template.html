@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MCP-RL · 未知地面上的速度、承重与换支</title>
+<style>
+:root{--ink:#102e38;--dark:#0c2b34;--weak:#526971;--line:#cedcdb;--bg:#f4f6f2;--green:#007768;--emerald:#08a08a;--orange:#ac441e;--tint:#e5f3ed;--mist:#e8eded;--paper:#fff;--mono:Consolas,monospace}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);font:16px/1.72 "Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;background:var(--bg);font-variant-numeric:tabular-nums}a{color:var(--green);text-underline-offset:4px;overflow-wrap:anywhere}p{margin:10px 0 16px}button,select,input{font:inherit;color:inherit;border:1px solid #bbcaca;border-radius:6px;background:white;padding:.42em .86em;max-width:100%;min-width:0}button,select{cursor:pointer}button:hover,select:hover{border-color:var(--green)}input:focus-visible,button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #358da7;outline-offset:2px}button[aria-pressed=true]{background:var(--dark);color:white;border-color:var(--dark)}button[disabled]{cursor:default;opacity:.45}strong,b{font-weight:700}small,.muted{color:var(--weak);font-size:14px}.mono,code{font-family:var(--mono);letter-spacing:0;overflow-wrap:anywhere}h1,h2,h3,h4{text-wrap:balance;margin:0 0 .55em;line-height:1.36;letter-spacing:-.018em}h1{font-size:clamp(31px,4.2vw,56px);font-weight:680}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:20px}h4{font-size:17px}main,.wrap{max-width:1248px;margin:auto;padding:0 42px}.top{background:var(--dark);color:white}.brand{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0 20px;font-size:14px}.brand strong{font:700 18px/1 var(--mono);letter-spacing:.04em}.brand a{color:#a1e4cf;text-decoration:none}.brand small{color:#c2d8d5}.mark{display:inline-block;border-left:6px double #69d2b5;width:14px;transform:skew(-24deg);height:14px}.hero{padding:27px 0 40px;display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:54px;align-items:end}.hero p{max-width:770px;color:#dfebea;margin:0;font-size:17px}.kicker{color:var(--green);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}.hero .kicker{color:#77dfc4}.stamp{border-left:1px solid #6d8588;padding-left:22px;font-size:14px;color:#cbdedc}.stamp b{display:block;color:white;font-size:17px}.nav{position:sticky;top:0;z-index:20;background:white;border-bottom:1px solid var(--line)}.nav .wrap{display:flex;gap:30px;overflow-x:auto;white-space:nowrap}.nav a{font-weight:650;color:var(--ink);padding:15px 0 11px;border-bottom:3px solid transparent;text-decoration:none;font-size:15px}.nav a.cur{color:var(--green);border-color:var(--green)}section{margin-top:54px;scroll-margin-top:82px}.lead{color:var(--weak);max-width:930px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:17px}.box{background:white;border:1px solid var(--line);border-radius:12px;padding:25px;min-width:0}.box p:last-child{margin-bottom:0}.fact{display:grid;grid-template-columns:auto 1fr;gap:20px;border-top:1px solid var(--line);padding:20px 0 15px}.fact:last-child{padding-bottom:2px}.fact p{margin:0 0 6px}.letter{font:700 30px var(--mono);color:var(--green)}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}.between{justify-content:space-between}.gap{margin:18px 0}.pill{font:600 13px var(--mono);background:var(--tint);padding:5px 8px;color:var(--green);border-radius:5px}.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0 18px}.metrics b,.measure b{font-family:"Bahnschrift",var(--mono);font-size:clamp(24px,3vw,37px);font-weight:600;line-height:1.3;display:block}.metrics small{font-size:13px}.metrics div{padding:12px 0;border-top:1px solid var(--line)}.highlight{background:var(--tint);border-left:3px solid var(--green);padding:15px 18px;border-radius:0 6px 6px 0;margin-top:14px}.bad{color:var(--orange)!important}.good{color:var(--green)!important}.chart{width:100%;display:block;overflow:visible}.axis{fill:#586e75;font:13px "Microsoft YaHei",sans-serif}.value{fill:var(--ink);font:700 14px var(--mono)}.note{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;font-size:14px;color:var(--weak)}.legend{display:flex;gap:15px;font-size:14px;align-items:center;flex-wrap:wrap}.dot{width:11px;height:11px;display:inline-block;border-radius:2px;background:var(--green);margin-right:5px}.dot.old{background:#677d87}.dot.err{background:var(--orange)}.table{overflow:auto;max-width:100%;overscroll-behavior:contain}table{border-collapse:collapse;font-size:14px;text-align:right;width:100%;white-space:nowrap;color:var(--ink)}td,th{padding:9px 11px;border-bottom:1px solid #dfe6e4}th{background:#f0f4f2;color:var(--weak);font-size:13px;font-weight:650}td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#f2f9f6}tr:last-child td{border-bottom:0}.controls{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;margin-bottom:19px;align-items:end}.controls label{color:var(--weak);display:flex;flex-direction:column;gap:4px}.controls select{color:var(--ink)}.controls input[type=search]{width:320px}.legend b{font-weight:700}.vbar{width:100%;height:8px;border-radius:8px;background:#e3ebea;overflow:hidden;display:flex;margin-top:5px}.vbar span{height:100%;background:var(--green)}.vbar i{background:#9bafb2}.spacer{flex:1}.pairtitle{font-size:16px;margin:7px 0 0}.strip{padding:18px 20px;border-radius:10px;border:1px solid var(--line);background:#f9fbfa}.n{font-family:var(--mono);font-size:14px}.bigtime{font:700 24px var(--mono)}input[type=range]{padding:0;width:100%;accent-color:var(--green);border:none;cursor:pointer}#ticks{height:18px;position:relative;margin:3px 6px}#time{width:calc(92.08333% + 14px);margin:0 0 0 calc(4.5833% - 7px)}#ticks i{height:9px;width:2px;background:#88a09c;position:absolute;top:2px}#ticks .fault{background:#bd471b;height:18px;top:0;width:4px}#ticks .low{top:10px}.force .scale{height:9px;background:#e6edeb;position:relative;border-radius:4px}.force .scale i{height:100%;display:block;border-radius:4px;background:var(--green)}.scale em{position:absolute;top:-4px;width:3px;height:17px;background:#dc7836}.force{display:grid;grid-template-columns:64px 1fr 130px;gap:12px;align-items:center;margin:9px 0;font-size:14px}.force .n{text-align:right}.key{display:inline-flex;align-items:center;color:var(--ink);border-radius:5px;padding:2px 6px;background:#dbe9ea;font-size:13px}.ok{background:#e8f4ed;color:#07694e}.failed{background:#fcebe1;color:#983811}.subkey{font-size:13px;color:var(--weak)}.details{font-size:14px}.highlight strong{font-size:17px}.clipbar button{font-size:14px}.switches{display:flex;flex-wrap:wrap;gap:6px}.switches button{font-size:14px}.report{margin:12px 0 0}.report p{margin:8px 0 10px}.linkrow{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}.scroll{margin-top:10px;max-height:460px}.scroll th{position:sticky;top:0;z-index:1}.act{font-size:14px}.board{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}.line{padding:10px 0;border-top:1px solid var(--line)}.line .row{gap:8px}.tagid{font:700 16px var(--mono)}.line a{text-decoration:none}.toc{text-align:left;white-space:normal}.toc td{vertical-align:top;min-width:140px}.toc td+td{min-width:232px}.session{background:transparent;text-align:left;line-height:1.85;border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:132px 1fr;gap:18px}.session b{font:700 16px var(--mono);padding-top:3px}.session p{margin:0}.session a{text-decoration:none}#findings:empty{display:none}footer{padding:42px 0;color:var(--weak);font-size:14px;border-top:1px solid var(--line);margin-top:42px}summary{cursor:pointer;font-weight:600}details{padding:10px 0}
+@media(max-width:850px){main,.wrap{padding:0 21px}.grid,.split,.hero,.board{grid-template-columns:minmax(0,1fr)}.hero{gap:20px}.stamp{border:none;padding:0}.brand small{display:none}.nav .wrap{gap:18px}.box{padding:18px}section{margin-top:38px}h1{font-size:36px}.session{grid-template-columns:1fr;gap:4px}}
+@media(max-width:500px){main,.wrap{padding:0 14px}.hero h1{font-size:30px}.hero .kicker{font-size:12px}.hero p{font-size:15px}.box{padding:14px}.metrics{gap:8px}.metrics b{font-size:23px}.metrics small{font-size:12px}.force{grid-template-columns:52px 1fr 110px;gap:7px}.force .n{font-size:12px}#trace .chart{height:126px}#trace .axis{font-size:19px}#trace .axis text{transform-box:fill-box;transform-origin:center}#trace .axis text:not(:last-child){font-family:Arial}#barChart .axis,#barChart .value{font-size:18px}.fact{gap:10px}.strip{padding:12px}.kicker{letter-spacing:.07em}.bigtime{font-size:20px}.controls label{max-width:100%}.nav a{font-size:14px}.row.between{gap:8px}}
+@media print{.nav,.controls,.switches,button,input{display:none}main,.wrap{max-width:none;padding:0}.top{background:white;color:var(--ink)}.hero p,.stamp,.stamp b{color:var(--ink)}section{margin-top:24px}.box,.strip,.fact{break-inside:avoid}.scroll{max-height:none}.grid,.split{display:block}.box{margin-bottom:10px}.chart{max-width:640px}.brand{color:var(--ink)}}
+</style></head>
+<body>
+<header class="top"><div class="wrap">
+<div class="brand"><div><span class="mark"></span><strong>MCP-RL</strong> <small>　机器人运动控制研究</small></div><a href="https://github.com/kaiwen123-yang/MCP-RL" target="_blank" rel="noopener">GitHub 仓库 ↗</a></div>
+<div class="hero"><div><div class="kicker">Go2　 /　 P14　 /　 IROS 研究记录</div><h1>未知地面上的换支控制</h1>
+<p>落脚时能承多少力，下一次抬腿前还来得及改变什么？把同一条路线的运动、受力和实发命令对齐。</p></div>
+<div class="stamp">数据截点 · 北京时间<b id="stamp"></b>受限本体感知 · 开发仿真<br>外部实测仅用于比较</div></div></div></header>
+<nav class="nav"><div class="wrap" id="nav"><a href="#evidence">控制效果</a><a href="#replay">逐拍复核</a><a href="#gait">步态</a><a href="#stops">终止归因</a><a href="#claims">三项创新</a><a href="#run">实验交接</a><a href="#history">历史与原件</a></div></nav>
+<main>
+<section id="evidence"><div class="kicker">01　/　同一控制器的时序比较</div><h2>换支等待缩短，跟踪代价因速度而异</h2>
+<p class="lead">W2 固定 S2 估计、Y5 找地和牵引反馈、原 S3 承重否决。把摆腿和重叠由 152 / 24 ms 一起改为 200 / 50 ms。两组各 64 个起点，每个起点有同一组 24 种地面。</p>
+<div class="split"><div class="box"><div class="row between"><h3>按指令速度看严格通过数</h3><span class="pill">W2 · 8 s</span></div>
+<div class="legend"><span><i class="dot old"></i>原时序</span><span><i class="dot"></i>改时序</span><span>每档 16 个起点</span></div>
+<div id="barChart" class="gap"></div>
+<div class="controls"><label>地面范围<select id="material"><option value="all">全部 24 种</option></select></label><label>累计滑移相对进度的上限<select id="slimit"><option value="0">原严格判据，不限滑移</option><option value=".01">每米 1 cm</option><option value=".03">每米 3 cm</option><option value=".05">每米 5 cm</option><option value=".1">每米 10 cm</option></select></label></div>
+<div class="metrics" id="w2Metrics"></div><div id="comparison" aria-live="polite"></div><p class="note">速度按指令分组。选用附加滑移条件只用于敏感性分析。滑移是四足接触点累计行程，允许超过机身前进距离。</p></div>
+<div class="box"><h3>赢回的路线与新损失</h3>
+<p>原判据下，改时序多通过 <b class="good">54</b> 条，同时有 <b class="bad">10</b> 条原本通过的路线失去资格。净增加 44 条，其中 34 条来自 0.9 m/s。</p>
+<div class="highlight"><strong>+2.86 个百分点</strong><br>按 64 个起点成对重采样，95% 描述性区间为 +1.50 至 +4.30。</div>
+<p>0.9 m/s 完程路径的最长起摆等待中位数从 104 降至 14 ms。0.5 m/s 跟踪误差中位数却由 0.0176 升至 0.0268 m/s。</p>
+<p>两个参数一起变了，不能从这里单独归因。W4 再交叉摆腿、重叠和排队延迟。</p>
+<details><summary>严格通过要求什么</summary><p class="details">完成整段运动，沿指令前进至少 90%，末段达到 50%，横向偏差不超过 0.25 m，投影速度完成度在 0.9 至 1.1，速度误差不超过指令的 10%。每次起摆还要检查接替两脚的真实承重。保留原始安全检查与终止。</p></details><div class="linkrow"><a data-doc="contact-20261226/walk.md">W2 与 W3 复算明细 ↗</a></div></div></div></section>
+<section id="replay"><div class="kicker">02　/　同一起点 · 原始仿真日志</div><h2>上一拍是否承重，视频里可能看不见</h2>
+<p class="lead">切换四组对照，拖动 2 ms 控制时钟。颜色条显示真实模拟载荷，橙线显示控制器的估计，起摆判据读取原始双精度记录。接替两脚必须连续三拍各达到 14.92 N，末拍合计至少 96.96 N。</p>
+<div class="box"><div class="switches clipbar" id="clips"></div>
+<div class="row between gap"><div id="clipHead"></div><a id="film" target="_blank" rel="noopener">查看同步视频 ↗</a></div>
+<div id="trace"></div><div id="ticks" style="margin:3px 3.3333% 3px 4.5833%"></div>
+<input type="range" min="0" max="3999" value="1994" step="1" id="time" aria-label="控制拍，单位为 2 毫秒">
+<div class="row between"><b class="bigtime" id="seconds"></b><div class="row"><button id="prior">−2 ms</button><button id="fwd">+2 ms</button><button id="jump">回到关键拍</button></div></div>
+<div class="grid gap" id="loads"></div><div id="explain" class="highlight"></div>
+<div class="note">曲线为机身世界坐标 x 速度与虚线指令速度幅值，转弯时两者方向不同。机身状态按 10 ms 保存，受力和实发命令每 2 ms 保存。图上力值显示到 0.1 N。短竖线标出实发起摆，红线为未通过承重判据的起摆。终止后不延长运动曲线。</div></div></section>
+<section id="gait"><div class="kicker">03　/　实机参照与仿真差距</div><h2>实际承重周期相近，机身波动仍相差很大</h2>
+<div class="box"><div class="row between"><div class="switches" id="gaitButtons"></div><small>按实际速度 ±0.05 m/s 选取</small></div><div id="gaitTable" class="table gap"></div>
+<div id="gaitText" class="highlight"></div><p class="note">平地、较直且速度变化小的 2 秒窗。每条实机记录或仿真父内取中位数，再对记录取中位数。承重阈值和硬件不同。仿真改变时序只和本身的旧时序配对，不能把不同设备的差异当作单一原因。</p>
+<div class="linkrow"><a data-doc="motion-20261227/gait/README.md">步态证据 ↗</a><a data-research="G4.md">双点支撑的力矩约束 ↗</a><a href="https://doi.org/10.5281/zenodo.19336009">Go2 公开记录 ↗</a></div></div></section>
+<section id="stops"><div class="kicker">04　/　D4 · 全部提前终止</div><h2>491 个合并终止中，483 个首先记录到小腿接触</h2>
+<p class="lead">W2 与 W3 共 7,808 条运动。532 份不同的物理回放覆盖 712 条提前终止，合并条件只用于复放相同的执行过程。按原分母保留每次失败。</p>
+<div class="box"><div class="controls"><label>按触发原因<select id="cause"><option value="">全部原因</option><option value="calf">小腿接触</option><option value="trunk">躯干接触</option><option value="body_threshold">机身阈值</option><option value="joint_range">关节越界</option></select></label><label>按数据来源<select id="origin"><option value="">全部</option><option value="W2">W2 运动</option><option value="W3test">W3 评价</option><option value="W3collection">W3 采集</option></select></label><label>查询起点或材料<input type="search" id="faultSearch" placeholder="如 15878 或 pliant"></label></div>
+<div class="row between"><b id="faultCount"></b><small>接触发生后即终止，无法据此判断继续走会不会倒地。</small></div><div id="faults" class="table scroll"></div>
+<p class="note">同一子步可有多个接触，部位按求解器记录次序取首个非足接触，机身阈值优先。峰值沉降属于全路径，不表示触发时小腿的实际埋深。D5 另查小腿附近的平面是否应该随地面压痕变化。</p>
+<a data-doc="motion-20261227/d4/README.md">终止对账与分卷 ↗</a></div></section>
+<section id="claims"><div class="kicker">05　/　IROS 三项固定研究问题</div><h2>多得到的信息，必须有机会改善运动</h2>
+<div class="split"><div class="box">
+<div class="fact"><span class="letter">A</span><div><h3>主动加载、牵引探测与限时重选</h3><p>保持相同的等待和执行权限，比较主动或自然接触，以及能否看到新增的测量。只有净收益和信息交互同时成立，才能把收益归给主动信息。</p><a data-research="J4.md">查看四格比较与信息上限 ↗</a></div></div>
+<div class="fact"><span class="letter">B</span><div><h3>同父物理分叉校正的多步世界模型和事件强化学习</h3><p>从相同的物理状态改变动作，预测未来 1、2、4 次换支。比较直接价值、单步、近邻、等标签预算和强固定方案，分开报告预测误差和运动后果。</p><a data-research="B4.md">查看样本校正与策略更新 ↗</a></div></div>
+<div class="fact"><span class="letter">C</span><div><h3>提交前的全身可执行性及恢复反馈</h3><p>只筛选与反馈重排共享候选动作和约束。只有实际命令来得及改变、后继支撑还在并且净救回为正，才算支持控制增量。</p><a data-research="README.md">查看独立闭环交付 ↗</a></div></div>
+</div>
+<div class="box"><h3>先分清控制能力和学习增量</h3>
+<p>历史 J3 中，全局统一动作通过 90/96。看完全部分支后，逐起点挑一个固定动作就能达到 96/96。在这张表的二值指标上，额外知道地面没有剩余改善空间。</p>
+<div class="highlight">Z4 的原联合方案 <b>88/96</b>，固定动作 <b>94/96</b>。比只筛选多改了 9 组命令，其中 6 组及时，严格成败没有变化。</div>
+<h3 style="margin-top:22px">承重许可的域随机化</h3>
+<div class="table"><table><thead><tr><th>W3 训练</th><th>严格通过</th><th>错误起摆</th></tr></thead><tbody>
+<tr><td>无否决</td><td>290 / 384</td><td>42</td></tr><tr><td>原 S3</td><td>314 / 384</td><td>9</td></tr>
+<tr><td>固定地面</td><td>302 / 384</td><td>22</td></tr><tr><td>打散随机化</td><td>315 / 384</td><td>5</td></tr><tr><td>结构随机化</td><td>309 / 384</td><td>11</td></tr></tbody></table></div>
+<p class="note">结构对固定的配对差为 +1.82 个百分点，95% 区间 −0.26 至 +3.91。32 个评价起点。许可器不代替多步事件策略。</p><a data-research="literature.md">近期论文与对照方法 ↗</a></div></div></section>
+<section id="run"><div class="kicker">06　/　D57 · 任务与签收</div><h2>计算和原件核验分别计数</h2>
+<div id="findings"></div>
+<div class="box gap"><div class="row between"><h3 id="headline"></h3><span class="subkey" id="when"></span></div>
+<div class="metrics" id="total"></div><div class="board" id="board"></div><p class="note">深绿表示已签收，浅色表示计算已结束但仍待原件回执。“实算”包含单独入场、运动和诊断复放，未重复运行的引用、未被选择的任务不计入实算。各批的条件上限不是承诺的动作条数。零物理位置的训练和数据检查按任务数计。状态只代表生成本页时的快照。</p></div></section>
+<section id="history"><div class="kicker">07　/　项目沿革与原件</div><h2>从第一轮控制小试追到 P14</h2>
+<div class="box">
+<div class="session"><b>10.13 — 10.21</b><div>从 MPC 与强化学习的共同设计开始。小系统中经典反馈仍然很强。接口闭合、梯度检查和运行更好须系在不同证据上。</div></div>
+<div class="session"><b>TM01 — S1</b><div>固定 2.4 Hz 在旧表胜过自适应。加载历史可改变材料预测，但双压头和自由运动结果不能互换。后来修复入场和整机支撑。</div></div>
+<div class="session"><b>W34 — W63</b><div>早期有站住却几乎不动、还没到材料就失稳的情况。随后在给定路线取得 E600，建立跨脚、返程、训练和执行审计。</div></div>
+<div class="session"><b>P01 — P08</b><div>动作确能改变，但相邻地面的排序和有效落脚机会有限，曾出现决策窗口内全部超时。短时换支成功后仍可能出现晚跌。</div></div>
+<div class="session"><b>P09 — P13</b><div>逐渐引入学习、长期反馈和物理分叉，原生对照仍需和训练面板分开。P13D 的 494 个作业证明流程结束，未建立 A/B/C 的独立贡献。</div></div>
+<div class="session"><b>P14</b><div>从硬地稳定运动转向受限估计、地面模型与连续换支。同一控制器的 27/96 与 92/96 来自接触实现变化。保留长期跨脚压痕、重复经过和硬件验证。</div></div>
+<div class="linkrow gap"><a data-history="history.md">完整沿革 ↗</a><a data-history="legacy/README.md">P13D 更正 ↗</a><a data-research="coverage.json">覆盖校验 ↗</a><a data-research="git-clips.csv">仓库视频 ↗</a><a data-research="video-review.csv">Release 抽读 ↗</a></div>
+<p class="muted">下方为本轮开始前的 e2b0fb1e7 截面。21 个分支、382 个标签，136,574 个对象逐个校验。约 6.70 TB 的发布数据按附件目录、回执和抽样原件核对，新批次另列在上方。</p>
+<div class="controls"><label>索引<select id="source"><option value="release">382 个 Release</option><option value="plans">242 项研究与计划资料</option></select></label><label>按名称或版本查找<input type="search" id="query" placeholder="如 TM01、W62、p13、J4"></label></div><div id="matchText"></div><div id="hits" class="table scroll"></div>
+</div></section><footer>本页可离线查看。GitHub 原件、视频和论文链接需联网。实机参照仅来自公开数据。全部新控制试验在仿真中运行。</footer></main>
+
+<script>
+const D=@@DATA@@;
+const $=id=>document.getElementById(id), GH='https://github.com/kaiwen123-yang/MCP-RL', blob=GH+'/blob/main/';
+const base=blob+'docs/research/20261227-motion/',res=blob+'results/terrain_memory/p14/';
+const num=n=>Number(n).toLocaleString('en-US'), round=(x,k=2)=>Number(x).toFixed(k);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function html(t,v){$(t).innerHTML=v}
+const link=(url,t)=>'<a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(t)+'</a>';
+const tbl=(head,rows)=>'<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(t=>'<tr>'+t.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const metric=(n,l,cl='')=>'<div><small>'+l+'</small><b class="'+cl+'">'+n+'</b></div>';
+document.querySelectorAll('a[data-doc],a[data-research],a[data-history]').forEach(a=>{a.href=a.dataset.doc?res+a.dataset.doc:a.dataset.research?base+a.dataset.research:blob+'docs/research/20261226-p14/'+a.dataset.history;a.target='_blank';a.rel='noopener'});
+const stamp=D.stamp.slice(0,19).replace('T',' ');$('stamp').textContent=stamp;
+const colors=['#677d87','#007768'],speed=[.3,.5,.7,.9],labels={plain:'无条带',sham:'等系数假条带',t1carry:'T1 湿区携带',thin_old:'薄层 · 原几何',mixed_old:'混合 · 原几何',thin_coupled:'薄层 · 联立',mixed_coupled:'混合 · 联立',slow_mw:'慢压参数深层外推'};
+const mnames=[...new Set(D.rows.map(r=>r[4]))];
+for(const k of mnames){
+ const t=labels[k]||k.replace(/t([0-9])(up|down|d|w)$/,(_,i,v)=>'T'+i+' · '+({up:'随速增摩',down:'随速减摩',d:'干态代理',w:'湿态代理'}[v]));
+ $('material').add(new Option(t,k))
+}
+function paint(){
+ const filter=$('material').value,max=+$('slimit').value;
+ const pass=r=>!!r[6]&&(!max||r[9]<=max*r[10]);
+ const g={};for(const r of D.rows){if((filter!='all'&&r[4]!==filter)||r[5]=='base')continue;(g[r[0]+'|'+r[4]]??={})[r[5]]=r}
+ let data=[],better=0,worse=0,total=0,same=0;
+ for(let k=0;k<4;k++){
+  let v=speed[k];let p=Object.values(g).filter(x=>x.both[1]===v);let a=0,b=0;
+  for(let x of p){const y=pass(x.both),z=pass(x.period);a+=+y;b+=+z;better+=+(!y&&z);worse+=+(y&&!z);same+=+(y===z)}
+  total+=p.length;data.push([a,b,p.length]);
+ }
+ let a='<svg role="img" aria-label="各档速度通过数量" class="chart" viewBox="0 0 534 258"><g class="axis">';
+ for(let i=0;i<5;i++){let x=92+94*i;a+='<path stroke="#deebe7" d="M'+x+' 16V232"/><text x="'+x+'" y="252" text-anchor="middle">'+i*25+'%</text>'}
+ data.forEach(([x,y,n],j)=>{const h=16+j*55;
+  a+='<text x="1" y="'+(h+26)+'">'+speed[j].toFixed(1)+' m/s</text>';
+  [x,y].forEach((q,i)=>{const w=376*q/n,z=h+20*i;
+   a+='<rect x="92" y="'+z+'" width="'+w+'" height="15" fill="'+colors[i]+'" rx="2"/><text x="'+(98+w)+'" class="value" y="'+(z+12)+'">'+q+'</text>'})
+ });html('barChart',a+'</g></svg>');
+ let sum1=data.reduce((a,t)=>a+t[0],0),sum2=sum1+better-worse;
+ html('w2Metrics',metric(num(sum1),'原时序通过')+metric(num(sum2),'改时序通过','good')+metric((sum2>=sum1?'+':'')+(sum2-sum1),'净变化',sum2>=sum1?'good':'bad'));
+ html('comparison','共 <b>'+num(total)+'</b> 个配对，每档 '+num(data[0][2])+' 对。新增通过 <b class="good">'+better+'</b>，新增失败 <b class="bad">'+worse+'</b>，其余 '+num(same)+' 对判定相同。');
+}
+$('material').onchange=paint;$('slimit').onchange=paint;paint();
+function decode(s){
+ const bin=atob(s),a=new Int16Array(bin.length/2);
+ for(let j=0;j<a.length;j++)a[j]=bin.charCodeAt(j*2)|(bin.charCodeAt(j*2+1)<<8);return a;
+}
+for (let g of D.cases)for(let r of g.tracks)for(let k of ['estimated','loads','phase','pose','slip'])r[k]=decode(r[k]);
+let ci=0;
+const explanation=[
+ '改时序组在 3.988 s 发起换支，接替对角双足当拍合计 127.24 N，但右后足在前一拍为 0 N。控制器当时对该足的估计约 58.5 N。已满足合力要求，三拍连续承重仍然未通过。',
+ '原时序在 4.336 s 起摆，上一拍左后足实际为 0 N，估计约 33.2 N。原组在 4.646 s 因关节边界终止。两次事件先后发生，仍需干预才能证明原因。',
+ '相同的改时序控制器均通过。干态和湿态代理的四足累计滑移分别为 0.019 和 0.190 m。通过率看不出这一差异。',
+ '两次均通过。改变时序后，最长起摆等待从 128 ms 降至 2 ms，但速度误差从约 0.014 增至 0.027 m/s。'];
+function choose(i){
+ ci=i;let data=D.cases[i];
+ html('clips',['16277 · T4 新增损失','16277 · T1 救回','16294 · 干湿对照','16279 · 低速代价'].map((t,k)=>'<button data-idx="'+k+'" aria-pressed="'+(i===k)+'">'+t+'</button>').join(''));
+ $('clips').querySelectorAll('button').forEach(b=>b.onclick=()=>choose(+b.dataset.idx));
+ $('time').value=data.at;$('film').href=D.assets[data.clip];html('clipHead','<b>起点 '+data.id+'</b>　'+(i===2?'相同控制 / T1 不同摩擦':i===3?'同一硬地 / 直行':'同一湿滑代理 / 转弯减速'));
+ html('explain',explanation[i]);let ticklist='';
+ for (let j=0;j<2;j++)for(let t of data.tracks[j].lifts)ticklist+='<i class="'+(t[4]?(j?'low':''):'fault')+'" style="left:'+(100*t[0]/3999)+'%"></i>';
+ html('ticks',ticklist);draw()
+}
+function display(r,j,i){
+ const lbl=(ci===2?(j?'湿态 · μ 0.15':'干态 · μ 0.95'):(j?'改时序 · 200 / 50 ms':'原时序 · 152 / 24 ms'));
+ const last=r.frames-1,off=i>last,t=Math.min(last,i),z=Math.floor(t/5)*5,bit=r.phase[t],ab=[0,1,2,3],legs=['左前','右前','左后','右后'];
+ let f='<div class="strip"><div class="row between"><h4>'+lbl+'</h4><span class="key '+(off?'failed':'ok')+'">'+(off?'已终止 · '+round(last*.002,3)+' s':'原始样本')+'</span></div>';
+ f+='<div class="subkey">'+(off?'下列读数停在最后一帧':'脚端法向力　仿真真值 / 当前估计')+'</div>';
+ for(let k of ab){
+  let real=r.loads[t*4+k]*.1,est=r.estimated[t*4+k]*.1;
+  f+='<div class="force"><span>'+legs[k]+' '+((bit>>k)&1?'摆':'撑')+'</span><div class="scale"><i style="width:'+Math.min(100,real/1.6)+'%"></i><em style="left:'+Math.min(100,Math.max(0,est/1.6))+'%"></em></div><span class="n">'+real.toFixed(1)+' / '+est.toFixed(1)+' N</span></div>'
+ }
+ let lift=r.lifts.find(x=>x[0]===t),pair=(bit>>4)&1;
+ let c=lift?lift[1]:pair,sum=(r.loads[t*4+c]+r.loads[t*4+3-c])/10;
+ const mm=[]; for(let j=Math.max(0,t-2);j<=t;j++)mm.push(Math.min(r.loads[j*4+c],r.loads[j*4+3-c])/10);
+ const minimum=lift?lift[2]:Math.min(...mm);
+ let history='<div class="subkey">接替两脚的较低载荷　';
+ for(let a=0;a<mm.length;a++){
+ const v=mm[a],tag=mm.length-1-a;
+ history+='<span class="key '+(v<14.9175?'failed':'ok')+'">'+(tag?('−'+tag*2+'ms'):'当前')+' '+round(v,1)+'</span> ';
+ }
+ f+=history+'N</div>';
+ f+='<div class="subkey">当前检查的对角脚 '+(c?'右前 / 左后':'左前 / 右后')+'　近三拍最低 '+round(minimum,1)+' N　末拍合力 '+round(lift?lift[3]:sum,1)+' N</div>';
+ f+='<div class="gap row"><span class="key '+(lift&&!lift[4]?'failed':'')+'">'+(off?'终止后无观测':lift?lift[4]?'起摆 · 承重通过':'起摆 · 承重不足':(bit&512)?'到期等待':'该拍未起摆')+'</span><span class="subkey">累计滑移 '+round(r.slip[t]/10000,3)+' m</span></div>';
+ f+='<div class="note">整段判定　<b class="'+(r.qualified?'good':'bad')+'">'+(r.qualified?'通过':!r.completed?'关节越界':'承重不通过')+'</b>　速度误差 '+round(r.rmse,4)+' m/s</div></div>';return f
+}
+function draw(){
+ const data=D.cases[ci],t=+$('time').value;$('seconds').textContent=round(t*.002,3)+' s';$('prior').disabled=!t;$('fwd').disabled=t===3999;
+ let a='<svg class="chart" role="img" aria-label="两条轨迹和指令速度" preserveAspectRatio="none" viewBox="0 0 960 179"><g class="axis">';
+ const X=k=>44+884*k/4000,Y=v=>143-115*v;
+ for(let i=0;i<=4;i++){let y=Y(i*.25);a+='<path d="M44 '+y+'h884" stroke="#d9e2df"/><text x="43" y="'+(y+4)+'" text-anchor="end">'+(i*.25).toFixed(2)+'</text>'}
+ for(let j=0;j<=8;j++)a+='<text x="'+X(j*500)+'" y="167" text-anchor="middle">'+j+'s</text>';
+ a+='<text x="8" y="16">m/s</text>';
+ for(let j of [2,0,1]){
+  let r=data.tracks[j===2?1:j],s='';
+  for(let i=0;i<r.pose.length/5;i++){
+   let val=r.pose[i*5+(j===2?4:0)]/1000;s+=(i?'L':'M')+X(i*5).toFixed(2)+' '+Y(val).toFixed(2)
+  }
+  a+='<path d="'+s+'" fill="none" stroke="'+(j===2?'#192f40':colors[j])+'" stroke-width="'+(j===2?'1.7':'2.3')+'" '+(j===2?'stroke-dasharray="5 5"':'')+'/>';
+ }
+ a+='<path stroke="#b34d1c" stroke-width="2" d="M'+X(t)+' 12V146"/>';
+ html('trace',a+'</g></svg>');html('loads',data.tracks.map((r,k)=>display(r,k,t)).join(''))
+}
+$('time').oninput=draw;
+$('prior').onclick=()=>{$('time').value=+$('time').value-1;draw()};$('fwd').onclick=()=>{$('time').value=+$('time').value+1;draw()};
+$('jump').onclick=()=>choose(ci);choose(0);
+function gait(v){
+ const b=D.bands.filter(r=>Number(r.band)===v&&r.arm!=='base');
+ html('gaitButtons',speed.map(x=>'<button data-speed="'+x+'" aria-pressed="'+(v===x)+'">'+x.toFixed(1)+' m/s</button>').join(''));
+ $('gaitButtons').querySelectorAll('button').forEach(x=>x.onclick=()=>gait(+x.dataset.speed));
+ html('gaitTable',tbl(['来源','单位数','2 秒窗','足部承重 Hz','膝部主峰 Hz','承重占比','计划支撑','姿态波动 °','角速 RMS rad/s'],b.map(a=>[({external:'Go2 公开记录',both:'原时序仿真',period:'改时序仿真'})[a.arm],a.units,a.windows,round(a.load_hz),round(a.knee_hz),round(a.duty*100,1)+'%',round(a.planned_duty*100,1)+'%',round(a.tilt_sd_deg),round(a.rp_rate_rms,3)])));
+ html('gaitText',v===.9?'公开记录最高约 0.689 m/s，没有可比的 0.9 m/s 实测。两种时序都存在较大的机身波动。':v===.7?'外部参照仅一条记录，无法据此估计跨路线差异。':v===.5?'改时序后，足部承重是 2 Hz，膝部主峰接近 4 Hz。二次谐波容易被误作实际步频。':'实际周期和支撑占比接近公开记录，机身波动仍较大。')
+}
+gait(.5);
+function faults(){
+ const w=$('cause').value,source=$('origin').value,q=$('faultSearch').value.trim().toLowerCase();
+ const t=D.replay.filter(r=>(!source||r[0]+(r[0]==='W2'?'':r[1])===source)&&(!w||r[5]===w||r[6].endsWith(w))&&(!q||r.join(' ').toLowerCase().includes(q)));
+ html('faultCount',t.length+' / 712 条记录');
+ html('faults',tbl(['批次','起点','材料','标记','终止条件','时间 s','峰值沉降 mm'],t.map(x=>[x[0],x[2],esc(x[4]),esc(x[3]),esc(x[6]||({joint_range:'关节边界',body_threshold:'机身阈值'})[x[5]]),round(x[8],4),round(x[7])])));
+}
+for(let id of ['origin','cause','faultSearch'])$(id).oninput=faults;faults();
+const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩'};
+const total=k=>D.lanes.reduce((s,r)=>s+r[k],0);
+html('headline',D.lanes.length+' 批 · '+num(total('jobs'))+' 个登记任务');
+html('when',stamp+' 快照，未连接实时队列');
+html('total',metric(num(total('done')),'已结束计算')+metric(num(total('signed')),'已有回执')+metric(num(total('physical')),'实际物理位置'));
+html('board',D.lanes.map(r=>{
+ const progress=100*r.signed/r.jobs,wait=100*(r.done-r.signed)/r.jobs;
+ const label=r.verified?'已逐件核验':r.issues?'需复核':r.phase==='complete'?'已签收':r.done+r.skipped===r.jobs?'等待发布':r.done?'推进中':'待上游或资源';
+ return '<div class="line"><div class="row"><span class="tagid">'+link(GH+'/commit/'+r.source,r.lane)+'</span><b>'+esc(jobNames[r.lane]||'实验')+'</b><span class="spacer"></span><span class="key '+(r.verified?'ok':r.issues?'failed':'')+'">'+label+'</span></div><div class="vbar"><span style="width:'+progress+'%"></span><i style="width:'+wait+'%"></i></div><div class="row between subkey"><span>结束 '+num(r.done)+' / '+num(r.jobs)+' · 签收 '+num(r.signed)+(r.skipped?' · 条件跳过 '+r.skipped:'')+'</span><span>'+(r.registered?'实算 '+num(r.physical)+' / '+num(r.registered):'分析或训练')+'</span></div></div>'
+}).join(''));
+html('findings',D.result.map(v=>'<div class="box report"><h3>'+esc(v.title)+'</h3><p>'+esc(v.text)+'</p>'+link(res+'motion-20261227/'+v.path,'检查证据 ↗')+'</div>').join(''));
+function index(){
+ const q=$('query').value.trim().toLowerCase(),n=$('source').value;const a=D[n].filter(r=>r.join(' ').toLowerCase().includes(q));
+ html('matchText','找到 '+a.length+' 项');
+ const fmt=n=>n<1048576?(n/1024).toFixed(1)+' KiB':n<1073741824?(n/1048576).toFixed(1)+' MiB':(n/1073741824).toFixed(2)+' GiB';
+ if(n==='release')html('hits',tbl(['Release','创建日','上传','占位','逻辑量','版本'],a.map(r=>[link(GH+'/releases/tag/'+encodeURIComponent(r[0]),r[0]),r[1],num(r[2]),r[3],fmt(r[4]),link(GH+'/commit/'+r[5],r[5].slice(0,10))])));
+ else html('hits','<div class="toc">'+tbl(['路径','资料'],a.map(r=>[link(GH+'/blob/'+D.proof.head+'/'+r[0],r[0]),esc(r[1])]))+'</div>')
+}
+$('query').oninput=index;$('source').onchange=index;index();
+const anchors=[...document.querySelectorAll('#nav a')];function mark(){const t=anchors.filter(a=>document.querySelector(a.hash).getBoundingClientRect().top<108);const active=t.at(-1)||anchors[0];anchors.forEach(a=>a.classList.toggle('cur',a===active))}
+document.addEventListener('scroll',mark,{passive:true});mark();
+</script>
+</body></html>
