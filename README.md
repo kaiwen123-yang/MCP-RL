@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-27 北京 · D4 全部核验，L4 延迟补偿登记**　D4 已对 GitHub 核验 39 个分卷和 272 个成员。T4 使用 72d08fe02。L4 对实际等待的关节命令进行因果前馈，保留未补偿对照和物理硬约束。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · G4 全身力学检验，L4 已启动**　L4 冻结 5cd9da369，G4 登记独立对角支撑的机身加速度修正，原低层、时钟、投影和承重判断继续保留。三项创新仍以 J4、B4、Z5 和独立实发证据检验。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)

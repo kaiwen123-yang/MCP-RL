@@ -51,6 +51,9 @@ static void state(const mjData*d,double*out){
 #ifdef MCP_L4
 #include "l4_compensation.hpp"
 #endif
+#ifdef MCP_G4
+#include "g4_line.hpp"
+#endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra
 #ifdef MCP_WALKWAY
@@ -603,6 +606,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         for(int a=0;a<18;a++)tau[a]+=d->qfrc_bias[a]-d->qfrc_passive[a];
         double H[36]{},b[6],u[6],wgt[4];copy_n(tau,6,b);
         for(int f=0;f<4;f++)wgt[f]=leg[f].weight;
+#ifdef MCP_G4
+        if(!g4::logrec||sense!=3)return -1;
+        g4::update(m,d,it,J,wgt,qdd,tau);
+        copy_n(tau,6,b);
+#endif
 #ifdef MCP_RECOVER
         if(changed_weights){
             for(int f=0;f<4;f++){
@@ -666,6 +674,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         if(!latency4::audit||hold>1||sense!=3)return -1;
         latency4::Compensation correction4;
         if(it)correction4.forecast(hold,it,m,d,e-256,queue[(it-1)%32],last,qdd);
+#endif
+#ifdef MCP_G4
+        copy_n(tau,6,g4::logrec+it*32+24);
 #endif
         int sat=0;
         for(int a=0;a<12;a++){

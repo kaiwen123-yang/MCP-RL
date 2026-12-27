@@ -1,0 +1,58 @@
+{
+ "study": "G4 | projected base acceleration in two-point support",
+ "scope": "Development-only independent test of the point-contact wrench constraint. Same sensors, support permission and hard controller bounds. Separate long retest. Additional mechanical controller, not an A or B result and not sufficient for C's screened-vs-feedback claim. Original W4, L4, J4 and Z5 untouched.",
+ "W4": "297a4f325b7ab2b5b38dd438b736785a82a916aa",
+ "L4": "5cd9da36903dd12cc93aa49e153ce7eff018e688",
+ "J4": "aafcc68ef9bc789a4ccca2ea45c4904e2ab82810",
+ "main": [
+  14832,
+  14896
+ ],
+ "stress": [
+  14896,
+  14912
+ ],
+ "long": [
+  14912,
+  14928
+ ],
+ "seed": 271776,
+ "speeds": [
+  0.3,
+  0.5,
+  0.7,
+  0.9
+ ],
+ "surfaces": [
+  "hard",
+  "smooth",
+  "weakening",
+  "thin",
+  "both",
+  "pliant"
+ ],
+ "long_surfaces": [
+  "hard",
+  "smooth"
+ ],
+ "steps": 3200,
+ "long_steps": 30000,
+ "geometry": {
+  "period": [
+   0.2,
+   0.05,
+   0.024614516664105853
+  ],
+  "compact": [
+   0.164,
+   0.05,
+   0.016
+  ]
+ },
+ "clock": "For each fixture independently run immediate and one-tick with L4 planned compensation on five controller arms. Also compare no correction vs full at the original uncompensated FIFO in the period gait. Full and zero only in independent long runs, both gaits under immediate and compensated 2 ms FIFO. Keep raw release flags, summed commanded distance, request saturation, postprojection residual, moment error, x and y tracking and energy.",
+ "objective": "The primary mechanistic contrast is period full vs zero, clean clock, 0.5 and 0.9 m/s, RMS roll variability and loss of strict success. Report successful rescue and harm, all completions, and dispersion, slip, tracking and work in paired completers. Plane-projected acceleration trades off tracking; reduced roll alone does not pass. No presumption of lower slip, or of a hardware guarantee. The registered 1.2 m/s block is a stress panel. Long routes are independent .5 and .9. Keep the 16320 numerical development fixture separate from all effects.",
+ "method": "Estimated support point Jacobians define an unactuated spatial twist of the base for a diagonal point pair. Compensate 0/50/100 percent of the unavailable axial moment with a minimum-norm change to both horizontal accelerations and a damped inverse-kinematic correction on each leg. Clip against original per-axis and per-joint acceleration limits and correction norm 3.5 m/s^2. Preserve actuator/range/cone and load checks. Test the null twist, initial and final scalar torque projection, and actual residual after the force allocator at every eligible tick. Use prediction in the command lead only after correcting the request.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
