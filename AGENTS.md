@@ -1,7 +1,7 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · D5 检查小腿碰地的解释**　W4、D4、E4、J4 分工推进，B4 已按 b55360b9f 等待 J4。D5 原控制器与碰撞终止不变，比较压痕对下腿几何的影响。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · D5 已启动，W5 按长程签收接续**　D5 按 71f25c95a 重算沉降区的下腿接触。W5 保持 W4 的动作程序和瞬时接触算法不变，只改变塑性沉降单元覆盖范围。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
