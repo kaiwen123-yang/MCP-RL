@@ -20,7 +20,8 @@ SOURCES={
   "g4": "58d7e20902c210c8d691e81bb708c7b0c8ff0a22",
   "e6": "2bae5d446a7e4f07aa08504f9ab5d0e908c36568",
   "h4": "43a366167569b23a9d1bfe10c38b728a9fdb919c",
-  "a5": "bb1e21fb426a9d630ebbd380741de961b418edff"
+  "a5": "bb1e21fb426a9d630ebbd380741de961b418edff",
+  "d6": "91e2f5e7ef49629d5a0f7e60cddbbe06dd6e1078"
 }
 
 

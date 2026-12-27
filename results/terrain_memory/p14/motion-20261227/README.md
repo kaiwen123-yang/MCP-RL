@@ -34,13 +34,13 @@ python -B -m p14.motion_status --json
 |[E6](https://github.com/kaiwen123-yang/MCP-RL/commit/2bae5d446a7e4f07aa08504f9ab5d0e908c36568)|软件估计限幅敏感性|49|1152|逐父等待 E5，未使用法向力校正的两臂不重跑|
 |[H4](https://github.com/kaiwen123-yang/MCP-RL/commit/43a366167569b23a9d1bfe10c38b728a9fdb919c)|单包读数与全身动量估计|129|3840|G4 主组按已签收的父和材料块接续，已有参照不重跑|
 |[A5](https://github.com/kaiwen123-yang/MCP-RL/commit/bb1e21fb426a9d630ebbd380741de961b418edff)|不同探测包预测同一个自然后果|10|0|直接复用 J4 已有父，先训练再读开发验证|
-|[D6](../../../../experiments/terrain_memory/p14/d6-protocol.json)|承重条件下的滑移和牵引|129|4352|W2 全体短和长时序，J4 训练及验证的原后段|
+|[D6](https://github.com/kaiwen123-yang/MCP-RL/commit/91e2f5e7ef49629d5a0f7e60cddbbe06dd6e1078)|承重条件下的滑移和牵引|129|4352|W2 全体短和长时序，J4 训练及验证的原后段|
 
 16 批共 2,673 项任务，物理登记位置最多 52,420，另有最多 31 个 GPU 拟合作业。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 
 ## 结果读取规则
 
-[Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
+[W59 与 W63 逐帧核对和恢复](history/README.md) · [Go2 和 Go1 记录的采样时钟](sensing/README.md) · [同速步态与控制代价](gait/README.md) · [D4 已核验的终止分解](d4/README.md) · [W2 配对回放](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p14-walk-view-20261227) · [W2 与 W3 全表](../contact-20261226/walk.md)
 
 - 以物理入场为聚类单位，先在父内对指派的材料或时钟求差。95% 区间基于等权父有放回百分位重采样，20,000 次，种子 20261227。效应正负按数值差，不把时间、功、滑移和错误数增加解释为改善。零分母或完全缺失的连续指标不推断。分组比较属于开发诊断，不作多重比较后的全局显著性声明。
 - 运动、严格承重门槛与数值残差分别报告。连续代价重点比较双方都走完全程的对子，报告其样本数以及对应全体失效情况。完成者比较存在幸存选择，未完成路径的低能耗不计为节能。对规定速度跟踪和滑移上限另作敏感性，不取代原判据。

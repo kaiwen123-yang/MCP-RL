@@ -61,6 +61,11 @@ def pack():
     obj['bands']=csvread(OUT/'gait/bands.csv')
     obj['release']=[[r['tag'],r['created'][:10],int(r['uploaded']),int(r['starter']),int(r['bytes']),r['commit']]
            for r in csvread(DOC/'releases.csv')]
+    obj['movies']=[[r['tag'],r['name'],int(r['bytes']),r['sha256'],r['id']]for r in csvread(DOC/'video-assets.csv')]
+    check(len(obj['movies'])==1599 and len({q[0]for q in obj['movies']})==52,'release inventory')
+    obj['w63']=[[r['parent'],r['arm'],r['reason'],float(r['home_error_m']),int(r['frames']),r['last_physical_s'],
+       r['last_pts_s'],r['release_asset_ids']] for r in csvread(OUT/'history/w63-p2-paths.csv')]
+    check(len(obj['w63'])==64 and sum(q[4]for q in obj['w63'])==56140,'W63 query and support')
     obj['plans']=[[r['path'],r['title']]for r in csvread(DOC/'plans.csv')]
     obj['replay']=[[r['lane'],r['study'],r['parent'],r['original_key'],r['material'],r['cause'],r['body'],
       round(1000*float(r['depth']),2),round(float(r['time']),4),r['job']]for r in csvread(OUT/'d4/terminal.csv')]
@@ -72,7 +77,9 @@ def pack():
         a=status.status(lane)
         obj['lanes'].append(dict(lane=lane.upper(),source=rev,done=a['counts'].get('done',0),
              jobs=a['total'],signed=a['registered_release_jobs'],physical=a['physical'],registered=a['positions'],
-             skipped=a['counts'].get('not_selected',0),issues=len(a['issues']),
+             skipped=a['counts'].get('not_selected',0),issues=len(a['issues'])+len(a['holds']),
+             upload=len(a['upload_issues']),backlog=a['backlog_MiB'],running=a['counts'].get('running',0),
+             queued=a['counts'].get('waiting',0),
              stamp=a['snapshot'],phase=a['phase'],verified=(OUT/'receipts'/(lane+'.json')).is_file()))
     obj['result']=read(OUT/'reader.json') if (OUT/'reader.json').exists() else []
     return obj
@@ -81,6 +88,9 @@ def pack():
 def build():
     boot=(ROOT/'scripts/p14/report-template.html').read_text()
     check(boot.count('@@DATA@@')==1,'template')
+    check(boot.count('@@W63@@')==1,'history chart')
+    chart=(OUT/'history/w63-returns.svg').read_text().replace('width="1040" height="528"','style="width:100%;height:auto;display:block"')
+    boot=boot.replace('@@W63@@',chart)
     obj=pack()
     js=json.dumps(obj,separators=(',',':'),ensure_ascii=False,allow_nan=False).replace('</','<\\/')
     dst=DOC/'report-zh.html'

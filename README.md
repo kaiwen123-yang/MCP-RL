@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-27 北京 · 复核 6 ms 牵引与承重滑移**　D6 按 W2 与 J4 的同一实发路径核对实际接触点、载荷条件和有符号切向冲量。分别核对最后能读到的 6 ms 与事后 8 ms。登记共 16 批、2,673 项、52,420 个物理位置上限。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 回到实际命令和回程检验 W63**　复核 W63 P2 的 64 条轨迹与 56,140 帧。固定规划换预测器的 16 对实发命令逐值相同。搜索改变了命令，两组各 16 次仍未完成返程。原术语不用作现有三项创新。D6 已启用。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

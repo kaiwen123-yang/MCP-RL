@@ -77,9 +77,11 @@
 <div class="session"><b>P01 — P08</b><div>动作确能改变，但相邻地面的排序和有效落脚机会有限，曾出现决策窗口内全部超时。短时换支成功后仍可能出现晚跌。</div></div>
 <div class="session"><b>P09 — P13</b><div>逐渐引入学习、长期反馈和物理分叉，原生对照仍需和训练面板分开。P13D 的 494 个作业证明流程结束，未建立 A/B/C 的独立贡献。</div></div>
 <div class="session"><b>P14</b><div>从硬地稳定运动转向受限估计、地面模型与连续换支。同一控制器的 27/96 与 92/96 来自接触实现变化。保留长期跨脚压痕、重复经过和硬件验证。</div></div>
-<div class="linkrow gap"><a data-history="history.md">完整沿革 ↗</a><a data-history="legacy/README.md">P13D 更正 ↗</a><a data-research="coverage.json">覆盖校验 ↗</a><a data-research="git-clips.csv">仓库视频 ↗</a><a data-research="video-review.csv">Release 抽读 ↗</a></div>
+<div style="margin:20px auto 16px;max-width:960px">@@W63@@</div>
+<p>这组旧任务用同一条路线比较材料预测和计划搜索。固定程序换预测后，16 组实际状态和命令全部相同。MPPI 确实改变了它们，两个版本都未完成返程。这里的 A0、A1 是旧材料预测，C0、C1 是旧规划器。与本轮三项研究含义有别。</p>
+<div class="linkrow gap"><a data-research="storage/README.md">历史恢复与索引 ↗</a><a data-research="information.md">同一观测的动作上限 ↗</a><a data-history="history.md">完整沿革 ↗</a><a data-history="legacy/README.md">P13D 更正 ↗</a><a data-research="coverage.json">覆盖校验 ↗</a><a data-research="git-clips.csv">仓库视频 ↗</a><a data-research="video-review.csv">Release 抽读 ↗</a></div>
 <p class="muted">下方为本轮开始前的 e2b0fb1e7 截面。21 个分支、382 个标签，136,574 个对象逐个校验。约 6.70 TB 的发布数据按附件目录、回执和抽样原件核对，新批次另列在上方。</p>
-<div class="controls"><label>索引<select id="source"><option value="release">382 个 Release</option><option value="plans">242 项研究与计划资料</option></select></label><label>按名称或版本查找<input type="search" id="query" placeholder="如 TM01、W62、p13、J4"></label></div><div id="matchText"></div><div id="hits" class="table scroll"></div>
+<div class="controls"><label>索引<select id="source"><option value="release">382 个 Release</option><option value="plans">242 项研究与计划资料</option><option value="movies">1,599 段历史发布视频</option><option value="w63">W63 同父回放 64 段</option></select></label><label>按名称或版本查找<input type="search" id="query" placeholder="如 TM01、W62、p13、J4"></label></div><div id="matchText"></div><div id="hits" class="table scroll"></div>
 </div></section><footer>本页可离线查看。GitHub 原件、视频和论文链接需联网。实机参照仅来自公开数据。全部新控制试验在仿真中运行。</footer></main>
 
 <script>
@@ -200,15 +202,15 @@ function faults(){
  html('faults',tbl(['批次','起点','材料','标记','终止条件','时间 s','峰值沉降 mm'],t.map(x=>[x[0],x[2],esc(x[4]),esc(x[3]),esc(x[6]||({joint_range:'关节边界',body_threshold:'机身阈值'})[x[5]]),round(x[8],4),round(x[7])])));
 }
 for(let id of ['origin','cause','faultSearch'])$(id).oninput=faults;faults();
-const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照'};
+const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量'};
 const total=k=>D.lanes.reduce((s,r)=>s+r[k],0);
 html('headline',D.lanes.length+' 批 · '+num(total('jobs'))+' 个登记任务');
 html('when',stamp+' 快照，未连接实时队列');
 html('total',metric(num(total('done')),'已结束计算')+metric(num(total('signed')),'已有回执')+metric(num(total('physical')),'实际物理位置'));
 html('board',D.lanes.map(r=>{
  const progress=100*r.signed/r.jobs,wait=100*(r.done-r.signed)/r.jobs;
- const label=r.verified?'已逐件核验':r.issues?'需复核':r.phase==='complete'?'已签收':r.done+r.skipped===r.jobs?'等待发布':r.done?'推进中':'待上游或资源';
- return '<div class="line"><div class="row"><span class="tagid">'+link(GH+'/commit/'+r.source,r.lane)+'</span><b>'+esc(jobNames[r.lane]||'实验')+'</b><span class="spacer"></span><span class="key '+(r.verified?'ok':r.issues?'failed':'')+'">'+label+'</span></div><div class="vbar"><span style="width:'+progress+'%"></span><i style="width:'+wait+'%"></i></div><div class="row between subkey"><span>结束 '+num(r.done)+' / '+num(r.jobs)+' · 签收 '+num(r.signed)+(r.skipped?' · 条件跳过 '+r.skipped:'')+'</span><span>'+(r.registered?'实算 '+num(r.physical)+' / '+num(r.registered):'分析或训练')+'</span></div></div>'
+ const label=r.verified?'已逐件核验':r.issues?'需复核':r.upload?'上传重试':r.phase==='complete'?'已签收':r.done+r.skipped===r.jobs?'等待发布':r.done?'推进中':'待上游或资源';
+ return '<div class="line"><div class="row"><span class="tagid">'+link(GH+'/commit/'+r.source,r.lane)+'</span><b>'+esc(jobNames[r.lane]||'实验')+'</b><span class="spacer"></span><span class="key '+(r.verified?'ok':r.issues?'failed':'')+'">'+label+'</span></div><div class="vbar"><span style="width:'+progress+'%"></span><i style="width:'+wait+'%"></i></div><div class="row between subkey"><span>结束 '+num(r.done)+' / '+num(r.jobs)+' · 签收 '+num(r.signed)+(r.skipped?' · 条件跳过 '+r.skipped:'')+'</span><span>'+(r.registered?'实算 '+num(r.physical)+' / '+num(r.registered):'分析或训练')+'</span></div><div class="row between subkey"><span>运行 '+num(r.running)+' · 排队 '+num(r.queued)+'</span><span>'+(r.upload?'发布端待重核 '+num(r.upload)+' · ':'')+(r.backlog?'待传 '+num(Math.round(r.backlog))+' MiB':(r.verified?'原件核验齐备':'无待传积压'))+'</span></div></div>'
 }).join(''));
 html('findings',D.result.map(v=>'<div class="box report"><h3>'+esc(v.title)+'</h3><p>'+esc(v.text)+'</p>'+link(res+'motion-20261227/'+v.path,'检查证据 ↗')+'</div>').join(''));
 function index(){
@@ -216,6 +218,8 @@ function index(){
  html('matchText','找到 '+a.length+' 项');
  const fmt=n=>n<1048576?(n/1024).toFixed(1)+' KiB':n<1073741824?(n/1048576).toFixed(1)+' MiB':(n/1073741824).toFixed(2)+' GiB';
  if(n==='release')html('hits',tbl(['Release','创建日','上传','占位','逻辑量','版本'],a.map(r=>[link(GH+'/releases/tag/'+encodeURIComponent(r[0]),r[0]),r[1],num(r[2]),r[3],fmt(r[4]),link(GH+'/commit/'+r[5],r[5].slice(0,10))])));
+ else if(n==='movies')html('hits',tbl(['原始影片','大小','所属 Release','编号','SHA-256 前缀'],a.map(r=>[link(GH+'/releases/download/'+encodeURIComponent(r[0])+'/'+encodeURIComponent(r[1]),r[1]),fmt(r[2]),link(GH+'/releases/tag/'+encodeURIComponent(r[0]),r[0]),esc(r[4]),esc(r[3].slice(0,12))])));
+ else if(n==='w63')html('hits',tbl(['同一前序','旧分组','原结果','回程误差 m','帧','末状态 s','末帧 PTS','原卷 ID'],a.map(r=>[link(res+'motion-20261227/history/README.md',r[0]),esc(r[1]),esc(r[2]),round(r[3],4),num(r[4]),round(r[5],3),round(r[6],3),esc(r[7])])));
  else html('hits','<div class="toc">'+tbl(['路径','资料'],a.map(r=>[link(GH+'/blob/'+D.proof.head+'/'+r[0],r[0]),esc(r[1])]))+'</div>')
 }
 $('query').oninput=index;$('source').onchange=index;index();

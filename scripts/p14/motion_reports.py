@@ -318,6 +318,75 @@ def a5_report():
     print('A5 predictions rechecked',len(outer),'natural conditions')
 
 
+def d6_report():
+    m,w,get=owner('d6')
+    rep=get(m.END)
+    parts={}
+    for lane,ids in [('w',m.w2.IDS),('j',m.JB)]:
+        rows=[];physical=0
+        for i in ids:
+            source=m.job(lane,i);v=get(source)
+            physical+=v['physical']
+            for a in v['rows']:
+                row=dict(a,job=source)
+                if lane=='j':
+                    row['variant']={0:'natural',3:'normal',7:'traction'}[row['pre']]
+                check(abs(a['pole_m']-a['slip_m'])<1e-7,'W2/J4 pole')
+                check(a['point_m']+1e-9>=a['positive_m']>=a['over5_m']-1e-9 and
+                    a['over5_m']+1e-9>=a['over15_m']>=a['over30_m']-1e-9,'contact distance')
+                rows.append(row)
+        check(len(rows)==rep['coverage'][lane+'_logical']and physical==rep['coverage'][lane+'_physical'],'receipt count')
+        parts[lane]=rows
+    walk=parts['w'];events=parts['j']
+    check(len(walk)==3072 and sum(r['alias']for r in walk)==256,'assigned aliases')
+    walk_summary=[];paired=[]
+    measures=['pole_m','point_m','positive_m','over5_m','over15_m','over30_m','center_m']
+    costs=measures+[k+'_per_m'for k in measures]+['negative_work_J','positive_work_J','cone90_fraction']
+    for speed in [None,.3,.5,.7,.9]:
+        t=[r for r in walk if speed is None or r['speed']==speed]
+        for policy in ['both','period']:
+            part=[r for r in t if r['variant']==policy]
+            g=dict(speed=speed or 'all',policy=policy,n=len(part),complete=sum(a['completed']for a in part),
+                   strict=sum(a['qualified']for a in part))
+            g.update({k+'_strict3':sum(a[k+'_strict3']for a in part)for k in measures})
+            common=[r for r in part if r['completed']]
+            if common:
+                for key in costs:
+                    z=[a[key]for a in common if a[key]is not None]
+                    if z:g[key+'_median']=float(np.median(z))
+            walk_summary.append(g)
+            for tag in range(1,7):
+                name=f't{tag}'
+                on=[r for r in part if r['profile']in (name+'w',name+'d')]
+                desc=policy+'/'+str(speed or 'all')+'/'+name
+                paired+=stats.paired_set(on,[],name+'w',name+'d',desc,['qualified',*costs],choice='profile')
+        desc='period/'+str(speed or 'all')+'/short'
+        paired+=stats.paired_set(t,['profile'],'period','both',desc,['qualified',*costs])
+        for metric in measures:
+            q=stats.paired(t,['profile'],{'period':1.,'both':-1.},metric+'_strict3',desc,'period','both',force_full=True)
+            if q:paired.append(q)
+    dy=[]
+    measures2=['forward_6ms_N','normal_6ms_N','requested_6ms_N','slip_6ms_m','loaded_6ms_s','dissipation_6ms_J',
+               'forward_8ms_N','normal_8ms_N','requested_8ms_N','inferred_forward_N','prior_interval_forward_N',
+               'inferred_normal_N','pulse','legal','qualified','unverified_lifts']
+    exposure={(r['parent'],r['profile']):r['exposed']for r in events if r['pre']==0}
+    for r in events:r['natural_exposure']=exposure[r['parent'],r['profile']]
+    for split in ['train','validation']:
+        for where in [None,True,False]:
+            sample=[r for r in events if r['split']==split and (where is None or r['natural_exposure']==where)]
+            desc=split+'/'+('all'if where is None else 'exposed'if where else'outside')
+            for arm,base in [('traction','normal'),('normal','natural'),('traction','natural')]:
+                for key in measures2:
+                    z=stats.paired(sample,['profile'],{arm:1.,base:-1.},key,desc,arm,base,force_full=True)
+                    if z:
+                        z['condition']='all assigned'if z['pairs']==z['assigned']else'observed event window'
+                        dy.append(z)
+    write('d6/w2.csv',walk);write('d6/definitions.csv',walk_summary)
+    write('d6/w2-paired.csv',paired);write('d6/j4.csv',events);write('d6/j4-paired.csv',dy)
+    put(OUT/'d6/checks.json',rep)
+    print('D6 checked',len(walk),len(events),len(paired),len(dy))
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -539,7 +608,7 @@ def z5_report():
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)
