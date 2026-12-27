@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-27 北京 · 隔离汇入速度和力估计的两条路径**　K5 已接入 9 条实机记录复算，H5 新增 32 个仿真起点，将力矩读数假设和接触估计通路分开。已知偏差可能破坏速度估计，未经其余记录与相同控制权限验证，不把 H4 校正作为默认。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 区分高层选择与实际撤脚，U5 已有反例**　14928–14930 三个训练父、216 个实发分叉有 188 条严格通过。36 组后续选择中，4 组的预演排除了全部能通过的程序，均发生在同一父。先复核判断时刻，原低层保护不放宽。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

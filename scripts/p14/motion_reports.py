@@ -514,6 +514,54 @@ def k5_report():
     print('K5',len(bag),'public recordings',len(metrics),'scores',len(horizons),'windows checked')
 
 
+def h5_report():
+    m,w,get=owner('h5')
+    report=get(m.END)
+    rows=[];cnt=collections.defaultdict(collections.Counter);seen=set();missing=[]
+    for i in m.IDS:
+        v=get(m.entry(i))
+        if not v['entered']:missing.append(i);continue
+        check(v['state']not in seen and sha(w/m.entry(i)/'integration.npz')==v['state'],'H5 entry')
+        seen.add(v['state'])
+        for g in m.parts(i):
+            job=m.job(i,g);t=get(job)
+            check(t['mission']==m.design(i)and len(t['rows'])==36,'H5 denominator')
+            for a in t['rows']:
+                prefix=w/job
+                check(sha(prefix/(a['key']+'.npz'))==a['trajectory_sha256'] and
+                     sha(prefix/(a['key']+'-estimate.npz'))==a['estimate_sha256'],'observer signatures')
+                with np.load(prefix/(a['key']+'-estimate.npz'))as u:
+                    integrated=u['integrated'].astype(float)
+                    delta=.002*np.cumsum(integrated[1:]-u['endpoint'][1:],axis=0)
+                    check(abs(float(np.linalg.norm(delta,axis=1).max())-a['peak_dv_direct'])<1.e-4,'increment check')
+                    truth=u['true_velocity'].astype(float)
+                    er=integrated[1:]-(truth[1:]-truth[:-1])/.002
+                    check(abs(np.sqrt(np.mean(er**2))-a['base_accel_rmse'])<1.e-4,'velocity')
+                r=stats.enrich(a);rows.append(dict(r,job=job))
+                cnt[a['clock']+'/'+a['variant']].update(n=1,passed=a['qualified'],complete=a['completed'],
+                    bad=a['unverified_lifts'],drift=a['above1'],invalid=not a['numerical_ok'])
+    check(report['groups']==cnt and report['missing']==missing,'H5 aggregate')
+    answer=[]
+    endpoints=stats.METRICS+['chord_rmse','base_accel_rmse','vz_error_rms','peak_dv_direct',
+             'kinematic_active','above1','energy_per_m','per_m','accel_z_bias']
+    compare=[('force_only','balance'),('force_only','right'),('balance','right'),('velocity_only','right'),
+       ('robust','right'),('highpass','right'),('highpass','balance')]
+    for clock in sorted({r['clock']for r in rows}):
+        pool=[r for r in rows if r['clock']==clock]
+        for speed in [None,.5,.9]:
+            t=pool if speed is None else [r for r in pool if r['speed']==speed]
+            name=clock+'/'+str(speed or 'all')
+            for a,b in compare:
+                answer+=stats.paired_set(t,['profile'],a,b,name,endpoints)
+            answer+=stats.paired_set(t,['profile'],'interaction','additive',name,endpoints,
+                   weights=dict(balance=1.,right=1.,velocity_only=-1.,force_only=-1.))
+    for arm in m.CFG['modes']:
+        for level in ['effort_85','effort_115']:
+            answer+=stats.paired_set([r for r in rows if r['variant']==arm],['profile'],level,'effort_100',
+                       arm+'/scale',endpoints,choice='clock')
+    paired_summary('h5',rows,[['clock','variant'],['speed','clock','variant'],['profile','clock','variant']],report,answer)
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -741,7 +789,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

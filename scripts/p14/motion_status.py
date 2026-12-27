@@ -19,7 +19,7 @@ def main():
             r=BASE/('MCP-RL-p04-'+a['source'][:12])/'work/p04'/a['lane']
             col=read(r/'collection.json') if (r/'collection.json').exists()else {}
             a['peak_observed_workers']=col.get('high_water')
-            a['phase_note']='waiting for upstream' if len(a['counts'])==1 and a['counts'].get('new')else ''
+            a['phase_note']='waiting for upstream or resources' if len(a['counts'])==1 and a['counts'].get('new')else ''
             if (a['phase']=='complete' and not a['issues'] and not a['upload_issues'] and
                 a['counts'].get('done',0)==a['registered_release_jobs'] and
                 a['counts'].get('done',0)+a['counts'].get('not_selected',0)==a['total'] and

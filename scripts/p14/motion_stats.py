@@ -5,7 +5,7 @@ from .common import check
 
 FULL={'qualified','loaded_success','success','completed','covered','numerical_ok','numerical_strict','bad','utility',
       'unverified_lifts','lift_requests','timing_loss','strict_1cm','strict_3cm','strict_10cm',
-      'failure_joint','failure_body','before_exposure','projection_count','motion_cost'}
+      'failure_joint','failure_body','before_exposure','projection_count','motion_cost','above1'}
 METRICS=['qualified','completed','success','unverified_lifts','lift_requests','rmse','slip_m','slip_m_m','work_J',
     'work_J_m','projection_fraction','projection_Nms','max_wait_ms','mismatch','base_rp_rate','joint_margin',
     'vxy_rmse','force_rmse','yaw_rmse','cross_m','early_torque_rmse','torque_start_rmse',
@@ -89,7 +89,7 @@ def grouped(t,keys):
         a['stops']=dict(Counter(r.get('stop')or 'none'for r in events))
         for k in ['qualified','success','completed','loaded_success','unverified_lifts','lift_requests',
               'covered','before_exposure','numerical_ok','numerical_strict','late','late_unloaded',
-              'only_veto_loaded','timing_over_2ms','strict_1cm','strict_3cm','strict_10cm','active','eligible_ticks',
+              'only_veto_loaded','timing_over_2ms','strict_1cm','strict_3cm','strict_10cm','active','eligible_ticks','above1','probe_internal_ticks','balanced_ticks','attempted_ticks',
               'probe_miss','post_miss','on_time','policy_time_ok','declined','screen_timely','strictly_earlier',
               'stimulated_ticks','contact_on_strip','timed_action','distinct_before_release','refused']:
             y=[e[k]for e in events if e.get(k)is not None]
@@ -99,7 +99,8 @@ def grouped(t,keys):
              'rms_requested_Nm','rms_revised_Nm','roll_sd_deg','pitch_sd_deg','tilt_sd_deg','rms_delta',
              'applied_velocity','applied_force','raw_velocity','raw_force','new_velocity','new_force',
              'early_torque_rmse','torque_start_rmse','counterfactual_start_rmse','increment_residual','lead_mean',
-             'decision_us','base_accel_rmse','endpoint_accel_rmse','within_accel_error_change',
+             'decision_us','chord_rmse','accel_z_bias','kinematic_active','peak_dv_direct','vz_error_rms',
+             'loaded15_m','rho_saved_s','shear_energy_J','base_accel_rmse','endpoint_accel_rmse','within_accel_error_change',
              'integral_force_rmse','interval_force_rmse','max_yield_m','along','lateral']:
             y=[e[k]for e in events if e.get(k)is not None and e['completed']]
             if y:a[k+'_complete_median']=float(np.median(y))

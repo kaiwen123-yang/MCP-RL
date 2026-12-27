@@ -50,6 +50,17 @@ def pack():
         cases.append(dict(id=i,at=when,clip=f'{i}-{a}-{b}.mp4',
             tracks=[track(i,a,'both' if a==b else 'period'),track(i,b,'period')]))
     obj={}
+    obj['guide']=[]
+    obj['guard']=read(OUT/'u5/early/guard.json')
+    signed=csvread(OUT/'u5/early/trajectories.csv')
+    for r in csvread(OUT/'u5/early/screen.csv'):
+        seq=[v for v in signed if all(r[k]==v[k]for k in ['parent','profile','pre'])]
+        check([i['assigned_post']for i in seq]==list('012345'),'U5 order')
+        obj['guide'].append(dict(id=r['parent'],surface=r['profile'],pre=r['pre'],allowed=json.loads(r['allowed']),
+          entries=[[i['qualified']=='True',float(i['rmse']),float(i['slip_m']),int(i['unverified_lifts']),
+           i['body']or i['stop']] for i in seq]))
+    check(len(obj['guide'])==36,'prefix menus')
+    obj['u5films']=read(OUT/'u5/early/video-links.json')if (OUT/'u5/early/video-links.json').is_file()else []
     obj['cases']=cases
     obj['assets']={r['name']:r['browser_download_url'] for r in read(OUT/'walk-videos.json')['assets']}
     obj['rows']=[]

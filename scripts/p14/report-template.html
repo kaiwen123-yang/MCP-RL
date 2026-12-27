@@ -64,7 +64,26 @@
 <div class="table"><table><thead><tr><th>W3 训练</th><th>严格通过</th><th>错误起摆</th></tr></thead><tbody>
 <tr><td>无否决</td><td>290 / 384</td><td>42</td></tr><tr><td>原 S3</td><td>314 / 384</td><td>9</td></tr>
 <tr><td>固定地面</td><td>302 / 384</td><td>22</td></tr><tr><td>打散随机化</td><td>315 / 384</td><td>5</td></tr><tr><td>结构随机化</td><td>309 / 384</td><td>11</td></tr></tbody></table></div>
-<p class="note">结构对固定的配对差为 +1.82 个百分点，95% 区间 −0.26 至 +3.91。32 个评价起点。许可器不代替多步事件策略。</p><a data-research="literature.md">近期论文与对照方法 ↗</a></div></div></section>
+<p class="note">结构对固定的配对差为 +1.82 个百分点，95% 区间 −0.26 至 +3.91。32 个评价起点。许可器不代替多步事件策略。</p><a data-research="literature.md">近期论文与对照方法 ↗</a></div></div><div class="box gap" id="earlyCase">
+<div class="kicker">U5　/　高层选择与旧脚撤离之间的 28 ms</div>
+<h3>如果现在不能抬脚，是否只能改程序？</h3>
+<p>14928 号训练起点在低牵引转弯、减速时，原程序会等待低层承重许可。高层预演却只留下两种额外延长重叠的选择。拖动下方时钟，比较接替脚的真实载荷。力由仿真离线评分读取。</p>
+<div class="row between gap"><b class="bigtime" id="releaseTime"></b><div class="switches" id="guardMarks"></div></div>
+<input aria-label="查看换支前后的控制拍" id="guardTime" type="range" min="1800" max="1870" value="1821" step="1" style="width:100%;accent-color:#087e73">
+<div class="table" id="guardForces"></div>
+<p class="highlight" id="guardNote"></p>
+<div class="controls gap">
+<label>训练父<select id="jointParent"><option>14928</option><option>14929</option><option>14930</option></select></label>
+<label>隐藏条件<select id="jointWorld"><option value="rate">低牵引</option><option value="combined">低牵引加退让</option><option value="nominal">名义硬地</option><option value="layer">仅退让</option></select></label>
+<label>前段<select id="jointProbe"><option value="0">自然接触</option><option value="3">法向探测</option><option value="7">法向加牵引</option></select></label>
+</div>
+<div class="table" id="menuResult"></div>
+<div id="jointFinding" class="highlight"></div>
+<p class="note">上方时钟固定在 14928 的自然接触案例。下表可切换最早登记的三个训练父、216 条分叉。每个候选都已在同一父上实发，未按预演排除的结果挑选。旧脚撤离条件始终不变。此处不能推断独立未见父上的策略成功率。</p>
+<div id="newU5Films" class="linkrow gap"></div>
+<div class="linkrow gap"><a data-doc="motion-20261227/u5/early/README.md">逐项复盘 ↗</a><a data-research="U5.md">联合实现 ↗</a><a data-research="K5.md">实机估计反例 ↗</a></div>
+</div>
+</section>
 <section id="run"><div class="kicker">06　/　D57 · 任务与签收</div><h2>计算和原件核验分别计数</h2>
 <div id="findings"></div>
 <div class="box gap"><div class="row between"><h3 id="headline"></h3><span class="subkey" id="when"></span></div>
@@ -202,7 +221,7 @@ function faults(){
  html('faults',tbl(['批次','起点','材料','标记','终止条件','时间 s','峰值沉降 mm'],t.map(x=>[x[0],x[2],esc(x[4]),esc(x[3]),esc(x[6]||({joint_range:'关节边界',body_threshold:'机身阈值'})[x[5]]),round(x[8],4),round(x[7])])));
 }
 for(let id of ['origin','cause','faultSearch'])$(id).oninput=faults;faults();
-const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放'};
+const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放',H5:'力矩偏差闭环压力'};
 const total=k=>D.lanes.reduce((s,r)=>s+r[k],0);
 html('headline',D.lanes.length+' 批 · '+num(total('jobs'))+' 个登记任务');
 html('when',stamp+' 快照，未连接实时队列');
@@ -213,6 +232,30 @@ html('board',D.lanes.map(r=>{
  return '<div class="line"><div class="row"><span class="tagid">'+link(GH+'/commit/'+r.source,r.lane)+'</span><b>'+esc(jobNames[r.lane]||'实验')+'</b><span class="spacer"></span><span class="key '+(r.verified?'ok':r.issues?'failed':'')+'">'+label+'</span></div><div class="vbar"><span style="width:'+progress+'%"></span><i style="width:'+wait+'%"></i></div><div class="row between subkey"><span>结束 '+num(r.done)+' / '+num(r.jobs)+' · 签收 '+num(r.signed)+(r.skipped?' · 条件跳过 '+r.skipped:'')+'</span><span>'+(r.registered?'实算 '+num(r.physical)+' / '+num(r.registered):'分析或训练')+'</span></div><div class="row between subkey"><span>运行 '+num(r.running)+' · 排队 '+num(r.queued)+'</span><span>'+(r.upload?'发布端待重核 '+num(r.upload)+' · ':'')+(r.backlog?'待传 '+num(Math.round(r.backlog))+' MiB':(r.verified?'原件核验齐备':'无待传积压'))+'</span></div></div>'
 }).join(''));
 html('findings',D.result.map(v=>'<div class="box report"><h3>'+esc(v.title)+'</h3><p>'+esc(v.text)+'</p>'+link(res+'motion-20261227/'+v.path,'检查证据 ↗')+'</div>').join(''));
+function inspectGuard(){
+ const tick=+$('guardTime').value,g=D.guard,idx=tick-g.start;
+ html('releaseTime',round(.002*tick,3)+' s');
+ html('guardForces',tbl(['执行分支','右前 N','左后 N','两脚合计 N','起摆时刻'],g.paths.map((a,j)=>{
+ const f=a.actual[idx];return [j?'程序 4 · 额外重叠':'程序 0 · 受保护原动作',round(f[1]),round(f[2]),round(f[1]+f[2]),round(a.first_lift*.002,3)+' s'];})));
+ html('guardNote',tick<1817?'尚未触发本次观察窗，两组轨迹相同。':tick<1821?'事件已经触发。第 2 和第 6 ms 可以读到新包。':tick===1821?'3.642 s · 接替两脚的读数均为零。此时选择后续程序，低层仍会检查何时能抬脚。':tick<1828?'程序已经选择，两个执行分支尚未发出不同命令。':tick<1835?'3.656 s 发出第一条不同的实际命令，两个分支都还保留旧支撑。':tick===1835?'3.670 s · 原程序等到接替对角加载后才撤脚。距离高层选择已过去 28 ms。':tick<1846?'原程序已经完成本次起摆。额外重叠程序还在等待。':'3.692 s 额外重叠程序也起摆了，但随后会在约 6.95 s 因右前小腿触地而终止。');
+}
+const guardButtons=[[1817,'触发'],[1821,'选择程序'],[1828,'命令分歧'],[1835,'原动作起摆'],[1846,'延迟起摆']];
+html('guardMarks',guardButtons.map(([tick,name])=>'<button data-guard="'+tick+'">'+name+'</button>').join(''));
+$('guardTime').oninput=inspectGuard;
+document.querySelectorAll('[data-guard]').forEach(q=>q.onclick=()=>{$('guardTime').value=q.dataset.guard;inspectGuard()});
+function showPrograms(){
+ const t=D.guide.find(r=>r.id===$('jointParent').value&&r.surface===$('jointWorld').value&&r.pre===$('jointProbe').value);
+ const names=['原节律','原节律加内力分配','紧凑节律','紧凑加内力分配','额外重叠','重叠加内力分配'];
+ html('menuResult',tbl(['程序','预演','实际严格判据','速度 RMSE','累计滑移','失验起摆','终止记录'],t.entries.map((a,i)=>{
+ const allow=t.allowed.includes(i),ok=a[0];return [i+' · '+names[i],'<span class="key '+((!allow&&ok)?'failed':allow?'ok':'')+'">'+(allow?'允许':'排除')+'</span>',ok?'通过':'未通过',round(a[1],4)+' m/s',round(a[2],3)+' m',a[3],esc(a[4]||'走完全程')];})));
+ const good=t.entries.filter(q=>q[0]).length,kept=t.entries.filter((q,j)=>q[0]&&t.allowed.includes(j)).length;
+ let note=!good?'没有任何程序通过。改进排序无法挽回这个前段。':!kept?'筛选排除了所有能通过的程序。留下的动作即使排序完美也不能通过。':good===6?'六种程序都能通过，成败没有区分力。继续比较滑移、速度误差和机械功。':'可行选择仍有保留，需在当时的信息和时限下实际选中。';
+ html('jointFinding','严格通过 '+good+' / 6，筛选后保留 '+kept+' 项。'+note);
+}
+for(const k of ['jointParent','jointWorld','jointProbe'])$(k).onchange=showPrograms;
+inspectGuard();showPrograms();
+html('newU5Films',(D.u5films||[]).map(a=>link(a.url,a.label+' ↗')).join(''));
+
 function index(){
  const q=$('query').value.trim().toLowerCase(),n=$('source').value;const a=D[n].filter(r=>r.join(' ').toLowerCase().includes(q));
  html('matchText','找到 '+a.length+' 项');
