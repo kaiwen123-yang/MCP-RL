@@ -1,7 +1,7 @@
 # P14 结果与运行交接
 
 <!-- P14 live -->
-**2026-12-27 北京 · 先检查换支时钟，再解释估计与运动**　80 个开发入场的 6,624 条已计算仿真显示，一拍延迟能逆转步态差异。计划前馈在另五个 0.9 m/s 入场中救回 10 条，低速和高速仍有反例。 [进展与证据](../../../docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 同一动作的五组视频和日志对照**　同一次试探在低牵引刚层救回一条运动，叠加退让后又让跟踪超限。五组视频含反例、承重失验和低速全通过的负对照。 [进展与证据](../../../docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
