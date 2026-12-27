@@ -23,6 +23,9 @@ static void state(const mjData*d,double*out){
     copy_n(d->qpos,19,out);
     copy_n(d->qvel,18,out+19);
 }
+#ifdef MCP_D4
+#include "d4_contact.hpp"
+#endif
 #include "o_world.hpp"
 #ifdef MCP_JOINT
 #include "z_policy.hpp"
@@ -56,6 +59,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     int pre=0,post=0;const int wait=int(cfg[12]),cut=int(cfg[13]);
 #else
     const int pre=int(cfg[10]),post=int(cfg[11]),wait=int(cfg[12]),cut=int(cfg[13]);
+#endif
+#ifdef MCP_D4
+    d4::logval.fill(0.);
 #endif
     support_world::Patch patch(m,world,cfg);
 #ifdef MCP_INERTIAL
@@ -706,6 +712,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             }
             out[120]=actmargin;out[121]=cmdmargin;
             double rot[9];mju_quat2Mat(rot,d->qpos+3);
+#ifdef MCP_D4
+            if(nonfoot||d->qpos[2]<.12||abs(atan2(rot[7],rot[8]))>1.2||abs(rot[6])>sin(1.2)||actmargin<0)
+                d4::stop(m,d,rot,sub,feet,patch.id,patch.offset,patch.x0,patch.x1);
+#endif
             if(nonfoot||d->qpos[2]<.12||abs(atan2(rot[7],rot[8]))>1.2||abs(rot[6])>sin(1.2)){*reason=1;return it+1;}
             if(actmargin<0){*reason=2;return it+1;}
             if(abs(d->time-tstart-(it*10+sub+1)*.0002)>1.e-7){*reason=5;return it+1;}

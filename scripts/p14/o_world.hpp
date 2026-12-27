@@ -8,7 +8,11 @@
 #include <vector>
 #include <stdexcept>
 namespace support_world {
+#ifdef MCP_EXTENT
+constexpr int cols=704, width=128;
+#else
 constexpr int cols=64, width=20;
+#endif
 struct Patch;
 static thread_local Patch* active=nullptr;
 static std::mutex run_lock;
@@ -90,7 +94,10 @@ struct Patch {
             if(id[f]<0 && q[0]>=x0 && q[0]<x1 && q[2]<=.034 && q[2]>.022001 &&
                     (dy==0 || dy*q[1]>0)){
                 const int i=clamp(int((q[0]-x0)/.12),0,cols-1);
-                const int j=clamp(int(floor((q[1]+1.2)/.12)),0,width-1);
+                const int j=clamp(int(floor((q[1]+1.2)/.12))+(width-20)/2,0,width-1);
+#ifdef MCP_D4
+                if(maxsink>0.)d4::tag_cell(int((q[0]-x0)/.12),int(floor((q[1]+1.2)/.12)),cols,width,f,plant->time);
+#endif
                 id[f]=i*width+j;
             }
 #ifdef MCP_WALKWAY
