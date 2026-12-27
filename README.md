@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-28 北京 · W57 已结束评测的恢复依据**　核对七次冻结评测中的材料诊断段。当前 P14 的运动、估计与联合控制实验继续按依赖推进。实际时刻和磁盘余量看交接页。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-28 北京 · 联合训练树、速度恢复与后台交接**　P14 仍在 06.2。J4 和 U5 各前 32 个训练起点的主动与自然观测区分了相同的世界。U5 的 37 次端点失载有 20 次在第四次换支之后。K8 四条原始回放已签收，持续承重是强对照。后台训练没有结束时限。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

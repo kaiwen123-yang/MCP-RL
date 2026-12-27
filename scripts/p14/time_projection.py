@@ -288,7 +288,7 @@ def project(snapshot,db,w,j,u,mult=1.):
         work=remaining(r,now,t)
         vol+=b*work/t
         if where!='median':assumed+=work
-        todo[k]=dict(r,remaining=work*(1 if where=='median'else mult),units=positions(r,j,u))
+        todo[k]=dict(r,remaining=work*(1 if where=='median'else mult),units=positions(r,j,u),out_mib=b*work/t)
     times=simulate(todo,fixed,LIMITS,w['capacity'],w['speed'])
     secs=sum(v['remaining']for v in todo.values())
     makespan=max(times.values(),default=0.)
@@ -304,7 +304,12 @@ def project(snapshot,db,w,j,u,mult=1.):
         remain=[k for k,t in times.items() if now+t>stamp(date)]
         return dict(at=date,remaining=len(remain),positions=sum(todo[k]['units']for k in remain),
                     lanes=sorted({todo[k]['lane']for k in remain}))
-    return dict(pending=len(todo),conditional_skips=skipped,
+    space=snapshot['free_gib']-100.
+    first=None
+    for k,t in sorted(times.items(),key=lambda item:item[1]):
+        space-=todo[k]['out_mib']/1024.
+        if first is None and space<0:first=local(now+t)
+    return dict(first_capacity_risk=first,pending=len(todo),conditional_skips=skipped,
                 pending_fits=sum(int(v['gpu'])for v in todo.values()),
                 pending_positions=sum(v['units']for v in todo.values()),out_gib=round(vol/1024,2),
                 headroom_gib=round(snapshot['free_gib']-100.-vol/1024,2),
@@ -364,7 +369,7 @@ def schedule_md(table):
             when(c['quick']['compute_end'])+' 至 '+when(c['slow']['compute_end']),when(c['unseen_x1.5']['compute_end'])))
         def counts(i):
             return ' / '.join(str(c[name]['checkins'][i]['remaining'])for name in ('base','recent','slow'))
-        pending.append(line(gate(key),counts(0),counts(1),fmt(b['out_gib']),fmt(b['headroom_gib'])))
+        pending.append(line(gate(key),counts(0),counts(1),fmt(b['out_gib']),fmt(b['headroom_gib']),when(b['first_capacity_risk'])))
     for label,name in [
         ('K7 九条从头运行','k7'),
         ('K8 同一坏状态恢复','k8'),
@@ -419,11 +424,11 @@ def schedule_md(table):
 
 在北京时间 29 日、30 日各自的 05:00 读取模拟排程中仍未结束的计算数。每一格按六小时、最近两小时、较慢情景排列。零仅代表该排程预计已结束。没有生成未来检查、定时任务或停止命令。
 
-|J / U|12 月 29 日 05:00|12 月 30 日 05:00|输出空间初估 GiB|扣除 100 GiB 后的剩余余量 GiB|
-|---|---:|---:|---:|---:|
+|J / U|12 月 29 日 05:00|12 月 30 日 05:00|输出空间初估 GiB|扣除 100 GiB 后的剩余余量 GiB|仅计算本批输出，首次低于保护线|
+|---|---:|---:|---:|---:|---|
 @@pending
 
-截点数据盘可用 @@free GiB。上述余量按代表性输出大小累减。没有假设未来会删除文件或外部项目停止写入，也没有扣除尚未发生的外部占用。负数表示按这次盘面，若没有额外回收，即使算力充足也可能在 100 GiB 保护线前排队。正数同样不能保证全批完成。实际工作区另有日志、临时文件、上传中的原件和任务租约所需空间。
+截点数据盘可用 @@free GiB。上述余量按代表性输出大小累减。没有假设未来会删除文件或外部项目停止写入，也没有扣除尚未发生的外部占用。负数表示按这次盘面，若没有额外回收，即使算力充足也可能在 100 GiB 保护线前排队。正数同样不能保证全批完成。最后一列按六小时速率，假定每项输出到该项完成才一次写入，横线表示模型未触及保护线。这里的计算完成时刻以空间能持续供应为前提。实际工作区另有日志、临时文件、上传中的原件和任务租约所需空间。
 
 ## 何时值得看哪些证据
 

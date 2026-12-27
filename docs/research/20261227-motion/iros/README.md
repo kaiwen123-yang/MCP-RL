@@ -6,6 +6,10 @@ The eight-page working draft covers the verified timing, training-distribution a
 
 The figure sources and two-column rendering are in [build_paper.py](../../../../scripts/p14/build_paper.py) and [paper.css](../../../../scripts/p14/paper.css). The PDF is a reading copy with clickable sources. It is not a camera-ready conference template. The working source can be revised directly in Markdown. Refer to the [IROS site](https://2027.ieee-iros.org/) for current conference instructions.
 
+## December 28 evidence update
+
+The [matched training-tree audit](../joint-audit.md) covers 32 starts per controller, with four simulated surfaces, three initial actions and six continuations per start. The additional pulse did not split any group of worlds that natural observation left indistinguishable in these two samples. A less restrictive execution screen reduced the number of menus excluding every successful action from 13 to one among 374 solvable U5 menus. Twenty of 37 failed endpoint load checks occurred beyond the fourth transfer. The [recovery audit](../../../../results/terrain_memory/p14/motion-20261227/k8/README.md) also retains the simpler continuous-contact correction. These are development diagnostics. The manuscript and its supplement retain their original evidence cutoffs.
+
 ## Evidence needed for an integrated claim
 
 1. Separate the effect of the informative observation from both the physical intervention and the induced wait. Report the net change against natural acquisition as well as the interaction.

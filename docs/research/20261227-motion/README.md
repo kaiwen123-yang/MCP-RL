@@ -8,6 +8,8 @@
 
 [T4 全部起点的滑移、运动与足迹](../../../results/terrain_memory/p14/motion-20261227/t4/README.md)　两种牵引下历史干预对滑移的作用反向，仍需核对格长和原点。
 
+[两套训练树对联合算法的约束](joint-audit.md) · [K8 同状态恢复](../../../results/terrain_memory/p14/motion-20261227/k8/README.md) · [W57 原始诊断段恢复](storage/README.md)
+
 ## 阅读次序
 
 先看 [06.2 的问题与证据](phase-map.md)和[中文审查](review-zh.pdf)第二页的可点击目录。按主题跳到估计漂移、执行器时钟、误删程序的反例和 B5 训练分布。最后几页列出制作时的任务与签收快照。[交互页](report-zh.html)下载后可离线查找旧视频、切换速度与时延、按 2 ms 检查动作差异、按真实时间窗核对 Go2 日志。[任务审计](../../../results/terrain_memory/p14/motion-20261227/audit/README.md)给出重算方式。

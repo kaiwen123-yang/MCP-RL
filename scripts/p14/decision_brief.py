@@ -139,11 +139,14 @@ def drift():
 
 for name in ['U6','T5','K6','K7','B5','H7','K8']:
     LINKS[name]=DOC+name+'.md'
-LINKS.update({'排序证明':DOC+'ranking.md','八起点实发':RES+'motion-20261227/c6/margins-8.csv',
+LINKS.update({'联合复算':DOC+'joint-audit.md','交接':DOC+'handoff.md','排序证明':DOC+'ranking.md','八起点实发':RES+'motion-20261227/c6/margins-8.csv',
     '训练间距':RES+'motion-20261227/u5/early/margins.csv','漂移下界':DOC+'basin.md','英文补充':DOC+'iros/supplement.pdf',
     '五组视频':GH+'/releases/tag/p14-u5-view-20261227',
     '原件恢复':DOC+'storage/README.md','重算脚本':REF+'scripts/p14/study_audit.py'})
-for name,path in {'任务快照':'audit/lanes.csv','签收复核':'audit/published.csv','复核范围':'audit/published.json',
+for name,path in {'J4 分组':'j4/train-32/observations.csv','U5 分组':'u5/train-32/observations.csv',
+    '足迹证据':'t4/README.md','菜单比较':'u5/train-32/menu_summary.csv','效用分解':'u5/train-32/decomposition.csv',
+    '六条分叉':'u5/train-32/14944.csv','失载时刻':'u5/train-32/missing_load.csv',
+    '恢复对照':'k8/README.md','恢复原表':'k8/recovery-check.csv','预计完工':'audit/completion.md','任务快照':'audit/lanes.csv','签收复核':'audit/published.csv','复核范围':'audit/published.json',
     '四组开头试验':'opening/README.md','时序表':'opening/counts.csv','因子分解':'opening/factors.csv',
     '完整估计':'e4/comparison.csv','种子配对':'e4/crossed.csv','全部记录':'k6/README.md',
     '逐窗数据':'k6/windows.csv','实机时钟':'k6/timing.csv','原递推界':'k6/basin.csv',
@@ -319,6 +322,19 @@ def navigation(raw):
         labels.append(f'<a href="#p{page}"><span>{page:02d}</span><b>{caption}</b></a>')
     return ''.join(labels)
 
+def eta_page():
+    t=read(OUT/'audit/completion.json')
+    def time_tag(s):return s[5:16].replace('-','/').replace('T',' ')
+    body=['<table class="compact nums"><tr><th>J4 / U5</th><th>计算</th><th>加上载滞后</th><th>慢速计算</th><th>余量 GiB</th></tr>']
+    for k,case in t['cases'].items():
+        state=' / '.join('开'if s=='1'else '关' for s in (k[1],k[3]))
+        b=case['base']
+        row=[state,time_tag(b['compute_end']),time_tag(b['plus_tail']),time_tag(case['slow']['compute_end']),
+             f"{b['headroom_gib']:+.1f}"]
+        body.append('<tr>'+''.join('<td>'+s+'</td>'for s in row)+'</tr>')
+    return {'eta_table':''.join(body)+'</table>', 'eta_free':f"{t['free_gib']:.1f}", 'eta_stamp':time_tag(t['snapshot'])}
+
+
 def assemble():
     root=ROOT/'scripts/p14';css=(root/'review-zh.css').read_text()
     raw=(root/'review-zh.template.html').read_text()
@@ -332,6 +348,7 @@ def assemble():
       'sessions':str(s['controllers_expected']),'total_lanes':str(len(data)),'checked':str(len(s['full_release_audits'])),
       'signed_n':f"{proof['jobs']:,}",'signed_m':f"{proof['members']:,}",
       'signed_gb':format(proof['bytes']/1.e9,'.2f'),'signed_at':proof['end'][:16].replace('T',' ')}
+    tags.update(eta_page())
     for field in c:tags[field]=format(c[field],',')
     for k,v in tags.items():raw=raw.replace('{{'+k+'}}',v)
     check('{{'not in raw,'unresolved marker')
