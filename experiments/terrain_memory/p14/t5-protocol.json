@@ -1,0 +1,43 @@
+{
+ "study": "P14 T5 | Does apparent cross-foot terrain memory survive a shift of the unobserved deposition grid?",
+ "scope": "Long-term T-RO mechanism test, secondary after reviewing the first 58 of the 64 T4 parents. Simulation only. Same W2 starts, same motion references and original 200/50 ms controller. No new training. No IROS holdout or attribution to A, B or C.",
+ "W2": "875877a5ea7a14d5138a6c47ecf9d6e350797fb0",
+ "T4": "72d08fe02eb03ba0c73679a3a91dd12fd51726ed",
+ "profiles": [
+  "thin_coupled",
+  "mixed_coupled"
+ ],
+ "pitch_mm": [
+  120,
+  60
+ ],
+ "phases": [
+  [
+   0,
+   0
+  ],
+  [
+   1,
+   0
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   1,
+   1
+  ]
+ ],
+ "modes": [
+  "persistent",
+  "clear_other_leg"
+ ],
+ "scale": "Phase components are half-cell offsets. The only manipulation is the discretization of the invisible depression store and the T4 clear-other-foot comparison. Keep the physical extent of each strip, constitutive parameters, commanded motion, and the low-foot booking rule. The plant does not switch the cell of a low sliding foot.",
+ "primary": "For each profile, compare the number of loaded cross-leg inheritances per start between 60 and 120 mm after averaging all four phases within start. Also report the mean over assigned starts of the within-start phase range at each resolution. Include zeros. Do not infer a physical footprint or calibrated material length from an ID.",
+ "secondary": "Retain exact motion, load, projection, slip per meter, speed tracking and pre-exposure failures. Compare retained vs clearing the previous leg for each pitch/phase and a complete-case difference in those effects. Separate true trajectory changes from different map events. Foot-disk overlap and random-grid formulas are diagnostics conditional on existing loaded events.",
+ "reuse": "Use each original 120 mm zero-phase T4 job as a signed pair. Every eighth W2 parent including the first additionally repeats both original persistent materials and checks equality. The clear branch is referenced when no changed history can occur before any divergence. Never rewrite original states or T4 summaries.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

@@ -8,7 +8,10 @@
 #include <vector>
 #include <stdexcept>
 namespace support_world {
-#ifdef MCP_EXTENT
+#ifdef MCP_T5
+constexpr int cols=200, width=80;
+#include "t5_grid.hpp"
+#elif defined(MCP_EXTENT)
 constexpr int cols=704, width=128;
 #else
 constexpr int cols=64, width=20;
@@ -119,10 +122,17 @@ struct Patch {
             if(q[2]>.034)id[f]=-1;
             if(id[f]<0 && q[0]>=x0 && q[0]<x1 && q[2]<=.034 && q[2]>.022001 &&
                     (dy==0 || dy*q[1]>0)){
+#ifdef MCP_T5
+                int raw_i,raw_j;
+                bin(q[0]-x0,q[1],raw_i,raw_j);
+                d4::tag_cell(raw_i,raw_j-(width-20)/2,cols,width,f,plant->time);
+                const int i=clamp(raw_i,0,cols-1),j=clamp(raw_j,0,width-1);
+#else
                 const int i=clamp(int((q[0]-x0)/.12),0,cols-1);
                 const int j=clamp(int(floor((q[1]+1.2)/.12))+(width-20)/2,0,width-1);
 #ifdef MCP_D4
                 if(maxsink>0.)d4::tag_cell(int((q[0]-x0)/.12),int(floor((q[1]+1.2)/.12)),cols,width,f,plant->time);
+#endif
 #endif
                 id[f]=i*width+j;
 #ifdef MCP_T4
