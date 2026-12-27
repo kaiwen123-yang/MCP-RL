@@ -83,6 +83,9 @@ def pack():
     obj['proof']=read(DOC/'coverage.json')
     obj['stamp']=now()
     status.REVS.update(SOURCES)
+    obj['opening']=[r for r in csvread(OUT/'opening/counts.csv')if r['split']=='all'or r['split'].startswith('speed=')]
+    obj['e4']=csvread(OUT/'e4/comparison.csv')
+    check(len(obj['e4'])==70,'observer grid')
     obj['lanes']=[]
     for lane,rev in SOURCES.items():
         a=status.status(lane)
@@ -90,7 +93,7 @@ def pack():
              jobs=a['total'],signed=a['registered_release_jobs'],physical=a['physical'],registered=a['positions'],
              skipped=a['counts'].get('not_selected',0),issues=len(a['issues'])+len(a['holds']),
              upload=len(a['upload_issues']),backlog=a['backlog_MiB'],running=a['counts'].get('running',0),
-             queued=a['counts'].get('waiting',0),
+             queued=a['counts'].get('waiting',0),error=a['counts'].get('error',0),blocked=a['counts'].get('blocked',0),
              stamp=a['snapshot'],phase=a['phase'],verified=(OUT/'receipts'/(lane+'.json')).is_file()))
     obj['result']=read(OUT/'reader.json') if (OUT/'reader.json').exists() else []
     return obj

@@ -40,7 +40,7 @@ python -B -m p14.motion_status --json
 |[H5](https://github.com/kaiwen123-yang/MCP-RL/commit/329bba749e5bf24ff253505a4a6961efecc25899)|估计力矩标度与闭环积分通路|129|3488|32 个新父，六地面 × 六种估计 × 三个标度|
 |[C6](https://github.com/kaiwen123-yang/MCP-RL/commit/fec629143a657d0044d8ad9c0e70a1f63adbbd78)|保护下的程序选择与恢复重排|99|9120|32 个新父立即可排，另 64 个按 U5 是否产生学习权重接续|
 |[K6](https://github.com/kaiwen123-yang/MCP-RL/commit/fb1992b5f605ff595b0f5800e66988e8336d03dc)|第七条外部记录的分时域缺测处理|2|0|保留 K5 技术失败，仅重算 L7，再按原签收合并|
-|[U6](../../../../experiments/terrain_memory/p14/u6-protocol.json)|排队执行的联合方案与真实承重窗口|67|7200|32 个新父固定 22 臂，按 U5 学习机会再接 34 臂迁移|
+|[U6](https://github.com/kaiwen123-yang/MCP-RL/commit/4eea607c78fd5b5a0f4605ae2a9a8ce6aad740d8)|排队执行的联合方案与真实承重窗口|67|7200|32 个新父固定 22 臂，按 U5 学习机会再接 34 臂迁移|
 
 22 批共 3,196 项任务，包含最多 41 个 GPU 拟合作业，物理登记位置最多 91,876。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 

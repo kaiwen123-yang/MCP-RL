@@ -630,6 +630,77 @@ def k6_report():
     return k5_report(recovery=True)
 
 
+def u6_report():
+    m,w,get=owner('u6')
+    c=m.c
+    q=get(m.END)
+    check(q['independent']==get(m.RULE)and q['enabled']==get(m.PACK)['enabled'],'U6 stages')
+    for flag,stage in [(False,'rule'),(True,'transfer')]:
+        if flag and not q['enabled']:continue
+        rows=[];timing=[];missing=[];seen=set();effects=[]
+        ref=q['extension'if flag else'independent']
+        for i in m.IDS:
+            k=m.job(i,flag);panel=get(k)
+            if not panel['entered']:missing.append(i);continue
+            check(sha(w/m.job(i)/'integration.npz')==panel['state']and panel['state']not in seen,'unique entry')
+            seen.add(panel['state'])
+            for h,p in enumerate(panel['groups']):
+                d=w/k/('field-'+str(h))
+                check(p['assignment']==c.scene(i)[0]and p['source']==sha(d/'trace.npz'),'U6 trajectory')
+                with np.load(d/'trace.npz')as bundle:actor,old,tau=[bundle[n]for n in ['actor','old','torque']]
+                data={r['variant']:r for r in p['rows']}
+                check(list(data)==list(c.configs(flag)) and actor.shape==(len(data),320)
+                      and old.shape==(len(data),c.TICKS)and tau.shape==(*old.shape,12),'U6 diagnostics')
+                commands={}
+                for name,r in data.items():
+                    j=r['actor_trace'];fname=r['saved_as']
+                    f=d/(fname+'.npz')
+                    if fname not in commands:
+                        check(sha(f)==r['trajectory_sha256'],'raw trajectory')
+                        with np.load(f)as z:commands[fname]=z['command']
+                    check(r['ctrl_hash']==c.core.hash_array(commands[fname])and
+                          r['trajectory_sha256']==data[fname]['trajectory_sha256'],'applied output')
+                    if r['consumed']>=0:
+                        a=actor[j]
+                        check(np.allclose(c.c6.revise(a[272:].reshape(6,8),2),a[200:248].reshape(6,8),
+                              atol=1.e-10,rtol=0.),'guard parity')
+                    for val,tag in [(.05,'off_tick_05'),(.10,'off_tick'),(.20,'off_tick_20')]:
+                        check(r[tag]==c.reserve_tick(old[j,:r['old_load_count']],r['event'],val,2),'load parity')
+                    rows.append(dict(stats.enrich(r),job=k,stage=stage))
+                for (arm,base,why),v in zip(c.contrasts(flag),p['comparisons'],strict=True):
+                    a,b=data[arm],data[base]
+                    check(v==c.compare(a,b,commands[a['saved_as']],commands[b['saved_as']],
+                                tau[a['actor_trace']],tau[b['actor_trace']],why),'command/lift/force parity')
+                    timing.append(dict(v,parent=i,field=h,surface=a['profile'],speed=a['speed'],job=k))
+        check(ref['missing']==missing and ref['parents']==len(seen),'missing')
+        for name in c.configs(flag):
+            subset=[r for r in rows if r['variant']==name]
+            v=ref['counts'][name]
+            check(v['n']==len(subset) and v['strict']==sum(r['qualified']for r in subset),'results')
+        metrics=['qualified','completed','utility','strict_3cm','rmse','per_m','work_J','torque_start_rmse',
+                 'projection_fraction','mismatch','vxy_rmse','vz_error_rms','loaded15_m','shear_energy_J']
+        for a,b,why in c.contrasts(flag):
+            subset=[z for z in timing if z['arm']==a and z['reference']==b]
+            expected=ref['contrasts'][a+'-'+b]
+            check(sum(r['qualified_rescue']for r in subset)==expected['qual_gain'] and
+                  sum(r['qualified_damage']for r in subset)==expected['qual_loss'],'timed rescue count')
+            for v in (None,.5,.9):
+                t=rows if not v else [r for r in rows if r['speed']==v]
+                effects+=stats.paired_set(t,['profile'],a,b,why+'/'+str(v or 'all'),metrics)
+        # Estimated information effects are kept apart from direct mechanical action.
+        for pre in [1,2]:
+            if flag:weights={'multi_p'+str(pre):1.,'masked_p'+str(pre):-1.,'multi_p0':-1.,'masked_p0':1.}
+            else:weights={f'rule_{pre}_0':1.,f'rule_{pre}_1':-1.,'rule_0_0':-1.,'rule_0_1':1.}
+            effects+=stats.paired_set(rows,['profile'],'p'+str(pre),'p0','visibility interaction',metrics,weights=weights)
+        if flag:
+            cells={f'{a}_p{p}_{k}':(1 if a=='multi'else -1)*(1 if p==2 else -1)*(1 if k=='return'else -1)
+                for a in ['multi','direct']for p in [2,0]for k in ['return','screen']}
+            effects+=stats.paired_set(rows,['profile'],'A*B*C','8 cells','three-way difference',metrics,weights=cells)
+        paired_summary('u6/'+stage,rows,[['variant'],['variant','speed'],['variant','profile']],ref,effects)
+        write('u6/'+stage+'/timing.csv',timing)
+    put(OUT/'u6/checks.json',q)
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -857,7 +928,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

@@ -10,6 +10,8 @@
 @media(max-width:850px){main,.wrap{padding:0 21px}.grid,.split,.hero,.board{grid-template-columns:minmax(0,1fr)}.hero{gap:20px}.stamp{border:none;padding:0}.brand small{display:none}.nav .wrap{gap:18px}.box{padding:18px}section{margin-top:38px}h1{font-size:36px}.session{grid-template-columns:1fr;gap:4px}}
 @media(max-width:500px){main,.wrap{padding:0 14px}.hero h1{font-size:30px}.hero .kicker{font-size:12px}.hero p{font-size:15px}.box{padding:14px}.metrics{gap:8px}.metrics b{font-size:23px}.metrics small{font-size:12px}.force{grid-template-columns:52px 1fr 110px;gap:7px}.force .n{font-size:12px}#trace .chart{height:126px}#trace .axis{font-size:19px}#trace .axis text{transform-box:fill-box;transform-origin:center}#trace .axis text:not(:last-child){font-family:Arial}#barChart .axis,#barChart .value{font-size:18px}.fact{gap:10px}.strip{padding:12px}.kicker{letter-spacing:.07em}.bigtime{font-size:20px}.controls label{max-width:100%}.nav a{font-size:14px}.row.between{gap:8px}}
 @media print{.nav,.controls,.switches,button,input{display:none}main,.wrap{max-width:none;padding:0}.top{background:white;color:var(--ink)}.hero p,.stamp,.stamp b{color:var(--ink)}section{margin-top:24px}.box,.strip,.fact{break-inside:avoid}.scroll{max-height:none}.grid,.split{display:block}.box{margin-bottom:10px}.chart{max-width:640px}.brand{color:var(--ink)}}
+.opening{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start}.opening>*{min-width:0}.microgrid{display:grid;grid-template-columns:1fr;gap:8px;margin:18px 0}.micro{display:grid;grid-template-columns:minmax(100px,1.1fr) minmax(85px,2fr) 60px;align-items:center;gap:9px;line-height:1.5;font-size:13px}.micro>strong{text-align:right;font-variant-numeric:tabular-nums}.micro .rail{height:13px;background:#ebf1ef;border-radius:2px}.micro .rail i{display:block;height:100%;border-radius:2px;background:#819199}.micro.hi .rail i{background:#00766a}.micro.hi strong,.micro.hi b{color:#006b62}.micro.low .rail i{background:#af5835}.micro.low strong{color:#934122}.microgrid hr{border:0;border-top:1px solid #dfe5e3;width:100%;margin:3px 0}.box .foot{font-size:13px;line-height:1.6;color:#4e686a;margin:12px 0}.box .legendText{margin:18px 0 9px;font-size:13px;color:#4e686a}.opening .controls{display:flex;flex-wrap:wrap;min-width:0;gap:12px;margin-top:12px}.opening .controls label,.opening select{max-width:100%}.opening .controls label{flex:1 0 auto;min-width:100px}.opening .controls select{width:100%}.opening .table table{min-width:440px}
+@media(max-width:910px){.opening{grid-template-columns:1fr}}@media(max-width:450px){.micro{font-size:12px;grid-template-columns:97px minmax(64px,1fr) 53px;gap:6px}.opening .controls{display:grid;grid-template-columns:1fr}.opening .table table{min-width:392px}}
 </style></head>
 <body>
 <header class="top"><div class="wrap">
@@ -17,7 +19,7 @@
 <div class="hero"><div><div class="kicker">Go2　 /　 P14　 /　 IROS 研究记录</div><h1>未知地面上的换支控制</h1>
 <p>落脚时能承多少力，下一次抬腿前还来得及改变什么？把同一条路线的运动、受力和实发命令对齐。</p></div>
 <div class="stamp">数据截点 · 北京时间<b id="stamp"></b>受限本体感知 · 开发仿真<br>外部实测仅用于比较</div></div></div></header>
-<nav class="nav"><div class="wrap" id="nav"><a href="#evidence">控制效果</a><a href="#replay">逐拍复核</a><a href="#gait">步态</a><a href="#stops">终止归因</a><a href="#claims">三项创新</a><a href="#run">实验交接</a><a href="#history">历史与原件</a></div></nav>
+<nav class="nav"><div class="wrap" id="nav"><a href="#evidence">控制效果</a><a href="#actuation">延迟与估计</a><a href="#replay">逐拍复核</a><a href="#gait">步态</a><a href="#stops">终止归因</a><a href="#claims">三项创新</a><a href="#run">实验交接</a><a href="#history">历史与原件</a></div></nav>
 <main>
 <section id="evidence"><div class="kicker">01　/　同一控制器的时序比较</div><h2>换支等待缩短，跟踪代价因速度而异</h2>
 <p class="lead">W2 固定 S2 估计、Y5 找地和牵引反馈、原 S3 承重否决。把摆腿和重叠由 152 / 24 ms 一起改为 200 / 50 ms。两组各 64 个起点，每个起点有同一组 24 种地面。</p>
@@ -32,6 +34,27 @@
 <p>0.9 m/s 完程路径的最长起摆等待中位数从 104 降至 14 ms。0.5 m/s 跟踪误差中位数却由 0.0176 升至 0.0268 m/s。</p>
 <p>两个参数一起变了，不能从这里单独归因。W4 再交叉摆腿、重叠和排队延迟。</p>
 <details><summary>严格通过要求什么</summary><p class="details">完成整段运动，沿指令前进至少 90%，末段达到 50%，横向偏差不超过 0.25 m，投影速度完成度在 0.9 至 1.1，速度误差不超过指令的 10%。每次起摆还要检查接替两脚的真实承重。保留原始安全检查与终止。</p></details><div class="linkrow"><a data-doc="contact-20261226/walk.md">W2 与 W3 复算明细 ↗</a></div></div></div></section>
+<section id="actuation"><div class="kicker">控制与估计　/　执行器多等一拍</div>
+<h2>执行时刻改变，步态排名也可能反过来</h2>
+<p class="lead">左侧可对比四批编号开头的完整试验块。80 个新起点共 6,624 条仿真运动，均在原计划的分母内。右侧重读 W3 上的 21 个估计模型。两侧使用的运动和评分不同。</p>
+<div class="opening"><div class="box"><h3>让同一起点换一种执行方式</h3>
+<div class="controls"><label>研究问题<select id="question"><option value="w4">W4　摆期、重叠与延迟</option><option value="l4">L4　伺服前馈</option><option value="g4">G4　支撑轴投影</option><option value="e5">E5　估计器闭环</option></select></label>
+<label>任务速度<select id="trialSpeed"></select></label></div>
+<div class="controls"><label>统计条件<select id="passRule"><option value="strict">原严格通过</option><option value="strict_with_slip_cap_3cm_per_m">原严格通过，另限每米累计滑移 3 cm</option><option value="completed">走完整段</option></select></label></div>
+<p class="legendText" id="trialN"></p>
+<div class="table" id="openingGrid" aria-live="polite"></div>
+<p id="openingMeaning" class="foot"></p>
+<div class="highlight" id="trialFact"></div>
+<div class="linkrow gap"><a data-doc="motion-20261227/opening/README.md">四批读数 ↗</a><a data-doc="motion-20261227/opening/pairs.csv">598 组配对 ↗</a><a data-research="U6.md">带排队的联合方案 ↗</a></div></div>
+<div class="box"><h3>估计器改变了哪一项误差</h3>
+<div class="controls"><label>原来生成轨迹的控制器<select id="originalActor"><option value="archive">原 S3</option><option value="no_veto">无网络否决</option></select></label>
+<label>传感与指令<select id="sensorClock"><option value="all">全部条件</option><option value="clean">即时</option><option value="fifo">一拍延迟</option><option value="decimate">降低采样率</option><option value="bias">惯性偏差</option></select></label></div>
+<div class="controls"><label>离线均方根误差，越小越好<select id="observerMetric"><option value="load">每脚法向力 · N</option><option value="v">水平速度 · mm/s</option><option value="z">基座高度 · mm</option></select></label></div>
+<p id="evalN" class="legendText"></p>
+<div id="observers" class="microgrid" aria-live="polite"></div>
+<p class="foot">每条轨迹先单独算误差，按同一训练种子配对。三个种子只算三次拟合。这个离线比较没有把输出重新写入控制器。</p>
+<div id="estimating" class="highlight"></div>
+<div class="linkrow gap"><a data-doc="motion-20261227/e4/README.md">模型、限幅和误判 ↗</a><a data-doc="motion-20261227/e4/crossed.csv">训练种子敏感性 ↗</a></div></div></div></section>
 <section id="replay"><div class="kicker">02　/　同一起点 · 原始仿真日志</div><h2>上一拍是否承重，视频里可能看不见</h2>
 <p class="lead">切换四组对照，拖动 2 ms 控制时钟。颜色条显示真实模拟载荷，橙线显示控制器的估计，起摆判据读取原始双精度记录。接替两脚必须连续三拍各达到 14.92 N，末拍合计至少 96.96 N。</p>
 <div class="box"><div class="switches clipbar" id="clips"></div>
@@ -87,7 +110,7 @@
 <section id="run"><div class="kicker">06　/　D57 · 任务与签收</div><h2>计算和原件核验分别计数</h2>
 <div id="findings"></div>
 <div class="box gap"><div class="row between"><h3 id="headline"></h3><span class="subkey" id="when"></span></div>
-<div class="metrics" id="total"></div><div class="board" id="board"></div><p class="note">深绿表示已签收，浅色表示计算已结束但仍待原件回执。“实算”包含单独入场、运动和诊断复放，未重复运行的引用、未被选择的任务不计入实算。各批的条件上限不是承诺的动作条数。零物理位置的训练和数据检查按任务数计。状态只代表生成本页时的快照。</p></div></section>
+<div class="metrics" id="total"></div><div class="board" id="board"></div><p class="note">深绿表示分卷已有回执，浅色表示等待回执。计算结束数不含报错和阻塞。技术错误也可能有原始分卷回执。“实算”包含单独入场、运动和诊断复放，未重复运行的引用、未被选择的任务不计入实算。各批的条件上限不是承诺的动作条数。零物理位置的训练和数据检查按任务数计。状态只代表生成本页时的快照。</p></div></section>
 <section id="history"><div class="kicker">07　/　项目沿革与原件</div><h2>从第一轮控制小试追到 P14</h2>
 <div class="box">
 <div class="session"><b>10.13 — 10.21</b><div>从 MPC 与强化学习的共同设计开始。小系统中经典反馈仍然很强。接口闭合、梯度检查和运行更好须系在不同证据上。</div></div>
@@ -221,15 +244,52 @@ function faults(){
  html('faults',tbl(['批次','起点','材料','标记','终止条件','时间 s','峰值沉降 mm'],t.map(x=>[x[0],x[2],esc(x[4]),esc(x[3]),esc(x[6]||({joint_range:'关节边界',body_threshold:'机身阈值'})[x[5]]),round(x[8],4),round(x[7])])));
 }
 for(let id of ['origin','cause','faultSearch'])$(id).oninput=faults;faults();
-const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放',H5:'力矩偏差闭环压力',C6:'保留程序与等待时钟',K6:'外部窗口分母'};
+function micro(name,value,ratio,cls){
+ return '<div class="micro '+(cls||'')+'"><b>'+esc(name)+'</b><div class="rail"><i style="width:'+Math.min(100,Math.max(0,100*ratio))+'%"></i></div><strong>'+esc(value)+'</strong></div>';
+}
+function selectOpening(reset){
+ const lane=$('question').value,subset=D.opening.filter(r=>r.lane===lane);
+ if(reset){const values=[...new Set(subset.map(r=>r.split))];
+   html('trialSpeed',values.map(k=>'<option value="'+k+'">'+(k==='all'?'全部起点':k.split('=')[1]+' m/s')+'</option>').join(''));$('trialSpeed').value='speed=0.9';}
+ const speedCode=$('trialSpeed').value,data=subset.filter(x=>x.split===speedCode),n=data[0].n,metricId=$('passRule').value;
+ const order={w4:['clean','fifo','band_fifo'],l4:['clean','fifo','band_fifo'],g4:['clean','fifo','planned'],e5:['clean','band_fifo']}[lane];
+ const cols={clean:'即时',fifo:'延迟',band_fifo:'低频加延迟',planned:'延迟加前馈'};
+ const rows={w4:{short:'152 / 24',swing:'200 / 24',overlap:'152 / 50',period:'200 / 50',middle:'176 / 38'},l4:{raw:'原指令',position:'位置',difference:'速度差',planned:'计划前馈',queued:'待执行指令',blend:'两者各半'},g4:{period_0:'原节律 · 0%',period_50:'原节律 · 50%',period_100:'原节律 · 100%',compact_0:'紧凑 · 0%',compact_100:'紧凑 · 100%'},e5:{shadow:'不写入',velocity:'只改速度',force:'只改力',joint:'同时改'}}[lane];
+ const find=(act,k)=>data.find(r=>r.clock===k&&r.program===act);
+ html('trialN',num(data[0].parents)+' 个起点 × '+(n/data[0].parents)+' 种地面。每格分母 '+num(n)+'。空线为未登记组合。');
+ html('openingGrid',tbl([lane==='w4'?'摆 / 叠 ms':'程序',...order.map(k=>cols[k])],Object.keys(rows).map(act=>[rows[act],...order.map(k=>{const v=find(act,k);return !v?'—':num(v[metricId])+' / '+v.n;})])));
+ const cases={w4:['short','period','clean','fifo','改为 200/50 ms'],l4:['raw','planned','fifo','band_fifo','采用计划前馈'],g4:['period_0','period_100','fifo','planned','完全投影'],e5:['shadow','force','clean','band_fifo','只写力校正']}[lane];
+ const details={w4:'摆期和双对角重叠均以毫秒表示。低频加延迟时，只比较原节律和两项都延长的组合。',l4:'伺服前馈按计划加速度预测一拍后的关节运动。其他四个候选保留作方法对照。',g4:'百分比表示沿支撑连线不可实现的力矩请求被修正的比例。每条得分均按原运动任务计算。',e5:'不写入时保持同样的网络开销。比较速度、法向力和两者都改动时的实际运动。'};
+ html('openingMeaning',details[lane]+' 各批使用不同起点，不跨表作排名。');
+ const [a,b,i,j,label]=cases;const diff=k=>Number(find(b,k)[metricId])-Number(find(a,k)[metricId]);
+ const part=k=>cols[k]+'时'+(diff(k)>0?'多 '+diff(k)+' 条':diff(k)<0?'少 '+(-diff(k))+' 条':'净变化为 0');
+ html('trialFact',label+'，'+part(i)+'，'+part(j)+'。');
+}
+function observerBars(){
+ const controller=$('originalActor').value,clock=$('sensorClock').value,f=$('observerMetric').value;
+ const rows=D.e4.filter(r=>r.controller===controller&&r.clock===clock),factor=f==='load'?1:1000;
+ const names={instant:'当前一包',short:'最近三包',history:'七时刻历史',forecast:'加未来监督',rigid:'固定材料',shuffle:'参数打散',grouped:'结构分布'};
+ const values=[+rows[0][f+'_raw'],...Object.keys(names).map(k=>+rows.find(x=>x.mode===k)[f+'_pred'])].map(a=>factor*a);
+ const mx=Math.max(...values);
+ html('evalN',rows[0].parents+' 个起点，'+rows[0].trajectories+' 条轨迹。读出频率 100 Hz。');
+ html('observers',['原始估计',...Object.values(names)].map((a,j)=>micro(a,round(values[j],3),values[j]/mx,j===4?'hi':j===0?'low':'')).join(''));
+ const v=values[4]-values[3];
+ html('estimating','同样七个历史时刻，加入未来监督后，误差'+(v<0?'降低 ':'增加 ')+round(Math.abs(v),4)+' '+({load:'N',v:'mm/s',z:'mm'})[f]+'。单看这个均值不能判定跨训练种子有效。');
+}
+$('question').onchange=()=>selectOpening(true);
+for(const id of ['trialSpeed','passRule'])$(id).onchange=()=>selectOpening(false);
+for(const id of ['originalActor','sensorClock','observerMetric'])$(id).onchange=observerBars;
+selectOpening(true);observerBars();
+
+const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放',H5:'力矩偏差闭环压力',C6:'保留程序与等待时钟',K6:'外部窗口分母',U6:'一拍延迟与真实卸载'};
 const total=k=>D.lanes.reduce((s,r)=>s+r[k],0);
 html('headline',D.lanes.length+' 批 · '+num(total('jobs'))+' 个登记任务');
 html('when',stamp+' 快照，未连接实时队列');
 html('total',metric(num(total('done')),'已结束计算')+metric(num(total('signed')),'已有回执')+metric(num(total('physical')),'实际物理位置'));
 html('board',D.lanes.map(r=>{
- const progress=100*r.signed/r.jobs,wait=100*(r.done-r.signed)/r.jobs;
- const label=r.verified?'已逐件核验':r.issues?'需复核':r.upload?'上传重试':r.phase==='complete'?'已签收':r.done+r.skipped===r.jobs?'等待发布':r.done?'推进中':'待上游或资源';
- return '<div class="line"><div class="row"><span class="tagid">'+link(GH+'/commit/'+r.source,r.lane)+'</span><b>'+esc(jobNames[r.lane]||'实验')+'</b><span class="spacer"></span><span class="key '+(r.verified?'ok':r.issues?'failed':'')+'">'+label+'</span></div><div class="vbar"><span style="width:'+progress+'%"></span><i style="width:'+wait+'%"></i></div><div class="row between subkey"><span>结束 '+num(r.done)+' / '+num(r.jobs)+' · 签收 '+num(r.signed)+(r.skipped?' · 条件跳过 '+r.skipped:'')+'</span><span>'+(r.registered?'实算 '+num(r.physical)+' / '+num(r.registered):'分析或训练')+'</span></div><div class="row between subkey"><span>运行 '+num(r.running)+' · 排队 '+num(r.queued)+'</span><span>'+(r.upload?'发布端待重核 '+num(r.upload)+' · ':'')+(r.backlog?'待传 '+num(Math.round(r.backlog))+' MiB':(r.verified?'原件核验齐备':'无待传积压'))+'</span></div></div>'
+ const progress=100*r.signed/r.jobs,wait=100*Math.max(0,r.done+r.error-r.signed)/r.jobs;
+ const label=r.issues?(r.lane==='K5'?'长窗缺测，见 K6':'需复核'):r.verified?'已逐件核验':r.upload?'上传重试':r.phase==='complete'?'已签收':r.done+r.skipped===r.jobs?'等待发布':r.done?'推进中':'待上游或资源';
+ return '<div class="line"><div class="row"><span class="tagid">'+link(GH+'/commit/'+r.source,r.lane)+'</span><b>'+esc(jobNames[r.lane]||'实验')+'</b><span class="spacer"></span><span class="key '+(r.issues?'failed':r.verified?'ok':'')+'">'+label+'</span></div><div class="vbar"><span style="width:'+progress+'%"></span><i style="width:'+wait+'%"></i></div><div class="row between subkey"><span>结束 '+num(r.done)+' / '+num(r.jobs)+' · 签收 '+num(r.signed)+(r.error?' · 报错 '+r.error:'')+(r.blocked?' · 阻塞 '+r.blocked:'')+(r.skipped?' · 条件跳过 '+r.skipped:'')+'</span><span>'+(r.registered?'实算 '+num(r.physical)+' / '+num(r.registered):'分析或训练')+'</span></div><div class="row between subkey"><span>运行 '+num(r.running)+' · 排队 '+num(r.queued)+'</span><span>'+(r.upload?'发布端待重核 '+num(r.upload)+' · ':'')+(r.backlog?'待传 '+num(Math.round(r.backlog))+' MiB':(r.verified?'原件核验齐备':'无待传积压'))+'</span></div></div>'
 }).join(''));
 html('findings',D.result.map(v=>'<div class="box report"><h3>'+esc(v.title)+'</h3><p>'+esc(v.text)+'</p>'+link(res+'motion-20261227/'+v.path,'检查证据 ↗')+'</div>').join(''));
 function inspectGuard(){
