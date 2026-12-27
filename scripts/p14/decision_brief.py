@@ -137,9 +137,10 @@ def drift():
     return q.html()
 
 
-for name in ['U6','T5','K6','K7','B5']:
+for name in ['U6','T5','K6','K7','B5','H7']:
     LINKS[name]=DOC+name+'.md'
-LINKS.update({'漂移下界':DOC+'basin.md','英文补充':DOC+'iros/supplement.pdf',
+LINKS.update({'排序证明':DOC+'ranking.md','八起点实发':RES+'motion-20261227/c6/margins-8.csv',
+    '训练间距':RES+'motion-20261227/u5/early/margins.csv','漂移下界':DOC+'basin.md','英文补充':DOC+'iros/supplement.pdf',
     '五组视频':GH+'/releases/tag/p14-u5-view-20261227',
     '原件恢复':DOC+'storage/README.md','重算脚本':REF+'scripts/p14/study_audit.py'})
 for name,path in {'任务快照':'audit/lanes.csv','签收复核':'audit/published.csv','复核范围':'audit/published.json',
@@ -267,7 +268,7 @@ FAMILIES={
  'k5':'外部 Go2 九条记录','k6':'第七条与分时域汇总','k7':'脚间一致性与纠正',
  'j4':'同父物理动作树','b4':'后果校正和事件策略','z5':'新起点在线实发','a5':'相同目标下的观测价值',
  'd6':'足底冲量和有载滑移','u5':'单包联合控制','c6':'等待与恢复许可','u6':'一拍延迟联合执行',
- 'b5':'带执行约束的联合训练','t4':'跨足沉降历史','t5':'格长与单元原点'}
+ 'b5':'带执行约束的联合训练','t4':'跨足沉降历史','t5':'格长与单元原点','h7':'估计纠正的实发影响'}
 
 
 def snapshot():

@@ -1,7 +1,7 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · H7 将速度纠正通路接入同起点运动**　双脚补偿与单纯承重分别进入 H5、U6 和条件 B5。每次比较保留受力、速度、保护、执行时钟与损害，不因真实记录或估计读数单独改善而替换控制器。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · C6 的反馈能否翻转真实分数**　首八个规则入场、64 对条件等待的比较中，四组单选，另六十组风险不足以克服首选间距。只保留原动作的对照中有 16 次实发改变，严格通过无得失。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

@@ -888,6 +888,78 @@ def t5_report():
     paired_summary('t5',table,[['profile','variant'],['profile','speed','variant']],report,[])
 
 
+def h7_report():
+    m,w,get=owner('h7')
+    d=m.d
+    end=get(m.END);enabled=get(m.GATE)['enabled']
+    check((end['learned']is not None)==enabled and end['stress']==get(m.STRESS)and end['rule']==get(m.RULE),
+          'H7 summary')
+    for stage in ['stress','rule']+(['learned']if enabled else []):
+        ref=end[stage]
+        rows=[];times=[];tests=[];missing=set();counts=0
+        for i,g in m.ids(stage):
+            key=m.job(stage,i,g)
+            q=get(key);mod=d.owners[stage]
+            if not q['entered']:
+                missing.add(i);continue
+            donor=d.signed(mod,q['source'])
+            original=d.root(mod)/q['source']
+            counts+=q['physical']
+            check(donor['entered'],'upstream')
+            if stage=='stress':
+                check(q['state']==d.signed(mod,mod.entry(i))['state'],'stress start')
+                groups=[(dict(folder='.',rows=q['rows']),donor,original)]
+            else:
+                check(q['state']==donor['state'],'queued start')
+                groups=[(a,donor['groups'][a['field']],original/('field-'+str(a['field'])))for a in q['groups']]
+            reference_seen=set()
+            for unit,base,owner_folder in groups:
+                by_name={x['key']:x for x in base['rows']};dst=w/key/unit['folder']
+                programs={};commands={}
+                for row in unit['rows']:
+                    arm=by_name[row['original_key']];local=row['key']
+                    check(arm['trajectory_sha256']==row['original_sha'],'reference')
+                    origin=owner_folder/(arm.get('saved_as',arm['key'])+'.npz')
+                    if row['reused_motion']:path=owner_folder/(row['reused_motion']+'.npz')
+                    else:path=dst/(row.get('saved_as',local)+'.npz')
+                    check(sha(path)==row['trajectory_sha256'],'actual signals')
+                    check(sha(dst/row.get('correction_file',local+'-observer.npz'))==row['observer_sha256'],'correction')
+                    with np.load(path)as z:a=z['command']
+                    replay=dict(row)
+                    d.compare(replay,a,arm,origin)
+                    check(replay==row,'causal motion')
+                    programs[local]=row;commands[local]=a
+                    regimen='stress'if stage=='stress'else row['variant']
+                    rows.append(dict(stats.enrich(row),job=key,program=regimen,observed=row['method']))
+                    idx=(arm.get('field'),arm['key'])
+                    if idx not in reference_seen:
+                        reference_seen.add(idx)
+                        method=arm['variant']if stage=='stress'else 'force_only'
+                        rows.append(dict(stats.enrich(arm),job=q['source'],program=regimen,observed=method))
+                if stage=='stress':continue
+                check(sha(dst/'trace.npz')==unit['source'],'controller traces')
+                with np.load(dst/'trace.npz')as z:torque=z['torque']
+                for (a,b,why),p in zip(d.pairs(stage=='learned'),unit['comparisons'],strict=True):
+                    r,v=programs[a],programs[b]
+                    claim=d.c.compare(r,v,commands[a],commands[b],torque[r['actor_trace']],torque[v['actor_trace']],why)
+                    check(claim==p,'servo clock')
+                    times.append(dict(p,observer=unit['observer'],parent=i,field=unit['field'],profile=r['profile']))
+        check(sorted(missing)==ref['missing']and counts==ref['actual'],'coverage')
+        metrics=['qualified','completed','unverified_lifts','strict_3cm','above1','vxy_rmse','chord_rmse',
+                 'vz_error_rms','force_rmse','rmse','per_m','energy_per_m','mismatch','projection_fraction']
+        for program,clock in sorted({(r['program'],r['clock'])for r in rows}):
+            cases=[r for r in rows if r['clock']==clock and r['program']==program]
+            labels=[('force_pair','force_only'),('force_dwell','force_only'),('force_pair','force_dwell')]
+            if stage=='stress':
+                labels+=[('force_all','force_only'),('force_pair','force_all'),('right_pair','right')]
+            for a,b in labels:
+                tests+=stats.paired_set(cases,['profile'],a,b,program+'/'+clock,metrics,choice='observed')
+        paired_summary('h7/'+stage,rows,[['program','clock','observed'],['program','clock','observed','speed']],
+                       ref,tests)
+        if times:write('h7/'+stage+'/timing.csv',times)
+    put(OUT/'h7/checks.json',end)
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -1115,7 +1187,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,t5=t5_report,b5=b5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,h7=h7_report,t5=t5_report,b5=b5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

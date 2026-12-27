@@ -112,7 +112,17 @@
 <div class="table"><table><thead><tr><th>W3 训练</th><th>严格通过</th><th>错误起摆</th></tr></thead><tbody>
 <tr><td>无否决</td><td>290 / 384</td><td>42</td></tr><tr><td>原 S3</td><td>314 / 384</td><td>9</td></tr>
 <tr><td>固定地面</td><td>302 / 384</td><td>22</td></tr><tr><td>打散随机化</td><td>315 / 384</td><td>5</td></tr><tr><td>结构随机化</td><td>309 / 384</td><td>11</td></tr></tbody></table></div>
-<p class="note">结构对固定的配对差为 +1.82 个百分点，95% 区间 −0.26 至 +3.91。32 个评价起点。许可器不代替多步事件策略。</p><a data-research="literature.md">近期论文与对照方法 ↗</a></div></div><div class="box gap" id="earlyCase">
+<p class="note">结构对固定的配对差为 +1.82 个百分点，95% 区间 −0.26 至 +3.91。32 个评价起点。许可器不代替多步事件策略。</p><a data-research="literature.md">近期论文与对照方法 ↗</a></div></div><div id="ranking" class="box gap"><div class="row between"><h3>恢复评分能否改变已经选好的动作</h3><span class="pill">C6 · 8 个新起点</span></div>
+<p>同一套规则的最先八个起点，每个起点四种地面、两个前段。下表同时列出实际最高分和加入风险后还能领先多少。所有数字沿用冻结算法的系数。动作编号和 U5 相同。</p>
+<div class="controls"><label>入场<select id="rankParent"></select></label><label>地面<select id="rankWorld"><option value="nominal">名义表面</option><option value="rate">低牵引</option><option value="layer">局部退让</option><option value="combined">低牵引加退让</option></select></label><label>前段<select id="rankProbe"><option value="natural">自然</option><option value="traction">加载与牵引</option></select></label>
+<label>高层可行集合<select id="rankMask"><option value="conditional">按等待条件</option><option value="old">原始筛选</option><option value="retain">只保留原程序</option></select></label></div>
+<div class="metrics" id="rankStats"></div>
+<div class="table" id="rankGrid"></div>
+<div id="rankText" class="highlight" aria-live="polite"></div>
+<div class="row gap"><button type="button" data-riskcase="tight">看首选无法变化</button><button type="button" data-riskcase="shift">看实发真的改变</button></div>
+<p class="note">条件等待时，4 组只有一个动作，另外 60 组首选分差都大于风险扣分的最大相对变化。只保留原程序时有 16 对实际指令变化，严格通过没有得失。只筛选与重排使用相同菜单。学习网络的分值单位不同，需要独立核对。</p>
+<div class="linkrow"><a data-research="ranking.md">分数间距推导 ↗</a><a data-doc="motion-20261227/c6/margins-8.csv">原始实发配对 ↗</a><a data-research="B5.md">学习时如何考虑许可 ↗</a><a data-research="H7.md">把估计写回控制 ↗</a></div></div>
+<div class="box gap" id="earlyCase">
 <div class="kicker">U5　/　高层选择与旧脚撤离之间的 28 ms</div>
 <h3>如果现在不能抬脚，是否只能改程序？</h3>
 <p>14928 号训练起点在低牵引转弯、减速时，原程序会等待低层承重许可。高层预演却只留下两种额外延长重叠的选择。拖动下方时钟，比较接替脚的真实载荷。力由仿真离线评分读取。</p>
@@ -397,7 +407,23 @@ $('xK').addEventListener('pointerdown',e=>{if(!kData.valid)return;const w=e.curr
 window.addEventListener('resize',drawK);
 reviewK(true);
 
-const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放',H5:'力矩偏差闭环压力',C6:'保留程序与等待时钟',K6:'外部窗口分母',U6:'一拍延迟与真实卸载',K7:'脚间一致性与漂移恢复',B5:'受执行约束的联合策略',T5:'足迹重合与格长敏感性'};
+for(let i=15152;i<=15159;i++)$('rankParent').add(new Option(i,i));
+function rankInspect(){
+ const v=D.margin.find(v=>v.parent===$('rankParent').value&&v.profile===$('rankWorld').value&&v.probe===$('rankProbe').value&&v.menu===$('rankMask').value);
+ const ids=JSON.parse(v.allowed),values=JSON.parse(v.values),r=JSON.parse(v.risk),one=ids.length===1,m=Number(v.score_margin),d=Number(v.max_score_shift);
+ const names=['原节律','原节律加内力','紧凑节律','紧凑加内力','延长重叠','重叠加内力'];
+ const delta=x=>round(x,5),ok=x=>x==='True'?'通过':'未过';
+ html('rankStats',metric(one?'仅一项':delta(m),'首选原始分差')+metric(delta(d),'最大相对扣分变化')+metric(v.screen+' → '+v.feedback,'只筛选 → 重排'));
+ html('rankGrid',tbl(['获准程序','原始分数','风险','扣分后','首选'],ids.map((a,j)=>[a+' · '+names[a],delta(values[j]),delta(r[j]),delta(values[j]-.10*r[j]),(a===+v.screen?'只筛选 ':'')+(a===+v.feedback?'反馈重排':'')])));
+ const head=one?'只有一项符合条件，重排不能改变选择。':m>d+1e-10?'原始分差更大。按这一组风险数值，首选一定保持。':v.changed==='True'?'扣分使首选改变。':'只看风险跨度无法排除改变。按逐项分数，首选仍相同。';
+ const change=v.issued_change==='True'?'两条实际目标首次在 '+round(.002*Number(v.first_changed_target),3)+' s 不同。':'两条实际命令逐拍相同。';
+ html('rankText',head+change+'只筛选'+ok(v.screen_ok)+'，重排'+ok(v.feedback_ok)+'。'+(v.time_ok==='True'?'两臂均满足控制拍计时。':'至少一侧未满足完整控制拍计时。'));
+}
+for(const id of ['rankParent','rankWorld','rankProbe','rankMask'])$(id).onchange=rankInspect;
+document.querySelectorAll('[data-riskcase]').forEach(b=>b.onclick=()=>{const shift=b.dataset.riskcase==='shift';$('rankParent').value=shift?'15153':'15152';$('rankWorld').value='nominal';$('rankProbe').value='natural';$('rankMask').value=shift?'retain':'conditional';rankInspect()});
+rankInspect();
+
+const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放',H5:'力矩偏差闭环压力',C6:'保留程序与等待时钟',K6:'外部窗口分母',U6:'一拍延迟与真实卸载',K7:'脚间一致性与漂移恢复',B5:'受执行约束的联合策略',T5:'足迹重合与格长敏感性',H7:'估计恢复的运动影响'};
 const total=k=>D.lanes.reduce((s,r)=>s+r[k],0);
 html('headline',D.lanes.length+' 批 · '+num(total('jobs'))+' 个登记任务');
 html('when',stamp+' 快照，未连接实时队列');

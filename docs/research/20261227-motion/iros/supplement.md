@@ -307,3 +307,81 @@ The full comparison uses newly generated moving starts and the frozen weights fr
 The evidence establishes a concrete selection error, sensitivity to a command queue, and a finite-record limit on velocity recovery. The provisional timing blocks come from different physical starts. The external recordings use other controllers and provide no counterfactual motor outcomes. We keep the combined effect on independent locomotion tasks open.
 
 [Evidence and release records](../../../../results/terrain_memory/p14/motion-20261227/README.md) · [Research definitions](../../IROS.md) · [Related work](../literature.md) · [Implementation](../../../../scripts/p14/u6_control.py)
+
+<!-- page -->
+
+## S9. Training for the executable choice
+
+Separate optimization and filtering create a mismatch. A probe can receive credit for enabling a continuation that the deployment screen later excludes. The joint update uses the same recovery information in the backup for each probe and in the distribution over the continuations. The actor choosing the probe still sees only pre-probe packets.
+
+The [training comparison](../B5.md) inherits the original U5 opportunity test, action table, sampling draws and predictions from other starts. For a probe *a*, let *G*<sub>a</sub> denote the eligible continuations under guarded waiting. Let *r*<sub>ab</sub> be the original recovery cost for an eligible option. Define a normalized reference distribution *q* and a stochastic choice with network logits *l*.
+
+<div class="eq">q<sub>a</sub>(b) ∝ 1<sub>Gₐ</sub>(b) exp(−λr<sub>ab</sub>/τ),<br>π(b | a, x, C) ∝ q<sub>a</sub>(b) exp(l<sub>b</sub>).<span>(S9)</span></div>
+
+We use λ = 0.10 and τ = 0.025. The physical controller takes the largest allowed logit after deducting λ*r*/τ once. The [original low-level protections](../C6.md) apply to every option. For a closed decision the observed continuations have identical returns and the post-decision gradient vanishes.
+
+### Choice of regularizer
+
+Let *Z* be the corrected values from Eq. S4. The first policy learns the value of the executable decision under the current second policy.
+
+<div class="eq">Q<sub>a</sub> = E<sub>π</sub>[Z<sub>ab</sub>] − τ KL(π ‖ q<sub>a</sub>).<span>(S10)</span></div>
+
+This choice follows the general framework of [regularized decision processes](https://proceedings.mlr.press/v97/geist19a.html). The screen constrains the policy during optimization, consistent with work on [invalid action masking](https://arxiv.org/abs/2006.14171). The scientific comparison concerns their role in the coupled physical task.
+
+<!-- column -->
+
+Write *Z*<sub>q</sub> = Σ<sub>b</sub> *q*<sub>a</sub>(*b*) exp(*Z*<sub>ab</sub>/τ) and *p*<sub>b</sub>∗ = *q*<sub>a</sub>(*b*) exp(*Z*<sub>ab</sub>/τ) / *Z*<sub>q</sub>. Direct substitution gives
+
+<div class="eq">Q<sub>a</sub> = τ log Z<sub>q</sub> − τ KL(π ‖ p∗).<span>(S11)</span></div>
+
+With identical values *c* for every eligible action, the unrestricted maximum is *c*, independent of menu size. An ordinary entropy bonus instead changes the maximum by τ log 6 ≈ 0.0448 between one and six identical options. A probe can then be favored for leaving more choices, even when none yields a better trajectory.
+
+This normalization also removes a common offset in the recovery costs. Absolute risk shared by all continuations must be reflected in the task return, the input state or the independent release protection. We include a uniform reference over eligible actions, an unnormalized entropy alternative and a sequential actor with identical execution-time processing.
+
+### How the two policies interact
+
+For each context the objective averages two terms. One averages the three conditional values equally, keeping each probe represented in the update. The other is the expected conditional value under the pre-probe policy plus its entropy bonus. The corrected returns enter both terms. The three alternative packets are training data. The controller receives only the packet from its own action.
+
+All five paired initializations reuse the same individual two-of-six draws as their U5 counterparts. The new comparison has 32 further development starts and 43 programs per world. Its primary contrast keeps the deployment operator fixed and compares joint training to the original sequential multi-event policy. [Implementation and tests](../../../../scripts/p14/test_b5.py) cover forbidden probability mass, gradient checks and perturbation of hidden labels. Execution results depend on the training gate.
+
+<!-- page -->
+
+## S10. When can feedback change the winner?
+
+For a nonempty eligible set *G*, let *a* maximize the original scores *s* and let the graded rule maximize *s*<sub>j</sub> − λ*r*<sub>j</sub>. With a single eligible action the two choices coincide. Otherwise write *m* for the gap between the largest and second largest score and Δ*r* for the range of costs in the menu. Every competitor *j* satisfies
+
+<div class="eq">(s<sub>a</sub> − λr<sub>a</sub>) − (s<sub>j</sub> − λr<sub>j</sub>) ≥ m − λΔr.<span>(S12)</span></div>
+
+Thus a strictly positive right-hand side leaves the first choice unchanged. A nonpositive bound requires an action-by-action check. The implementation records ties in native units. For a neural actor, *s* = τ*l*. A numerical gap from the hand-coded rule cannot be assigned to the network logits.
+
+### An empirical obstruction
+
+We examined the first sixteen numbered training starts of U5. The four surfaces and three probes produced 192 menus, of which 191 had a passing option. The original screen, including the fallback when the set was empty, excluded all passing options in 11 menus from four starts. Allowing guarded waiting removed this form of exclusion.
+
+The original rule on the guarded menu then had eight singleton choices. Across the remaining 184, the smallest score gap was 0.012 and the maximum relative penalty was 0.007549. Consequently no choice could change by adding the recorded risk. This held even though the risk range exceeded one millionth in 81 menus.
+
+The rule passed 177 of 192 recorded cases with guarded waiting and 178 with the original screen. The [first three examples](../../../../results/terrain_memory/p14/motion-20261227/u5/early/README.md) therefore diagnose a real exclusion error without establishing aggregate improvement. These are retrospective table calculations.
+
+<!-- column -->
+
+### Executed comparisons
+
+The first eight numbered starts of the [independent rule panel](../../../../results/terrain_memory/p14/motion-20261227/c6/README.md) supplied four surfaces and two forced contact conditions each. For every menu, we compared 64 pairs of closed-loop simulations.
+
+| Menu | Pass counts | New output | Gained / lost |
+|:---|---:|---:|---:|
+| Original | 60 / 60 | 0 | 0 / 0 |
+| Keep 0 | 60 / 60 | 16 | 0 / 0 |
+| Guarded | 61 / 61 | 0 | 0 / 0 |
+
+*Table S6. The two pass counts are screening and reranking, each out of 64. New output counts different actuator command streams. These starts form a subset of the registered study.*
+
+The guarded menu had four singletons. In the other 60 comparisons the minimum gap was 0.012 and the maximum penalty difference was 0.0062563. In contrast, keeping the original option without repricing reserve support changed 16 command streams. Neither strict improvements nor strict harms followed. Continuous motion costs may still change. Both controllers met the full control-tick budget in 56 of 64 pairs per menu.
+
+### A separate bound on soft decisions
+
+Let *p* be the screened soft policy and *q* its reweighting by exp(−λ*r*/τ). For a fixed return in [0,1], the absolute expected difference satisfies
+
+<div class="eq">|E<sub>q</sub> U − E<sub>p</sub> U| ≤ TV(p,q)<br>≤ tanh(λΔr / (4τ)).<span>(S13)</span></div>
+
+Rescale the likelihood factor to *X* in [1,*K*], with *K* = exp(λΔ*r*/τ). For fixed mean μ its mean absolute deviation is maximized by the two endpoint masses. Dividing by 2μ gives the maximum total variation at μ = √*K*. This [bound and its tests](../ranking.md) hold for fixed scores. A learned change to those scores or deterministic selection near a tie requires separate evaluation.

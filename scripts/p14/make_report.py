@@ -81,6 +81,8 @@ def pack():
     obj['replay']=[[r['lane'],r['study'],r['parent'],r['original_key'],r['material'],r['cause'],r['body'],
       round(1000*float(r['depth']),2),round(float(r['time']),4),r['job']]for r in csvread(OUT/'d4/terminal.csv')]
     obj['proof']=read(DOC/'coverage.json')
+    obj['margin']=csvread(OUT/'c6/margins-8.csv')
+    check(len(obj['margin'])==192 and all(r['legal']=='True'and r['nominal']=='True'for r in obj['margin']),'rule measurements')
     obj['external']=external_measurements()
     obj['stamp']=now()
     status.REVS.update(SOURCES)
