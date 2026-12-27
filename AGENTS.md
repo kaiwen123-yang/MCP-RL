@@ -1,10 +1,10 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · 九份实机日志逐窗读数与 E4 全量签收**　K6 复核保留 7,772 个主比较窗口。原端点与只修正力的按记录水平误差为 0.746 与 0.907 m/s，相同通道的足心膝力矩对照为 0.0227 m/s。U6 保留压力试验角色。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 英文技术补充与算法证据边界**　新增八页英文补充，解释高层选程序、旧脚离开和实际命令差异。另列动作机会、两阶段策略、拟合种子、外部回放和速度恢复的适用条件。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
-[中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
+[中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 

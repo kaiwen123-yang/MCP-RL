@@ -12,3 +12,11 @@ The figure sources and two-column rendering are in [build_paper.py](../../../../
 2. Demonstrate an improvement in decisions at matched physical outcome budgets over an independently trained direct predictor, simple action baselines and model-free event updates. Count the complete intervention table separately.
 3. Compare feedback to the same feasible candidate set with screening only. Distinguish a changed suggestion from a timely change in physical execution. Include harmed trajectories and lost future transfers.
 4. Establish movement quality over new routes and longer commitments, with timing and material sensitivities aligned. The available hardware datasets describe different experiments. No new robot deployment is implied.
+
+## Companion methods and evidence
+
+[Supplementary PDF](supplement.pdf) · [Editable source](supplement.md) · [Figures and export](../../../../scripts/p14/build_supplement.py)
+
+The eight supplementary pages extend the draft through the E4 fits, the first 80 simulated entries from four development studies and the K5/K6 public recording analysis. They give one guarded support-transfer counterexample, the finite observation and ranking bounds, an uncertainty calculation that keeps shared seeds together, and a comparison bound for the original velocity update. U6 and K7 are described as tests. The source tables retain each scope and denominator. Later results belong to the dated [experiment record](../../../../results/terrain_memory/p14/motion-20261227/README.md) until incorporated explicitly.
+
+After loading scripts/p14/env.sh in the development checkout, run `python -B -m p14.build_supplement`. This uses compact tables to draw four vector figures and creates work/study28/supplement.html. The PDF uses A4 print media at 100%, CSS page size, background graphics, no browser headers and the Cambria, Cambria Math and Arial fonts. It is a review copy. The linked code and development records identify the project and require removal or anonymization before any double-blind submission.
