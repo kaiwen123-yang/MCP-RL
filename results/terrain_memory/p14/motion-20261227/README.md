@@ -2,6 +2,8 @@
 
 [中文研究审查 PDF](../../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../../docs/research/20261227-motion/phase-map.md) · [研究和协议](../../../../docs/research/20261227-motion/README.md) · [三项 IROS 定义](../../../../docs/research/IROS.md) · [离线中文报告](../../../../docs/research/20261227-motion/report-zh.html) · [同期主线结果](../contact-20261226/walk.md)
 
+[工作进程、时限和签收审查](audit/README.md) · [实测并行](audit/summary.json) · [逐批状态](audit/lanes.csv) · [分卷证明](audit/published.csv)
+
 ## 如何查
 
 每一批有单独提交、任务图和独立工作目录。在 D57 开发目录中执行以下命令，可以查看实际进度。第一条只配置当前进程的环境。状态读取不发单，不修改实验。
@@ -43,7 +45,7 @@ python -B -m p14.motion_status --json
 |[U6](https://github.com/kaiwen123-yang/MCP-RL/commit/4eea607c78fd5b5a0f4605ae2a9a8ce6aad740d8)|排队执行的联合方案与真实承重窗口|67|7200|32 个新父固定 22 臂，按 U5 学习机会再接 34 臂迁移|
 |[K7](https://github.com/kaiwen123-yang/MCP-RL/commit/60a469a1a1b68a9d266c71ddba60ea8056c9a63b)|双脚相互印证与速度恢复|10|0|原九条公开记录，每条 41 种估计条件，L7 长窗缺测保留|
 |[B5](https://github.com/kaiwen123-yang/MCP-RL/commit/2eda25b97f5724972352b50297b967ac21183e0a)|在相同候选集合内联合训练探测和后续策略|41|5536|按 U5 门槛决定是否训练五组配对策略并实发，未开放保留两个签收|
-|[T5](../../../../experiments/terrain_memory/p14/t5-protocol.json)|格长与原点的跨脚材料历史对照|65|1808|等相应 T4 父签收，复用 256 个已有位置，另含 16 个身份复演|
+|[T5](https://github.com/kaiwen123-yang/MCP-RL/commit/7edcb67b9d107c01f425df74bb045cf9956155ed)|格长与原点的跨脚材料历史对照|65|1808|等相应 T4 父签收，复用 256 个已有位置，另含 16 个身份复演|
 
 25 批共 3,312 项任务，包含最多 46 个 GPU 拟合作业，物理登记位置最多 99,220。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 

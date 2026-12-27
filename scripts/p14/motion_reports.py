@@ -827,6 +827,67 @@ def b5_report():
     write('b5/timing.csv',timing)
 
 
+def t5_report():
+    from collections import defaultdict
+    import hashlib
+    m,w,get=owner('t5')
+    table=[];checks=[];storage=0;count=0
+    for i in m.IDS:
+        key=m.job(i);q=get(key)
+        old=m.signed(i)
+        check(q['old_data']==sha(m.UP/m.t4.job(i)/'data.json')and len(q['rows'])==32,'history source')
+        checks.extend(q['checks'])
+        paths=set()
+        for a in q['rows']:
+            if a['producer']=='T4':
+                r=next(r for r in old['rows']if r['key']==a['alias'])
+                check(m.prior_path(r,i)[1]==a['file_sha'] and r['ctrl_hash']==a['ctrl_hash'],'prior movement')
+                e=[v for v in old['events']if v['profile']==a['profile'] and v['mode']==a['mode']]
+            else:
+                f=w/key/(a['alias']+'.npz')
+                check(sha(f)==a['file_sha'],'motion')
+                paths.add(f)
+                with np.load(f)as z:check(hashlib.sha256(z['command'].tobytes()).hexdigest()
+                    ==a['ctrl_hash'],'issued targets')
+                src=a['key']if a['producer']=='T5'else a['key'][:-1]+'0'
+                e=[v for v in q['events']if v['key']==src]
+            g=m.geometry(e)
+            check(len(e)==a['bookings'] and all(a[k]==v for k,v in g.items()),'recomputed visits')
+            table.append(dict(stats.enrich(a),job=key))
+        check(len(paths)==q['new_files'],'aliases')
+        storage+=q['new_files'];count+=q['physical']
+    report=get(m.END)
+    check(count==report['physical_new'] and storage==report['new_files']and checks==report['checks'],'total')
+    check(len(table)==report['paired_paths']==2048,'all movements')
+    rows=[];per=[]
+    metrics=['n_cross','disk44','disk22','overlap22','overlap11','modified','toward_rear','qualified',
+             'strict_3cm','completed','slip_m','rmse','projection_fraction','energy_per_m','work_J']
+    for name in m.CFG['profiles']:
+        group=[r for r in table if r['profile']==name]
+        terms=defaultdict(dict)
+        for metric in metrics:
+            full=metric not in ['slip_m','rmse','projection_fraction','energy_per_m','work_J']
+            for i in m.IDS:
+                subset=[a for a in group if a['parent']==i]
+                check(len(subset)==16 and len({a['input_sha'] for a in subset})==1,'control and origin')
+                if any(a.get(metric)is None or (not full and not a['completed'])for a in subset):continue
+                v=np.array([next(r[metric]for r in subset if (r['pitch'],r['x_phase'],r['y_phase'])==s
+                   and r['mode']==j)for s in m.SPECS for j in [0,1]],dtype='f8').reshape(2,4,2)
+                effect=(v[:,:,0]-v[:,:,1]).mean(1)
+                val=dict(persistent120=float(v[0,:,0].mean()),persistent60=float(v[1,:,0].mean()),
+                    contrast60_minus120=float(v[1,:,0].mean()-v[0,:,0].mean()),
+                    phase_range120=float(np.ptp(v[0,:,0])),phase_range60=float(np.ptp(v[1,:,0])),
+                    retained_minus_clear120=float(effect[0]),retained_minus_clear60=float(effect[1]),
+                    interaction=float(effect[1]-effect[0]))
+                per.append(dict(parent=i,profile=name,metric=metric,**val))
+                for label,x in val.items():terms[metric,label][i]=[x]
+        for (metric,key),d in terms.items():
+            rows.append(stats.paired_values(d,len(m.IDS),metric,key,'as indicated',name,
+                'common completion' if metric in ['slip_m','rmse','projection_fraction','energy_per_m','work_J']else 'all starts'))
+    write('t5/by-parent.csv',per);write('t5/interactions.csv',rows)
+    paired_summary('t5',table,[['profile','variant'],['profile','speed','variant']],report,[])
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -1054,7 +1115,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,b5=b5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,t5=t5_report,b5=b5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

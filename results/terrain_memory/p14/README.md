@@ -1,7 +1,7 @@
 # P14 结果与运行交接
 
 <!-- P14 live -->
-**2026-12-27 北京 · T5 验证跨脚沉降是否依赖网格原点**　按 T4 已签收父衔接同一运动中的格长与位置敏感性。原点分别移动半格，材料区域、命令、接触定律和策略不变。保留未重访和同格不同足迹。 [进展与证据](../../../docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 联合研究审查与已发布作业逐项复核**　中文审查更新到 27 页，第二页可跳转到时钟、估计漂移、执行约束和材料历史。本批任务图均没有墙钟结束时间。22:38 快照有 1,009 项完成计算和 19,496 个实跑仿真位置。 [进展与证据](../../../docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](../../../docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
