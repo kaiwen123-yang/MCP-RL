@@ -239,11 +239,29 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         }
         bool probing=age>=0 && age<wait;
 #ifdef MCP_J4
+#ifdef MCP_Z5
+        if(age==0){
+            auto start=Clock::now();
+            choice.begin(extra,r,it,watch);
+            auto&record=joint4::trace;
+            record[268]=chrono::duration<double,micro>(Clock::now()-start).count();
+            record[269]=choice.pre;
+            if(record[268]>joint4::opts[7]){choice.pre=0;record[250]=0;record[270]=1.;}
+            pre=choice.pre;
+        }
+#else
         if(age==0){choice.begin(extra,r,it,watch);pre=choice.pre;}
+#endif
         if(decision==it){
             auto start=Clock::now();
             choice.choose(m,d,p,r,extra,event,it,watch,normal,consumed>=0);
             joint4::trace[255]=chrono::duration<double,micro>(Clock::now()-start).count();
+#ifdef MCP_Z5
+            if(consumed>=0 && joint4::trace[255]>joint4::opts[7]){
+                joint4::trace[271]=1.;
+                choice.post=0;joint4::trace[254]=0.;
+            }
+#endif
         }
         int program=choice.action(it,consumed,decision);
         if(decision==it && program>=4)due+=.022;  // one extra overlap, no gate bypass

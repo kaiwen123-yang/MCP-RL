@@ -8,6 +8,9 @@ static thread_local double* trace=nullptr;
 constexpr int Old=100, Full=199, H=48, K=6;
 constexpr int size(int d,int k){return 2*d+(d+1)*H+(H+1)*k;}
 
+#ifdef MCP_Z5
+#include "z5_policy.hpp"
+#endif
 struct Actor {
     int pre=0,post=0,transfers=0;
     bool valid=false;
@@ -43,6 +46,9 @@ struct Actor {
         for(int j=0;j<3;j++){volatile float rounded=float(r[j]);feature[96+j]=rounded;}
         feature[99]=f;
         pre=int(opts[0]);valid=true;
+#ifdef MCP_Z5
+        if(pre<0)pre=choose_pre(feature,opts+8+int(opts[4])*size(Full,K),int(opts[4]));
+#endif
         copy_n(feature,Old,trace);
         trace[248]=tick;trace[249]=f;trace[250]=pre;
     }
@@ -59,6 +65,11 @@ struct Actor {
         double x[Full],values[K]{};copy_n(feature,Full,x);
         if(opts[2]>.5)fill_n(x+100,96,0.);
         const int n=int(opts[4]);
+#ifdef MCP_Z5
+        if(opts[6]==1.)simple(x,opts[2]>.5,f,values);
+        else if(opts[6]==2.)neighbors(x,opts+8,values);
+        else
+#endif
         if(n)forward(x,opts+8,n,values);
         else for(int h=0;h<K;h++)values[h]=opts[8+h];
         copy_n(values,K,trace+256);

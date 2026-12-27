@@ -104,8 +104,8 @@ def consequences(a,z,e,r):
     return y
 
 
-def rollout(env,start,d,material,r,parameters,hold=0):
-    fn=ct.CDLL(str(LIB)).j4_set
+def rollout(env,start,d,material,r,parameters,hold=0,library=LIB):
+    fn=ct.CDLL(str(library)).j4_set
     fn.restype=None;fn.argtypes=[ct.c_void_p,ct.c_void_p]
     record=np.zeros(272,dtype='f8')
     fn(parameters.ctypes.data,record.ctypes.data)
@@ -114,21 +114,21 @@ def rollout(env,start,d,material,r,parameters,hold=0):
         p['hold']=hold
         # J4 holds the pre/post policy separately. Do not pass future controls to the simulator.
         a,z,e,r,w=w2.invoke(p,d,start,material,r,arm_time=CFG['arm'])
-        diag=d4.read_diagnostic(LIB)
+        diag=d4.read_diagnostic(library)
     finally:
         fn(None,None)
     lift=w2.measure(a,z,e,r,w)
     w4.observe(a,z,e)
     t=a['event'];b=a['decision'];u=a['consumed'];f=a['watch']
     if t>=0:
-        check(record[248]==t and record[249]==f and record[250]==parameters[0],'trigger')
-        check(np.array_equal(record[:FEATURES],reference(e,r,int(parameters[0]))),'actor packet mismatch')
+        check(record[248]==t and record[249]==f and (record[250]==parameters[0]or (library!=LIB and (parameters[0]<0 or record[270]))),'trigger')
+        check(np.array_equal(record[:FEATURES],reference(e,r,int(record[250]))),'actor packet mismatch')
     if b>=0:check(t>=0 and b==t+4 and record[251]==b,'deadline')
     check(bool(record[252])==(u>=0),'eligible')
     check(np.isfinite(record).all() and not diag[4],'finite, in-grid')
     y=consequences(a,z,e,r)
     a.update(profile=material['name'],mission=d['mission'],layout=d['layout'],bend=d['bend'],
-             pre=int(parameters[0]),assigned_post=int(parameters[1]),proposed=int(record[253]) if u>=0 else -1,
+             pre=int(record[250]) if t>=0 else int(parameters[0]),assigned_post=int(parameters[1]),proposed=int(record[253]) if u>=0 else -1,
              selected=int(record[254]) if u>=0 else -1,refused=bool(record[262]),
              decision_us=record[255],decision_tick_us=float(z[b,116]) if b>=0 else None,
              on_time=bool(u>=0 and record[255]<=2000. and z[b,116]<=2000.),
