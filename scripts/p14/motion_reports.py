@@ -1,6 +1,6 @@
 """Recompute reports from immutable signed batches. Invoke with lower-case lane names."""
 from .common import *
-from .motion_export import OUT, owner, write, diagnostic
+from .motion_export import OUT, owner, write, diagnostic, SOURCES
 from . import motion_stats as stats
 import numpy as np, csv, itertools, collections
 from pathlib import Path
@@ -214,6 +214,57 @@ def e6_report():
     check(report['groups']==counts and report['missing']==missing,'E6 independent aggregate')
     blocks=[['variant'],['clock','variant'],['speed','clock','variant'],['profile','clock','variant']]
     paired_summary('e6',rows,blocks,report,force_effects(rows))
+
+
+def h4_report():
+    m,w,get=owner('h4')
+    rows=[];paired=[]
+    rep=get(m.END)
+    seen=set();count=collections.defaultdict(collections.Counter)
+    for i in m.IDS:
+        entry=m.original(m.g4.entry(i))
+        if not entry['entered']:
+            check(i in rep['missing'],'entry unavailable')
+            continue
+        check(entry['state']not in seen,'same integration state');seen.add(entry['state'])
+        for g in m.parts(i):
+            key=m.job(i,g);p=get(key);old=m.g4.job(i,g)
+            ref=m.original(old)
+            check(p['state']==entry['state']and p['mission']==ref['mission']==m.g4.design(i),'G4 reference')
+            before={(r['profile'],r['clock']):r for r in ref['rows']
+                    if r['variant']=='period_0' and r['clock']in m.CFG['clocks']}
+            check(len(before)==6 and len(p['rows'])==30,'H4 count')
+            for r in before.values():
+                check(sha(m.UP/old/(r['key']+'.npz'))==r['trajectory_sha256'],'G4 path')
+                rows.append(dict(stats.enrich(r),job=old,source=m.CFG['G4'],variant='reference'))
+            for r in p['rows']:
+                a=before[r['profile'],r['clock']]
+                check(sha(w/key/(r['key']+'.npz'))==r['trajectory_sha256'] and
+                      sha(w/key/(r['key']+'-estimate.npz'))==r['estimate_sha256'],'H4 trajectory')
+                check(r['reference_trajectory']==a['trajectory_sha256']and r['input_sha']==a['input_sha'],'H4 pair')
+                y=stats.enrich(r)
+                y['within_accel_error_change']=r['base_accel_rmse']-r['endpoint_accel_rmse']
+                rows.append(dict(y,job=key,source=SOURCES['h4']))
+                count[r['clock']+'/'+r['variant']].update(n=1,passed=r['qualified'],complete=r['completed'],
+                                            invalid=not r['numerical_ok'],bad=r['unverified_lifts'])
+    check(count==rep['summary']and len(seen)+len(rep['missing'])==len(m.IDS),'H4 report')
+    measures=stats.METRICS+['integral_force_rmse','interval_force_rmse','per_m','energy_per_m',
+                            'base_accel_rmse','z_rmse','contact_disagree']
+    for clock in m.CFG['clocks']:
+        pool=[r for r in rows if r['clock']==clock]
+        for speed in [None,.3,.5,.7,.9]:
+            s=pool if speed is None else [r for r in pool if r['speed']==speed]
+            name=clock+'/'+str(speed or 'all')
+            for variant,reference in [('balance','right'),('robust','right'),('right','left'),('robust','balance'),
+                ('band1k','reference'),('right','reference'),('balance','reference'),('robust','reference')]:
+                paired+=stats.paired_set(s,['profile'],variant,reference,name,measures)
+            for arm in ['balance','robust']:
+                changes=collections.defaultdict(list)
+                for r in s:
+                    if r['variant']==arm:changes[r['parent']].append(r['within_accel_error_change'])
+                if changes:paired.append(stats.paired_values(changes,sum(len(a)for a in changes.values()),'within_path_accel',
+                                    arm,'endpoint_on_same_path',name,'observed prefix including early stops'))
+    paired_summary('h4',rows,[['clock','variant'],['clock','variant','speed'],['clock','variant','profile']],rep,paired)
 
 
 def d5_report():
@@ -437,7 +488,7 @@ def z5_report():
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

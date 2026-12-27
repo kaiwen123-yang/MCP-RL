@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-27 北京 · 实机接收时钟与每拍一次惯性测量**　九条 Go2 记录每秒约收 993 条关节与 IMU 消息，整包数值约变 494 次。H4 复用 G4 的 64 个开发父，新增 3,840 条仿真位置，对照命令前单包、区间动量与原高频积分。不能把接收端变化率当硬件带宽。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 区分探测带来的信息和物理改变**　H4 已在 D57 接续。A5 对同一个自然运动目标比较主动与自然探测包，保留来不及、未接触和无收益。它只评估感知，B4 的训练与 Z5 的交付条件保持原样。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

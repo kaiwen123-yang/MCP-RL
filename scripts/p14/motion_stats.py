@@ -99,7 +99,8 @@ def grouped(t,keys):
              'rms_requested_Nm','rms_revised_Nm','roll_sd_deg','pitch_sd_deg','tilt_sd_deg','rms_delta',
              'applied_velocity','applied_force','raw_velocity','raw_force','new_velocity','new_force',
              'early_torque_rmse','torque_start_rmse','counterfactual_start_rmse','increment_residual','lead_mean',
-             'decision_us','max_yield_m','along','lateral']:
+             'decision_us','base_accel_rmse','endpoint_accel_rmse','within_accel_error_change',
+             'integral_force_rmse','interval_force_rmse','max_yield_m','along','lateral']:
             y=[e[k]for e in events if e.get(k)is not None and e['completed']]
             if y:a[k+'_complete_median']=float(np.median(y))
         for k in ['utility','timing_loss']:

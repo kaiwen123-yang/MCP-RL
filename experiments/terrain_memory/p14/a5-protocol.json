@@ -1,0 +1,40 @@
+{
+ "study": "A5 | paired value of new packets for the same counterfactual physical response",
+ "scope": "Development analysis. Sensor prediction only. After inspecting early training parents, retain all registered J4 training and validation parents. Do not open delivery parents. Use no success, control utility, future score or B4 policy in fitting. No change in B4 admission. No new physical simulations, no hardware, no feedback to any decision maker.",
+ "J4": "aafcc68ef9bc789a4ccca2ea45c4904e2ab82810",
+ "B4": "b55360b9f713a709864f5e89528cd5cb495b769a",
+ "train": [
+  14528,
+  14624
+ ],
+ "validation": [
+  14624,
+  14656
+ ],
+ "group": 16,
+ "targets": [
+  "friction_family",
+  "yield_family",
+  "log_slip80",
+  "weak_force20",
+  "log_sink80"
+ ],
+ "receivers": [
+  "past",
+  "passive",
+  "normal",
+  "traction"
+ ],
+ "models": [
+  "hybrid",
+  "linear"
+ ],
+ "lambda": 0.25,
+ "scaling": "Center on training features, scale by training standard deviation with floor 1e-4, clip to [-6,6]. Kernel ridge uses linear inner product divided by dimension, plus unit-bandwidth RBF of mean squared standardized distance for hybrid. Target mean fitted on valid training rows only. Pressure packets use the controlled toe and the receiving diagonal, plus first differences and estimated shear, support and slip features. No material ID, policy outcome or parent ID enters the input.",
+ "outcome": "Every active measurement predicts the same target from the no-probe, post-0 branch. Hidden assignment (friction present, yielding present) includes all entered parents. For 20 ms weaker incoming mean force and 80 ms log slip and log depth, use exact same passive trace and deadline after the observed contact. Missing horizons are reported, never imputed as zero. If action became illegal use only the old packet prediction. Reporting only; no model used by an active trial.",
+ "primary": "Compare traction vs passive new packets for the 80 ms natural log-slip target using the hybrid model, squared error and equal-weight paired validation parents. Compare lost and improved assignments, held-out mean baseline, pre-only baseline, normal-only, hidden-material classification Brier, physical exposure and missed timing. Include linear sensitivity. No label substitution, split changes, search or gate decision.",
+ "sensors": "J4 ideal inertial substeps and restricted estimate. Event-2 and -16 ms history, +2 and +6 ms post-event samples. Only signed passive physical traces supply targets. Slip is distance summed across all four feet. Depth is maximum absolute local yield reached by the watched foot, relative to the original plane. Units encoded in code. Energy and tracking remain separate.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
