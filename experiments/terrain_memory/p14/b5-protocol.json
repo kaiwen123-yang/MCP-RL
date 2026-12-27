@@ -1,0 +1,72 @@
+{
+ "study": "P14 B5 | jointly optimize pre-contact and continuation policies under the controller's conditional support menu",
+ "scope": "Secondary, conditional development simulation. Motivation from the first 16 U5 training starts only. No new U5 label access, no validation selection, no formal split. Maintain the original physical opportunity gate. Use each U5 2/6 corrected action table and the exact same five seeds. Evaluate joint training versus appending recovery to the original multi-event actor with otherwise identical execution.",
+ "U5": "e0b6623e1040e32f9893a513af50727c6b46f56b",
+ "C6": "fec629143a657d0044d8ad9c0e70a1f63adbbd78",
+ "U6": "4eea607c78fd5b5a0f4605ae2a9a8ce6aad740d8",
+ "B4": "b55360b9f713a709864f5e89528cd5cb495b769a",
+ "range": [
+  15216,
+  15248
+ ],
+ "budget": 2,
+ "temperature": 0.025,
+ "penalty": 0.1,
+ "actor_updates": 240,
+ "training": {
+  "joint": [
+   "multi",
+   "conditional",
+   false
+  ],
+  "maskfit": [
+   "multi",
+   "screen",
+   false
+  ],
+  "volume": [
+   "multi",
+   "volume",
+   false
+  ],
+  "rawmodel": [
+   "uncorrected",
+   "conditional",
+   false
+  ],
+  "directfit": [
+   "direct",
+   "conditional",
+   false
+  ],
+  "onefit": [
+   "one",
+   "conditional",
+   false
+  ],
+  "meanfit": [
+   "constant",
+   "conditional",
+   false
+  ],
+  "ipsfit": [
+   "ips",
+   "conditional",
+   false
+  ],
+  "blindfit": [
+   "multi",
+   "conditional",
+   true
+  ]
+ },
+ "primary": "U5 sensor and command clock. Mean within-parent difference in whole-motion utility between joint recovery and U5 sequential multi with the same C6 conditional screen+return. Strict passes, harms, timing, first changed torque and full completion costs separately. Compare with a strong fixed pair and the unmodified original. Measured CPU timings are proxy diagnostics.",
+ "secondary": "Actuator queue with planned lead and force-only sensing as a joint transfer stress. The same 32 parents and 4 hidden worlds. Retain absent exposure, failed transfer and untriggered episodes. Count every assigned path, including loss and refusal. If no U5 training opportunity, no physical delivery for B5.",
+ "A": "Natural, normal and traction forced pre-actions, each with high-level packets visible vs masked, feedback path off at runtime. The masked actor uses identical training targets including the C6 operator in training only. Retain rule, net motion and actual stimulus metrics. A full-factorial forced probe does not isolate information.",
+ "B": "With the same conditional support prior, compare 2/6 joint against matched direct, one-event, model-only without correction, constant, IPS. Five 2/6 seeds averaged as logits. The U5 training-table optimal constant pair uses all labels and is a stronger-budget control.",
+ "C": "Compare screen and continuous recovery with the same policy scores and admissible sets, then separately compare training-aware and post-hoc rules. A nominal change that arrives too late for the two physical deadlines is recorded separately. Eight-cell interaction compares forced natural vs traction, direct vs multi, screen vs return. Preserve harms.",
+ "controls": "The same legal options are used during update and execution. A uniform relative-entropy prior normalizes for menu size, a graded prior adds the existing recovery term once. A separate unnormalized entropy variant diagnoses spurious menu bonuses. A closed episode contributes the common measured return of a visible branch without a post-action gradient.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

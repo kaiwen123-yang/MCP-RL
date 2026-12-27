@@ -1,7 +1,7 @@
 # P14 结果与运行交接
 
 <!-- P14 live -->
-**2026-12-27 北京 · 英文技术补充与算法证据边界**　新增八页英文补充，解释高层选程序、旧脚离开和实际命令差异。另列动作机会、两阶段策略、拟合种子、外部回放和速度恢复的适用条件。 [进展与证据](../../../docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · B5 用可执行后果联合学习两次选择**　原训练前缀的 192 个菜单中，按完整回退规则仍有 11 组把所有能走通的动作排除。B5 在相同的 U5 抽签下让 C6 既影响后段概率，也影响第一步是否值得试探。 [进展与证据](../../../docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](../../../docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
