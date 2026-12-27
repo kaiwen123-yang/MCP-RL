@@ -1,0 +1,75 @@
+"""Reproducible compact exports from signed D57 runs. Original observations remain authoritative."""
+from .common import *
+from . import j2
+import csv, importlib, numpy as np, statistics, collections
+from pathlib import Path
+
+OUT=ROOT/'results/terrain_memory/p14/motion-20261227'
+SOURCES={
+  "w4": "297a4f325b7ab2b5b38dd438b736785a82a916aa",
+  "d4": "0533828d1572b50b91ef37caf13efe6a1c97a245",
+  "e4": "55a85c2e53df78894b0a57854494df6effe8041d",
+  "j4": "aafcc68ef9bc789a4ccca2ea45c4904e2ab82810",
+  "b4": "b55360b9f713a709864f5e89528cd5cb495b769a",
+  "d5": "71f25c95a6ade5868f9f1605cd0bd639591fdff4",
+  "w5": "1410bc74e9cb0ea71931a61505d6c92ca2e94c3e",
+  "z5": "6326ff202424e960179d8edb95bda00ca662a2f2"
+}
+
+
+def write(name,items):
+    items=list(items)
+    check(items,'empty export')
+    f=OUT/name
+    f.parent.mkdir(parents=True,exist_ok=True)
+    with f.open('w',encoding='utf8') as h:
+        w=csv.DictWriter(h,list(dict.fromkeys(k for a in items for k in a)),lineterminator='\n')
+        w.writeheader()
+        for a in items:
+            w.writerow({k:json.dumps(v,separators=(',',':'),sort_keys=True,allow_nan=False) if isinstance(v,(dict,list))else v for k,v in a.items()})
+
+
+def owner(lane):
+    mod=importlib.import_module('p14.'+lane)
+    rev=SOURCES[lane]
+    w=BASE/('MCP-RL-p04-'+rev[:12])/'work/p04'
+    doc=read(w/mod.LABEL/'status.json')
+    check(doc['source']==rev and doc['registry']==sha(mod.REG) and set(mod.load()[0])==set(doc['tasks']),'identity')
+    check(all(v['stage'] in ('done','not_selected')for v in doc['tasks'].values()),'not complete')
+    def signed(k):
+        p=read(w/mod.LABEL/'accepted'/(k+'.json'))
+        check(p['source']==rev and p['result']==sha(w/k/'result.json') and p['lease']==sha(POOL/(k+'.json')),'receipt')
+        return j2.signed(w,rev,k)
+    return mod,w,signed
+
+
+def diagnostic():
+    d4,w,signed=owner('d4')
+    rows=[]
+    for g in range(len(d4.groups())):
+        k=d4.job(g)
+        for v in signed(k)['rows']:
+            aliases=v.pop('aliases')
+            for key,sha256 in aliases:
+                rows.append(dict(v,diagnostic=k,original_key=key,original_sha256=sha256))
+    base=signed(d4.END)
+    check(len({(r['job'],r['original_key'])for r in rows})==len(rows)==base['source_failures'],'unique rows')
+    check(len({(r['job'],r['key'])for r in rows})==base['replays'],'unique diagnostic sequences')
+    count=collections.Counter(r['lane']+'/'+r['cause']+'/'+r['body']for r in rows)
+    check(count==base['counts'],'body counts')
+    groups=collections.defaultdict(list)
+    for r in rows:
+        groups[(r['lane'],r['study'],r['material'],r['cause'],r['body'].split('_')[-1])].append(r)
+    report=[]
+    for key,group in sorted(groups.items()):
+        v=dict(zip(('lane','stage','material','cause','first_body_class'),key))
+        v.update(positions=len(group),replays=len({(r['job'],r['key'])for r in group}),
+                 parents=len({r['parent']for r in group}),pose_limit=sum(r['pose_limit']for r in group),
+                 overflow=sum(r['outside_grid']>0 for r in group))
+        for name in ['time','depth','z','roll','pitch']:
+            v[name+'_min'],v[name+'_median'],v[name+'_max']=np.quantile([r[name]for r in group],[0,.5,1]).tolist()
+        report.append(v)
+    write('d4/terminal.csv',rows)
+    write('d4/groups.csv',report)
+    put(OUT/'d4/checks.json',base)
+    print('verified terminals',len(rows),len(report),base['replays'])

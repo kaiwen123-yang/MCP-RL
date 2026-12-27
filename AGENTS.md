@@ -1,7 +1,7 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · Z5 在线交付已登记**　J4 分叉、B4 条件拟合、Z5 受限闭环组成自动依赖。W5 按 1410bc74e 接收 W4 长程。Z5 不读取验证标签，不重复生成相同轨迹的副本。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · D4 已完成物理回放，E5 登记**　D4 将 712 个提前终止拆分为 221 个关节越界、483 个小腿接触、5 个躯干接触、3 个机身阈值。原失败保留。Z5 已按 6326ff202 等待 B4。E5 将检验估计改善能否转成运动收益。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文复核报告，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)

@@ -45,6 +45,9 @@ static void state(const mjData*d,double*out){
 #ifdef MCP_J4
 #include "j4_actor.hpp"
 #endif
+#ifdef MCP_E5
+#include "e5_residual.hpp"
+#endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra
 #ifdef MCP_WALKWAY
@@ -77,6 +80,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_INERTIAL
     if(!weights)return -1;
     RobotSensors bridge(m,weights);
+#ifdef MCP_E5
+    e5::Correction observer5;
+#endif
 #ifdef MCP_CORRECT
     AccelCorrection correction;
 #endif
@@ -193,12 +199,24 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             e[10]=max(0,it-lag);
         } else if(sense)return -1;
 #endif
+#ifdef MCP_E5
+        if(sense!=3 || !observer5.update(extra,ref,it))return -1;
+        const double*residual=e5::diagnostics+24*it;
+#endif
         if(sense&1){
             d=estimate.get();
             d->time=t;
             d->qpos[0]=e[8];d->qpos[1]=e[9];d->qpos[2]=e[3];
             copy_n(imu,4,d->qpos+3);copy_n(e+64,12,d->qpos+7);
             copy_n(e,3,d->qvel);copy_n(gyro,3,d->qvel+3);copy_n(e+76,12,d->qvel+6);
+#ifdef MCP_E5
+            if(e5::flags&1){
+                for(int i=0;i<2;i++){
+                    d->qvel[i]=residual[18+i];
+                    d->qpos[i]+=residual[20+i];
+                }
+            }
+#endif
             // Only kinematics, inertia, bias/passive forces are used from this predicted state.
 #ifdef MCP_INERTIAL
             mj_fwdPosition(bridge.model.get(),d);mj_fwdVelocity(bridge.model.get(),d);
@@ -222,6 +240,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         double normal[4]={};
         for(int f=0;f<4;f++){
             normal[f]=(sense&2)?e[4+f]:actual[f];
+#ifdef MCP_E5
+            if(e5::flags&2)normal[f]=residual[14+f];
+#endif
             contact[f]=(sense&2)?normal[f]>cfg[14]:touch[f];
         }
 #ifdef MCP_LATCH

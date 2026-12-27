@@ -15,7 +15,7 @@ def github(path):
         if not r.returncode:return json.loads(r.stdout)
         time.sleep(2**j)
     raise ValueError(path)
-def certify(rev,lane,contact=False):
+def certify(rev,lane,contact=False,motion=False):
     check(re.fullmatch(r'[a-f0-9]{40}',rev) and re.fullmatch(r'[a-z][0-9]?',lane),'identity')
     root=BASE/('MCP-RL-p04-'+rev[:12])
     w=root/'work/p04'
@@ -34,7 +34,7 @@ def certify(rev,lane,contact=False):
         page=github("releases/%s/assets?per_page=100&page=%d"%(g['id'],index))
         assets.update({v['id']:v for v in page})
         if len(page)<100:break
-    store=ROOT/'results/terrain_memory/p14'/('contact-20261226/receipts'if contact else'audit-20261226')
+    store=ROOT/'results/terrain_memory/p14'/('motion-20261227/receipts' if motion else 'contact-20261226/receipts' if contact else 'audit-20261226')
     store.mkdir(exist_ok=True,parents=True)
     rows=[];fail=[];compact=0;other=collections.Counter()
     for k,t in sorted(status['tasks'].items()):
@@ -85,5 +85,6 @@ def certify(rev,lane,contact=False):
     print(tag,len(rows),compact,result['members'],result['bytes'],len(fail),'legacy issues',result['legacy_storage_checks_with_errors'],flush=True)
 if __name__=='__main__':
     contact=sys.argv[1:2]==['--contact']
-    for arg in sys.argv[1+int(contact):]:
-        lane,rev=arg.split('=',1);certify(rev,lane,contact)
+    motion=sys.argv[1:2]==['--motion']
+    for arg in sys.argv[1+int(contact or motion):]:
+        lane,rev=arg.split('=',1);certify(rev,lane,contact,motion)

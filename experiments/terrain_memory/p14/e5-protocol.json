@@ -1,0 +1,40 @@
+{
+ "study": "E5 | causal state correction in closed loop, same model and timing, 2×2 intervention",
+ "scope": "Actual simulation, isolated observer intervention. E4 forecast fixed in advance. All arms compute the model for diagnosis. No new controller tuning or hardware run. No intervention on the original S3 veto, safety projection or externally scored criteria.",
+ "E4": "55a85c2e53df78894b0a57854494df6effe8041d",
+ "W4": "297a4f325b7ab2b5b38dd438b736785a82a916aa",
+ "range": [
+  14720,
+  14768
+ ],
+ "seed": 271501,
+ "speeds": [
+  0.5,
+  0.7,
+  0.9
+ ],
+ "steps": 3200,
+ "conditions": [
+  "hard",
+  "smooth",
+  "weakening",
+  "carry",
+  "both",
+  "pliant"
+ ],
+ "timing": [
+  "clean",
+  "band_fifo"
+ ],
+ "variants": [
+  "shadow",
+  "velocity",
+  "force",
+  "joint"
+ ],
+ "model": "Three E4 forecast networks averaged on every 2 ms packet. History is always raw S2. Use no future prediction in the control law. Velocity correction is clipped to 0.08 m/s per axis and integrated from the second tick. Per-leg force residual clipped to +/-30 N, clamped below at 0 N. Original S3 veto still reads the unmodified observation stack. No hidden state, foot force or free body translation observed. Raw and predicted errors measured on each arm's own trajectory.",
+ "assessment": "48 development parents. Match all six surfaces and two clocks within every parent. At 0.5/0.7/0.9 m/s use fixed 200/50 timing and unchanged material coordinate. Main comparison joint against shadow, report also each component, interaction, damages, tracking, slip and execution time. Evaluate observer errors in shadow for same-trajectory comparison. Never infer motion improvement from error alone. Retain early non-foot stops. Compare unperturbed 5 kHz inertial integration against 1 kHz plus 2 ms command delay as a compound stress. All inputs are simulator sensor proxies.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
