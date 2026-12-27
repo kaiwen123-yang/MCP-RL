@@ -562,6 +562,58 @@ def h5_report():
     paired_summary('h5',rows,[['clock','variant'],['speed','clock','variant'],['profile','clock','variant']],report,answer)
 
 
+def c6_report():
+    m,w,get=owner('c6')
+    summary=get(m.END);choice=m.c
+    check(summary['independent']==get(m.RULE) and summary['enabled']==get(m.PACK)['enabled'],'C6 stages')
+    seen=set()
+    for learned,ids,label in [(False,m.NEW,'rule'),(True,m.EXTRA,'learned')]:
+        if learned and not summary['enabled']:continue
+        ref=summary['extension'if learned else'independent']
+        paired=[];records=[];timing=[];missing=[]
+        for i in ids:
+            job=m.job(i);panel=get(job);folder=w/job
+            if not panel['entered']:missing.append(i);continue
+            original=m.UP/m.u5.panel(i)if learned else folder
+            check(sha(original/'integration.npz')==panel['state'] and panel['state']not in seen,'C6 parent seal')
+            seen.add(panel['state'])
+            for h,world in enumerate(panel['groups']):
+                d=folder/('field-'+str(h))
+                check(world['assignment']==choice.mission(i)[0] and world['source']==sha(d/'trace.npz'),'C6 source')
+                with np.load(d/'trace.npz')as bundle:actors=bundle['actor']
+                arms=choice.configs(learned)
+                check(actors.shape==(len(arms),320)and [v['key']for v in world['rows']]==list(arms),'C6 actors')
+                grouped={r['key']:r for r in world['rows']};commands={}
+                for r,z in zip(world['rows'],actors):
+                    f=d/(r['saved_as']+'.npz')
+                    if f.name not in commands:
+                        check(sha(f)==r['trajectory_sha256'],'C6 trace')
+                        with np.load(f)as b:commands[f.name]=b['command']
+                    if r['consumed']>=0:
+                        verify=choice.revise(z[272:].reshape(6,8),arms[r['key']][-1])
+                        check(np.allclose(verify,z[200:248].reshape(6,8),atol=1.e-10,rtol=0.),'recompute masks')
+                    records.append(dict(stats.enrich(r),job=job,stage=label))
+                for q,(a,b)in zip(world['comparisons'],choice.comparators(learned),strict=True):
+                    r,t=grouped[a],grouped[b]
+                    check(q==choice.pair(r,t,commands[r['saved_as']+'.npz'],commands[t['saved_as']+'.npz']),'timed comparison')
+                    timing.append(dict(q,job=job,parent=i,field=h,surface=r['profile'],speed=r['speed']))
+        check(missing==ref['missing'],'C6 missing')
+        for k in choice.configs(learned):
+            rows=[r for r in records if r['variant']==k];s=ref['counts'][k]
+            check(len(rows)==s['n'] and sum(r['qualified']for r in rows)==s['strict'] and
+                sum(r['protected_restore']for r in rows)==s['restored'],'counter parity')
+        for a,b in choice.comparators(learned):
+            t=[z for z in timing if z['arm']==a and z['reference']==b]
+            check(len(t)==ref['contrasts'][a+'-'+b]['n'],'pair count')
+            for v in (None,.5,.9):
+                rows=records if not v else [r for r in records if r['speed']==v]
+                paired+=stats.paired_set(rows,['profile'],a,b,str(v or 'all'),
+                                     stats.METRICS+['probe_internal_ticks','balanced_ticks','loaded15_m','shear_energy_J'])
+        paired_summary('c6/'+label,records,[['variant'],['variant','speed'],['variant','profile']],ref,paired)
+        write('c6/'+label+'/timing.csv',timing)
+    put(OUT/'c6/checks.json',summary)
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -789,7 +841,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

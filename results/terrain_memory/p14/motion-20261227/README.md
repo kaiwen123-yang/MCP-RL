@@ -1,6 +1,6 @@
 # P14 · 12 月 27 日运动、估计与联合控制
 
-[研究和协议](../../../../docs/research/20261227-motion/README.md) · [三项 IROS 定义](../../../../docs/research/IROS.md) · [离线中文报告](../../../../docs/research/20261227-motion/report-zh.html) · [同期主线结果](../contact-20261226/walk.md)
+[中文研究审查 PDF](../../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../../docs/research/20261227-motion/phase-map.md) · [研究和协议](../../../../docs/research/20261227-motion/README.md) · [三项 IROS 定义](../../../../docs/research/IROS.md) · [离线中文报告](../../../../docs/research/20261227-motion/report-zh.html) · [同期主线结果](../contact-20261226/walk.md)
 
 ## 如何查
 
@@ -38,7 +38,7 @@ python -B -m p14.motion_status --json
 |[U5](https://github.com/kaiwen123-yang/MCP-RL/commit/e0b6623e1040e32f9893a513af50727c6b46f56b)|单包估计、内力试探、策略与反馈联合|216|19648|96 个训练父、32 个验证父、64 个独立实施父，按门槛决定 17 或 40 臂|
 |[K5](https://github.com/kaiwen123-yang/MCP-RL/commit/52df752c4712b07b35b0bfde0641732f25fc66de)|实机日志上的速度估计和偏置消融|10|0|L1 工程检查，L2–L9 按整条记录配对，未控制实机|
 |[H5](https://github.com/kaiwen123-yang/MCP-RL/commit/329bba749e5bf24ff253505a4a6961efecc25899)|估计力矩标度与闭环积分通路|129|3488|32 个新父，六地面 × 六种估计 × 三个标度|
-|[C6](../../../../experiments/terrain_memory/p14/c6-protocol.json)|保护下的程序选择与恢复重排|99|9120|32 个新父立即可排，另 64 个按 U5 是否产生学习权重接续|
+|[C6](https://github.com/kaiwen123-yang/MCP-RL/commit/fec629143a657d0044d8ad9c0e70a1f63adbbd78)|保护下的程序选择与恢复重排|99|9120|32 个新父立即可排，另 64 个按 U5 是否产生学习权重接续|
 
 20 批共 3,127 项任务，物理登记位置最多 84,676，另有最多 41 个 GPU 拟合作业。此表不含 W2/W3 已完成的 396 项，同样不把工程预检算成独立任务。每个模型训练作业可以包含多种网络、重复和误差评估。模拟位置、原件计数、独立父和真实机器人试验数不能相加。
 

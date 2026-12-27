@@ -1,10 +1,10 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-27 北京 · C6 改正程序筛选与撤脚时钟混用**　仅在候选中补回原程序时，触发案例的重排仍会再选中失败动作。考虑承重等待后恢复原路径，尚未超过无高层筛选的规则。原低层保护不改。C6 先用 32 个独立父，再按 U5 训练结果决定学习对照。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · P14 进度逐项审查与联合决策证据**　20 批共登记 3,127 项，开发研究仍在 06.2。高层筛选应区分程序选择和真正撤脚。已见估计器漂移及程序过早排除，正式留出继续隔离。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
-[IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
+[中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
