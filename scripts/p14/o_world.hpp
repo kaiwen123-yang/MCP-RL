@@ -22,6 +22,12 @@ static mjfCollision stock=nullptr;
 #endif
 static int collide(const mjModel*,const mjData*,mjContact*,int,int,mjtNum);
 
+#ifdef MCP_T4
+static thread_local double*t4_trace=nullptr;
+static thread_local double t4_origin=0.;
+static thread_local int t4_mode=0;
+extern "C" void t4_set(double*t,int mode){t4_trace=t;t4_mode=mode;}
+#endif
 struct Patch {
     mjModel*m;
     mjData*plant;
@@ -40,6 +46,9 @@ struct Patch {
     #include "v2_boundary.hpp"
     #endif
 #endif
+#ifdef MCP_T4
+    #include "t4_history.hpp"
+#endif
     Patch(mjModel* model,mjData*d,const double*p):m(model),plant(d),x0(p[0]),x1(p[1]),
         mu(p[2]),capacity(p[3]),maxsink(p[4]),compliance(p[5]),dy(p[6]),enabled(x1>x0) {
 #ifdef MCP_POLISH
@@ -52,6 +61,9 @@ struct Patch {
             original_mu[f]=m->geom_friction[3*feet[f]];
             original_priority[f]=m->geom_priority[feet[f]];
         }
+#ifdef MCP_T4
+        t4_origin=d->time;
+#endif
         if(enabled){
             active=this;
 #ifdef MCP_CALF
@@ -101,6 +113,9 @@ struct Patch {
         for(int f=0;f<4;f++){
             int g=feet[f];
             const double *q=plant->geom_xpos+3*g;
+#ifdef MCP_T4
+            if(q[2]>.034&&id[f]>=0)release_foot(f);
+#endif
             if(q[2]>.034)id[f]=-1;
             if(id[f]<0 && q[0]>=x0 && q[0]<x1 && q[2]<=.034 && q[2]>.022001 &&
                     (dy==0 || dy*q[1]>0)){
@@ -110,6 +125,9 @@ struct Patch {
                 if(maxsink>0.)d4::tag_cell(int((q[0]-x0)/.12),int(floor((q[1]+1.2)/.12)),cols,width,f,plant->time);
 #endif
                 id[f]=i*width+j;
+#ifdef MCP_T4
+                if(t4_trace && maxsink>0.)book(f,q);
+#endif
             }
 #ifdef MCP_WALKWAY
             position_friction(f,q);
@@ -187,6 +205,9 @@ struct Patch {
                     dh=min(maxsink-h,v*m->opt.timestep);
                 }
                 last[id[f]]=dh/m->opt.timestep;
+#endif
+#ifdef MCP_T4
+                if(t4_trace && maxsink>0.)for(int z=0;z<4;z++)if(id[z]==id[f])history_load(z,F[z],dh,F);
 #endif
                 h+=dh;work+=dh*total;peak=max(peak,h);
             }

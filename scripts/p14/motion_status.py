@@ -1,0 +1,47 @@
+"""Read-only status. Run on D57 in the development checkout after sourcing scripts/p14/env.sh."""
+from . import contact_status as cs
+from .motion_export import SOURCES
+from .common import *
+import argparse
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('lanes',nargs='*')
+    parser.add_argument('--json',action='store_true')
+    args=parser.parse_args()
+    cs.REVS.update(SOURCES)
+    chosen=args.lanes or list(SOURCES)
+    rows=[]
+    for lane in chosen:
+        try:
+            a=cs.status(lane.lower())
+            r=BASE/('MCP-RL-p04-'+a['source'][:12])/'work/p04'/a['lane']
+            col=read(r/'collection.json') if (r/'collection.json').exists()else {}
+            a['peak_observed_workers']=col.get('high_water')
+            a['phase_note']='waiting for upstream' if len(a['counts'])==1 and a['counts'].get('new')else ''
+            if (a['phase']=='complete' and not a['issues'] and not a['upload_issues'] and
+                a['counts'].get('done',0)==a['registered_release_jobs'] and
+                a['counts'].get('done',0)+a['counts'].get('not_selected',0)==a['total'] and
+                (r/'complete.json').exists()):a['ready_for_review']=True
+            rows.append(a)
+        except Exception as err:
+            rows.append(dict(lane=lane,error=str(err)[:350]))
+    if args.json:
+        print(json.dumps(rows,ensure_ascii=False,indent=1))
+        return
+    for a in rows:
+        if 'error' in a:
+            print(a['lane'],'inspect',a['error'])
+            continue
+        c=a['counts']
+        print(a['lane'],a['snapshot'],a['phase_note']or a['phase'],
+              'done',c.get('done',0),'/',a['total'],'actual',a['physical'],'/ ceiling',a['positions'],
+              'signed',a['registered_release_jobs'],'running',c.get('running',0),'queued',c.get('waiting',0),
+              'skipped',c.get('not_selected',0),'MiB',a['backlog_MiB'])
+        for k in ('issues','upload_issues','holds'):
+            if a[k]:print(' ',k,a[k])
+        if a['ready_for_review']:print(' ',a['release'])
+
+
+if __name__=='__main__':main()

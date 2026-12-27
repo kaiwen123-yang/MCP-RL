@@ -1,0 +1,21 @@
+{
+ "study": "T4 | inherited bearing memory during ordinary missions",
+ "scope": "Long-term study separate from IROS A, B and C. Use all W2 period starts, including negatives, on both thin_coupled and mixed_coupled layers. Neither motion reference nor policy is changed. Log physical deposition events and first subsequent load. Simulated memory necessity under the declared discretization only. No claims of recovery or causal policy advantage.",
+ "W2": "875877a5ea7a14d5138a6c47ecf9d6e350797fb0",
+ "D4": "0533828d1572b50b91ef37caf13efe6a1c97a245",
+ "modes": [
+  "persistent",
+  "clear_other_leg",
+  "clear_separated",
+  "relax_500ms"
+ ],
+ "profiles": [
+  "thin_coupled",
+  "mixed_coupled"
+ ],
+ "rule": "Intervene only on first later acquisition of a cell after an earlier deposition, when no other foot currently holds the visit. Clear_other_leg removes the retained offset if the leg which most recently increased the offset differs from the entrant. Clear_separated removes it if their projected approach and deposition points are at least 44 mm apart. Relax_500ms is a synthetic exponential decay over the unoccupied duration, never during contact. Neither 120 mm cells nor 22 mm projected radii are material calibrations. Record simultaneous occupancy separately. Prefix and original-command checks keep source evidence. A no-intervention branch is reused only when no trigger exists for that arm in the original deterministic path.",
+ "analysis": "Report potential re-use on approach separately from loaded re-use, active geometry vs disjoint circular footprints at two instants, distance and direction of transfer, time available from previous release, posterior signal error if a prior foot is used, changes to actual commands, harm and gains in the full 64-parent paired set. The marker for a changed cell may precede physically relevant contact. It does not assert valid material identification.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
