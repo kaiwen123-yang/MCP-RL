@@ -1,0 +1,47 @@
+{
+ "study": "B4 | paired event forecasts, finite-budget correction and policy improvement",
+ "scope": "Train only from J4 development parents after the frozen opportunity check. No direct or indirect use of validation labels during fitting. Five paired seeds. Offline policy lookup is a simulation-table diagnostic. Preserve additional physical delivery for a new mission set.",
+ "J4": "aafcc68ef9bc789a4ccca2ea45c4904e2ab82810",
+ "seeds": [
+  2712311,
+  2712312,
+  2712313,
+  2712314,
+  2712315
+ ],
+ "budgets": [
+  2,
+  4
+ ],
+ "primary_budget": 2,
+ "folds": 4,
+ "hidden": 48,
+ "forecast_updates": 260,
+ "actor_updates": 240,
+ "temperature": 0.025,
+ "penalty": 0.1,
+ "cutoffs": [
+  1,
+  2,
+  4
+ ],
+ "layers": [
+  "direct",
+  "one",
+  "multi"
+ ],
+ "methods": [
+  "ips",
+  "constant",
+  "direct",
+  "one",
+  "multi",
+  "masked"
+ ],
+ "objective": "After the sensor packet, maximize a regularized contextual action value on the physically evaluated finite menu. Joint probe and action policy has an extra equally weighted forced-probe loss so probe comparisons have support. The world model in each fold predicts the successive 1, 2 and 4 handover states, arrival and costs; direct and single-event controls have identical parameter dimensions and masked auxiliary losses. Out-of-parent predictors provide action-specific control variates. The same uniform subset of k of 6 outcomes per legal context is used by all learned methods. Final model-free comparisons use identical physics budgets and actor steps. Compare predicted vs observed risk and regret, exact finite-table score, full and masked information, fixed program, nearest neighbor and C screen vs feedback. A conditional masked comparison cannot hide earlier mechanical responses. Retain the raw negative cases.",
+ "feedback": "Use the same feasible menu for screen and feedback. If empty, return zero. Otherwise maximize the policy logits scaled by temperature, with feedback subtracting 0.10 times the precommit risk. Do not give measured return scores to masked actors. Offline timing has no status as executed commands.",
+ "registration": "Training gate is J4's 0.85 legal, and 0.004 utility or .01 strict benefit in at least one pre condition; eligibility only on training data. With no opportunity, preserve a signed zero-fit report. For model selection use no outer labels. Retain sample masks, optimizer traces, weights, source versions, losses, reach and returned decisions. Budget counts refer to visible outcomes, not acquisition wall time for the full diagnostic table.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
