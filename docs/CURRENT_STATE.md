@@ -1,18 +1,33 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-27 北京 · L3 分窗复核与越界后启用的对照入口**　K7 首个暴露原持续漂移的 L3 记录，双脚补偿与直接连续承重短窗均远好于旧法。直接承重在基线越界后的 553 个窗口及 2 秒长窗上误差略低。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-27 北京 · 清理交接歧义并逐卷追到新发布**　当前入口已按版本分开，P14 仍在 06.2。首要验证是同一版本按时走完、有效承重，在此基础上检验 A、B、C。旧计划按日期解释，不重复发单。 [进展与证据](research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../docs/research/20261226-p14/evidence-zh.html)
 
+## 当前的科学阶段和执行入口
+
+[工作交接](research/20261227-motion/handoff.md) · [06.2 逐项核对](research/20261227-motion/phase-map.md) · [完整批次](../results/terrain_memory/p14/motion-20261227/README.md) · [分卷和并发](../results/terrain_memory/p14/motion-20261227/audit/README.md)
+
+以各批冻结的任务与实际签收为准。从 12 月 27 日起的比较仍是 P14 开发验证。主目标是未知地面上的连续运动和可靠状态估计。训练机会不足时允许同一任务图明确跳过学习分支，保留规则和可运行的独立组。真实实验用的是其他团队公开记录，本项目控制器没有部署到实机。
+
+|线索|证据与下一步|
+|---|---|
+|运动|[原硬地](../results/terrain_memory/p14/062-velocity/README.md)、[W2/W3](../results/terrain_memory/p14/contact-20261226/walk.md)及[延迟试验](../results/terrain_memory/p14/motion-20261227/opening/README.md)分开判断，不承诺低带宽和 1.2 m/s 的同样资格。|
+|估计|[实机窗口](../results/terrain_memory/p14/motion-20261227/k6/README.md)与[恢复界](research/20261227-motion/basin.md)已揭示状态发散。K7、K8 与 H7 分别看预防、越界后纠正、同条件模拟运动，不能互相替代。|
+|联合控制|[U5](research/20261227-motion/U5.md)保留同父物理树，[U6](research/20261227-motion/U6.md)增加伺服等待，[B5](research/20261227-motion/B5.md)把可执行分布带进两次选择。[C6 分差](research/20261227-motion/ranking.md)先判定恢复项能否改变首选。|
+|长期|[T5](research/20261227-motion/T5.md)在同父条件下改变隐藏地面划格，不等同于实测土体传播或已学会跨足记忆。|
+
+以下旧状态只说明当时日期的结算。历史中提及的“工作已结束”不包括此后登记的批次。
+
 ## 上一轮，截止 2026 年 12 月 26 日 19:51 的状态
 
 2026-12-26 北京。D57 本轮 N 到 J3 的科学计算、原始发布与复核都已结束，无等待聊天确认的训练或待上传分卷。历史的 I 和 R 保留 HOLD，原 P 已被 P2 替代，保留失败回执并关闭原空闲控制器。共享 P04 发布服务保留。后续检查实际进程、签收表及最新 GitHub 版本，不能从历史的 running 字样推断仍在计算。
 
-[研究问题](research/IROS.md) · [结果与反例](../results/terrain_memory/p14/round-20261226/README.md) · [联合设计和下一步](research/20261226-p14/next.md) · [英文稿](research/20261226-p14/iros/README.md) · [签收表](../results/terrain_memory/p14/audit-20261226/README.md) · [工作日志](S1_DAILY_WORKLOG.md)
+[研究问题](research/IROS.md) · [结果与反例](../results/terrain_memory/p14/round-20261226/README.md) · [当时设计](research/20261226-p14/next.md) · [英文稿](research/20261226-p14/iros/README.md) · [签收表](../results/terrain_memory/p14/audit-20261226/README.md) · [工作日志](S1_DAILY_WORKLOG.md)
 
 本轮 31 个编号批次，共签收 1,206 份任务和 1,206 个原始分卷，含 9 份技术失败回执。36,156 个在册计算位置包含原生入场、定位、运动、分支、命令重放和数值步长检查，不能当作独立整程数。Z3 首次失败前 198 个物理调用另列。条件未通过时 B2 跳过五个拟合。本轮另有 24 个已完成拟合任务。任务与 GPU 拟合的保守并发峰值分别为 13 和 3。没有墙钟到期设置。
 

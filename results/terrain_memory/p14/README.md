@@ -1,12 +1,20 @@
 # P14 结果与运行交接
 
 <!-- P14 live -->
-**2026-12-27 北京 · L3 分窗复核与越界后启用的对照入口**　K7 首个暴露原持续漂移的 L3 记录，双脚补偿与直接连续承重短窗均远好于旧法。直接承重在基线越界后的 553 个窗口及 2 秒长窗上误差略低。 [进展与证据](../../../docs/research/20261227-motion/README.md)
+**2026-12-27 北京 · 清理交接歧义并逐卷追到新发布**　当前入口已按版本分开，P14 仍在 06.2。首要验证是同一版本按时走完、有效承重，在此基础上检验 A、B、C。旧计划按日期解释，不重复发单。 [进展与证据](../../../docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](../../../docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](../../../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../../../docs/research/20261226-p14/evidence-zh.html)
+
+## 当前登记与复核
+
+[当前交接](../../../docs/research/20261227-motion/handoff.md) · [批次、版本与分母](../../../results/terrain_memory/p14/motion-20261227/README.md) · [完整收尾与增量原件审查](../../../results/terrain_memory/p14/motion-20261227/audit/README.md) · [W2/W3 已结算](../../../results/terrain_memory/p14/contact-20261226/walk.md) · [IROS 稿件与补充](../../../docs/research/20261227-motion/iros/README.md)
+
+每个批次的定义以执行提交内的登记图为准。复演、复用、条件跳过及被阻塞的任务按各自签收处理。旧比较不能覆盖新的运动和估计记录。
+
+## 截至 12 月 26 日的前序结果
 
 [主结果与反例](round-20261226/README.md) · [版本和回收清单](audit-20261226/README.md) · [整体判断](../../../docs/CURRENT_STATE.md) · [A、B、C 原定义](../../../docs/research/IROS.md) · [IROS 英文稿](../../../docs/research/20261226-p14/iros/README.md)
 
