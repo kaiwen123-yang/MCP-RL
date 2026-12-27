@@ -4,7 +4,7 @@ import fcntl,time
 from .common import *
 import importlib
 _lane=os.environ.get('P14_LANE','g')
-g=importlib.import_module('p14.'+(_lane if _lane in ('g','h','i','j','k','l','m','n','n2','o','p','p2','s','p3','q','y','s2','z','x','x2','p4','q2','x3','p5','z2','s3','a2','s4','j2','b2','c2','v2','v3','z3','v4','z4','v5','j3','d2','d3','g2','w2','g3','w3','w4','d4','e4','j4','b4','d5','w5','z5','e5','t4','l4','g4','e6','h4','a5','d6','u5') else 'g'))
+g=importlib.import_module('p14.'+(_lane if _lane in ('g','h','i','j','k','l','m','n','n2','o','p','p2','s','p3','q','y','s2','z','x','x2','p4','q2','x3','p5','z2','s3','a2','s4','j2','b2','c2','v2','v3','z3','v4','z4','v5','j3','d2','d3','g2','w2','g3','w3','w4','d4','e4','j4','b4','d5','w5','z5','e5','t4','l4','g4','e6','h4','a5','d6','u5','k5') else 'g'))
 from p04.delivery import closed
 from p08.retire import verify_group
 

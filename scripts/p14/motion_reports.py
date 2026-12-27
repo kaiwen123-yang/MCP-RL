@@ -14,8 +14,8 @@ def paired_summary(lane,rows,blocks,report,pairs):
     put(out/'checks.json',report)
     # Each path can be traced to a signed job and trajectory, including reused trajectories.
     write(lane+'/groups.csv',(row for keys in blocks for row in stats.grouped(rows,keys)))
-    for i in range(0,len(rows),3200):
-        write(lane+'/rows-%02d.csv'%(i//3200+1),rows[i:i+3200])
+    for i in range(0,len(rows),1600):
+        write(lane+'/rows-%02d.csv'%(i//1600+1),rows[i:i+1600])
     if pairs:
         for i in range(0,len(pairs),4500):
             write(lane+'/contrasts-%02d.csv'%(i//4500+1),pairs[i:i+4500])
@@ -387,6 +387,87 @@ def d6_report():
     print('D6 checked',len(walk),len(events),len(paired),len(dy))
 
 
+def u5_report():
+    from . import information_bounds as bound
+    m,w,get=owner('u5')
+    rep=get(m.END)
+    allocation=get(m.PACK)
+    check(rep['learned']==allocation['enabled']and sha(w/m.PACK/'policy.npz')==allocation['digest'],'U5 policy')
+    expected=list(m.variants(rep['learned']))+list(m.ANCHORS)
+    all_states=set()
+    units=[]
+    for split,ids,stage in [('train',m.TRAIN,m.GATE),('validation',m.VAL,m.OUTER),('delivery',m.TEST,None)]:
+        paths=[];effects=[];panels=[];reduced=[];missing=[]
+        for i in ids:
+            key=m.panel(i);doc=get(key)
+            if not doc['entered']:missing.append(i);continue
+            check(sha(w/key/'integration.npz')==doc['state']and doc['state']not in all_states,'U5 state')
+            all_states.add(doc['state'])
+            check(len(doc['groups'])==4,'four worlds')
+            if stage:
+                def branch(i,h):return m.block_reader(w,i,h,doc['groups'][h])
+                eff,pan=bound.analyze(i,branch,reduced)
+                effects.extend(eff);panels.extend(pan)
+                reduced[-1]['tree_sha256']=[v['digest']for v in doc['groups']]
+            for h,q in enumerate(doc['groups']):
+                folder=w/key/('field-'+str(h))
+                if not stage:
+                    check(sha(folder/'trace.npz')==q['source']and [r['variant']for r in q['rows']]==expected,'U5 actor')
+                check(q['parent']==i and q['field']==h and q['assignment']==m.motion.scene(i)[0],'assignment')
+                signatures=set()
+                for a in q['rows']:
+                    if a['saved_as']not in signatures:
+                        check(sha(folder/(a['saved_as']+'.npz'))==a['trajectory_sha256'],'U5 trajectory')
+                        signatures.add(a['saved_as'])
+                    r=stats.enrich(a)
+                    if stage:r['variant']='pre'+str(a['pre'])+'_continuation'+str(a['assigned_post'])
+                    r.update(job=key,split=split,world=h)
+                    check(a['peak_violation']<=1.e-7 and a['peak_wrench_change']<=1.e-7 and
+                          a['probe_internal_ticks']<=3,'U5 constraints')
+                    paths.append(r)
+                units.append(dict(phase=split,parent=i,job=key,world=h,assigned=len(q['rows']),
+                    trajectories=len(signatures),internal_test=sum(z['probe_internal_ticks']>0 for z in q['rows']),
+                    active_balance=sum(z['balanced_ticks']>0 for z in q['rows'])))
+        if stage:
+            rec=get(stage)
+            check(rec['source_commit']==SOURCES['u5']and sha(w/stage/'matrix.npz')==rec['sha256']
+                  and missing==rec['missing']and m.j4.review(paths)==rec['summary'],'training plate')
+            write('u5/'+split+'-opportunity.csv',effects)
+            write('u5/'+split+'-value-pairs.csv',bound.estimates(effects))
+            write('u5/'+split+'-signatures.csv',panels)
+            with (OUT/'u5'/(split+'-minimal.jsonl')).open('w')as f:
+                for item in reduced:f.write(json.dumps(item,allow_nan=False,separators=(',',':'))+'\n')
+            contrasts=[]
+            for p in (0,3,7):
+                for k in (0,2,4):
+                    contrasts+=stats.paired_set(paths,['profile'],f'pre{p}_continuation{k+1}',
+                          f'pre{p}_continuation{k}',split,stats.METRICS+['loaded15_m','balanced_ticks','rho_saved_s'])
+            for a,b in ((3,0),(7,0),(7,3)):
+                contrasts+=stats.paired_set(paths,['profile'],f'pre{a}_continuation0',f'pre{b}_continuation0',split)
+            paired_summary('u5/'+split,paths,[['variant'],['speed','variant'],['variant','profile']],rec['summary'],contrasts)
+        else:
+            check(rep['missing']==missing and rep['delivered']==len(paths),'U5 implementation')
+            for key in expected:
+                rows=[r for r in paths if r['variant']==key]
+                ctl=rep['counts'][key]
+                check(ctl['n']==len(rows)and ctl['qualified']==sum(t['qualified']for t in rows)and
+                      ctl['balanced']==sum(t['balanced_ticks']for t in rows)and
+                      ctl['pulse']==sum(t['probe_internal_ticks']for t in rows),'U5 independent counters')
+            z5_report((m,w,rep,paths))
+    write('u5/worlds.csv',units)
+    put(OUT/'u5/deployment.json',allocation)
+    if rep['learned']:
+        fits=[];scores=[]
+        for budget,seed in m.PAIRS:
+            key=m.model(budget,seed);model=get(key)
+            check(all(sha(w/key/name)==digest for name,digest in model['files'].items()),'U5 training')
+            fits.append(dict(job=key,**model))
+            test=m.validation(budget,seed);v=get(test)
+            check(sha(w/test/'decisions.npz')==v['decisions'],'U5 held decisions')
+            for name,r in v['rows'].items():scores.append(dict(job=test,budget=budget,seed=seed,variant=name,**r))
+        write('u5/learning.csv',fits);write('u5/offline.csv',scores)
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -576,9 +657,13 @@ def b4_report():
     print('fits',a['fits'])
 
 
-def z5_report():
-    m,w,rep,rows=prior_rows('z5')
-    pairs=[];comps=[('rule_2_0','rule_0_0'),('rule_return','rule_screen'),('rule_0_0','fixed'),('grip','origin'),('fixed','origin')]
+def z5_report(inputs=None):
+    lane='u5'if inputs is not None else 'z5'
+    m,w,rep,rows=inputs if inputs is not None else prior_rows('z5')
+    pairs=[];comps=[('rule_2_0','rule_0_0'),('rule_return','rule_screen'),('rule_0_0','fixed'),('grip'if lane=='z5'else'internal','origin'),('fixed','origin')]
+    if lane=='u5':
+        comps+=[('rule_1_return','rule_1_screen'),('rule_2_return','rule_2_screen'),('internal','fixed'),
+                ('origin','natural_right'),('origin','natural_highrate')]
     if rep['learned']:
         comps.append(('multi_return','fixed'))
         comps.extend([('multi',t) for t in ['ips','direct','knn','one','constant','origin','fixed','masked']])
@@ -588,7 +673,9 @@ def z5_report():
     for arm,ref in comps:
         for vv in [None,.5,.9]:
             t=rows if vv is None else [r for r in rows if r['speed']==vv]
-            pairs+=stats.paired_set(t,['profile'],arm,ref,'all' if vv is None else str(vv))
+            pairs+=stats.paired_set(t,['profile'],arm,ref,'all' if vv is None else str(vv),
+                           stats.METRICS+['probe_internal_ticks','balanced_ticks','loaded15_m','rho_saved_s',
+                                           'shear_energy_J','base_accel_rmse'])
     def interact(name,weights):
         return stats.paired_set(rows,['profile'],name,'balanced','interaction',
                 ['qualified','utility','success','completed','strict_3cm','slip_m','work_J'],weights=weights)
@@ -604,11 +691,11 @@ def z5_report():
                 name=('multi' if j else 'direct')+'_p'+('2'if i else'0')+('_return'if k else'_screen')
                 weights[name]=float(np.prod([(2*f-1)if c in labels else .5 for c,f in zip('ABC',[i,j,k])]))
             pairs+=interact(labels,weights)
-    paired_summary('z5',rows,[['variant'],['variant','speed'],['variant','profile']],rep,pairs)
+    paired_summary(lane,rows,[['variant'],['variant','speed'],['variant','profile']],rep,pairs)
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

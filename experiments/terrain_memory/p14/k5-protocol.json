@@ -1,0 +1,42 @@
+{
+ "study": "K5 | offline transfer and ablation on measured Go2 packets",
+ "scope": "This is an external replay of nine public Go2 indoor recordings. There is no control command, contact simulation, robot connection or hardware deployment. L1 was inspected to debug the driver and to design the split. The other eight recordings were characterized previously for gait and packet rates, but their observer scores were not consulted for these choices. Report all eight individually, without treating windows, feet or phase shifts as independent trials.",
+ "source": "https://doi.org/10.5281/zenodo.19336009",
+ "credit": "Popescu et al., Unitree Go2 Quadruped State Estimation, CC BY 4.0. Changes: causal last-arrival selection on 2 ms clocks, velocity and measurement availability diagnostics, window-level movement errors. No republication of the bag archives.",
+ "driver": "https://github.com/dfki-ric-underactuated-lab/dfki-quad/tree/dcf53c596339afd45b82f12c54b1e93e8273c2f4/ws/src",
+ "G2": "8b3ece9904c112f87befdffcd7cc7652378c094f",
+ "H4": "43a366167569b23a9d1bfe10c38b728a9fdb919c",
+ "U5": "e0b6623e1040e32f9893a513af50727c6b46f56b",
+ "archive_sha256": "946a23f9f9e2d2768fcf9b3eba0610c07af5d99458b29b34af4f2c463ad44df5",
+ "protocol": "Fixed 500 Hz grid, last already received joint and IMU messages only for the six observers. Gait and four pressure channels are separate reference baselines. Vicon is used exclusively by the outcome scorer. Driver estimate of torque from the effort channel stands in for the original servo demand, which is not recorded. Same nominal geometry and IMU lever arm. These results evaluate this proxy implementation. They do not establish on-device behavior or identify calibrated ground reaction force.",
+ "phase_ns": [
+  0,
+  500000,
+  1000000,
+  1500000
+ ],
+ "scenario": [
+  "as_recorded",
+  "effort_085",
+  "effort_115",
+  "effort_delayed"
+ ],
+ "modes": [
+  "right",
+  "balance",
+  "robust",
+  "force_only",
+  "velocity_only",
+  "highpass"
+ ],
+ "windows_ticks": [
+  100,
+  1000
+ ],
+ "primary": "At zero additional phase and unchanged effort scale, compare force_only against right and balance on the RMSE of horizontal net displacement magnitude divided by 0.2 s, separately in each L2 to L9 bag then average with equal recording weight. Transfer succeeds only if it stabilizes the velocity path; superiority over right requires a separate positive advantage. Report pressure, knee-effort and plan kinematics, zero velocity, direct leg dynamics, uncorrected acceleration integration, alternate phases and 2 s windows. Evaluate upright-axis drift and the fraction of non-negligible support weights. Secondary sensitivity uses 0.85 and 1.15 scaling or the previous received 2 ms effort, separately, never a fitted value.",
+ "outcome": "Begin after 1 s. Use full nonoverlapping intervals, retain stationary motion and all failures. Vicon interpolation for scoring only; reject intervals crossing any bracket longer than 25 ms, nonpositive frame gap, position jump over 80 mm, nonfinite value or invalid quaternion. Translation of the tracked Vicon segment may include a rotational lever effect. Primary outcome measures chord speed, not vector velocity, proprioceptive stance truth or action quality. The vertical and relative heading vector quantities are diagnostics. Include all segments, per-record counts and the horizon tail not evaluated.",
+ "analysis": "Primary validation evidence from eight recording-level paired differences. Also report L1 separately, both gaits and terrains, per-clock coverage and worst regressions. The derivative bias terms, low-confidence trajectories and public measured effort are compared in paired numerical ablations, without asserting a unique physical cause. Pressure cutoffs from the G2 L1 record are frozen. Do not apply a simulated reward to the external trajectories.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

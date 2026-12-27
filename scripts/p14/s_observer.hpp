@@ -1,7 +1,13 @@
 // Causal inertial/kinematic/force observer. No simulation contact or free translation enters it.
 // Geometry, generalized inertia and bias are computed on a private, contact-disabled model.
 #pragma once
+#ifdef MCP_H5
+#include "h5_split.hpp"
+#endif
 struct RobotSensors {
+#ifdef MCP_H5
+    h5::Split split;
+#endif
     unique_ptr<mjModel,decltype(&mj_deleteModel)> model;
     unique_ptr<mjData,decltype(&mj_deleteData)> data;
     double velocity[3]{},height=.29,xy[2]{},dv[3]{},priorLever[3]{};
@@ -96,6 +102,9 @@ struct RobotSensors {
         double inv[18];mj_mulM(m,d,inv,da);
 #ifdef MCP_H4
         if(!h4::estimate(t,m,d,priorJoint,priorVel,previous_command,options,da,inv,velocity,height))return false;
+#ifdef MCP_H5
+        if(!split.update(t,m,d,da,inv,velocity,height))return false;
+#endif
 #endif
         double feetVel[4][3]{},height_from_leg[4],force[4]{},conf[4]{},ferr=0;
         const double bw=m->body_subtreemass[1]*9.81;
