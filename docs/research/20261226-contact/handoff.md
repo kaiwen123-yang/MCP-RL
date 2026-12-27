@@ -1,5 +1,7 @@
 # 12 月 26 日北京晚间交接
 
+**12 月 27 日更新**　[W2、W3 均已完整核验](../../../results/terrain_memory/p14/contact-20261226/walk.md)。下文为 12 月 26 日的记录。
+
 [回到研究入口](README.md) · [已核对结果](../../../results/terrain_memory/p14/contact-20261226/README.md) · [三项原定义](../IROS.md) · [上一轮各阶段结果](../../../results/terrain_memory/p14/round-20261226/README.md)
 
 ## 看结果的时间

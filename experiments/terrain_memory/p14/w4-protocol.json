@@ -1,0 +1,88 @@
+{
+ "study": "P14 W4 | swing × overlap × command FIFO on identical worlds, independent long-route retest",
+ "scope": "Development simulation only. Freeze S2+Y5 and the original S3 veto; all timing choices independent of terrain. No formal split and no selection for IROS A, B or C.",
+ "W2": "875877a5ea7a14d5138a6c47ecf9d6e350797fb0",
+ "W3": "94743c64cb31c71b538933adddd8152b882a3191",
+ "ranges": {
+  "grid": [
+   14400,
+   14464
+  ],
+  "fast": [
+   14464,
+   14480
+  ],
+  "stress": [
+   14480,
+   14496
+  ],
+  "long": [
+   14496,
+   14528
+  ]
+ },
+ "seed": 271400,
+ "speeds": [
+  0.3,
+  0.5,
+  0.7,
+  0.9
+ ],
+ "gaits": {
+  "short": [
+   0.152,
+   0.024
+  ],
+  "swing": [
+   0.2,
+   0.024
+  ],
+  "overlap": [
+   0.152,
+   0.05
+  ],
+  "period": [
+   0.2,
+   0.05
+  ],
+  "middle": [
+   0.176,
+   0.038
+  ]
+ },
+ "clocks": [
+  "clean",
+  "fifo",
+  "band_fifo"
+ ],
+ "surfaces": [
+  "hard",
+  "dry",
+  "smooth",
+  "weakening",
+  "carry",
+  "thin",
+  "both",
+  "pliant",
+  "deep"
+ ],
+ "ticks": 4000,
+ "long_ticks": 30000,
+ "long_surfaces": [
+  "hard",
+  "smooth",
+  "both",
+  "pliant"
+ ],
+ "long_gaits": [
+  "short",
+  "period",
+  "selected"
+ ],
+ "primary": "Main grid, parent-balanced strict success. Two main effects and interaction (period-swing-overlap+short) for clean and FIFO. Separate speed, slip, recovery, joint travel, timing, energy and completion. Adhesive mud is not modeled. No population frequency. Stress cohorts do not choose settings.",
+ "selection": "For each assigned main speed, choose one of five timings by the total number qualified over all 16 development starts, 9 surfaces and both clean/FIFO. Break ties by lower mean capped score over the same assignments, then listed order. Score 1 for failure, else .45 min(1,rmse/(.1v)) + .30 min(1,slip/(.1D)) + .15 min(1,projection_fraction/.15) + .10 min(1,work/(300D)), D=requested distance in m. This tie-break is an engineering preference. No material label given to policy. Sensor decimation and both extra speed blocks excluded. Third clock is 1 kHz IMU aggregation plus a 2 ms command FIFO, not a hardware port.",
+ "long": "32 new starts, 8 per speed; each tests exactly the same four environments, original vs 2 Hz vs selection, for 60 seconds unreset, after grid lock. Reuse equal commands by identity and report path counts separately. A single world transition after the initial ramp, alternating heading and speed changes. Long routes test retention at nominal clock. A successful endpoint stays distinct from stability and task metrics.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
