@@ -1,0 +1,45 @@
+{
+ "study": "H5 | closed-loop intervention on a simulated observer torque proxy",
+ "scope": "Pre-specified after K5 L1, before consulting the other K5 observer results. Simulation only, no command or hardware change. Test if the observed integration failure mechanism is sensitive to the observer torque proxy within the same sensor budget. Do not use these labels to train U5. No change to the three IROS questions.",
+ "K5": "52df752c4712b07b35b0bfde0641732f25fc66de",
+ "H4": "43a366167569b23a9d1bfe10c38b728a9fdb919c",
+ "G4": "58d7e20902c210c8d691e81bb708c7b0c8ff0a22",
+ "U5": "e0b6623e1040e32f9893a513af50727c6b46f56b",
+ "range": [
+  15120,
+  15152
+ ],
+ "seed": 27137211,
+ "speeds": [
+  0.5,
+  0.9
+ ],
+ "surfaces": [
+  "hard",
+  "smooth",
+  "weakening",
+  "thin",
+  "both",
+  "pliant"
+ ],
+ "ticks": 3200,
+ "scale": [
+  1,
+  0.85,
+  1.15
+ ],
+ "modes": [
+  "right",
+  "balance",
+  "robust",
+  "force_only",
+  "velocity_only",
+  "highpass"
+ ],
+ "layout": "One new physical parent in each of 2 speeds x 4 W2 maneuvers x 4 layouts with 6 prescribed W4 grounds. Independent draws of geometric strip onset when it is not already present at entry. No exclusions for missed or harmful cases. Replay 6 causal input paths under 3 effort-scale assumptions; 108 motions from every valid parent plus one entry. All have identical pre-command sampling, clocks, gait and safety rules.",
+ "intervention": "Only the PD motor estimate provided to interval-based inverse dynamics has its unbounded inferred torque multiplied by a prescribed scale, before the original torque saturation. The current accelerometer correction reads the same previous applied command in all cases. The controller obtains no physical force or root translation. Physical actuation, limits, sensor values from the same state, ground and mission are unchanged. No hardware interpretation of the arbitrary stress factors.",
+ "main": "For each effort scale, compare force_only minus balance and force_only minus right. Primary response strict qualification over all assignments. Report gains and harm, unverified lifts, termination, velocity squared errors, vertical acceleration, loss of kinematic trust, work, distance, slip and projection by completed pairs. Use equal parent comparisons. Split by nominal vs the two sensitivity settings. Do not combine them by selecting best scale. Keep the force x integration interaction on all outcomes.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}

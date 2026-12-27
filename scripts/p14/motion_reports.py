@@ -468,6 +468,52 @@ def u5_report():
         write('u5/learning.csv',fits);write('u5/offline.csv',scores)
 
 
+def k5_report():
+    m,w,get=owner('k5')
+    bag=[];metrics=[];witnesses=[];cadence=[];horizons=[]
+    for j in m.IDS:
+        key=m.job(j);q=get(key);bag.append(q)
+        f=w/key/'windows.npz'
+        check(q['windows']==sha(f)and q['trial']==j,'K5 original')
+        flags={n:q[n]for n in ('trial','role','gait','terrain','route')}
+        with np.load(f)as z:
+            times=sorted(m.CFG['windows_ticks'])
+            for n in times:
+                base=z[f'w{n}_observed']
+                has={r['method']:r for r in q['metrics']if r['case']=='as_recorded'and r['phase_ns']==0 and r['ticks']==n}
+                check(len(has)==20 and len(base)==has['right']['valid'],'K5 observation records')
+                clips=[]
+                for name,r in has.items():
+                    y=z[f'w{n}_'+name]
+                    e=y[:,0]-base[:,1]
+                    mae=np.mean(abs(e));rmse=np.mean(e**2)**.5
+                    vrmse=np.mean(np.sum((y[:,1:3]-base[:,2:4])**2,axis=1))**.5
+                    zr=np.mean(y[:,3]**2)**.5
+                    check(np.allclose([mae,rmse,vrmse,zr],[r[k]for k in ('mae','rmse','heading_vector_rmse','vertical_rmse')],
+                          rtol=1e-10,atol=1e-10),'K5 re-scoring')
+                    clips.append((name,y))
+                for i,t in enumerate(base):
+                    info=dict(trial=j,ticks=n,start_tick=int(t[0]),marker_mps=float(t[1]),
+                         forward_marker_mps=float(t[2]),lateral_marker_mps=float(t[3]),vertical_marker_mps=float(t[4]))
+                    for name,y in clips:info[name]=float(y[i,0])
+                    horizons.append(info)
+        metrics.extend(dict(**flags,**v)for v in q['metrics'])
+        witnesses.extend(dict(**flags,**v)for v in q['sensors'])
+        cadence.extend(dict(**flags,**v)for v in q['timing'])
+    summary=m.combine(bag)
+    check(json.loads(json.dumps(summary))==get(m.END),'K5 record means')
+    with (OUT/'k5/engineering.csv').open()as h:eng=list(csv.DictReader(h))
+    check(len(eng)==len(bag[0]['metrics']),'L1')
+    for a,r in zip(eng,bag[0]['metrics']):
+        check(a['case']==r['case']and a['method']==r['method']and int(a['ticks'])==r['ticks']and
+             int(a['phase_ns'])==r['phase_ns'] and abs(float(a['rmse'])-r['rmse'])<1.e-8,'L1 repeated')
+    for name,data in [('trials',metrics),('observers',witnesses),('timing',cadence),('windows',horizons),
+       ('averages',summary['methods']),('paired',summary['contrasts']),('drift',summary['observer'])]:
+        write('k5/'+name+'.csv',data)
+    put(OUT/'k5/checks.json',summary)
+    print('K5',len(bag),'public recordings',len(metrics),'scores',len(horizons),'windows checked')
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -695,7 +741,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)

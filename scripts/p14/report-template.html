@@ -202,7 +202,7 @@ function faults(){
  html('faults',tbl(['批次','起点','材料','标记','终止条件','时间 s','峰值沉降 mm'],t.map(x=>[x[0],x[2],esc(x[4]),esc(x[3]),esc(x[6]||({joint_range:'关节边界',body_threshold:'机身阈值'})[x[5]]),round(x[8],4),round(x[7])])));
 }
 for(let id of ['origin','cause','faultSearch'])$(id).oninput=faults;faults();
-const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制'};
+const jobNames={W4:'时序、延迟和长程',D4:'终止部位复放',E4:'历史和辅助预测',J4:'同父控制分叉',B4:'事件学习及校正',D5:'局部压痕对照',W5:'大范围地面网格',Z5:'在线程序交付',E5:'估计器闭环替换',T4:'跨脚沉降历史',L4:'一拍延迟补偿',G4:'对角支撑力矩',E6:'力估计残差限幅',H4:'单包与动量估计',A5:'同目标信息对照',D6:'承重与牵引冲量',U5:'联合事件控制',K5:'Go2 实机记录回放'};
 const total=k=>D.lanes.reduce((s,r)=>s+r[k],0);
 html('headline',D.lanes.length+' 批 · '+num(total('jobs'))+' 个登记任务');
 html('when',stamp+' 快照，未连接实时队列');

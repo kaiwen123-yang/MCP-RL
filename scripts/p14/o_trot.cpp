@@ -63,6 +63,9 @@ static void state(const mjData*d,double*out){
 #ifdef MCP_G4
 #include "g4_line.hpp"
 #endif
+#ifdef MCP_H5_STRESS
+#include "h5_stress.hpp"
+#endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra
 #ifdef MCP_WALKWAY
@@ -205,7 +208,13 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_H4
         if(sense!=3 || lag || !h4::feed(it,bridge.model.get(),weights,world->sensordata+72,imu,bridge.dv,bridge.samples))return -1;
 #endif
+#ifdef MCP_H5_STRESS
+        double proxy[12];
+        if(!h5::perturb(bridge,last,e+64,e+76,it,proxy))return -1;
+        if(!bridge.measure(it,e+64,e+76,imu,gyro,proxy,lag,e))return -1;
+#else
         if(!bridge.measure(it,e+64,e+76,imu,gyro,last,lag,e))return -1;
+#endif
 #ifdef MCP_CORRECT
         correction.correct(bridge,last,world->sensordata+72,imu,weights,it,e);
 #endif
