@@ -2,7 +2,7 @@
 
 [中文研究审查 PDF](../../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../../docs/research/20261227-motion/phase-map.md) · [研究和协议](../../../../docs/research/20261227-motion/README.md) · [三项 IROS 定义](../../../../docs/research/IROS.md) · [离线中文报告](../../../../docs/research/20261227-motion/report-zh.html) · [同期主线结果](../contact-20261226/walk.md)
 
-[工作进程、时限和签收审查](audit/README.md) · [实测并行](audit/summary.json) · [逐批状态](audit/lanes.csv) · [分卷证明](audit/published.csv)
+[按学习门槛估时](audit/completion.md) · [工作进程、时限和签收审查](audit/README.md) · [实测并行](audit/summary.json) · [逐批状态](audit/lanes.csv) · [分卷证明](audit/published.csv)
 
 ## 如何查
 

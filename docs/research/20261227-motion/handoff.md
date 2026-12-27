@@ -2,6 +2,10 @@
 
 [不可替换的三项研究问题](../IROS.md) · [进度与来源](README.md) · [06.2 逐项对账](phase-map.md) · [批次、提交与结果](../../../results/terrain_memory/p14/motion-20261227/README.md) · [运行与逐件核对](../../../results/terrain_memory/p14/motion-20261227/audit/README.md)
 
+## 后台预计何时完成
+
+[四种学习机会、时间和余量](../../../results/terrain_memory/p14/motion-20261227/audit/completion.md)按北京时间列出了各批计算、上载尾时和 29、30 日 05:00 两个检查点。结束聊天不会给 W61 写终止信号。用下方的只读命令复核实时状态。存储不足、发布中断或新的技术错误都可能让后台晚于估算。
+
 ## 先看目标
 
 Go2 在未知承托和牵引下维持用户给定的速度、方向、转弯、制动和恢复。估计速度和承重时只看当前实际能收到的传感包。模拟真值留在评分端。以按时执行、真实受力、完成任务、滑移、姿态、功与损害变化为结论依据。已有研究处在 P14 的 06.2 开发验证。旧 J 的关停、M 的硬地通过和新版运动工作分别归档，均未自动开启正式 07–29。
@@ -29,6 +33,7 @@ cd /root/autodl-tmp/P14-dev-20261226
 source scripts/p14/env.sh
 python -B -m p14.motion_status
 python -B -m p14.study_audit
+python -B -m p14.time_projection
 tmux list-sessions
 ```
 

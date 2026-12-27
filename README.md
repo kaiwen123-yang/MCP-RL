@@ -1,7 +1,7 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-28 北京 · T4 两种牵引下的滑移变化反向**　P14 保持 06.2。T4 全部 64 个入场已核验，清除跨脚历史使常规牵引下滑移略增、低牵引下略降。T5 检查空间离散化。IROS 三项仍按同一真实运动后果检验。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-28 北京 · 交接给出四种学习机会下的完工预估**　27 批依赖继续运行。P14 仍在 06.2，训练由已登记的 96 个父起点决定。按两小时和六小时实测速率推算的日期只用于交接。 [进展与证据](docs/research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
