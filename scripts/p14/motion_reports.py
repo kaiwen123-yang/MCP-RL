@@ -749,6 +749,84 @@ def k7_report():
     print('K7 verified',len(predictions),'windows',len(scores),'scores',len(result['contrasts']),'contrasts')
 
 
+def b5_report():
+    m,w,get=owner('b5')
+    q=get(m.END);gate=get(m.GATE)
+    check(q['gate']==gate and q['enabled']==gate['enabled'],'B5 authorization')
+    output=OUT/'b5';output.mkdir(exist_ok=True,parents=True)
+    put(output/'checks.json',q)
+    if not q['enabled']:
+        check(q['fits']==q['physical']==0,'B5 was gated')
+        print('B5 opportunity threshold not reached. No learning or delivery.')
+        return
+    frozen=get(m.PACK);screen=m.c
+    check(frozen['seeds']==m.SEEDS and frozen['digest']==sha(w/m.PACK/'joint.npz'),'B5 weights')
+    models=[]
+    for seed,source in zip(m.SEEDS,frozen['models'],strict=True):
+        k=m.model(seed);fit=get(k)
+        check(fit['learned']==source==sha(w/k/'actor.npz')and fit['budget']==2 and
+              fit['training_sha256']==gate['from_sha256']and fit['training_parents']==frozen['training_parents'],
+              'paired fit')
+        models.append(dict(job=k,**fit))
+    write('b5/models.csv',models)
+    val=get(m.VAL)
+    check(val['freeze']==frozen['digest']and set(val['parents']).isdisjoint(frozen['training_parents']),'validation split')
+    write('b5/table.csv',val['rows']);write('b5/table-seeds.csv',val['by_seed'])
+    rows=[];timing=[];seen=set();missing=[]
+    for i in m.IDS:
+        k=m.job(i)
+        item=get(k)
+        if not item['entered']:missing.append(i);continue
+        check(item['state']==sha(w/k/'integration.npz')and item['state']not in seen and
+              item['state']not in frozen['excluded_states'],'B5 new parent')
+        seen.add(item['state'])
+        for h,panel in enumerate(item['groups']):
+            area=w/k/('field-'+str(h))
+            check(panel['source']==sha(area/'trace.npz')and panel['assignment']==screen.scene(i)[0],'branch')
+            with np.load(area/'trace.npz')as z:signal,old,torque=z['actor'],z['old'],z['torque']
+            table={r['variant']:r for r in panel['rows']}
+            check(list(table)==list(screen.configs())and signal.shape==(43,320),'43 programs')
+            files={}
+            for name,r in table.items():
+                alias=r['saved_as']
+                if alias not in files:
+                    p=area/(alias+'.npz')
+                    check(sha(p)==r['trajectory_sha256'],'motion')
+                    with np.load(p)as z:files[alias]=z['command']
+                check(r['trajectory_sha256']==table[alias]['trajectory_sha256']and
+                      screen.run.core.hash_array(files[alias])==r['ctrl_hash'],'saved command')
+                j=r['actor_trace']
+                if r['consumed']>=0:
+                    before=signal[j,272:].reshape(6,8);expected=screen.c6.revise(before,2)
+                    check(np.allclose(signal[j,200:248].reshape(6,8),expected,atol=1.e-10,rtol=0.),'conditional scoring')
+                check(r['off_tick']==screen.run.reserve_tick(old[j,:r['old_load_count']],r['event']),'support clock')
+                rows.append(dict(stats.enrich(r),job=k))
+            for (key,baseline,why),claim in zip(screen.contrasts(),panel['comparisons'],strict=True):
+                a,b=table[key],table[baseline]
+                z=screen.run.compare(a,b,files[a['saved_as']],files[b['saved_as']],
+                       torque[a['actor_trace']],torque[b['actor_trace']],why)
+                check(z==claim,'execution and timing')
+                timing.append(dict(z,parent=i,field=h,surface=a['profile'],speed=a['speed'],job=k))
+    check(missing==q['missing'] and len(rows)+len(m.IDS)==q['physical'],'assignment')
+    for key,v in q['counts'].items():
+        s=[r for r in rows if r['variant']==key]
+        check(v['n']==len(s)and v['strict']==sum(r['qualified']for r in s),'strict check')
+    pairs=[]
+    metrics=['utility','qualified','completed','strict_3cm','rmse','per_m','energy_per_m','joint_margin',
+             'projection_fraction','unverified_lifts','shear_energy_J','loaded15_m','max_wait_ms']
+    for a,b,why in screen.contrasts():
+        k=[r for r in timing if r['arm']==a and r['reference']==b]
+        t=q['contrasts'][a+'-'+b]
+        check(t['n']==len(k) and t['gain']==sum(r['gain']for r in k)and t['damage']==sum(r['damage']for r in k),'gain/loss')
+        for v in [None,.5,.9]:
+            s=rows if not v else [r for r in rows if r['speed']==v]
+            pairs+=stats.paired_set(s,['profile'],a,b,why+'/'+str(v or 'all'),metrics)
+    for key,weights in screen.integrals():
+        pairs+=stats.paired_set(rows,['profile'],key,'contrast','interactions',metrics,weights=weights)
+    paired_summary('b5',rows,[['variant'],['variant','speed'],['variant','profile']],q,pairs)
+    write('b5/timing.csv',timing)
+
+
 def d5_report():
     m,w,get=owner('d5')
     rows=[];groups=[]
@@ -976,7 +1054,7 @@ def z5_report(inputs=None):
 
 
 if __name__=='__main__':
-    methods=dict(d4=diagnostic,d5=d5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
+    methods=dict(d4=diagnostic,d5=d5_report,b5=b5_report,k7=k7_report,u6=u6_report,k6=k6_report,c6=c6_report,h5=h5_report,k5=k5_report,u5=u5_report,d6=d6_report,a5=a5_report,h4=h4_report,e6=e6_report,t4=t4_report,e4=e4_report,j4=j4_report,b4=b4_report,z5=z5_report)
     for key in sys.argv[1:]:
         if key in methods:methods[key]()
         else:motions(key)
