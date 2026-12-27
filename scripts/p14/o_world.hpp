@@ -17,6 +17,9 @@ struct Patch;
 static thread_local Patch* active=nullptr;
 static std::mutex run_lock;
 static mjfCollision stock=nullptr;
+#ifdef MCP_CALF
+#include "d5_setup.hpp"
+#endif
 static int collide(const mjModel*,const mjData*,mjContact*,int,int,mjtNum);
 
 struct Patch {
@@ -51,6 +54,11 @@ struct Patch {
         }
         if(enabled){
             active=this;
+#ifdef MCP_CALF
+            origin_time=d->time;
+            box_stock=mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_BOX];
+            mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_BOX]=deformed_box;
+#endif
 #ifdef MCP_SURFACE_RATE
 #ifdef MCP_TRANSPORT
             variant=2;
@@ -75,6 +83,9 @@ struct Patch {
             mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_SPHERE]=stock;
 #ifdef MCP_SURFACE_RATE
             if(variant)mjcb_control=previous;
+#endif
+#ifdef MCP_CALF
+            mjCOLLISIONFUNC[mjGEOM_PLANE][mjGEOM_BOX]=box_stock;
 #endif
             active=nullptr;
         }
@@ -204,6 +215,9 @@ static int collide(const mjModel*m,const mjData*d,mjContact*c,int a,int b,mjtNum
     }
     return n;
 }
+#ifdef MCP_CALF
+#include "d5_contact.hpp"
+#endif
 } // namespace support_world
 
 // Optional observer. No information about patch location, friction, capacity,
