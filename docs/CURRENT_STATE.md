@@ -1,7 +1,7 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-27 北京 · 同一动作的五组视频和日志对照**　同一次试探在低牵引刚层救回一条运动，叠加退让后又让跟踪超限。五组视频含反例、承重失验和低速全通过的负对照。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-27 北京 · K5 第七份记录的长窗缺测，K6 保留原始标准**　0.2 s 主比较仍有 1,319 个有效窗口。2 s 为 0/216，按缺测处理，不能补零。保留原技术错误，K6 重算该条后复用其他已签收记录。 [进展与证据](research/20261227-motion/README.md)
 <!-- end live -->
 
 [中文研究审查 PDF](research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](research/20261227-motion/phase-map.md) · [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)

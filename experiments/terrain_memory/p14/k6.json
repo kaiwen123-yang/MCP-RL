@@ -1,0 +1,51 @@
+{
+ "deadline": null,
+ "kill_on_conversation_end": false,
+ "label": "P14K6",
+ "rows": {
+  "P04-dev-PX14K6-recover-7": {
+   "args": [
+    "repair",
+    7
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14K6-recover-7"
+   ],
+   "cost": [
+    1,
+    4,
+    0,
+    3
+   ],
+   "kind": "report",
+   "needs": [],
+   "positions": 0
+  },
+  "P04-dev-PX14K6-summary": {
+   "args": [
+    "summary"
+   ],
+   "cmd": [
+    "p14.queue",
+    "worker",
+    "P04-dev-PX14K6-summary"
+   ],
+   "cost": [
+    1,
+    2,
+    0,
+    1
+   ],
+   "kind": "summary",
+   "needs": [
+    "P04-dev-PX14K6-recover-7"
+   ],
+   "positions": 0
+  }
+ },
+ "scope": "Re-score L7 only. Preserve the frozen K5 failed ticket, pre-command readings and target exclusions. No imputation, no threshold changes. Reuse all eight successful K5 recording jobs.",
+ "source_plan": "222678f1e823692c54b6f9c7e8e5a972d2473429ac3801a5d1addde19cafb346",
+ "wall_deadline_enabled": false
+}
