@@ -94,6 +94,9 @@ struct RobotSensors {
             for(int j=0;j<12;j++)da[6+j]=(speed[j]-vlast[j])/interval;
         }
         double inv[18];mj_mulM(m,d,inv,da);
+#ifdef MCP_H4
+        if(!h4::estimate(t,m,d,priorJoint,priorVel,previous_command,options,da,inv,velocity,height))return false;
+#endif
         double feetVel[4][3]{},height_from_leg[4],force[4]{},conf[4]{},ferr=0;
         const double bw=m->body_subtreemass[1]*9.81;
         for(int f=0;f<4;f++){

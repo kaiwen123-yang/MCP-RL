@@ -31,6 +31,9 @@ static void state(const mjData*d,double*out){
 #include "z_policy.hpp"
 #endif
 #ifdef MCP_INERTIAL
+#ifdef MCP_H4
+#include "h4_momentum.hpp"
+#endif
 #include "s_observer.hpp"
 #ifdef MCP_CORRECT
 #include "s2_accel.hpp"
@@ -193,6 +196,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             e[20+f]=patch.id[f];
         }
 #ifdef MCP_INERTIAL
+#ifdef MCP_H4
+        if(sense!=3 || lag || !h4::feed(it,bridge.model.get(),weights,world->sensordata+72,imu,bridge.dv,bridge.samples))return -1;
+#endif
         if(!bridge.measure(it,e+64,e+76,imu,gyro,last,lag,e))return -1;
 #ifdef MCP_CORRECT
         correction.correct(bridge,last,world->sensordata+72,imu,weights,it,e);
@@ -769,12 +775,18 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_RATE
             if(sub==10-bridge.width())bridge.encoder(d->qpos+7,d->qvel+6);
 #else
+#ifdef MCP_H4
+            if(!h4::mode)
+#endif
             if(sub==9)bridge.encoder(d->qpos+7,d->qvel+6);
 #endif
 #endif
             mj_step(m,d);
             patch.observe(e);
 #ifdef MCP_INERTIAL
+#ifdef MCP_H4
+            if(!h4::mode)
+#endif
             bridge.acceleration(d->sensordata+72,d->sensordata+81,d->sensordata+75,sub);
             // Truth is logged only for independent scoring. It never enters RobotSensors.
             for(int ci=0;ci<d->ncon;ci++){

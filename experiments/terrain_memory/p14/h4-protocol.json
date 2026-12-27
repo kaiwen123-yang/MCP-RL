@@ -1,0 +1,36 @@
+{
+ "study": "H4 | pre-command sampling and centroidal impulse correction",
+ "scope": "Development simulation. Reuse every G4 main assignment, with identical S2 observer inputs at control endpoints, Y5, S3 veto, hardware limits and objective. No formal holdout. Motivated by receipt-rate inspection and the mismatch between substep and packet integration. The public measurements are external evidence only and are never replayed as estimator truth.",
+ "G4": "58d7e20902c210c8d691e81bb708c7b0c8ff0a22",
+ "range": [
+  14832,
+  14896
+ ],
+ "ticks": 3200,
+ "clocks": [
+  "clean",
+  "planned"
+ ],
+ "modes": [
+  "band1k",
+  "left",
+  "right",
+  "balance",
+  "robust"
+ ],
+ "reference": "period_0",
+ "materials": [
+  "hard",
+  "smooth",
+  "weakening",
+  "thin",
+  "both",
+  "pliant"
+ ],
+ "sensing": "Existing 5 kHz read from G4 (period, no projection); band1k integrates start and midpoint. left uses a 500 Hz acceleration just after the previous command, with an additional pre-command S2 correction. right, balance and robust use a single pre-command packet per 2 ms, with all substep sensor samples disabled; unchanged current accelerometer innovation for S2. No hardware packet loss, asynchronous sampling, offsets or data noise modeled here. No virtual pressure sensor in the controller.",
+ "physics": "The previous and current joint encoders and gyroscope describe the interval. The right endpoint acceleration and lever-arm change give the first estimate. In balance, eliminate four ridge-regularized leg wrench estimates against the three translational equations and correct the interval velocity by the result. In robust, pull that estimate toward the endpoint by at most the original S2 residual scale of 1.45 m/s^2 (engineering sensitivity). Neither changes the torque, range, contact or lift checks.",
+ "outcome": "Primary paired contrast balance vs right for the clean 2 ms packet, equal weight for each of 64 parents inside the complete design. Endpoint force error, interval force error, horizontal velocity error, strict, unloaded lift count, speed tracking and mechanical cost. Secondary robustness and comparison to the original privileged sampling cadence. The planned arm adds the L4 feedforward and one-tick FIFO together. Count harm and all early stops, split clock, speed and surface. Report accelerations against the actual interval-average base velocity change only off-policy as a diagnostic.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
