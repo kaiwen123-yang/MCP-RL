@@ -1,0 +1,57 @@
+{
+ "study": "J4 | blind event policy with task-level utility and pre-release feasibility",
+ "scope": "Development, no formal split. Every ground changes in a prescribed mission; trigger only from restricted support sensing. No material labels, current world pose, cell identity or simulator contact in actor or feedback. Distinct copies start from the same full integration state, with exact prefix checks through every intervention.",
+ "W4": "297a4f325b7ab2b5b38dd438b736785a82a916aa",
+ "D4": "0533828d1572b50b91ef37caf13efe6a1c97a245",
+ "W3": "94743c64cb31c71b538933adddd8152b882a3191",
+ "train": [
+  14528,
+  14624
+ ],
+ "validation": [
+  14624,
+  14656
+ ],
+ "delivery": [
+  14656,
+  14720
+ ],
+ "speeds": [
+  0.5,
+  0.9
+ ],
+ "profiles": [
+  "nominal",
+  "rate",
+  "layer",
+  "combined"
+ ],
+ "pre": [
+  0,
+  3,
+  7
+ ],
+ "actions": [
+  "period",
+  "period+cone",
+  "compact",
+  "compact+cone",
+  "overlap",
+  "overlap+cone"
+ ],
+ "seed": 271412,
+ "ticks": 3000,
+ "arm": 3.35,
+ "cost": "U = qualified * (1 - 0.5 * W4 bounded timing loss). Same coefficients and original command in all arms. Report strict, slip, work, projection and harm separately. No early-stop selection.",
+ "opportunity": "Assess action information over the assigned four worlds including no change. After a fixed pre, compute mean best per material minus best mean over materials within a parent. Also compare global fixed vs per-parent fixed. Perfect information conditional on that finite menu is an upper bound only. With zero attainable action differences skip claiming learned benefit. Offline diagnostics always retain controls.",
+ "layout": "Four mission references with no maneuver or a prescribed steering and/or slowdown. Assign a world strip independently of the actual path using the commanded position at 3.55 s plus a uniform offset from -0.35 to 0.55 m. Lengths 0.36, 1.10 and through corridor end. Four equally weighted materials per physical parent. A no-change sham, rate-dependent varying friction, thin yielding layer, and combined. Sample continuous parameters in advance. Keep all misses and all null effects.",
+ "clocks": "Controller 2 ms, physical step 0.2 ms, S2+Y5 and frozen original S3 veto. From 3.35 s arm on next front swing, trigger on the existing restricted estimate after 80 percent of the nominal swing. Natural, normal test, normal+traction test. Decision after 4 ticks from sensor event. Read through t-1. Early release or termination gives no opportunity; the old controller is retained. 24 ms event cutoff, separately score command before actual lift, first different moment and decision wall time. No wall stop of a task.",
+ "menu": "Initial 200 ms swing and 50 ms overlap. At redecision continue 200/50, change to 164/50 or 176/72 for the next four launches; cross with standard/adaptive friction cap vs cap at 0.11. Original load checks and torque/command projection remain. Preemptive pass/fail screen and graded return from two constrained estimated wrench problems computed for all options and held identical across post arms.",
+ "measurement": "At 1/2/4 attempted handovers after the sensor decision, predict reach, elapsed time, speed error, slip, work, minimum joint margin, command correction and failed load events. Keep a terminal indicator even when there is no next lift. Do not use incomplete paths as zeros for valid motion. Distinguish missing decision and late command. At every active packet log true force separately from estimator inputs. Prefix, path and command hashes are checked.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false,
+ "return_model": "The 176/72 option also postpones the present due time by 22 ms once. Screen use of the incoming diagonal or its retained backup with frozen estimated geometry and inverse dynamics. Same projected cone iterations, torque and reach limits in all re-rankings. A decision may recommend continuing support without releasing. Never override release permission. Report fallback separately. No feasibility certificate or hardware claim.",
+ "budget": "96 training and 32 validation parents. 4 materials x 3 prior actions x 6 choices. 64 independent later delivery parents reserved only. Use a clean command channel in J4. Re-rank offline only as a diagnostic until closed loop is tested. Additional sample 16320 is engineering-only.",
+ "hidden_gate": "Evaluate masked vs observed, with matched intervention and wait. Train B4 only when at least 85% of rows reach a legal choice and the training menu gives >= 0.004 mean conditional utility gain or 1 percentage point in strict for at least one probe when allowed to see the realized outcomes over one constant continuation per parent. Otherwise retain the table as a negative result; no formal holdout."
+}

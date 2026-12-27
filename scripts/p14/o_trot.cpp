@@ -42,6 +42,9 @@ static void state(const mjData*d,double*out){
 #if defined(MCP_PROBE) || defined(MCP_CHAIN)
 #include "a2_probe.hpp"
 #endif
+#ifdef MCP_J4
+#include "j4_actor.hpp"
+#endif
 extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const double*p,double*log,int*reason,
         const double*cfg,const double*weights,double*extra
 #ifdef MCP_WALKWAY
@@ -58,7 +61,14 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     EventActor actor(cfg+18);
     int pre=0,post=0;const int wait=int(cfg[12]),cut=int(cfg[13]);
 #else
+#ifdef MCP_J4
+    if(!joint4::opts||!joint4::trace||sense!=3||lag!=0||int(cfg[12])!=4)return -1;
+    joint4::Actor choice;
+    int pre=0;
+    const int post=0,wait=int(cfg[12]),cut=int(cfg[13]);
+#else
     const int pre=int(cfg[10]),post=int(cfg[11]),wait=int(cfg[12]),cut=int(cfg[13]);
+#endif
 #endif
 #ifdef MCP_D4
     d4::logval.fill(0.);
@@ -228,6 +238,17 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             if(!closed && age+hold<=cut)consumed=decision+hold;
         }
         bool probing=age>=0 && age<wait;
+#ifdef MCP_J4
+        if(age==0){choice.begin(extra,r,it,watch);pre=choice.pre;}
+        if(decision==it){
+            auto start=Clock::now();
+            choice.choose(m,d,p,r,extra,event,it,watch,normal,consumed>=0);
+            joint4::trace[255]=chrono::duration<double,micro>(Clock::now()-start).count();
+        }
+        int program=choice.action(it,consumed,decision);
+        if(decision==it && program>=4)due+=.022;  // one extra overlap, no gate bypass
+        const double chosen_T=joint4::duration(program),chosen_O=joint4::overlap(program);
+#endif
 #ifdef MCP_TOOLKIT
         // New mechanical continuations can first act after legal commitment. Memory
         // of the incoming leg and slip signal is updated in all arms identically.
@@ -360,6 +381,13 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 watch=cand;arm=it;
             }
             next=1-next;due=t+period;
+#ifdef MCP_J4
+            if(program)due=t+(chosen_T+chosen_O);
+            if(consumed>=0&&it>=decision&&choice.transfers<4){
+                joint4::trace[264+choice.transfers]=it;
+                choice.transfers++;
+            }
+#endif
 #ifdef MCP_CHAIN
             if(compress)due-=.024;
 #endif
@@ -399,6 +427,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             bool initial=!it&&(f==1||f==2);
             if(initial || (lift&&(f==cand||f==3-cand))){
                 l.t0=t;l.T=initial?.097:T;l.air=true;l.hit=false;
+#ifdef MCP_J4
+                if(!initial&&program)l.T=chosen_T;
+#endif
 #ifdef MCP_CHAIN
                 if(!initial && compress)l.T-=.024;
 #endif
@@ -408,6 +439,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 copy_n(pos,3,l.start);
                 double sv[6];mj_objectVelocity(m,d,mjOBJ_GEOM,g,sv,0);copy_n(sv+3,3,l.speed);
                 double step=l.T+.5*(T+2*overlap);
+#ifdef MCP_J4
+                if(!initial&&program)step=l.T+.5*(chosen_T+2*chosen_O);
+#endif
                 double hx=(f<2?.1934:-.1934)+p[6],hy=(f%2?-1:1)*p[11];
                 double h=yaw+omega*step;
                 l.goal[0]=q[0]+cos(h)*hx-sin(h)*hy+step*((1-p[4])*ex+p[4]*v[0])+p[5]*(v[0]-ex);
@@ -558,6 +592,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 fr[0]+=test*cos(yaw);fr[1]+=test*sin(yaw);
             }
             double lim=(ease && f==watch)?.072:p[16];
+#ifdef MCP_J4
+            lim=joint4::grip(program,lim);
+#endif
 #ifdef MCP_SUPPORT
             double norm=hypot(fr[0],fr[1]);
 #ifdef MCP_ADAPT
