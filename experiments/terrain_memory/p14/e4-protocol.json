@@ -1,0 +1,39 @@
+{
+ "study": "E4 | history and future targets in a load and motion observer",
+ "scope": "W3 training traces only for fitting. Diagnostic and transfer are post hoc, development simulation, no claim for B or deployed improvement. Analytic S2 plus three history depths, matched head and budget. Future targets in the loss only.",
+ "W3": "94743c64cb31c71b538933adddd8152b882a3191",
+ "W4": "297a4f325b7ab2b5b38dd438b736785a82a916aa",
+ "D4": "0533828d1572b50b91ef37caf13efe6a1c97a245",
+ "seeds": [
+  2712271,
+  2712272,
+  2712273
+ ],
+ "network": {
+  "instant": 1,
+  "short": 3,
+  "history": 7,
+  "forecast": 7,
+  "rigid": 7,
+  "shuffle": 7,
+  "grouped": 7
+ },
+ "lags": [
+  0,
+  1,
+  2,
+  5,
+  10,
+  20,
+  40
+ ],
+ "hidden": 96,
+ "updates": 4800,
+ "batch": 4096,
+ "lr": 0.0015,
+ "train": "At each saved 10-ms anchor a 500 Hz packet stack. No random slicing across trajectories. Missing prehistory filled from first observation. Use all distinct anchors. Fit regularized prediction of current normal force residuals, horizontal velocity residual and height error. Forecast variants also predict mean support force over 20 ms, integrated slip through 80 ms, and current three-sample support. Mask censored futures. Material, absolute translation, simulated contact, future inputs and targets excluded from inputs. Normalize using training anchors only. Current reference speed is known. Same network tensor shapes, zero unused lags. The rigid, shuffle and grouped models use one W3 regime each. Report data exposure separately.",
+ "endpoints": "Pair held parents on original W3 no_veto and archive traces separately. Primary offline load RMSE for forecast vs analytic, secondary velocity and height error, current support Brier, near-decision support errors and slip. Treat decimated, FIFO, IMU bias separately. No numerical result authorizes control; subsequent tests use independently fixed variants on different starts.",
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false
+}
