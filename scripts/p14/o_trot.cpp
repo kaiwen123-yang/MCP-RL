@@ -49,6 +49,9 @@ static void state(const mjData*d,double*out){
 #include "a2_probe.hpp"
 #endif
 #ifdef MCP_J4
+#ifdef MCP_U5
+#include "c5_interval.hpp"
+#endif
 #include "j4_actor.hpp"
 #endif
 #ifdef MCP_E5
@@ -273,7 +276,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             // At the first new lift the old support is irrevocably gone for this decision.
             if(!closed && age+hold<=cut)consumed=decision+hold;
         }
+#ifdef MCP_U5
+        // No new pulse after the last observation at the start of event+3.
+        bool probing=age>=0 && age<3 && age<wait;
+#else
         bool probing=age>=0 && age<wait;
+#endif
 #ifdef MCP_J4
 #ifdef MCP_Z5
         if(age==0){
@@ -671,8 +679,27 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_CHAIN
         if(probing && pre && !closed){
             double request[164]{};
+#ifdef MCP_U5
+            // The normal component is the same for active and normal-only trials.
+            SupportProbe::inject(pre==7?3:pre,watch,bw,p,m,q,v,feetpos,J,contact,force,tau,request);
+            if(pre==7 && request[163]>0. && watch>=0 && watch<2){
+                int donor=2+watch;
+                if(!c5::apply(m,d,p,it,wgt,watch,donor,.0288*bw,feetpos,J,e+220,force,tau))return -1;
+            }
+#else
             SupportProbe::inject(pre,watch,bw,p,m,q,v,feetpos,J,contact,force,tau,request);
+#endif
             e[254]=request[161];e[255]=request[163];
+        }
+#endif
+#ifdef MCP_U5
+        if(program%2){
+            int first=watch;
+            if(closed){
+                double d0=min(force[0][2],force[3][2]),d1=min(force[1][2],force[2][2]);
+                first=d0>=d1?0:1;
+            }
+            if(first<0||first>1||!c5::apply(m,d,p,it,wgt,first,3-first,0.,feetpos,J,e+220,force,tau))return -1;
         }
 #endif
 #ifdef MCP_PROBE

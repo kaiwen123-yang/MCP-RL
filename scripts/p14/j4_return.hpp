@@ -4,12 +4,19 @@
 namespace joint4 {
 inline double duration(int action){return action<2?.200:action<4?.164:.176;}
 inline double overlap(int action){return action<4?.050:.072;}
+#ifdef MCP_U5
+inline double grip(int,double regular){return regular;}
+#else
 inline double grip(int action,double regular){return (action%2)?min(regular,.110):regular;}
+#endif
 
 struct Return {
     double A[6][12]{}, joint[12][3]{}, lower[12]{}, upper[12]{}, need[12]{}, goal[6]{};
     double trust[4]{}, cone[4]{}, reach[3]{}, weight=0.;
     int landing=-1;
+#ifdef MCP_U5
+    double point[4][3]{};
+#endif
     Return(const mjModel*m,mjData*d,const double*p,const double*r,const double*prev,
            const double*now,const double*normal,int foot) {
         const double *q=d->qpos,*v=d->qvel;
@@ -29,6 +36,9 @@ struct Return {
         for(int f=0;f<4;f++){
             int g=feet[f];
             double pt[3],J[54];copy_n(d->geom_xpos+3*g,3,pt);pt[2]-=.022;
+#ifdef MCP_U5
+            copy_n(pt,3,point[f]);
+#endif
             mj_jac(m,d,J,nullptr,pt,m->geom_bodyid[g]);
             for(int b=0;b<3;b++){
                 for(int j=0;j<6;j++)A[j][3*f+b]=J[b*18+j]/(j<3?1.:.23);
@@ -84,6 +94,29 @@ struct Return {
                 for(int b=0;b<3;b++)g[l+b]-=18.*diff*joint[j][b];
             }
             if(it==28){
+#ifdef MCP_U5
+                // Examine the incoming diagonal without changing its attainable six-axis wrench.
+                out[3]=1.;
+                if(!reserve){
+                    const int other=3-landing;
+                    c5::Pair pair;
+                    if(pair.geometry(point[landing],point[other],F+3*landing,F+3*other,
+                                      cone[landing],cone[other],trust[landing],trust[other])){
+                        for(int h=0;h<2;h++){
+                            int l=h?other:landing;
+                            for(int j=3*l;j<3*l+3;j++){
+                                double z=need[j]-mju_dot(joint[j],F+3*l,3);
+                                pair.torque.between(z,-mju_dot(joint[j],pair.d[h],3),lower[j],upper[j]);
+                            }
+                        }
+                        const double move=action%2?pair.best():0.;
+                        out[3]=clamp(pair.utilization(move),0.,1.);
+                        for(int j=0;j<3;j++){
+                            F[3*landing+j]+=move*pair.d[0][j];F[3*other+j]+=move*pair.d[1][j];
+                        }
+                    }
+                }
+#endif
                 out[0]=sqrt(mju_dot(r,r,6))/weight;
                 out[1]=peak;
                 out[2]=min(F[3*landing+2],F[3*(3-landing)+2])/weight;
@@ -107,7 +140,11 @@ struct Return {
     }
     void calculate(double*out)const{
         for(int odd=0;odd<2;odd++){
+#ifdef MCP_U5
+            double a[4],b[4];
+#else
             double a[3],b[3];
+#endif
             solve(odd,false,a);solve(odd,true,b);
             for(int h=0;h<3;h++){
                 double*z=out+(2*h+odd)*8;
@@ -118,6 +155,9 @@ struct Return {
                 double alpha=(h==2?.40:1.);
                 z[7]=alpha*a[0]+(1.20-alpha)*b[0]+.04*min(2.,a[1]+.2*b[1])
                     +.10*clamp((.018-reach[h])/.025,0.,2.)+.16*alpha*clamp((.18-a[2])/.18,0.,1.);
+#ifdef MCP_U5
+                z[7]+=.18*a[3]*a[3];
+#endif
             }
         }
     }

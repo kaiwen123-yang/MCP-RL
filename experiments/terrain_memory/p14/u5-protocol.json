@@ -1,0 +1,79 @@
+{
+ "study": "U5 | one causal loop from contact input to maneuver, action-conditioned consequences and a two-foot traction reserve",
+ "scope": "Development only. Preserve IROS A, B and C. No hardware or formal release. A composite implementation, no attribution to a standalone change by comparing it to previous mission populations. Inputs are ideal restricted simulated sensor endpoints, not measured hardware packets.",
+ "J4": "aafcc68ef9bc789a4ccca2ea45c4904e2ab82810",
+ "B4": "b55360b9f713a709864f5e89528cd5cb495b769a",
+ "Z5": "6326ff202424e960179d8edb95bda00ca662a2f2",
+ "H4": "43a366167569b23a9d1bfe10c38b728a9fdb919c",
+ "D6": "91e2f5e7ef49629d5a0f7e60cddbbe06dd6e1078",
+ "train": [
+  14928,
+  15024
+ ],
+ "validation": [
+  15024,
+  15056
+ ],
+ "delivery": [
+  15056,
+  15120
+ ],
+ "seed": 27128031,
+ "speeds": [
+  0.5,
+  0.9
+ ],
+ "missions": [
+  "steady",
+  "turn",
+  "brake_return",
+  "turn_brake_return"
+ ],
+ "layouts": [
+  "tile_0.36",
+  "lane_1.1",
+  "corridor_to_end",
+  "from_entry"
+ ],
+ "ground": [
+  "nominal",
+  "rate",
+  "layer",
+  "combined"
+ ],
+ "ticks": 3600,
+ "arm": 3.35,
+ "sampling": "Full 2x4x4 in each 32-parent block with random order, speed 0.5/0.9 m/s, straight/turn/brake-and-recover/combined, four placement classes. A smooth 0.48 rad heading change in 1.04 s at 3.35 s, unwound at 5.30 s and/or 55 percent reduction in requested speed over 0.80 s from 3.55 s, recovered at 5.20 s. Entire motion, no stopping or score modification to accommodate trajectory failures. No preview in the controller. Strip assigned by integrating the reference to 3.55 s plus an independent uniform offset -0.35 to +0.55 m, or covering the route from entry. Not selected from visits, outcomes or solves.",
+ "materials": "Four equally weighted worlds from every entry. Hard vs yielding, nominal vs rate-dependent shear. Shared point approach/site latch, no carry. Coefficient 0.50 vs uniform 0.105–0.260, rate effect -0.35 to +0.35, speed scale 0.075–0.190 m/s. Layer 6–25 mm, onset 48–95 N, mobility 0.0016–0.004, hardening 0–1200 N/m. Pressure and friction families are development ranges, not estimates of pavement frequency or measured material constants. Keep all non-entries and unobserved cases.",
+ "sensors": "H4 interval balance, one measurement per 2 ms before the command, no IMU samples inside the ten 0.2 ms substeps. Unchanged Y5 response and frozen S3 veto. Unmodified torque and servo position limits. A separate natural-motion high-rate and right endpoint reference are retained on delivery.",
+ "probing": "As in J4, 0/3/7 select natural, +0.08BW capped normal loading, or the same normal request plus a collinear internal test between incoming front foot and same-side rear incumbent. Requested test magnitude <=0.0288 BW, respecting both command torque intervals, planned loads and estimated friction limits. Zero when a safe segment is absent. At most the first three command ticks [0,2,4] ms. No stimulus at +6 ms because it cannot be present in the last high-level sensor input. Read only the post-event packets at 2 and 6 ms, decide at 8 ms, no change after release. Report actual force, timing and net task cost.",
+ "actions": [
+  "period",
+  "period_internal",
+  "compact",
+  "compact_internal",
+  "overlap",
+  "overlap_internal"
+ ],
+ "authority": "Base gait 200/50 ms. Same next-four-commit timing choices as J4. Instead of clipping all tangential requests to a smaller cone, odd options redistribute internal forces to minimize the larger estimated cone utilization, preserving planned resultant, moment, nominal per-leg 0.10 BW lower load where present, actuator feasibility and any active protection. Actual state and true support checked separately.",
+ "return_model": "Same bounded incoming and reserve inverse dynamics as J4. Evaluate analytically admissible shifts for the current predicted incoming pair. Add 0.18 times squared estimated normalized peak cone utilization to the risk, with 1 at unavailable support. Command re-ranking uses the same acceptance table as screening. Not a certificate or a new real-time guarantee.",
+ "learning": "Learning uses J4 input shape, 1/2/4 transfer labels and B4 cross-fitted outcome correction, event policy, 5 seeds, budgets 2 and 4. Physical tables never choose the split. Only the training plate admits fitting at >=85 percent legal events and >=0.004 utility or >=0.010 strict conditional perfect opportunity for at least one fixed prior, same as B4. Closed opportunity preserves all evidence and nonlearning online comparisons. Validation plays no role in fitting, sample or budget selection. All 64 delivery parents are mutually disjoint and unseen during training.",
+ "delivery_budget": 2,
+ "deadline": null,
+ "wall_deadline_enabled": false,
+ "kill_on_conversation_end": false,
+ "paired_seeds": [
+  2712911,
+  2712912,
+  2712913,
+  2712914,
+  2712915
+ ],
+ "budgets": [
+  2,
+  4
+ ],
+ "base_solver": "B4 learners and Z5 deployment share the same model families, network shape, admission criterion and policy budgets. New 5 paired seeds. Fit weights exclusively anew on U5 training parents. Neither a policy nor a label from J4, B4 or Z5 is read.",
+ "evaluation": "64 delivery parents. Each closure uses all four assigned worlds. Fixed origin, fixed internal redistribution, global training-table fixed strong control, six forced rule receivers (visible and masked), matched rule screen vs return for each pre, and high-rate natural and uncorrected right-endpoint natural references. If the U5 opportunity gate opens, also run all 23 learned or matched predictor comparison variants of Z5 re-fitted on U5; compare the learned full return vs full-table fixed. Neither additional natural reference is used for model choice. No reordering on deployment data.",
+ "claims": "Preserve forced pre-by-new-packet interaction and net gain, multi-handover policy vs direct/one/IPS/constant/nearest, screen vs response under matched rights and the 2x2x2 interaction on new parents. Report strict gains/losses, cumulative slip, work, timing and deadline damage. The high-rate and right-endpoint natural arms test the observer alone. Development targets do not replace formal release or permission to operate on hardware."
+}

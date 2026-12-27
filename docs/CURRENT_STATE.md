@@ -1,7 +1,7 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-27 北京 · 完成旧影片回读与副本清理**　收到 GitHub 原件及恢复索引签收后，清除了 W63 已结束任务的 256 个 MP4 副本，合计 1,884,917,053 字节。只动已核验且未被占用的成片，256 份逐帧时间表全部保留。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-27 北京 · U5 把三项问题放进同一运动控制环**　在 192 个新仿真起点上联结命令前单包估计、有限期主动试探、同父校正策略和提交前恢复。只允许第 6 ms 新包前的三拍刺激。学习须通过训练侧机会检验，旧三项定义不改。 [进展与证据](research/20261227-motion/README.md)
 <!-- end live -->
 
 [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)
