@@ -1,5 +1,9 @@
 # J8 开发批次
 
+**17:11:50 北京**　新批 J8 正常完成 7/488，已计 195 个物理位置、3 项旧表 GPU 拟合，P04 发布回执 0。 原 27 批正常完成 3183/3,481，实际 82592 个物理位置，已发布 3143 卷，待发布 41。
+
+[首批复核](opening.md) · [回执及状态快照](opening.json) · [冻结源码](https://github.com/kaiwen123-yang/MCP-RL/tree/4dc2c78b937cbd4b5f4929160928b0670ef33a24) · [J8 实验图](../../../../experiments/terrain_memory/p14/j8.json)
+
 [研究假设、实现与反例](../../../../docs/research/20261228-j8/README.md) · [注册表](../../../../experiments/terrain_memory/p14/j8.json) · [条件](../../../../experiments/terrain_memory/p14/j8-protocol.json)
 
 初次登记 488 项，上限 29,728 个物理位置，最多 60 项 GPU 作业。登记与实际执行、已上传、科学通过分开。单一任务前缀 P04-dev-PX14J8-。以冻结提交的 work/p04/P14J8/status.json、latest.json 和 accepted/*.json 核对。P04 发布端逐件上传，保留原始失败和停止原因。本批没有授权清理其他批次、调低磁盘保护或调用实机。
