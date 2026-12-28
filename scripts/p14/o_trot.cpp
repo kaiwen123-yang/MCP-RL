@@ -56,6 +56,9 @@ static void state(const mjData*d,double*out){
 #include "c5_interval.hpp"
 #endif
 #include "j4_actor.hpp"
+#ifdef MCP_M8
+#include "m8_action.hpp"
+#endif
 #endif
 #ifdef MCP_E5
 #include "e5_residual.hpp"
@@ -91,6 +94,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_J8
     if(!j8::log || !j8::costs || !j8::raw)return -1;
     int episode8=0;
+#ifdef MCP_M8
+    if(!m8::events)return -1;
+#endif
     auto reset8=[&](){
         joint4::trace=j8::log+272*episode8;
         c6::baseline=j8::raw+48*episode8;
@@ -316,8 +322,16 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             auto start=Clock::now();
             choice.begin(extra,r,it,watch);
             auto&record=joint4::trace;
+#ifdef MCP_M8
+            record[269]=choice.pre;
+            if((m8::mode&1) && !m8::informative(record)){
+                choice.pre=0;record[250]=0;record[263]=1.;
+            }
+            record[268]=chrono::duration<double,micro>(Clock::now()-start).count();
+#else
             record[268]=chrono::duration<double,micro>(Clock::now()-start).count();
             record[269]=choice.pre;
+#endif
             if(record[268]>joint4::opts[7]){choice.pre=0;record[250]=0;record[270]=1.;}
             pre=choice.pre;
         }
@@ -495,6 +509,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         e[31]=probing?pre:0;e[32]=due-t;e[33]=age;e[34]=it-hold;
         if(quiet){ex*=.88;ey*=.88;}
 
+#ifdef MCP_M8
+        double *delta8=m8::events+it*7;
+        m8::compute(joint4::trace,v,r,it,decision,consumed,choice.transfers,delta8);
+        qdd[0]=clip(qdd[0]+delta8[3],3.5);
+        qdd[1]=clip(qdd[1]+delta8[4],3.5);
+#endif
         double kz=p[8];
         double xerr=clip(xref-q[0],.2),yerr=clip(yref-q[1],.2);
         qdd[0]=clip(p[7]*(ex-v[0])+p[12]*xerr,3.5);
@@ -545,6 +565,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 double h=yaw+omega*step;
                 l.goal[0]=q[0]+cos(h)*hx-sin(h)*hy+step*((1-p[4])*ex+p[4]*v[0])+p[5]*(v[0]-ex);
                 l.goal[1]=q[1]+sin(h)*hx+cos(h)*hy+step*((1-p[4])*ey+p[4]*v[1])+p[5]*(v[1]-ey);
+#ifdef MCP_M8
+                if(!initial){l.goal[0]+=delta8[5];l.goal[1]+=delta8[6];}
+#endif
                 l.goal[2]=.021;
             }
             double s=l.T?(t-l.t0)/l.T:1.;

@@ -1,0 +1,20 @@
+{
+  "scope": "P14 06.2 simulation only. Leave the 96 J8 training and 32 validation starts isolated. Use R8 only after a signed model freeze. No user materials or hardware.",
+  "upstream": "beea2014e67b1a669742f78b6a55da558ad4c03c",
+  "single": [
+    16800,
+    16864
+  ],
+  "repeat": [
+    16864,
+    16896
+  ],
+  "observer": "blend, one-tick queue, force_only, 4/6 ms, protected lift checks",
+  "A": "Execute the proposed probe only on past velocity tracking discrepancy over 0.075 m/s or loaded foot slip cue over 0.12 m/s. Preserve matched active/passive x visible/hidden controls without high-level return.",
+  "B": "0.75 short + 0.25 late raw policy scores. Same 12-network compute for duplicated direct, short, late, IPS references. No validation-based choice.",
+  "C": "Continuous planar velocity-error correction at most 0.65 m/s^2 and capture-point landing correction at most 22 mm. Primary matched screen comparison uses identical feasibility set and score before the correction. Preserve body-only, landing-only and old risk.",
+  "metrics": "Parent-paired average over 4 worlds, all assigned and 0.9 separately. Strict, timed, gain, damage, first differing servo >= 0.1 Nm before unloading, energy and slip conditional on common completion. 5000 parent resamples. Data are development evidence only.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

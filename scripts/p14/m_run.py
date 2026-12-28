@@ -35,7 +35,7 @@ def fresh(out,parent,*,j8=False):
     from . import motion
     import mujoco as mj
     def extend(fn,**changes):
-        changes['PHASES']={'dev':range(14000,16800 if j8 else 16500)}
+        changes['PHASES']={'dev':range(14000,16900 if j8 else 16500)}
         return motion.scoped(fn,**changes)
     spec=motion.scoped(motion.specification,scoped=extend)
     acquire=motion.scoped(motion.acquire,specification=spec)
