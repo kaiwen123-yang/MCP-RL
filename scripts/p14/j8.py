@@ -238,6 +238,7 @@ def review(tag):
             scores=defaultdict(list)
             for i,r,_ in subset:
                 if metric not in ('utility','qualified','qualified_in_time')and not all(r[a]['completed'] for a in terms):continue
+                if any(r[a].get(metric)is None for a in terms):continue
                 scores[i].append(sum(r[a][metric]*v for a,v in terms.items()))
             return interval([np.mean(z)for z in scores.values()])
         for a,b,why in plant.pairs(tag,learned):
