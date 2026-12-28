@@ -1,5 +1,9 @@
 # 当前研究范围
 
+**2026-12-28 北京 19:50 续算截点 · P14 06.2**　16547 已恢复，复用 67 条，新增 5 条。J8 训练起点累计 67/96，训练尚未放行。R8 补齐 J8，V8 收尾旧批，N8 进行独立干预对照。M8 因工程错误已停发。旧队列的 running 是重启前快照。
+
+[计算签收与预计时间](../results/terrain_memory/p14/continuation-20261228/README.md) · [假设与修正](research/20261228-motion/README.md) · [原审查](research/20261228-review/README.md)
+
 [J8](research/20261228-j8/README.md) 属于 06.2 开发仿真。新鲜起点、已见训练表回放和 16320 工程检查分列。多事件只检验冻结的两阶段策略能否重复使用，不能表述为已经训练多事件 PPO。
 
 > 本轮仍属开发诊断。先前训练树的早期解释由 96 父复核补充，未完成批次不得当作确认性检验。 [12 月 28 日审查](research/20261228-review/README.md) · [20 页 PDF](research/20261228-review/review.pdf) · [27 批回执](research/20261228-review/lanes.csv) · [配对结果](research/20261228-review/pairs.csv)

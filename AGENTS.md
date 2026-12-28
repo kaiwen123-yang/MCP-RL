@@ -9,9 +9,9 @@ V8 续接 Z5、U5、C6，574 张完成票据不重发。R8 和 V8 的新身份�
 原 J8 于 18:24 的 16547 记录为强制程序超时保护，必须保留失败条目。19:01 实例重启后不能相信冻结前的 running 字段。R8 为 J8 的续算图，120 个已结算逻辑项只读导入，训练用 52 个已结算起点和 44 个待补起点。以新旧记录的并集核对，不能将重建、前缀诊断和新运动重复计数。
 
 <!-- P14 live -->
-**2026-12-28 北京 17:11:50 · J8 已在 D57 启动，P14 仍为 06.2。**　新批 J8 正常完成 7/488，已计 195 个物理位置、3 项旧表 GPU 拟合，P04 发布回执 0。新表拟合由训练父决定。数据为非原子截点，签收和科学结论分开。 [首批与前序证据](results/terrain_memory/p14/j8/opening.md)
+**2026-12-28 北京 19:50 续算截点 · P14 06.2**　16547 已恢复，复用 67 条，新增 5 条。J8 训练起点累计 67/96，训练尚未放行。R8 补齐 J8，V8 收尾旧批，N8 进行独立干预对照。M8 因工程错误已停发。旧队列的 running 是重启前快照。
 
-[设计和边界](docs/research/20261228-j8/README.md) · [批次状态](results/terrain_memory/p14/j8/README.md) · [前一轮审查](docs/research/20261228-review/README.md)
+[计算签收与预计时间](results/terrain_memory/p14/continuation-20261228/README.md) · [假设与修正](docs/research/20261228-motion/README.md) · [原审查](docs/research/20261228-review/README.md)
 <!-- end live -->
 
 [早前 32 父审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
@@ -19,6 +19,8 @@ V8 续接 Z5、U5、C6，574 张完成票据不重发。R8 和 V8 的新身份�
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
 ## 当前运行和检查
+
+以下 J8 命令只读重启前的历史快照，不能用于判断续跑存活。现行版本查看 R8、V8、N8 冻结检出的 work/p04/P14R8、P14V8、P14N8 各自的最新票据和 W61 实际租约。
 
 J8 的不可变计算提交为 4dc2c78b937cbd4b5f4929160928b0670ef33a24，tmux 为 p14-j8，P04 仍是唯一发布者。J8 使用 16512–16799，集中在一个 P14J8 图中，不能当作 27 个旧批次之一。开发目录加载 scripts/p14/env.sh 后，用 python -B -m p14.motion_status j8 --json 读取本批，python -B -m p14.study_audit 检查原 27 批。J8 的 replay/old/archive 只处理 U5 训练原件，禁止混入新父训练。新的 gate 由全部 96 个训练起点判断，保留关闭、失载、反向结果与同臂超时。控制器、发布、存储和真实活跃量分开读。不得重发已有身份。任何自动清理不涉及本研究队列的控制和恢复材料。
 

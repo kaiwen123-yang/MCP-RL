@@ -1,5 +1,9 @@
 # J8 开发批次
 
+**2026-12-28 北京 19:50 续算截点 · P14 06.2**　16547 已恢复，复用 67 条，新增 5 条。J8 训练起点累计 67/96，训练尚未放行。R8 补齐 J8，V8 收尾旧批，N8 进行独立干预对照。M8 因工程错误已停发。旧队列的 running 是重启前快照。
+
+[计算签收与预计时间](../continuation-20261228/README.md) · [假设与修正](../../../../docs/research/20261228-motion/README.md) · [原审查](../../../../docs/research/20261228-review/README.md)
+
 **17:11:50 北京**　新批 J8 正常完成 7/488，已计 195 个物理位置、3 项旧表 GPU 拟合，P04 发布回执 0。 原 27 批正常完成 3183/3,481，实际 82592 个物理位置，已发布 3143 卷，待发布 41。
 
 [首批复核](opening.md) · [回执及状态快照](opening.json) · [冻结源码](https://github.com/kaiwen123-yang/MCP-RL/tree/4dc2c78b937cbd4b5f4929160928b0670ef33a24) · [J8 实验图](../../../../experiments/terrain_memory/p14/j8.json)

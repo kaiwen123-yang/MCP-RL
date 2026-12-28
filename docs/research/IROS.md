@@ -11,9 +11,9 @@
 |C 提交前的全身可执行性及恢复反馈|实际写入、替代支撑与净救回超过仅筛选|窗口中无可行替代、迟到、或与筛选的实发相同|
 
 <!-- P14 live -->
-**2026-12-28 北京 17:11:50 · J8 已在 D57 启动，P14 仍为 06.2。**　新批 J8 正常完成 7/488，已计 195 个物理位置、3 项旧表 GPU 拟合，P04 发布回执 0。新表拟合由训练父决定。数据为非原子截点，签收和科学结论分开。 [首批与前序证据](../../results/terrain_memory/p14/j8/opening.md)
+**2026-12-28 北京 19:50 续算截点 · P14 06.2**　16547 已恢复，复用 67 条，新增 5 条。J8 训练起点累计 67/96，训练尚未放行。R8 补齐 J8，V8 收尾旧批，N8 进行独立干预对照。M8 因工程错误已停发。旧队列的 running 是重启前快照。
 
-[设计和边界](20261228-j8/README.md) · [批次状态](../../results/terrain_memory/p14/j8/README.md) · [前一轮审查](20261228-review/README.md)
+[计算签收与预计时间](../../results/terrain_memory/p14/continuation-20261228/README.md) · [假设与修正](20261228-motion/README.md) · [原审查](20261228-review/README.md)
 <!-- end live -->
 
 [英文稿及图表，证据截止 D4](20261227-motion/iros/README.md) · [三拍承重时钟复核](../../results/terrain_memory/p14/motion-20261227/gait/README.md)
