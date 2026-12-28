@@ -1,5 +1,7 @@
 # P14 · 12 月 27 日运动、估计与联合控制
 
+> 以下为原截点记录。全训练树已复核。15:43 时 D57 低于磁盘保护线，旧条件完工时间失效。运行状态请读取原控制器和新票据。 [12 月 28 日审查](../../../../docs/research/20261228-review/README.md) · [20 页 PDF](../../../../docs/research/20261228-review/review.pdf) · [27 批回执](../../../../docs/research/20261228-review/lanes.csv) · [配对结果](../../../../docs/research/20261228-review/pairs.csv)
+
 [中文研究审查 PDF](../../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../../docs/research/20261227-motion/phase-map.md) · [研究和协议](../../../../docs/research/20261227-motion/README.md) · [三项 IROS 定义](../../../../docs/research/IROS.md) · [离线中文报告](../../../../docs/research/20261227-motion/report-zh.html) · [同期主线结果](../contact-20261226/walk.md)
 
 [按学习门槛估时](audit/completion.md) · [工作进程、时限和签收审查](audit/README.md) · [实测并行](audit/summary.json) · [逐批状态](audit/lanes.csv) · [分卷证明](audit/published.csv)

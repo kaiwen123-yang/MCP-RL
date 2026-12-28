@@ -1,5 +1,7 @@
 # 当前研究范围
 
+> 本轮仍属开发诊断。先前训练树的早期解释由 96 父复核补充，未完成批次不得当作确认性检验。 [12 月 28 日审查](research/20261228-review/README.md) · [20 页 PDF](research/20261228-review/review.pdf) · [27 批回执](research/20261228-review/lanes.csv) · [配对结果](research/20261228-review/pairs.csv)
+
 [外部验证与任务分布](research/20261226-contact/interpretation.md)使用他人公开的 Go1 与 Go2 实测，仅作材料、运动和时钟的外部参照。低速压入、滑块干湿对比和模拟闭环分别汇报。原始水分、摩擦、负载和现实频率未经 Go2 实物标定。
 
 [状态](CURRENT_STATE.md) · [研究问题的定义](research/IROS.md) · [联合算法](research/20261227-motion/B5.md) · [执行与范围](research/20261227-motion/handoff.md) · [运行约定](../AGENTS.md)

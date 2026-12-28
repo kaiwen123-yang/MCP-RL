@@ -1,14 +1,18 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-28 北京 · 联合训练树、速度恢复与后台交接**　P14 仍在 06.2。J4 和 U5 各前 32 个训练起点的主动与自然观测区分了相同的世界。U5 的 37 次端点失载有 20 次在第四次换支之后。K8 四条原始回放已签收，持续承重是强对照。后台训练没有结束时限。 [进展与证据](research/20261227-motion/README.md)
+**2026-12-28 北京 15:43 · P14 仍在 06.2**　96 个训练父的完整结果为 J4 未达到学习门槛、U5 达到效用门槛。B5 已实发 14/32 父。C6 自然条件等待的 128 对中，恢复重排没有改变命令。三个问题仍待同版闭环验证。截点时磁盘保护阻止新发单，350 项未发。旧完工估计已失效。
+
+[12 月 28 日审查](research/20261228-review/README.md) · [20 页 PDF](research/20261228-review/review.pdf) · [27 批回执](research/20261228-review/lanes.csv) · [配对结果](research/20261228-review/pairs.csv)
 <!-- end live -->
 
-[中文研究审查 PDF](research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)
+[早前 32 父审查 PDF](research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../docs/research/20261226-p14/evidence-zh.html)
 
 ## 当前的科学阶段和执行入口
+
+U6 在 0.9 m/s 同一力估计和 2 ms 排队下，原样与计划前馈为 10/64、43/64。B5 即时联合与直接回报为 52/56、54/56，同时满足计算预算和严格运动的各 39/56。这些是不同问题和不同分母。完整期刊与会议目标未改变。
 
 [工作交接](research/20261227-motion/handoff.md) · [06.2 逐项核对](research/20261227-motion/phase-map.md) · [完整批次](../results/terrain_memory/p14/motion-20261227/README.md) · [分卷和并发](../results/terrain_memory/p14/motion-20261227/audit/README.md)
 

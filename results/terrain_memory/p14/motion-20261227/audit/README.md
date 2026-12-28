@@ -1,5 +1,7 @@
 # D57 · 任务、占用与原件核验
 
+> 以下为原截点记录。全训练树已复核。15:43 时 D57 低于磁盘保护线，旧条件完工时间失效。运行状态请读取原控制器和新票据。 [12 月 28 日审查](../../../../../docs/research/20261228-review/README.md) · [20 页 PDF](../../../../../docs/research/20261228-review/review.pdf) · [27 批回执](../../../../../docs/research/20261228-review/lanes.csv) · [配对结果](../../../../../docs/research/20261228-review/pairs.csv)
+
 [按批任务快照](lanes.csv) · [总体计数、累计并行和资源](summary.json) · [逐作业上载校验](published.csv) · [上载核查截点](published.json) · [所有批次的原假设及版本](../README.md)
 
 [作业何时可能完成](completion.md)列出北京时间、训练门槛、共享负荷、工时估算偏差和可用磁盘。这个推算仅用于交接，不参与发单，也不给实验添加截止。

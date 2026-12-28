@@ -1,16 +1,20 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-28 北京 · 联合训练树、速度恢复与后台交接**　P14 仍在 06.2。J4 和 U5 各前 32 个训练起点的主动与自然观测区分了相同的世界。U5 的 37 次端点失载有 20 次在第四次换支之后。K8 四条原始回放已签收，持续承重是强对照。后台训练没有结束时限。 [进展与证据](docs/research/20261227-motion/README.md)
+**2026-12-28 北京 15:43 · P14 仍在 06.2**　96 个训练父的完整结果为 J4 未达到学习门槛、U5 达到效用门槛。B5 已实发 14/32 父。C6 自然条件等待的 128 对中，恢复重排没有改变命令。三个问题仍待同版闭环验证。截点时磁盘保护阻止新发单，350 项未发。旧完工估计已失效。
+
+[12 月 28 日审查](docs/research/20261228-review/README.md) · [20 页 PDF](docs/research/20261228-review/review.pdf) · [27 批回执](docs/research/20261228-review/lanes.csv) · [配对结果](docs/research/20261228-review/pairs.csv)
 <!-- end live -->
 
-[中文研究审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
+[早前 32 父审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
 ## 当前运行和检查
 
-先读[训练树复算](docs/research/20261227-motion/joint-audit.md)、[K8 同状态恢复](results/terrain_memory/p14/motion-20261227/k8/README.md)和[后台估时](results/terrain_memory/p14/motion-20261227/audit/completion.md)。前 32 个训练起点只作诊断，不能代替原定 96 个训练父的拟合许可。保留端点与前段冲量两套检查，原验收条件不动。估算日期不写入训练时限。若磁盘保护触发，先查本项目原件和剩余任务，不能降低原有保护线或动其他项目。
+先读[完整训练树、实发与恢复顺序](docs/research/20261228-review/README.md)和[分卷、时钟与承重](docs/research/20261228-review/audit.json)。当前 96 父复核取代早期 32 父外推。U5 端点判定未过的 128 次起摆中，52 次在第 4 次换支后，保留原判据与前区间冲量敏感性。B5 的 15227 两条后段失载都在第 13 次换支，且两臂触发拍均超预算。不要据中途结果调参。
+
+15:43 截点有 3,109 项正常完成、3,110 份发布回执，含 K5 原错误，实际计算和排队均为零。先读实时配额和原调度器，空间恢复后核对原票据增量。B4 的 10 个拟合与 10 个对应评估已条件跳过，不补发。不得降低原磁盘保护线、触动其他项目或为占用显存重开批次。此前的[后台估算](results/terrain_memory/p14/motion-20261227/audit/completion.md)只供历史回放。
 
 在 D57 的 P14-dev-20261226 检出加载 scripts/p14/env.sh，运行 `python -B -m p14.motion_status --json` 和 `python -B -m p14.study_audit` 读取当前状态。先看[交接](docs/research/20261227-motion/handoff.md)、[登记表](results/terrain_memory/p14/motion-20261227/README.md)及[逐件复核](results/terrain_memory/p14/motion-20261227/audit/README.md)。网页与提交内的数字都有截点，不能当作实时进度。
 

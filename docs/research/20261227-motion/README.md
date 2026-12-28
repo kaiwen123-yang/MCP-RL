@@ -1,5 +1,7 @@
 # 未知承托和牵引下，如何让下一次换支更可靠
 
+> 以下为原截点记录。全训练树已复核。15:43 时 D57 低于磁盘保护线，旧条件完工时间失效。运行状态请读取原控制器和新票据。 [12 月 28 日审查](../20261228-review/README.md) · [20 页 PDF](../20261228-review/review.pdf) · [27 批回执](../20261228-review/lanes.csv) · [配对结果](../20261228-review/pairs.csv)
+
 2026-12-27 启动，12 月 28 日继续更新，北京时间。开发仿真阶段。正式留出保持隔离。以[三项 IROS 科学问题](../IROS.md)为准，本文沿用其定义。
 
 [条件完工时间](../../../results/terrain_memory/p14/motion-20261227/audit/completion.md) · [当前工作交接](handoff.md) · [中文研究审查 PDF](review-zh.pdf) · [06.2 进度逐项核对](phase-map.md) · [中文交互报告](report-zh.html) · [英文技术补充，含 E4 与外部记录](iros/supplement.pdf) · [IROS 英文稿](iros/README.md) · [27 批调度、提交和证据](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献对照](literature.md)
