@@ -29435,3 +29435,16 @@ P12N 至 159/160。P13C 柔顺先导短停与长停首次修正前均一致，�
 ## 2026-12-18 晚 · P12C 复算和 P13 正式交接
 
 [独立确认、速度与有效目录](../results/terrain_memory/p13/README.md) 覆盖此前仅按 tmux 创建记录所作的判断。P12C 全部 66 个附件的 GitHub 元数据逐个比对通过，四臂均 91/96。P12N 于 22:08:28 完成，P12M 在 22:08:41 自动签发。新 GPU 队列第一次等待时参数错误，签发量为零，修正后按发布容量拆分。有效 G/H、L、J/D 分别为 e769eaac52c7、51e2d804adb9、6c3dbc50edac。七个 P13 调度和存储窗口都已经核验心跳。D57 上完成 17 项单元检查，本地 P12 旧证据核验通过。未运行新 GPU 长训的真实数值资格，待 F 完成后由服务器执行。
+
+
+## MCP-D57-1228 归档五批已签收入场诊断并恢复磁盘余量
+
+2026-12-28 · 北京时间
+
+D57 数据盘最初仅余 99.62 GiB，原队列的存储保护已阻止新发单。未改任务、训练参数、磁盘保护、保留判据或主线源码。在已结束的 W4、E5、L4、G4、H5 的 368 个合格入场任务中，核对来源提交、租约、签收、发布凭证、线上附件身份和 SHA-256。按原始顺序重建 368 个 TAR 的完整字节流，逐卷与线上摘要相符。完整下载附件 952345825，实际写回并核对 21 个成员。上传和全文回读了[逐文件索引](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-verified-20261228/entry28.csv.gz)和[恢复脚本](https://github.com/kaiwen123-yang/MCP-RL/releases/download/d57-verified-20261228/restore_segments.py)。
+
+清理仅涉及 approach 和 support 下 7,728 个分段诊断数组，共 6,616,870,410 字节。保留入场、历史、积分状态、轨迹、结果、命令和训练接续文件，清理前后复核 3,680 个关键文件。K5 的原错误与阻塞保留。未处理在运行的检出。原调度器在空间恢复后继续发单，当前常规检查为 python -B -m p14.study_audit --json。
+
+如需用 p14.verify_published 或 p14.certify 重放全量原始分卷，先补齐相应旧分段。将同一 Release 的两个附件放在空目录，用新版 GitHub CLI 和 Python 执行 `python restore_segments.py entry28.csv.gz --asset-id 952345825 --out recovered --scratch .` 可复原示例。选取所有本批路径可用 `--prefix MCP-RL-p04-` 代替 --asset-id 及编号，预留至少 7 GiB 另加运行所需空间。工具拒绝覆盖已有文件。仅回填所需路径，未复原前勿用缺件目录代表完整原卷。
+
+核验索引 SHA-256 `d8de0c9d0b5b8e416b8694686549c7b1515af9538bbc1496333f5f9bdecc5528`
