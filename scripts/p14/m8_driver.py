@@ -7,7 +7,13 @@ import ctypes as ct,numpy as np
 LIB=ROOT/'work/motionM8/w2_trot.so'
 SINGLE=range(16800,16864)
 MULTI=range(16864,16896)
-mission=scoped(base.mission,TRAIN=SINGLE,VALID=(),TEST=(),BASELINE=(),LONG=MULTI)
+raw_mission=scoped(base.mission,TRAIN=SINGLE,VALID=(),TEST=(),BASELINE=(),LONG=MULTI)
+def mission(i,long=False,stress=False):
+    # Three technically censored engineering entries stay in M8, with all
+    # their original artifacts. Preserve their assigned cells on fresh starts.
+    k={16896:16800,16897:16832,16898:16864}.get(i,i)
+    d,w,r=raw_mission(k,long,stress)
+    return dict(d,parent=i),w,r
 original=scoped(base.run,LIB=LIB)
 
 def combine(m):

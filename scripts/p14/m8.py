@@ -94,7 +94,7 @@ def motion(out,i,use):
             check(sha(dst/'trace.npz')==v['digest'] and v['parent']==i and v['field']==h,'panel binding')
             for a in v['rows']:check(sha(dst/(a['saved_as']+'.npz'))==a['trajectory_sha256'],'preserved arm')
         else:v=sim.panel(dst,i,h,start,models,use)
-        salvage.cache_field(dst,v);groups.append(v)
+        salvage.cp.cache_field(dst,v);groups.append(v)
     return dict(parent=i,state=key,entered=True,groups=groups,physical=int(not use)+sum(x['physical'] for x in groups))
 def summarize(use):
     result={}

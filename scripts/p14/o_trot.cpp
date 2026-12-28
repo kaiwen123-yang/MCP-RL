@@ -512,13 +512,15 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_M8
         double *delta8=m8::events+it*7;
         m8::compute(joint4::trace,v,r,it,decision,consumed,choice.transfers,delta8);
-        qdd[0]=clip(qdd[0]+delta8[3],3.5);
-        qdd[1]=clip(qdd[1]+delta8[4],3.5);
 #endif
         double kz=p[8];
         double xerr=clip(xref-q[0],.2),yerr=clip(yref-q[1],.2);
         qdd[0]=clip(p[7]*(ex-v[0])+p[12]*xerr,3.5);
         qdd[1]=clip(p[7]*(ey-v[1])+p[12]*yerr,3.5);
+#ifdef MCP_M8
+        qdd[0]=clip(qdd[0]+delta8[3],3.5);
+        qdd[1]=clip(qdd[1]+delta8[4],3.5);
+#endif
         qdd[2]=clip(kz*(p[2]-q[2])-1.6*sqrt(kz)*v[2],10.);
 #ifdef MCP_CHAIN
         if(crouch){
