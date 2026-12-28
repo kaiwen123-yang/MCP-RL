@@ -1,5 +1,7 @@
 # 当前研究范围
 
+[J8](research/20261228-j8/README.md) 属于 06.2 开发仿真。新鲜起点、已见训练表回放和 16320 工程检查分列。多事件只检验冻结的两阶段策略能否重复使用，不能表述为已经训练多事件 PPO。
+
 > 本轮仍属开发诊断。先前训练树的早期解释由 96 父复核补充，未完成批次不得当作确认性检验。 [12 月 28 日审查](research/20261228-review/README.md) · [20 页 PDF](research/20261228-review/review.pdf) · [27 批回执](research/20261228-review/lanes.csv) · [配对结果](research/20261228-review/pairs.csv)
 
 [外部验证与任务分布](research/20261226-contact/interpretation.md)使用他人公开的 Go1 与 Go2 实测，仅作材料、运动和时钟的外部参照。低速压入、滑块干湿对比和模拟闭环分别汇报。原始水分、摩擦、负载和现实频率未经 Go2 实物标定。

@@ -14,6 +14,9 @@ constexpr int size(int d,int k){return 2*d+(d+1)*H+(H+1)*k;}
 #ifdef MCP_Z5
 #include "z5_policy.hpp"
 #endif
+#ifdef MCP_J8
+#include "j8_return.hpp"
+#endif
 struct Actor {
     int pre=0,post=0,transfers=0;
     bool valid=false;
@@ -58,7 +61,12 @@ struct Actor {
     void choose(const mjModel*m,mjData*d,const double*p,const double*r,const double*E,
                 int event,int it,int f,const double*normal,bool legal){
         if(!valid || it!=event+4)return;
-        packet(E+(event+1)*256,feature+100);packet(E+(event+3)*256,feature+148);
+        #ifdef MCP_J8
+        packet(E+(event+(j8::late_packet?2:1))*256,feature+100);
+#else
+        packet(E+(event+1)*256,feature+100);
+#endif
+        packet(E+(event+3)*256,feature+148);
         feature[196+(pre==3?1:pre==7?2:0)]=1.;
         copy_n(feature,Full,trace);trace[251]=it;trace[252]=double(legal);
         if(!legal)return;
@@ -67,6 +75,9 @@ struct Actor {
         feedback.calculate(trace+200);
 #ifdef MCP_C6
         c6::adjust(trace+200);
+#ifdef MCP_J8
+        effort_return(feedback,d,trace+200);
+#endif
 #endif
         double x[Full],values[K]{};copy_n(feature,Full,x);
         if(opts[2]>.5)fill_n(x+100,96,0.);

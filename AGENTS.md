@@ -1,9 +1,9 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-28 北京 15:43 · P14 仍在 06.2**　96 个训练父的完整结果为 J4 未达到学习门槛、U5 达到效用门槛。B5 已实发 14/32 父。C6 自然条件等待的 128 对中，恢复重排没有改变命令。三个问题仍待同版闭环验证。截点时磁盘保护阻止新发单，350 项未发。旧完工估计已失效。
+**2026-12-28 北京 · J8 已登记，P14 仍处于 06.2**　旧队列已恢复发单。新开发批次保持三个问题，比较 4/6 ms 观测、延伸到第 13 次换支与终点的预测监督、预估支撑力矩与重复接触决策。288 个新开发起点，488 项登记，最多 29,728 个物理位置、60 项 GPU 作业。按训练门槛自动衔接，未开放正式留出。清理工作另行处理。
 
-[12 月 28 日审查](docs/research/20261228-review/README.md) · [20 页 PDF](docs/research/20261228-review/review.pdf) · [27 批回执](docs/research/20261228-review/lanes.csv) · [配对结果](docs/research/20261228-review/pairs.csv)
+[设计和边界](docs/research/20261228-j8/README.md) · [批次状态](results/terrain_memory/p14/j8/README.md) · [前一轮审查](docs/research/20261228-review/README.md)
 <!-- end live -->
 
 [早前 32 父审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
@@ -11,6 +11,10 @@
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
 ## 当前运行和检查
+
+J8 使用 16512–16799，集中在一个 P14J8 图中，不能当作 27 个旧批次之一。开发目录加载 scripts/p14/env.sh 后，用 python -B -m p14.motion_status j8 --json 读取本批，python -B -m p14.study_audit 检查原 27 批。J8 的 replay/old/archive 只处理 U5 训练原件，禁止混入新父训练。新的 gate 由全部 96 个训练起点判断，保留关闭、失载、反向结果与同臂超时。控制器、发布、存储和真实活跃量分开读。不得重发已有身份。任何自动清理不涉及本研究队列的控制和恢复材料。
+
+### 前一轮截至 15:43 的判断
 
 先读[完整训练树、实发与恢复顺序](docs/research/20261228-review/README.md)和[分卷、时钟与承重](docs/research/20261228-review/audit.json)。当前 96 父复核取代早期 32 父外推。U5 端点判定未过的 128 次起摆中，52 次在第 4 次换支后，保留原判据与前区间冲量敏感性。B5 的 15227 两条后段失载都在第 13 次换支，且两臂触发拍均超预算。不要据中途结果调参。
 

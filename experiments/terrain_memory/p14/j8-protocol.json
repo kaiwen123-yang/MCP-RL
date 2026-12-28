@@ -1,0 +1,70 @@
+{
+  "study": "P14 06.2 J8",
+  "scope": "Development-only, no formal split, no robot deployment. Hold 2 ms and keep individual deadlines. Independent delayed single-event and repeated-event evaluations. No controller receives material or simulator state.",
+  "owner_parent": "1723121b1ae83e7e48be577397afe565ca3320fb",
+  "U5": "e0b6623e1040e32f9893a513af50727c6b46f56b",
+  "ranges_exclusive_end": {
+    "train": [
+      16512,
+      16608
+    ],
+    "validation": [
+      16608,
+      16640
+    ],
+    "delivery": [
+      16640,
+      16704
+    ],
+    "clock_sensor_probe": [
+      16704,
+      16768
+    ],
+    "routes": [
+      16768,
+      16800
+    ]
+  },
+  "gates": {
+    "legal": 0.85,
+    "min_utility": 0.004,
+    "min_pass": 0.01,
+    "rule": "Both families of controls retained. Fit only if legal threshold and either gap in 96 assigned training parents. Require 96 entries, complete causal branches, no numerical failure. Keep failure and no-entry denominators."
+  },
+  "old_data": "Frozen U5 training only for matched six-horizon diagnostics. Does not feed J8 training.",
+  "paired_seeds": [
+    281221,
+    281222,
+    281223,
+    281224,
+    281225,
+    281226
+  ],
+  "budget": [
+    2,
+    6
+  ],
+  "folds": 4,
+  "world_updates": 180,
+  "policy_updates": 240,
+  "arms": [
+    "direct",
+    "one",
+    "short",
+    "late",
+    "blind"
+  ],
+  "horizons": [
+    1,
+    2,
+    4,
+    8,
+    13,
+    "end"
+  ],
+  "primary": "Mean paired utility within parent; 0.9 m/s separately. A traction visible-minus-blind minus natural contrast AND net. B late_return vs direct_return with short, one, model, IPS, nearest and fixed. C late_return vs late_screen matched pre/option set, actual pre-release torque changes. Integrated late_return vs fixed and react. 12s repeats vs single reported separately.",
+  "safety": "Original endpoint success and pre-lift 3-tick contact thresholds unchanged. Record numerator attrition, previously supported impulses, stops, slip, projection, work, feedback timing and added harm. Censor incomplete horizons. No automatic promotion.",
+  "deadline": null,
+  "wall_deadline_enabled": false,
+  "kill_on_conversation_end": false
+}

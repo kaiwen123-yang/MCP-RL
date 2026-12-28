@@ -155,7 +155,11 @@ struct Patch {
             auto& con=plant->contact[c];
             if(con.geom1!=0 && con.geom2!=0)continue;
             int g=max(con.geom1,con.geom2);
-            for(int f=0;f<4;f++)if(g==feet[f]&&id[f]>=0){
+            for(int f=0;f<4;f++)if(g==feet[f]&&(id[f]>=0
+#ifdef MCP_J8
+                || weight[f]>0.
+#endif
+                )){
                 double v[6];mj_contactForce(m,plant,c,v);
                 F[f]+=v[0]; visited++;
 #ifdef MCP_WALKWAY

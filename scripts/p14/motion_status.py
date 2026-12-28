@@ -12,6 +12,10 @@ def main():
     args=parser.parse_args()
     cs.REVS.update(SOURCES)
     chosen=args.lanes or list(SOURCES)
+    if 'j8' in (x.lower() for x in chosen):
+        found=list(BASE.glob('MCP-RL-p04-*/work/p04/P14J8/boundary.json'))
+        check(len(found)==1,'J8 needs one frozen boundary')
+        cs.REVS['j8']=read(found[0])['source']
     rows=[]
     for lane in chosen:
         try:

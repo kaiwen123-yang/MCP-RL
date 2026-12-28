@@ -29,10 +29,21 @@ void position_friction(int f,const double*x){
     lag_speed[f]=hypot(vel[3]-.022*vel[1],vel[4]+.022*vel[0]);
     const double r=lag_speed[f]/speed_scale;
     // Only previously computed kinematics enter friction. No solver look-ahead.
-    const double target=mu+delta_mu*(r*r/(1.+r*r));
+    double target=mu+delta_mu*(r*r/(1.+r*r));
+#ifdef MCP_J8
+    // Independent second low-traction strip after a hard gap. Plant side only.
+    if(j8_ground::left<j8_ground::right && id[f]<0){
+        const double h=clamp(cap(x[0]-j8_ground::left)-cap(x[0]-j8_ground::right),0.,1.);
+        if(h>0.){cover[f]=weight[f]=h;target=j8_ground::friction;}
+    }
+#endif
     effective[f]=weight[f]>=1.?target:original_mu[f]+weight[f]*(target-original_mu[f]);
     m->geom_friction[3*feet[f]]=effective[f];
-    m->geom_priority[feet[f]]=id[f]>=0?1:original_priority[f];
+    m->geom_priority[feet[f]]=(id[f]>=0
+#ifdef MCP_J8
+        || weight[f]>0.
+#endif
+        )?1:original_priority[f];
 }
 void record_contact(int f,double F,double shear){
     const double h=m->opt.timestep;

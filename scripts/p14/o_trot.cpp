@@ -26,6 +26,9 @@ static void state(const mjData*d,double*out){
 #ifdef MCP_D4
 #include "d4_contact.hpp"
 #endif
+#ifdef MCP_J8
+#include "j8_context.hpp"
+#endif
 #include "o_world.hpp"
 #ifdef MCP_D6
 #include "d6_contact.hpp"
@@ -85,6 +88,16 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_J4
     if(!joint4::opts||!joint4::trace||sense!=3||lag!=0||int(cfg[12])!=4)return -1;
     joint4::Actor choice;
+#ifdef MCP_J8
+    if(!j8::log || !j8::costs || !j8::raw)return -1;
+    int episode8=0;
+    auto reset8=[&](){
+        joint4::trace=j8::log+272*episode8;
+        c6::baseline=j8::raw+48*episode8;
+        j8::index=episode8;
+    };
+    reset8();
+#endif
     int pre=0;
     const int post=0,wait=int(cfg[12]),cut=int(cfg[13]);
 #else
@@ -469,6 +482,15 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             if(compress)due-=.024;
 #endif
         }
+#ifdef MCP_J8
+        // The previous four scheduled transfers have already completed.
+        // Start the next contact history on a *later* lift, without resetting the plant.
+        if(lift && j8::repeat && episode8+1<j8::cap && decision>=0 &&
+           ((choice.transfers==4 && joint4::trace[267]<it) || consumed<0)){
+            ++episode8;reset8();choice=joint4::Actor{};
+            watch=cand;arm=it;event=decision=consumed=-1;closed=false;pre=0;
+        }
+#endif
         e[24]=watch;e[25]=arm;e[26]=event;e[27]=decision;e[28]=consumed;e[29]=closed;e[30]=action;
         e[31]=probing?pre:0;e[32]=due-t;e[33]=age;e[34]=it-hold;
         if(quiet){ex*=.88;ey*=.88;}
@@ -692,7 +714,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             for(int ax=0;ax<3;ax++)for(int a=0;a<18;a++)tau[a]-=J[f][18*ax+a]*fr[ax];
         }
 #ifdef MCP_CHAIN
-        if(probing && pre && !closed){
+        if(probing && pre && !closed
+#ifdef MCP_J8
+           && (!j8::short_pulse || age==0)
+#endif
+          ){
             double request[164]{};
 #ifdef MCP_U5
             // The normal component is the same for active and normal-only trials.

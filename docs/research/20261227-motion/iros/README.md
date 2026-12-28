@@ -1,5 +1,7 @@
 # When Can Contact Information Improve Support Transfer in Blind Quadruped Locomotion?
 
+[New development protocol](../../20261228-j8/README.md) · J8 tests later outcome supervision and repeated decisions. The earlier manuscript keeps its original evidence cutoff.
+
 > 以下论文有各自证据截点。本次审查没有改写论文或开放正式留出。 [12 月 28 日审查](../../20261228-review/README.md) · [20 页 PDF](../../20261228-review/review.pdf) · [27 批回执](../../20261228-review/lanes.csv) · [配对结果](../../20261228-review/pairs.csv)
 
 [English working manuscript](paper.md) · [Paginated research PDF](paper.pdf) · [Earlier technical derivations](../../20261226-p14/iros/methods.md) · [Evidence by batch](../../../../results/terrain_memory/p14/motion-20261227/README.md) · [Prior comparison tables](../../../../results/terrain_memory/p14/contact-20261226/walk.md)
