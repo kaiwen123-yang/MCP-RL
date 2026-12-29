@@ -1,5 +1,13 @@
 # MCP-RL 研究与运行
 
+<!-- P14 live -->
+**2026-12-29 北京 · P14 06.2 · O8 已在 D57 启动**　16:50 启动，独立计算版本 1a568d903874。614 项、512 个新开发起点，另有 72 条 N8 旧条件只做新分支。并发实测达到 15 路，自动发布已核验。训练先判定 96 个新起点的许可，满足后拟合 18 组并冻结，联合对照等待冻结。未开正式留出。此前 V8、R8、N8 的 627 项已结清，不重发。
+
+[O8 六条研究线与时间估算](docs/research/20261229-o8/README.md) · [实际签收快照](docs/research/20261229-o8/startup.json) · [任务图](experiments/terrain_memory/p14/o8.json) · [N8 报告与回放](docs/research/20261229-n8/README.md) · [O8 结果分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-1a568d903874)
+<!-- end live -->
+
+### 12 月 28 日续算历史
+
 V8 续接 Z5、U5、C6，574 张完成票据不重发。R8 和 V8 的新身份按各自工作目录、代数和原逻辑任务解析。16547 已完成恢复，原失败和新回退判据均保留。
 
 ### 12 月 28 日重启后
@@ -8,19 +16,17 @@ V8 续接 Z5、U5、C6，574 张完成票据不重发。R8 和 V8 的新身份�
 
 原 J8 于 18:24 的 16547 记录为强制程序超时保护，必须保留失败条目。19:01 实例重启后不能相信冻结前的 running 字段。R8 为 J8 的续算图，120 个已结算逻辑项只读导入，训练用 52 个已结算起点和 44 个待补起点。以新旧记录的并集核对，不能将重建、前缀诊断和新运动重复计数。
 
-<!-- P14 live -->
-**2026-12-29 北京 · P14 06.2 开发仿真**　J8 的 96 个训练起点已齐，30 组拟合完成，N8 使用冻结权重。V8、R8、N8 共 627 项已于 01:59 前后全部签收，旧任务不重发。0.9 米/秒时，加入机身和落脚修正后短程由 105 降到 89/128，长程由 28 升到 47/64。长程只决定一次也能通过 47 条。持续转弯、足滑和事件延迟仍未解决，三项协同未证实。未开正式留出或新批次。
-
-[12 月 29 日结论与下一步](docs/research/20261229-n8/README.md) · [同步回放，下载同目录的 HTML 与五个 MP4](docs/research/20261229-n8/review.html) · [384 个条件配对](docs/research/20261229-n8/matched.csv) · [上次续算截点](results/terrain_memory/p14/continuation-20261228/README.md)
-<!-- end live -->
-
 [早前 32 父审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
 ## 当前运行和检查
 
-以下 J8 命令只读重启前的历史快照，不能用于判断续跑存活。现行版本查看 R8、V8、N8 冻结检出的 work/p04/P14R8、P14V8、P14N8 各自的最新票据和 W61 实际租约。
+从开发检出加载 scripts/p14/env.sh，运行 python -B -m p14.motion_status o8 --json。核对冻结检出 MCP-RL-p04-1a568d903874 的 work/p04/P14O8、W61 租约和 P04 回执。保留 tmux p14-o8 与唯一发布者 p04-delivery。禁止重发已经签收的项目、增加计划任务或演练重启。16928–17439 已登记。训练许可、冻结、验证、独立闭环和发布分别核对。首批误报和触限反例不得删除。按原成功标准分列每米足滑、事件按时和机械功。
+
+### 以前的队列
+
+以下 J8 命令只读重启前的历史快照。后续 R8、V8、N8 已结清。
 
 J8 的不可变计算提交为 4dc2c78b937cbd4b5f4929160928b0670ef33a24，tmux 为 p14-j8，P04 仍是唯一发布者。J8 使用 16512–16799，集中在一个 P14J8 图中，不能当作 27 个旧批次之一。开发目录加载 scripts/p14/env.sh 后，用 python -B -m p14.motion_status j8 --json 读取本批，python -B -m p14.study_audit 检查原 27 批。J8 的 replay/old/archive 只处理 U5 训练原件，禁止混入新父训练。新的 gate 由全部 96 个训练起点判断，保留关闭、失载、反向结果与同臂超时。控制器、发布、存储和真实活跃量分开读。不得重发已有身份。任何自动清理不涉及本研究队列的控制和恢复材料。
 
