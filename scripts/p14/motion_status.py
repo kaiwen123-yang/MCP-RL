@@ -12,6 +12,7 @@ def main():
     args=parser.parse_args()
     cs.REVS.update(SOURCES)
     cs.REVS['o8']='1a568d9038743bb0eb9e9a1d900f8479b45c6a65'
+    cs.REVS['p8']='0cfa62ba21ffda2b547d4a022cb415715027df6b'
     chosen=args.lanes or list(SOURCES)
     if 'j8' in (x.lower() for x in chosen):
         found=list(BASE.glob('MCP-RL-p04-*/work/p04/P14J8/boundary.json'))
