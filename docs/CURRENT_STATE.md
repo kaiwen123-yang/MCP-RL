@@ -1,9 +1,9 @@
 # P14 当前状态
 
 <!-- P14 live -->
-**2026-12-29 北京 · P14 06.2 · O8 已在 D57 启动**　16:50 启动，独立计算版本 1a568d903874。614 项、512 个新开发起点，另有 72 条 N8 旧条件只做新分支。并发实测达到 15 路，自动发布已核验。训练先判定 96 个新起点的许可，满足后拟合 18 组并冻结，联合对照等待冻结。未开正式留出。此前 V8、R8、N8 的 627 项已结清，不重发。
+**2026-12-29 北京 19:39:52 · P14 06.2 · O8 中期核验**　训练已放行，18 组拟合已完成，18:27:36 冻结，联合测试已接入。截面已完成 356/614 项，32 个独立开发验证起点尚未结算。0.9 米/秒同场 N8→O8，短程均通过 41/52，长程 82→70/140。优先检查两组对角腿的训练覆盖、试探后的可选动作和第二段滑移。保留 N8 参照，不以阶段数据替换基线，不重发已签收任务。
 
-[O8 六条研究线与时间估算](research/20261229-o8/README.md) · [实际签收快照](research/20261229-o8/startup.json) · [任务图](../experiments/terrain_memory/p14/o8.json) · [N8 报告与回放](research/20261229-n8/README.md) · [O8 结果分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-1a568d903874)
+[O8 中期复核](research/20261229-o8-review/README.md) · [交互图表和七段同步回放](research/20261229-o8-review/review.html) · [三项问题与运行计划](research/20261229-o8/README.md) · [上一轮 N8](research/20261229-n8/README.md) · [O8 分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-1a568d903874)
 <!-- end live -->
 
 [早前 32 父审查 PDF](research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../docs/research/20261227-motion/report-zh.html) · [任务及签收](../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../docs/research/20261227-motion/literature.md)
