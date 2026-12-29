@@ -53,7 +53,13 @@ struct Actor {
         feature[99]=f;
         pre=int(opts[0]);valid=true;
 #ifdef MCP_Z5
+#ifdef MCP_P8
+        double aligned[Old];copy_n(feature,Old,aligned);
+        if(p8::mask&p8::ALIGN)p8::reflect(aligned,false);
+        if(pre<0)pre=choose_pre(aligned,opts+8+int(opts[4])*size(Full,K),int(opts[4]));
+#else
         if(pre<0)pre=choose_pre(feature,opts+8+int(opts[4])*size(Full,K),int(opts[4]));
+#endif
 #endif
         copy_n(feature,Old,trace);
         trace[248]=tick;trace[249]=f;trace[250]=pre;
@@ -80,6 +86,9 @@ struct Actor {
 #endif
 #endif
         double x[Full],values[K]{};copy_n(feature,Full,x);
+#ifdef MCP_P8
+        if(p8::mask&p8::ALIGN)p8::reflect(x,true);
+#endif
         if(opts[2]>.5)fill_n(x+100,96,0.);
         const int n=int(opts[4]);
 #ifdef MCP_Z5

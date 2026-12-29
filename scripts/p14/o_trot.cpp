@@ -55,6 +55,9 @@ static void state(const mjData*d,double*out){
 #ifdef MCP_U5
 #include "c5_interval.hpp"
 #endif
+#ifdef MCP_P8
+#include "p8_action.hpp"
+#endif
 #include "j4_actor.hpp"
 #ifdef MCP_M8
 #include "m8_action.hpp"
@@ -333,7 +336,12 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             auto&record=joint4::trace;
 #ifdef MCP_M8
             record[269]=choice.pre;
+#ifdef MCP_P8
+            const bool available=p8::permit(record,episode8,choice.pre);
+            if((m8::mode&1) && ((p8::mask&p8::GATE)?!available:!m8::informative(record))){
+#else
             if((m8::mode&1) && !m8::informative(record)){
+#endif
                 choice.pre=0;record[250]=0;record[263]=1.;
             }
             record[268]=chrono::duration<double,micro>(Clock::now()-start).count();
@@ -491,7 +499,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         if(lift){
             if(watch>=0 && event>=0)closed=true;
             if(watch<0 && t>=cfg[15]){
-                watch=cand;arm=it;
+#ifdef MCP_P8
+                if(p8::skip>0)--p8::skip;
+                else
+#endif
+                {watch=cand;arm=it;}
             }
             next=1-next;due=t+period;
 #ifdef MCP_J4
@@ -586,6 +598,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 l.goal[1]=q[1]+sin(h)*hx+cos(h)*hy+step*((1-p[4])*ey+p[4]*v[1])+p[5]*(v[1]-ey);
 #ifdef MCP_M8
                 if(!initial){l.goal[0]+=delta8[5];l.goal[1]+=delta8[6];}
+#endif
+#ifdef MCP_P8
+                if(!initial)p8::preview(it,f,l.goal,q,v,yaw,omega,l.T,chosen_T+2*chosen_O,
+                              hx,hy,normal,o8::shear,o8::opened);
 #endif
                 l.goal[2]=.021;
             }
