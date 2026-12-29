@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Go2 在未知地面上走得怎样了 · J8 与 N8</title>
+<style>
+:root{--ink:#122e3a;--muted:#496373;--blue:#345ca0;--teal:#00745f;--line:#d7e1e0;--loss:#a33e22}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:var(--ink);font:16px/1.68 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main,header>div{max-width:1120px;margin:auto;padding:0 26px}header{background:#102f3c;color:white;padding:32px 0 35px}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,4vw,43px);line-height:1.3;margin:12px 0}header small{color:#98ded3;letter-spacing:.09em}header p{max-width:880px;color:#e1edf1}section{background:white;border:1px solid var(--line);border-radius:14px;margin:20px 0;padding:24px 28px}h2{font-size:23px;margin-bottom:8px}h3{font-size:18px}a{color:#19559c;text-underline-offset:3px}small,.note{font-size:14px;color:var(--muted)}.top,.row,.tabs{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.top{justify-content:space-between;margin-bottom:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}article{min-width:0;padding:14px 0;border-top:1px solid var(--line)}button{font:inherit;cursor:pointer;background:white;border:1px solid #abc4c8;color:var(--ink);font-size:14px;padding:6px 13px;border-radius:7px}button:hover{background:#f1f8f5}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}.barrow{margin:10px 0;display:grid;grid-template-columns:95px 1fr 72px;gap:8px;font-size:14px;align-items:center}.barrow strong{text-align:right}.line{background:#eef3f4;border-radius:4px;overflow:hidden;height:14px}.line i{display:block;height:100%;background:#88a0aa}.line i.full{background:var(--teal)}.line i.basic{background:var(--blue)}.mark{font-size:14px;font-weight:bold;margin:12px 0 0}.red{color:var(--loss)}.green{color:var(--teal)}.badge{color:#186858;text-transform:uppercase;letter-spacing:.03em;font-weight:bold;font-size:14px}.number{font-size:29px;font-weight:650;line-height:1.5;color:var(--ink)}.strip{border-left:4px solid #cc7541;background:#fdf6ee;padding:12px 16px;margin-top:14px}.film{max-width:100%;width:100%;display:block;max-height:66vh;background:#061929;margin:13px auto;border-radius:7px}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.tabs{margin-top:14px}article p{margin-top:5px}.chapter{margin-top:17px}footer{padding:7px 8px 35px}li{margin:8px 0}ol{padding-left:1.4em}#info{min-height:54px;margin:6px 0}a,button{touch-action:manipulation}@media(max-width:760px){main,header>div{padding:0 13px}section{padding:16px;margin:13px 0}.grid,.tri{grid-template-columns:1fr;gap:2px}.top{gap:7px}h2{font-size:20px}.barrow{grid-template-columns:88px 1fr 66px}button{padding:5px 9px}body{font-size:15px}}
+</style></head>
+<body><header><div><small>GO2　/　P14 06.2　　2026.12.29　　开发仿真</small>
+<h1>狗能走完了，脚下还打滑吗？</h1><p>J8 已用齐 96 个训练起点，完成 30 组拟合。N8 已使用冻结权重。新控制能救回一部分换脚失败，但在快速转弯时经常用尽关节行程。反复做决定没有提高总通过数。</p></div></header>
+<main><section>
+<div class="top"><h2>同一路线，换一种控制方式</h2><div class="row" id="speeds"><button data-i="0">0.9 米/秒</button><button data-i="1">0.5 米/秒</button><button data-i="2">合计</button></div></div>
+<div class="note">简化方案采用自然接触、直接学回报和动作筛选。只筛选组保留 A 和 B，关闭 C 的机身与落脚修正。下图的净变化只比较后两者。</div>
+<div id="bars" class="grid chapter" aria-live="polite"></div>
+<div id="caption" class="strip"></div>
+<p class="note chapter">每个起点配四种地面。两种时长来自不同起点、地面布局和任务，不能把两组直接相减，判断多次决策的效果。运动合格要求完成任务、抬脚承重核验通过，且速度均方根误差不超过目标速度的 10%。</p></section>
+<section><h2>看同一次起步，两个结果怎么分开</h2>
+<p class="note">从五组已保存的物理轨迹同步回放，均为 0.9 米/秒。左右两侧各有一套方案。蓝色标出第一段测试区，紫色标出后段低抓地区。画面变暗表示该侧已经停止。</p>
+<div class="tabs" id="clips"></div>
+<video class="film" id="video" controls playsinline preload="metadata"></video>
+<div class="controls"><strong id="pair"></strong><div class="row"><button id="jump">跳到关键位置</button><button id="slow">半速播放</button><a id="file" href="example-1.mp4">打开 MP4</a></div></div>
+<h3 id="title" class="chapter"></h3><p id="info" aria-live="polite"></p><p class="note" id="src"></p>
+</section>
+<section><h2>长程 0.9 米/秒，三道不同的问题</h2>
+<div class="tri"><article><div class="badge">完成任务并通过运动核验</div><div class="number">47 / 64</div><p>只筛选时为 28 条。完整方案救回 24 条，也让 5 条原本通过的路线失败。</p></article><article><div class="badge">运动合格且事件按时</div><div class="number">32 / 64</div><p>15 条合格运动未满足事件时限。计时包含触发拍的整个计算过程，不能直接推算真机延迟。</p></article><article><div class="badge">运动合格且足滑较少</div><div class="number">14 / 64</div><p>按每前进 1 米累计足滑不超过 3 厘米检查，14 条都来自参考地面。三类困难地面合计 0/48。</p></article></div>
+<div class="strip">33 条困难地面合格运动的足滑中位数为每米 4.78 厘米。第二段低抓地区前后各扩 30 厘米的区域，占这些运动总时长的 13.2%，集中了 50.8% 的累计足滑。该位置统计只用于查找问题。</div></section>
+<section><h2>三个想法分别做到哪了</h2><div class="tri">
+<article><div class="badge">A　用脚试一试</div><h3>能减少试探，信息价值待证</h3><p>给不给新观测、主动试或顺势踩，分开比较后，主动试探没有显示额外收益。该查哪些地面必须用脚试一下才能区分。</p></article>
+<article><div class="badge">B　想想后几步</div><h3>长程有信号，短程打平</h3><p>其他控制固定，只替换打分方法。相对直接学回报，两档速度合计，短程 215 对 215，长程 111 对 103。长程差异仍可能来自起点变化。</p></article>
+<article><div class="badge">C　身体和脚怎么改</div><h3>能真救回来，也会改坏</h3><p>长程救回 24 条中的 16 条原本换脚承重未过，8 条原本触限。短程新增 20 条失败，涉及承重、跟速、关节或机身接触。</p></article></div>
+<p>同样 12 秒，第一次决定后不再重选与反复决策均为 111/128。反复决策救回 8 条、损失 8 条。两边都走完的 110 对运动，按起点等权，反复决策平均多用机械功 21.1 焦耳，承重足累计多滑 2.08 厘米。</p></section>
+<section><h2>下一轮优先检验</h2><ol><li>固定同一批 0.9 米/秒转弯和双段路面，允许保持原动作。比较只筛选、只改一次、每次都改、满足风险条件才改。</li><li>在相同状态分叉，判断关节还有多少行程、哪条腿能接住、还来不来得及改。对本来能过的路线单列误伤。</li><li>保留给不给新观测的对照，检查主动试探有没有改变选择。让模型同时预测换脚、关节余量和滑移，再和简单策略比。</li></ol>
+<p class="note">这些是建议，未启动新试验。所有数据均来自仿真开发集。五个示例按结果选取，统计以全部分配条件为准。</p></section>
+<footer class="note"><a href="README.md">完整研究记录</a>　·　<a href="matched.csv">384 个配对条件</a>　·　<a href="arms.csv">分组结果</a>　·　<a href="effects.csv">差值与区间</a>　·　<a href="videos.csv">视频溯源</a></footer></main>
+<script>
+const el=s=>document.getElementById(s);
+const scores=[[[128,95,105,89,4,20],[64,38,28,47,24,5]],[[128,125,125,126,1,0],[64,64,64,64,0,0]],[[256,220,230,215,5,20],[128,102,92,111,24,5]]];
+function select(group,n){[...el(group).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n?'true':'false'))}
+function plot(n){
+ select('speeds',n);
+ el('bars').innerHTML=scores[n].map(([total,b,s,f,win,loss],i)=>'<article><h3>'+['7.2 秒 · 一次决策','12 秒 · 可反复决策'][i]+'</h3>'+[b,s,f].map((v,k)=>'<div class="barrow"><span>'+['简化方案','只筛选','完整方案'][k]+'</span><div class="line"><i class="'+['basic','','full'][k]+'" style="width:'+v*100/total+'%"></i></div><strong>'+v+'/'+total+'</strong></div>').join('')+'<div class="mark '+(f<s?'red':'green')+'">救回 '+win+' 条　损失 '+loss+' 条　'+(f===s?'持平':('净'+(f>s?'增 ':'减 ')+Math.abs(f-s)+' 条'))+'</div></article>').join('');
+ el('caption').textContent=['短程净损失集中在低抓地和又滑又软的路面。长程持续转弯只有 4/16 合格，转弯同时制动再恢复是 13/16，两种任务分开看。','两种时长的运动合格数都接近满分。低速用来查有没有多余干预，不足以区分方案优劣。','合计数字容易掩盖问题。长程增加的 19 条全部来自 0.9 米/秒组，短程则是低速多 1 条、较快时少 16 条。'][n];
+}
+[...el('speeds').children].forEach((b,i)=>b.onclick=()=>plot(i));plot(0);
+const films=[
+['01　改对了',16861,0,3.25,'同一个弯，速度跟得更准','参考地面。两边都走完，速度误差从 0.105 降到 0.070 米/秒，跨过 0.090 的合格线。累计足滑从 11.86 降到 6.40 厘米。'],
+['02　改坏了',16861,3,5.45,'起点和转弯指令不变，换成又滑又软的地面','到 5.80 秒，两侧速度都接近 0.9 米/秒，右侧累计足滑却已更多。6.186 秒右侧触及关节限位。左侧走完且合格。'],
+['03　救回长程',16879,3,7.8,'两边都到了第二段，只有一边继续走','左侧在 8.800 秒触及关节限位，右侧完成 12 秒。第一次发出的不同命令早在 3.638 秒，不能把结果归功于最后一步。'],
+['04　看着都稳',16879,1,7.55,'两边都走完，左侧仍有一次抬脚没有接稳','8.344 秒左侧独立承重核验未过，右侧通过。右侧累计足滑从 39.59 增至 43.66 厘米。承重改善与少滑是两个指标。'],
+['05　多改一次',16872,3,4.85,'反复决定，把原来能过的路线改坏了','左侧只在第一次决定，走完 12 秒且合格。右侧在 5.064 秒首次发出不同命令，6.560 秒触及关节限位，尚未到第二段低抓地区。']];
+const v=el('video');let current=0;
+function show(i){current=i;select('clips',i);let d=films[i],file='example-'+(i+1)+'.mp4';v.pause();v.src=file;v.playbackRate=1;el('slow').textContent='半速播放';el('file').href=file;el('title').textContent=d[4];el('info').textContent=d[5];el('src').textContent='起点 '+d[1]+'　地面 '+d[2]+'　|　物理状态 100 Hz　·　日志 500 Hz　·　视频 25 fps';el('pair').textContent=(i===4?'左　只决定一次':'左　只做可行性筛选')+'　/　右　完整方案'}
+films.forEach((f,i)=>{let b=document.createElement('button');b.textContent=f[0];b.onclick=()=>show(i);el('clips').appendChild(b)});
+async function playFilm(){try{await v.play()}catch(e){if(e.name!=='AbortError')el('src').textContent='当前浏览器未能播放，请点击上方的 MP4 链接查看。'}}
+el('jump').onclick=()=>{v.currentTime=films[current][3];playFilm()};el('slow').onclick=()=>{v.playbackRate=v.playbackRate===1 ? 0.5 : 1;el('slow').textContent=v.playbackRate===1?'半速播放':'恢复原速';playFilm()};show(0);
+</script></body></html>

@@ -1,9 +1,9 @@
 # P14 结果与运行交接
 
 <!-- P14 live -->
-**2026-12-28 北京 19:50 续算截点 · P14 06.2**　16547 已恢复，复用 67 条，新增 5 条。J8 训练起点累计 67/96，训练尚未放行。R8 补齐 J8，V8 收尾旧批，N8 进行独立干预对照。M8 因工程错误已停发。旧队列的 running 是重启前快照。
+**2026-12-29 北京 · P14 06.2 开发仿真**　J8 的 96 个训练起点已齐，30 组拟合完成，N8 使用冻结权重。V8、R8、N8 共 627 项已于 01:59 前后全部签收，旧任务不重发。0.9 米/秒时，加入机身和落脚修正后短程由 105 降到 89/128，长程由 28 升到 47/64。长程只决定一次也能通过 47 条。持续转弯、足滑和事件延迟仍未解决，三项协同未证实。未开正式留出或新批次。
 
-[计算签收与预计时间](continuation-20261228/README.md) · [假设与修正](../../../docs/research/20261228-motion/README.md) · [原审查](../../../docs/research/20261228-review/README.md)
+[12 月 29 日结论与下一步](../../../docs/research/20261229-n8/README.md) · [同步回放，下载同目录的 HTML 与五个 MP4](../../../docs/research/20261229-n8/review.html) · [384 个条件配对](../../../docs/research/20261229-n8/matched.csv) · [上次续算截点](continuation-20261228/README.md)
 <!-- end live -->
 
 [早前 32 父审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](../../../docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
