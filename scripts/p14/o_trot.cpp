@@ -58,6 +58,9 @@ static void state(const mjData*d,double*out){
 #include "j4_actor.hpp"
 #ifdef MCP_M8
 #include "m8_action.hpp"
+#ifdef MCP_O8
+#include "o8_feedback.hpp"
+#endif
 #endif
 #endif
 #ifdef MCP_E5
@@ -179,6 +182,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #endif
         patch.locate();
         mj_forward(m,d);
+#ifdef MCP_O8
+        o8::stamp(it,0,chrono::duration<double,micro>(Clock::now()-begin).count());
+#endif
 #ifdef MCP_INERTIAL
 #ifdef MCP_SUPPORT
 #ifdef MCP_CROSS
@@ -270,6 +276,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
             mj_forward(m,d);
 #endif
         }
+#ifdef MCP_O8
+        o8::stamp(it,1,chrono::duration<double,micro>(Clock::now()-begin).count());
+#endif
         const double *r=ref+it*3,*q=d->qpos,*v=d->qvel;
         double yaw=atan2(d->xmat[9+3],d->xmat[9]);
         double roll=atan2(d->xmat[9+7],d->xmat[9+8]),pitch=asin(clamp(-d->xmat[9+6],-1.,1.));
@@ -513,6 +522,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         double *delta8=m8::events+it*7;
         m8::compute(joint4::trace,v,r,it,decision,consumed,choice.transfers,delta8);
 #endif
+#ifdef MCP_O8
+        o8::apply(m,q,v,normal,extra,it,decision,consumed,delta8);
+        o8::stamp(it,2,chrono::duration<double,micro>(Clock::now()-begin).count());
+#endif
         double kz=p[8];
         double xerr=clip(xref-q[0],.2),yerr=clip(yref-q[1],.2);
         qdd[0]=clip(p[7]*(ex-v[0])+p[12]*xerr,3.5);
@@ -522,6 +535,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         qdd[1]=clip(qdd[1]+delta8[4],3.5);
 #endif
         qdd[2]=clip(kz*(p[2]-q[2])-1.6*sqrt(kz)*v[2],10.);
+#ifdef MCP_O8
+        o8::traction(qdd,it);
+        qdd[2]=clip(qdd[2]-o8::down,10.);
+#endif
 #ifdef MCP_CHAIN
         if(crouch){
             // Bounded height reference with 40 ms rise, hold then 80 ms release.
@@ -864,6 +881,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         actor.record(e);
 #endif
         out[116]=chrono::duration<double,micro>(Clock::now()-begin).count();
+#ifdef MCP_O8
+        o8::stamp(it,3,out[116]);
+#endif
         xref+=.002*(r[0]*cos(r[1]));yref+=.002*(r[0]*sin(r[1]));
         for(int sub=0;sub<10;sub++){
             patch.locate();
