@@ -19,6 +19,9 @@ struct Leg {
     bool air=false,hit=false;
 };
 static int feet[]={26,39,52,65};
+#ifdef MCP_Q8
+#include "q8_transfer.hpp"
+#endif
 static void state(const mjData*d,double*out){
     copy_n(d->qpos,19,out);
     copy_n(d->qvel,18,out+19);
@@ -174,6 +177,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     const double T=p[0],overlap=p[1],period=T+overlap;
     if(sense&1)xref=yref=0.;
     Leg leg[4];int next=0;
+#ifdef MCP_Q8
+    if(!q8::trace)return -1;
+    next=q8::flip;
+#endif
     double due=T*.5+overlap;
     int streak[4]={}; int bearing[4]={}; double prevF[4]={}; double cmdmargin=1e3,actmargin=1e3;
     for(int it=0; it<n; ++it) {
@@ -408,7 +415,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         for(int f=0;f<4;f++) {
             streak[f]=contact[f]?streak[f]+1:0;
             auto &l=leg[f];
+#ifdef MCP_Q8
+            if(!it && q8::initial(f))l.weight=0.;
+#else
             if(!it && (f==1||f==2)) l.weight=0;
+#endif
             if(f!=cand && f!=3-cand && streak[f]<2)ready=false;
         }
         double bw=m->body_subtreemass[1]*9.81;
@@ -496,12 +507,18 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         e[251]=swing_choice;e[252]=double(compress);
         e[253]=crouch?1.:action;
 #endif
+#ifdef MCP_Q8
+        q8::clock(m,d,leg,cand,omega,r,normal,t,due,it,hold,chosen_T,lift,measured,planned,ready,permitted);
+#endif
         if(lift){
             if(watch>=0 && event>=0)closed=true;
             if(watch<0 && t>=cfg[15]){
 #ifdef MCP_P8
                 if(p8::skip>0)--p8::skip;
                 else
+#endif
+#ifdef MCP_Q8
+                if(q8::arm(it,t))
 #endif
                 {watch=cand;arm=it;}
             }
@@ -521,7 +538,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         // The previous four scheduled transfers have already completed.
         // Start the next contact history on a *later* lift, without resetting the plant.
         if(lift && j8::repeat && episode8+1<j8::cap && decision>=0 &&
-           ((choice.transfers==4 && joint4::trace[267]<it) || consumed<0)){
+           ((choice.transfers==4 && joint4::trace[267]<it) || consumed<0
+#ifdef MCP_Q8
+              || q8::revisit(it,decision,choice.transfers,episode8)
+#endif
+            )){
             ++episode8;reset8();choice=joint4::Actor{};
             watch=cand;arm=it;event=decision=consumed=-1;closed=false;pre=0;
         }
@@ -574,11 +595,18 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         for(int f=0;f<4;f++){
             Leg& l=leg[f]; int g=feet[f],body=m->geom_bodyid[g];
             double *pos=feetpos[f];copy_n(d->geom_xpos+3*g,3,pos);
+#ifdef MCP_Q8
+            bool initial=!it&&q8::initial(f);
+#else
             bool initial=!it&&(f==1||f==2);
+#endif
             if(initial || (lift&&(f==cand||f==3-cand))){
                 l.t0=t;l.T=initial?.097:T;l.air=true;l.hit=false;
 #ifdef MCP_J4
                 if(!initial&&program)l.T=chosen_T;
+#ifdef MCP_Q8
+                if(!initial)l.T=q8::swing(it,l.T,o8::opened);
+#endif
 #endif
 #ifdef MCP_CHAIN
                 if(!initial && compress)l.T-=.024;
@@ -602,6 +630,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_P8
                 if(!initial)p8::preview(it,f,l.goal,q,v,yaw,omega,l.T,chosen_T+2*chosen_O,
                               hx,hy,normal,o8::shear,o8::opened);
+#endif
+#ifdef MCP_Q8
+                if(!initial)q8::set_goal(it,f,l.goal,q,v,yaw,omega,l.T,chosen_T+2*chosen_O,
+                                      hx,hy,o8::opened);
 #endif
                 l.goal[2]=.021;
             }
@@ -730,6 +762,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 if(f==cand||f==3-cand)wgt[f]=min(wgt[f],.018);
             }
         }
+#endif
+#ifdef MCP_Q8
+        q8::transfer(it,wgt,leg,cand,normal,lift,due-t,o8::opened);
 #endif
         if(watch>=0){
             if(probing && pre==1)wgt[watch]=min(1.0,1.55*wgt[watch]);

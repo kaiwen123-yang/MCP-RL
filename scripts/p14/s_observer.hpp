@@ -136,7 +136,12 @@ struct RobotSensors {
             }
             mju_cholFactor(A,3,1.e-12);mju_cholSolve(contact,A,r,3);
             // Fixed phase of the handover is known: FR/RL start in swing.
-            double raw=t?clamp(contact[2],0.,3.*bw):((f==0||f==3)?.5*bw:0.);
+#ifdef MCP_Q8
+            bool supporting=!q8::initial(f);
+#else
+            bool supporting=(f==0||f==3);
+#endif
+            double raw=t?clamp(contact[2],0.,3.*bw):(supporting?.5*bw:0.);
             if(!t)smoothed[f]=raw;
             smoothed[f]+=(1.-options[8])*(raw-smoothed[f]);
             force[f]=max(0.,smoothed[f]+(t>2?options[2]:0.)*clamp(raw-previous[f],-60.,60.));
@@ -146,7 +151,7 @@ struct RobotSensors {
             stance[f]=raw>.10*bw?stance[f]+1:0;
             const double speed_xy=hypot(velocity[0]+feetVel[f][0],velocity[1]+feetVel[f][1]);
             const double speed_z=abs(velocity[2]+feetVel[f][2]);
-            conf[f]=!t?(f==0||f==3?1.:0.):(stance[f]>=3?
+            conf[f]=!t?(supporting?1.:0.):(stance[f]>=3?
                 min(raw/(.40*bw),1.)/(1+pow(speed_xy/.12,4)+pow(speed_z/.10,4)):0.);
             ferr+=raw;
         }

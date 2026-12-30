@@ -32,13 +32,18 @@ def train(out,t,method,seed,device='cuda',steps=210,updates=280):
     scale=old.SCALE.copy();scale[6]=.15
     ytrue=np.clip(Y/scale,-5.,5.);ytrue[:,:,:,8]=(ytrue[:,:,:,8]>0)
     folds=np.random.default_rng(seed+111).permutation(n)%4
+    eligible=t.get("q_valid",np.ones(U.shape[:2],dtype=bool))
     pred=np.zeros_like(U);world=np.zeros_like(t['Y'],dtype='f4');states=[];losses=[]
     convert=lambda a:torch.as_tensor(a,dtype=torch.float32,device=device)
     for k in range(4):
-        train=np.repeat(folds!=k,12)
+        held=np.repeat(folds==k,12)
+        train=~held & np.repeat(eligible.reshape(-1),3)
         check(train.any()and not train.all(),'independent folds')
         x,mu,sd=alg.normalized(X.reshape(-1,199),train)
         inputs=convert(x[train]);u=convert(seen[train]);y=convert(ytrue[train])
+        if 'q_pass'in t:
+            success=convert(np.where(chosen,t['q_pass'],False).reshape(-1,6)[train])
+        else:success=(u>0).float()
         keep=convert(chosen.reshape(-1,6)[train]);torch.manual_seed(seed+k*391)
         net=World().to(device)
         opt=torch.optim.AdamW(net.parameters(),lr=.003,weight_decay=.003)
@@ -46,7 +51,7 @@ def train(out,t,method,seed,device='cuda',steps=210,updates=280):
         for j in range(steps):
             if j==int(steps*.75):opt.param_groups[0]['lr']=.001
             value,v=net(inputs)
-            loss=(value[:,:,0]-u).square()+.12*(value[:,:,1]-(u>0).float()).square()
+            loss=(value[:,:,0]-u).square()+.12*(value[:,:,1]-success).square()
             if method!='paired':
                 delta=nn.functional.smooth_l1_loss(v,y,reduction='none')
                 loss=loss+.32*(delta*weights).mean((-1,-2))
@@ -54,7 +59,7 @@ def train(out,t,method,seed,device='cuda',steps=210,updates=280):
             opt.zero_grad(set_to_none=True);error.backward()
             nn.utils.clip_grad_norm_(net.parameters(),4.);opt.step()
         with torch.no_grad():
-            value,yhat=net(convert(x[~train]))
+            value,yhat=net(convert(x[held]))
         pred[folds==k]=value[:,:,0].cpu().numpy().reshape(-1,4,3,6)
         world[folds==k]=yhat.cpu().numpy().reshape(-1,4,3,6,6,10)*scale
         states.append(dict(center=torch.from_numpy(mu),scale=torch.from_numpy(sd),
@@ -73,16 +78,29 @@ def train(out,t,method,seed,device='cuda',steps=210,updates=280):
     for variant,(values,free)in jobs.items():
         allow=np.ones_like(chosen)if free else t['keep']
         risk=np.zeros_like(U)if free else t['risk']
-        first,second,diag=event.actor(t,values,allow,risk,'conditional',blind,seed,device,updates)
+        if 'q_valid'in t:
+            # Q8: never fit the policy or normalization on unreachable branches.
+            observed=dict(X=t['X'][eligible])
+            values,allow,risk=(r[eligible]for r in (values,allow,risk))
+        else:observed=t
+        first,second,diag=event.actor(observed,values,allow,risk,'conditional',blind,seed,device,updates)
         weights['pre_'+variant]=first;weights['post_'+variant]=second;details[variant]=diag
     f=out/'actor.npz';np.savez_compressed(f,**weights)
     g=out/'world.pt';torch.save(states,g)
     # Evaluation only. Omitted labels never take part in either optimizer.
-    omitted=~chosen
-    metrics=old.diagnose(t,weights)
+    omitted=~chosen & eligible[...,None,None]
+    metrics=old.diagnose(t,weights) if 'q_valid'not in t else []
+    if 'q_valid'in t:
+        for n,pid in enumerate(t['parents']):
+            if not eligible[n].any():continue
+            u,ok,yhat=(v[n][eligible[n]]for v in (U,t['keep'],pred))
+            best=np.where(ok,u,-1).max(-1)
+            actual=np.take_along_axis(u,np.where(ok,yhat,-1).argmax(-1)[...,None],-1)[...,0]
+            metrics.append(dict(parent=int(pid),regret=float(np.mean(best-actual)),
+                           omitted_mse=float(np.mean((pred[n][omitted[n]]-U[n][omitted[n]])**2))))
     error=abs(world[omitted]-t['Y'][omitted]);error[:,:,8]=abs(world[omitted][:,:,8]-(t['Y'][omitted][:,:,8]>0))
     return dict(method=method,seed=seed,world=sha(g),actor=sha(f),fits=4,updates=updates,steps=steps,
-                parents=t['parents'].tolist(),loss=losses,selected=int(chosen.sum()),policies=details,
+                parents=t['parents'].tolist(),loss=losses,selected=int(chosen[eligible].sum()),policies=details,
                 omitted_mae=error.mean(0).tolist()if method!='paired'else None,omitted=metrics,
                 peak_MiB=torch.cuda.max_memory_allocated()/2**20 if device=='cuda'else None)
 
