@@ -1,9 +1,9 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-29 北京 20:24:32 · P14 06.2 · P8 与 O8 并行**　P8 计算版本 0cfa62ba21ff，625 项，512 个新起点，另复用 72 个 O8 训练入场做新的后续换脚比较。按当前支撑腿统一表示、试探前预估可选动作、在摆腿起点试验提前落脚修正。O8 保留原版本与原队列。训练许可、权重冻结、独立开发验证和正式运动成绩须分开检查。未开正式留出。
+**2026-12-30 北京 · P14 06.2 · O8、P8 已结算**　614/614 和 625/625 均已计算、训练、开发验证与发布，旧队列不重发。同场 0.9 米/秒长程 N8、O8、完整 P8 通过 263、270、279/480，仅补后续状态 300/480，简单规则 287/480。完整 P8 的三项同时达标仅 88 条，规则为 108 条。保留现行基线，优先复核转向与换支。未开正式留出和实机，未启动下一批。
 
-[P8 研究设计与时间估算](docs/research/20261229-p8/README.md) · [启动与分卷核验](docs/research/20261229-p8/startup.json) · [冻结任务图](experiments/terrain_memory/p14/p8.json) · [P8 结果分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-0cfa62ba21ff) · [O8 中期复核和视频](docs/research/20261229-o8-review/README.md)
+[完整复核与下一步](docs/research/20261230-op8/README.md) · [同场对照和九段录像](docs/research/20261230-op8/review.html) · [配对估计](docs/research/20261230-op8/effects.csv) · [签收与模型](docs/research/20261230-op8/proof.json) · [P8 设计](docs/research/20261229-p8/README.md) · [O8 设计](docs/research/20261229-o8/README.md)
 <!-- end live -->
 
 [早前 32 父审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
