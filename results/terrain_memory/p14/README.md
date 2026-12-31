@@ -1,16 +1,16 @@
 # P14 结果与运行交接
 
 <!-- P14 live -->
-**2026-12-31 北京 · P14 06.2 · Q8 全部签收，尚无联合优势**　计算版本 c803d63af28f，778 / 778 项，53,524 个物理位置。30 项拟合与冻结后验证完成。0.9 m/s 长程合格 245 / 432，P8-later 254，规则 252。转弯专项 124 / 512，关闭换脚修正为 155。优先查两只替代脚的落地先后、旧支撑膝行程和方向不对称。下一轮尚未发单，正式留出和实机未开。
+**2026-12-31 北京 · P14 06.2 · Q8 已结算，下一轮仅为提案**　计算 c803d63af28f，778/778 项签收。0.9 m/s 长程运动合格，Q8 245/432，P8-later 254，规则 252。转弯专项 124/512，关换脚修正 155。31 条净损失有 26 条来自较容易的转向。困难方向的共同失败和原本能走的路线被干预改坏，须分别解决。三项科学问题不变，尚无稳定联合优势。未开发下一版，未启动新实验，正式留出与实机未开。
 
-[逐脚复核与下一步](../../../docs/research/20261231-q8/README.md) · [第 18140 号回放](../../../docs/research/20261231-q8/go2-8-detail.mp4) · [八段对照和交互表](../../../docs/research/20261231-q8/review.html) · [完成回执](../../../docs/research/20261231-q8/proof.json) · [Q8 设计](../../../docs/research/20261230-q8/README.md) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c803d63af28f)
+[本次联合复审](../../../docs/research/20261231-audit/README.md) · [沿革与公开发布](../../../docs/research/20261231-audit/history.md) · [下一阶段设计](../../../docs/research/20261231-audit/design.md) · [复算和范围](../../../docs/research/20261231-audit/evidence.md) · [Q8 结算与回放](../../../docs/research/20261231-q8/README.md) · [第 18140 号视频](../../../docs/research/20261231-q8/go2-8-detail.mp4) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c803d63af28f)
 <!-- end live -->
 
 [早前 32 父审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](../../../docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
 
 [12 月 26 日历史复核，11 页 PDF](../../../docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](../../../docs/research/20261226-p14/evidence-zh.html)
 
-## 当前登记与复核
+## 历史登记与复核
 
 [当前交接](../../../docs/research/20261227-motion/handoff.md) · [批次、版本与分母](../../../results/terrain_memory/p14/motion-20261227/README.md) · [完整收尾与增量原件审查](../../../results/terrain_memory/p14/motion-20261227/audit/README.md) · [W2/W3 已结算](../../../results/terrain_memory/p14/contact-20261226/walk.md) · [IROS 稿件与补充](../../../docs/research/20261227-motion/iros/README.md)
 

@@ -1,5 +1,13 @@
 # 当前研究范围
 
+<!-- P14 live -->
+**2026-12-31 北京 · P14 06.2 · Q8 已结算，下一轮仅为提案**　计算 c803d63af28f，778/778 项签收。0.9 m/s 长程运动合格，Q8 245/432，P8-later 254，规则 252。转弯专项 124/512，关换脚修正 155。31 条净损失有 26 条来自较容易的转向。困难方向的共同失败和原本能走的路线被干预改坏，须分别解决。三项科学问题不变，尚无稳定联合优势。未开发下一版，未启动新实验，正式留出与实机未开。
+
+[本次联合复审](research/20261231-audit/README.md) · [沿革与公开发布](research/20261231-audit/history.md) · [下一阶段设计](research/20261231-audit/design.md) · [复算和范围](research/20261231-audit/evidence.md) · [Q8 结算与回放](research/20261231-q8/README.md) · [第 18140 号视频](research/20261231-q8/go2-8-detail.mp4) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c803d63af28f)
+<!-- end live -->
+
+## 以前的续算快照与持续适用的研究范围
+
 **2026-12-28 北京 19:50 续算截点 · P14 06.2**　16547 已恢复，复用 67 条，新增 5 条。J8 训练起点累计 67/96，训练尚未放行。R8 补齐 J8，V8 收尾旧批，N8 进行独立干预对照。M8 因工程错误已停发。旧队列的 running 是重启前快照。
 
 [计算签收与预计时间](../results/terrain_memory/p14/continuation-20261228/README.md) · [假设与修正](research/20261228-motion/README.md) · [原审查](research/20261228-review/README.md)
