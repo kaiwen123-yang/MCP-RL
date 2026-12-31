@@ -1,9 +1,9 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2026-12-31 北京 · P14 06.2 · Q8 已结算，下一轮仅为提案**　计算 c803d63af28f，778/778 项签收。0.9 m/s 长程运动合格，Q8 245/432，P8-later 254，规则 252。转弯专项 124/512，关换脚修正 155。31 条净损失有 26 条来自较容易的转向。困难方向的共同失败和原本能走的路线被干预改坏，须分别解决。三项科学问题不变，尚无稳定联合优势。未开发下一版，未启动新实验，正式留出与实机未开。
+**2026-12-31 北京 · P14 06.2 · R9 已在 D57 启动**　15:58 启动计算 c22acddabdc7，890 项、43,600 个位置上限，18560–19119。16:10:31 首批完成 38 项、1,015 个位置，38 项已发布。先导完成 3/24 个训练入场，训练未放行。Q8 已经结算，不重跑。三项创新不变，正式留出和实机未开。
 
-[本次联合复审](docs/research/20261231-audit/README.md) · [沿革与公开发布](docs/research/20261231-audit/history.md) · [下一阶段设计](docs/research/20261231-audit/design.md) · [复算和范围](docs/research/20261231-audit/evidence.md) · [Q8 结算与回放](docs/research/20261231-q8/README.md) · [第 18140 号视频](docs/research/20261231-q8/go2-8-detail.mp4) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c803d63af28f)
+[六线协议](docs/research/20261231-r9/README.md) · [首批结果、查询和估时](docs/research/20261231-r9/handoff.md) · [核验明细](docs/research/20261231-r9/startup.json) · [最新计算原卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7) · [Q8 复审](docs/research/20261231-audit/README.md) · [历史沿革和公开发布](docs/research/20261231-audit/history.md)
 <!-- end live -->
 
 [早前 32 父审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)
@@ -14,7 +14,7 @@
 
 [当前状态](docs/CURRENT_STATE.md) · [三项研究问题](docs/research/IROS.md) · [联合训练](docs/research/20261227-motion/B5.md) · [运行与下一步](docs/research/20261227-motion/handoff.md) · [12 月 26 日英文旧稿](docs/research/20261226-p14/iros/README.md) · [开发约定](AGENTS.md)
 
-## 当前阶段与论文证据
+## 论文证据与 Q8 以前的开发基础
 
 P14 仍在 06.2 开发验证。[三项问题和重新检查的顺序](docs/research/20261227-motion/handoff.md)保持不变。先以同一台机器人的速度、承重、实际滑移和终止判断任务，再追查额外测量、预测与反馈各自改变了什么。正式 07–29 没有因完成大量开发试验自动开封。
 

@@ -2,6 +2,8 @@
 
 2026-12-31 北京 · P14 06.2 · Go2 开发仿真
 
+**已在 D57 启动。** [运行交接和首批实测](handoff.md) · [核验记录](startup.json) · [按资源估时](eta.json)
+
 [上一轮复审](../20261231-audit/README.md) · [原始研究定义](../IROS.md) · [计算条件](../../../experiments/terrain_memory/p14/r9-protocol.json) · [冻结任务图](../../../experiments/terrain_memory/p14/r9.json) · [调度与汇总](../../../scripts/p14/r9.py) · [动作和状态](../../../scripts/p14/r9_control.hpp) · [运动实验](../../../scripts/p14/r9_motion.py) · [策略训练](../../../scripts/p14/r9_learn.py)
 
 本文给出发单前确定的开发实验。研究对象保持不变。A 是主动加载、牵引探测与限时重选。B 是同父物理分叉校正的多步世界模型和事件强化学习。C 是提交前的全身可执行性及恢复反馈。本轮要分别检查共同失效和新增误伤，原 Q8 及正式 07–29 留出不重跑。机体为 MuJoCo 仿真，任何模拟恢复均不能充当实机验证。

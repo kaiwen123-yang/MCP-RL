@@ -14,6 +14,7 @@ def main():
     cs.REVS['o8']='1a568d9038743bb0eb9e9a1d900f8479b45c6a65'
     cs.REVS['p8']='0cfa62ba21ffda2b547d4a022cb415715027df6b'
     cs.REVS['q8']='c803d63af28f8fe42d49ddb6e37f6b0d8cec0cdd'
+    cs.REVS['r9']='c22acddabdc78aec2a058d6027679e743298bca4'
     chosen=args.lanes or list(SOURCES)
     if 'j8' in (x.lower() for x in chosen):
         found=list(BASE.glob('MCP-RL-p04-*/work/p04/P14J8/boundary.json'))

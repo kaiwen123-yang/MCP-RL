@@ -1,11 +1,11 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-31 北京 · P14 06.2 · Q8 已结算，下一轮仅为提案**　计算 c803d63af28f，778/778 项签收。0.9 m/s 长程运动合格，Q8 245/432，P8-later 254，规则 252。转弯专项 124/512，关换脚修正 155。31 条净损失有 26 条来自较容易的转向。困难方向的共同失败和原本能走的路线被干预改坏，须分别解决。三项科学问题不变，尚无稳定联合优势。未开发下一版，未启动新实验，正式留出与实机未开。
+**2026-12-31 北京 · P14 06.2 · R9 已在 D57 启动**　15:58 启动计算 c22acddabdc7，890 项、43,600 个位置上限，18560–19119。16:10:31 首批完成 38 项、1,015 个位置，38 项已发布。先导完成 3/24 个训练入场，训练未放行。Q8 已经结算，不重跑。三项创新不变，正式留出和实机未开。
 
-[本次联合复审](docs/research/20261231-audit/README.md) · [沿革与公开发布](docs/research/20261231-audit/history.md) · [下一阶段设计](docs/research/20261231-audit/design.md) · [复算和范围](docs/research/20261231-audit/evidence.md) · [Q8 结算与回放](docs/research/20261231-q8/README.md) · [第 18140 号视频](docs/research/20261231-q8/go2-8-detail.mp4) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c803d63af28f)
+[六线协议](docs/research/20261231-r9/README.md) · [首批结果、查询和估时](docs/research/20261231-r9/handoff.md) · [核验明细](docs/research/20261231-r9/startup.json) · [最新计算原卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7) · [Q8 复审](docs/research/20261231-audit/README.md) · [历史沿革和公开发布](docs/research/20261231-audit/history.md)
 
-继续前先看复审和研究定义。不要把 R9 暂称、逻辑预算或原 07–29 矩阵当成已发任务。Q8 独立验证的 121 个可评条件中，62 个只留默认，59 个六个全开。先复核同父候选覆盖、误拒和原能力保留。转向、地面与相位共享入场，按原入场统计。保持 P8-later、规则、原 Q8、Q8 关换脚修正和 DN_base 参照，后者仅在已有该臂的面板配对。关闭三项换脚修正仍保留保护和风险重选。
+先查 D57 开发检出 P14-dev-20261226，加载 scripts/p14/env.sh 后执行 python -B -m p14.motion_status r9 --json。以实际租约和签收为准。p14-r9 的 controller、storage、collection 与唯一 p04-delivery 保留，资源等待可自动恢复。不要从旧版命令重开已发批次。未开墙钟截止，不随会话停止，不设定时任务或重启演练。R9 保留 115 GiB 空间和 24 GiB 待传限制。先导及训练许可分开，跳过拟合时只报冻结对照。资格通过后有独立验证，原始部署不能用新训练臂代替。关修正仍有其他保护。
 <!-- end live -->
 
 ### 12 月 28 日续算历史
@@ -22,7 +22,7 @@ V8 续接 Z5、U5、C6，574 张完成票据不重发。R8 和 V8 的新身份�
 
 [12 月 26 日历史复核，11 页 PDF](docs/research/20261226-p14/overview-zh.pdf) · [离线证据索引，下载 HTML 后打开](docs/research/20261226-p14/evidence-zh.html)
 
-## 当前运行和检查
+## Q8 及前序运行记录
 
 从开发检出加载 scripts/p14/env.sh 后运行 python -B -m p14.motion_status q8 --json，检查 MCP-RL-p04-c803d63af28f/work/p04/P14Q8 和 W61 租约。Q8 已于北京 12 月 31 日 04:38:32 全部签收，原 p14-q8 会话已退出。保留唯一发布者 p04-delivery。3 个历史 starter 均有完整正式分卷。O8、P8、Q8 不重发，不重启，不安装定时或启动项。计算树与结算文档分开。
 

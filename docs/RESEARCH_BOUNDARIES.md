@@ -1,9 +1,9 @@
 # 当前研究范围
 
 <!-- P14 live -->
-**2026-12-31 北京 · P14 06.2 · Q8 已结算，下一轮仅为提案**　计算 c803d63af28f，778/778 项签收。0.9 m/s 长程运动合格，Q8 245/432，P8-later 254，规则 252。转弯专项 124/512，关换脚修正 155。31 条净损失有 26 条来自较容易的转向。困难方向的共同失败和原本能走的路线被干预改坏，须分别解决。三项科学问题不变，尚无稳定联合优势。未开发下一版，未启动新实验，正式留出与实机未开。
+**2026-12-31 北京 · P14 06.2 · R9 已在 D57 启动**　15:58 启动计算 c22acddabdc7，890 项、43,600 个位置上限，18560–19119。16:10:31 首批完成 38 项、1,015 个位置，38 项已发布。先导完成 3/24 个训练入场，训练未放行。Q8 已经结算，不重跑。三项创新不变，正式留出和实机未开。
 
-[本次联合复审](research/20261231-audit/README.md) · [沿革与公开发布](research/20261231-audit/history.md) · [下一阶段设计](research/20261231-audit/design.md) · [复算和范围](research/20261231-audit/evidence.md) · [Q8 结算与回放](research/20261231-q8/README.md) · [第 18140 号视频](research/20261231-q8/go2-8-detail.mp4) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c803d63af28f)
+[六线协议](research/20261231-r9/README.md) · [首批结果、查询和估时](research/20261231-r9/handoff.md) · [核验明细](research/20261231-r9/startup.json) · [最新计算原卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7) · [Q8 复审](research/20261231-audit/README.md) · [历史沿革和公开发布](research/20261231-audit/history.md)
 <!-- end live -->
 
 ## 以前的续算快照与持续适用的研究范围
