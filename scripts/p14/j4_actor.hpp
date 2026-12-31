@@ -83,6 +83,9 @@ struct Actor {
         c6::adjust(trace+200);
 #ifdef MCP_J8
         effort_return(feedback,d,trace+200);
+#ifdef MCP_R9
+        if(r9::bind())r9::screen(it,m,d,r,normal,r9::legs9,r9::cand9,r9::time9,r9::omega9,r9::hold9,trace+200);
+#endif
 #endif
 #endif
         double x[Full],values[K]{};copy_n(feature,Full,x);

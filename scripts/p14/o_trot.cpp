@@ -21,6 +21,9 @@ struct Leg {
 static int feet[]={26,39,52,65};
 #ifdef MCP_Q8
 #include "q8_transfer.hpp"
+#ifdef MCP_R9
+#include "r9_control.hpp"
+#endif
 #endif
 static void state(const mjData*d,double*out){
     copy_n(d->qpos,19,out);
@@ -123,6 +126,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
     d4::logval.fill(0.);
 #endif
     support_world::Patch patch(m,world,cfg);
+#ifdef MCP_R9
+    if(!r9::logbuf || sense!=3)return -1;
+    if(r9_world::bare)j8_ground::left=j8_ground::right=0.;
+    if(r9_world::onset>=0)r9_world::apply(patch,cfg,false);
+#endif
 #ifdef MCP_INERTIAL
     if(!weights)return -1;
     RobotSensors bridge(m,weights);
@@ -364,6 +372,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #endif
         if(decision==it){
             auto start=Clock::now();
+
+#ifdef MCP_R9
+            r9::context(leg,next?1:0,t,omega,hold);
+#endif
             choice.choose(m,d,p,r,extra,event,it,watch,normal,consumed>=0);
             joint4::trace[255]=chrono::duration<double,micro>(Clock::now()-start).count();
 #ifdef MCP_Z5
@@ -374,6 +386,10 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #endif
         }
         int program=choice.action(it,consumed,decision);
+#ifdef MCP_R9
+        const int r9choice=program;
+        if(r9::bind())program=0;
+#endif
         if(decision==it && program>=4)due+=.022;  // one extra overlap, no gate bypass
         const double chosen_T=joint4::duration(program),chosen_O=joint4::overlap(program);
 #endif
@@ -587,6 +603,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         qdd[3]=clip(-p[13]*roll-1.55*sqrt(p[13])*v[3],105.);
         qdd[4]=clip(-p[13]*pitch-1.55*sqrt(p[13])*v[4],105.);
         qdd[5]=clip(15*(omega-v[5]),45.);
+#ifdef MCP_R9
+        r9::tick(it,m,d,r,normal,leg,cand,t,omega,lift,hold,r9choice,o8::opened,qdd);
+#endif
 #ifdef MCP_ADAPT
         bool use_shear=(flags&4) && (weights[17]<=0. || t<=enabled_until);
         e[244]=double(use_shear);e[245]=enabled_until;
@@ -636,6 +655,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                                       hx,hy,o8::opened);
 #endif
                 l.goal[2]=.021;
+#ifdef MCP_R9
+                if(!initial)r9::foot(it,f,l,d,omega);
+#endif
             }
             double s=l.T?(t-l.t0)/l.T:1.;
             if(l.air && s>.62 && contact[f])l.hit=true;
@@ -765,6 +787,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #endif
 #ifdef MCP_Q8
         q8::transfer(it,wgt,leg,cand,normal,lift,due-t,o8::opened);
+#ifdef MCP_R9
+        r9::load(it,cand,leg,normal,wgt);
+#endif
 #endif
         if(watch>=0){
             if(probing && pre==1)wgt[watch]=min(1.0,1.55*wgt[watch]);
@@ -936,6 +961,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         o8::stamp(it,3,out[116]);
 #endif
         xref+=.002*(r[0]*cos(r[1]));yref+=.002*(r[0]*sin(r[1]));
+#ifdef MCP_R9
+        if(r9_world::onset>=0&&event>=0&&it==event+r9_world::onset)r9_world::apply(patch,cfg,true);
+#endif
         for(int sub=0;sub<10;sub++){
             patch.locate();
 #ifdef MCP_INERTIAL
