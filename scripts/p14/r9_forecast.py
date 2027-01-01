@@ -74,6 +74,24 @@ def project():
         positions=live['physics_positions'],holds=live['holds'],free_GiB=live['free_gib'],issues=live['issues'],
         medians={k:[len(v),round(statistics.median(v),2)] for k,v in times.items()},
         assumed_seconds_ratio={},forecasts=[])
+    from .r9_progress import status_detail,annotate_eta
+    detail=status_detail(tasks,rows,live,DT.now().astimezone(),(POOL.parent/'P13-HOLD').exists())
+    paused=annotate_eta(report,detail)
+    # Include a separate denominator for the post-wait span, which has no
+    # historical overnight idle time. Completed publication speed includes
+    # API listing, retry and queue costs, not just transmission time.
+    batch={k for k,t in tasks.items() if t.get('issued','') >= '2027-01-01T21:59:55+08:00'}
+    if batch:
+        finals=[tasks[k] for k in batch if tasks[k]['stage']=='done']
+        acks=[v for v in finals if v.get('assets')]
+        t1=min((DT.fromisoformat(v['ended']) for v in finals), default=t0)
+        dt=max(1.,(t0-t1).total_seconds())
+        report['post_wait']=dict(begins=min(tasks[k]['issued'] for k in batch),
+             issued=len(batch),done=len(finals),signed=len(acks),
+             MiB=sum(v['bytes']for v in acks)/2**20,
+             effective_MiBs=round(sum(v['bytes']for v in acks)/2**20/dt,3) if acks else None,
+             seconds_since_first_completion=round(dt))
+    report['unreleased_MiB']=round(sum(v for k,v in seen.items() if not tasks[k].get('assets')),2)
     for k,v in rates.items():
         # Shrink sparse, biased early completions toward the Q8 reference.
         report['assumed_seconds_ratio'][k]=round(min(1.70,max(.80,(sum(v)+12)/(len(v)+12))),3)
@@ -110,7 +128,7 @@ def project():
             if not train and a in p.sim.MAIN:v*=10/17
             factors[k]=v
         # CPU slots here are effective concurrent workers, distinct from the admission ceiling.
-        for slots,mult,mbps in [(14,1.,4.3),(12,1.04,3.6),(10,1.06,3.3),(8,1.10,3.0),(7,1.10,2.5),(5,1.15,2.7),(10,1.06,2.),(8,1.1,1.6),(3,1.22,2.7)]:
+        for slots,mult,mbps in [(14,1.,4.3),(12,1.04,3.6),(10,1.06,3.3),(8,1.10,3.0),(7,1.10,2.5),(5,1.15,2.7),(10,1.06,2.),(8,1.1,1.6),(3,1.22,2.7),(10,1.06,1.),(10,1.06,.5),(10,1.06,.1)]:
             samples=[];rand=random.Random(91231)
             for _ in range(60):
                 count={k:len(v) for k,v in needed.items()}
@@ -157,10 +175,18 @@ def project():
                         if not count[follower]:heapq.heappush(avail,(1,order[follower],follower))
                 samples.append([clock,upl,total/1024,*[timing.get(k,0)for k in (p.PILOT,p.GATE,p.FREEZE,p.CHECK)]])
             arr=np.asarray(samples);mid=np.median(arr,0)
-            def stamp(s):return (t0+timedelta(seconds=float(s))).isoformat(timespec='minutes')if s>0 else None
+            space_gap=round(max(0.,p.FREE_GIB+float(mid[2])-live['free_gib']),1)
+            def stamp(s):
+                if s<=0 or paused or space_gap>0:return None
+                return (t0+timedelta(seconds=float(s))).isoformat(timespec='minutes')
             report['forecasts'].append(dict(case=choice,workers=slots,scale=mult,upload_MiBs=mbps,
               compute=stamp(mid[0]),signed=stamp(mid[1]),remaining_GiB=round(float(mid[2]),1),
+              compute_minutes=round(float(mid[0])/60),signed_minutes=round(float(mid[1])/60),
+              conditional_minutes_range=[round(float(v)/60) for v in np.percentile(arr[:,1],[10,90])],
+              projected_space_gap_GiB=space_gap,requires_space_margin=space_gap>0,
               pilot=stamp(mid[3]),gate=stamp(mid[4]),freeze=stamp(mid[5]),validate=stamp(mid[6]),
               conditional_signed_range=[stamp(v)for v in np.percentile(arr[:,1],[10,90])]))
+    if not paused and any(r.get('requires_space_margin') for r in report['forecasts']):
+        report['assumption']='Durations exclude further capacity waits. Absolute estimates suppressed where projected output would cross the floor.'
     return report
 if __name__=='__main__':print(json.dumps(project(),indent=1,ensure_ascii=False))

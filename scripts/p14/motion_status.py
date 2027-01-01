@@ -28,6 +28,13 @@ def main():
             col=read(r/'collection.json') if (r/'collection.json').exists()else {}
             a['peak_observed_workers']=col.get('high_water')
             a['phase_note']='waiting for upstream or resources' if len(a['counts'])==1 and a['counts'].get('new')else ''
+            if lane.lower()=='r9':
+                from .r9_progress import inspect
+                info=inspect(r,a['source'])
+                a['admission']=info
+                a['phase_note']=info['activity']
+                if info['admission_limits'] and info['activity'] not in ('complete','settling'):
+                    a['phase_note']+=' ['+','.join(info['admission_limits'])+']'
             if (a['phase']=='complete' and not a['issues'] and not a['upload_issues'] and
                 a['counts'].get('done',0)==a['registered_release_jobs'] and
                 a['counts'].get('done',0)+a['counts'].get('not_selected',0)==a['total'] and
@@ -47,6 +54,10 @@ def main():
               'done',c.get('done',0),'/',a['total'],'actual',a['physical'],'/ ceiling',a['positions'],
               'signed',a['registered_release_jobs'],'running',c.get('running',0),'queued',c.get('waiting',0),
               'skipped',c.get('not_selected',0),'MiB',a['backlog_MiB'])
+        if 'admission' in a:
+            d=a['admission']
+            print('  free GiB',d['free_GiB'],'floor',d['minimum_GiB'],'gap',d['shortfall_GiB'],
+                  'last finish',d['last_finish'],'new with explicit dependencies done',d['new_with_explicit_dependencies_done'])
         for k in ('issues','upload_issues','holds'):
             if a[k]:print(' ',k,a[k])
         if a['ready_for_review']:print(' ',a['release'])

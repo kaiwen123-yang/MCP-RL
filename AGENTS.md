@@ -1,11 +1,11 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2026-12-31 北京 · P14 06.2 · R9 已在 D57 启动**　15:58 启动计算 c22acddabdc7，890 项、43,600 个位置上限，18560–19119。16:25:06 已完成 92 项、2,252 个位置，85 项已发布。两份中断的镜像分卷已自动补传并核对。先导 24 个训练入场尚未结算，未放行拟合。Q8 已经结算，不重跑。三项创新不变，正式留出和实机未开。
+**2027-01-01 北京 · P14 06.2 · R9 原队列已自动续算**　计算版本 c22acddabdc7。已完成 30 项拟合、冻结和独立开发验证，21:59:55 恢复新发单。22:13:29 截点完成 760/890 项、31,966 个物理位置、746 项已签收。旧 745 项不重发。结果按独立入场配对，联合与能力保留面板未齐。三项研究问题不变，正式留出与实机未开。
 
-[六线协议](docs/research/20261231-r9/README.md) · [首批结果、查询和估时](docs/research/20261231-r9/handoff.md) · [核验明细](docs/research/20261231-r9/startup.json) · [最新计算原卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7) · [Q8 复审](docs/research/20261231-audit/README.md) · [历史沿革和公开发布](docs/research/20261231-audit/history.md)
+[状态、证据与估时](docs/research/20270101-r9/handoff.md) · [S3 与动作复算](docs/research/20270101-r9/README.md) · [续算证明](docs/research/20270101-r9/resumed.json) · [六线协议](docs/research/20261231-r9/README.md) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
 
-先查 D57 开发检出 P14-dev-20261226，加载 scripts/p14/env.sh 后执行 python -B -m p14.motion_status r9 --json。以实际租约和签收为准。p14-r9 的 controller、storage、collection 与唯一 p04-delivery 保留，资源等待可自动恢复。不要从旧版命令重开已发批次。未开墙钟截止，不随会话停止，不设定时任务或重启演练。R9 保留 115 GiB 空间和 24 GiB 待传限制。先导及训练许可分开，跳过拟合时只报冻结对照。资格通过后有独立验证，原始部署不能用新训练臂代替。关修正仍有其他保护。
+开发检出 P14-dev-20261226 加载 scripts/p14/env.sh 后执行 python -B -m p14.motion_status r9 --json。核对 admission.activity、真实租约、最近完成和待传量。仅看 phase=running 可能仍在等资源。保留原 p14-r9 三窗口和唯一 p04-delivery。沿用 115 GiB 磁盘保护、24 GiB 待传限制、无墙钟截止、无会话退出联动、无定时或重启演练。不要重发旧票据。首 745 项的中期分析用 --initial 固定，学术结果等完整 96/160 父结算。R9 门控读当拍 estimated_open 与冻结 value_rnet，旧 scores_before.net 引用 Q8。任何新算法在另一个冻结批次验证。
 <!-- end live -->
 
 ### 12 月 28 日续算历史
