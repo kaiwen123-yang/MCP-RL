@@ -15,6 +15,10 @@ def main():
     cs.REVS['p8']='0cfa62ba21ffda2b547d4a022cb415715027df6b'
     cs.REVS['q8']='c803d63af28f8fe42d49ddb6e37f6b0d8cec0cdd'
     cs.REVS['r9']='c22acddabdc78aec2a058d6027679e743298bca4'
+    if 't9' in (x.lower() for x in args.lanes):
+        paths=list(BASE.glob('MCP-RL-p04-*/work/p04/P14T9/boundary.json'))
+        check(len(paths)==1,'T9 needs one frozen owner')
+        cs.REVS['t9']=read(paths[0])['source']
     chosen=args.lanes or list(SOURCES)
     if 'j8' in (x.lower() for x in chosen):
         found=list(BASE.glob('MCP-RL-p04-*/work/p04/P14J8/boundary.json'))
@@ -28,8 +32,12 @@ def main():
             col=read(r/'collection.json') if (r/'collection.json').exists()else {}
             a['peak_observed_workers']=col.get('high_water')
             a['phase_note']='waiting for upstream or resources' if len(a['counts'])==1 and a['counts'].get('new')else ''
-            if lane.lower()=='r9':
+            if lane.lower() in ('r9','t9'):
                 from .r9_progress import inspect
+                if lane.lower()=='t9':
+                    from . import t9
+                    from p09.reward import scoped
+                    inspect=scoped(inspect,r9=t9)
                 info=inspect(r,a['source'])
                 a['admission']=info
                 a['phase_note']=info['activity']

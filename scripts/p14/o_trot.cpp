@@ -23,6 +23,9 @@ static int feet[]={26,39,52,65};
 #include "q8_transfer.hpp"
 #ifdef MCP_R9
 #include "r9_control.hpp"
+#ifdef MCP_T9
+#include "t9_control.hpp"
+#endif
 #endif
 #endif
 static void state(const mjData*d,double*out){
@@ -134,6 +137,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_INERTIAL
     if(!weights)return -1;
     RobotSensors bridge(m,weights);
+#ifdef MCP_T9
+    mjModel*plantModel=m;
+    if(!t9::c.trace||!t9::c.ctrl||!t9::c.draw)return -1;
+    if(t9::flag(t9::SPLIT))copy_n(t9::c.ctrl,12,bridge.model->dof_frictionloss+6);
+#endif
 #ifdef MCP_E5
     e5::Correction observer5;
 #endif
@@ -254,6 +262,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #ifdef MCP_H5_STRESS
         double proxy[12];
         if(!h5::perturb(bridge,last,e+64,e+76,it,proxy))return -1;
+#ifdef MCP_T9
+        if(t9::flag(t9::SPLIT))m=bridge.model.get();
+#endif
         if(!bridge.measure(it,e+64,e+76,imu,gyro,proxy,lag,e))return -1;
 #else
         if(!bridge.measure(it,e+64,e+76,imu,gyro,last,lag,e))return -1;
@@ -326,6 +337,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         if(watch>=0 && event<0 && it>arm+int(.80*T/.002) && contact[watch])event=it;
 #endif
         int age=event<0?-1:it-event;
+#ifdef MCP_T9
+        t9::forecast(it,hold,d,it?e-256:e,it?queue[(it-1)%32]:last,last,normal);
+#endif
         if(age>=0 && age>=wait && decision<0){
             decision=it;
             // At the first new lift the old support is irrevocably gone for this decision.
@@ -557,6 +571,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
            ((choice.transfers==4 && joint4::trace[267]<it) || consumed<0
 #ifdef MCP_Q8
               || q8::revisit(it,decision,choice.transfers,episode8)
+#ifdef MCP_T9
+              || t9::renew(it,decision,choice.transfers,episode8)
+#endif
 #endif
             )){
             ++episode8;reset8();choice=joint4::Actor{};
@@ -605,6 +622,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         qdd[5]=clip(15*(omega-v[5]),45.);
 #ifdef MCP_R9
         r9::tick(it,m,d,r,normal,leg,cand,t,omega,lift,hold,r9choice,o8::opened,qdd);
+#ifdef MCP_T9
+        t9::predict_accel(it,hold,qdd);t9::body(it,omega,lift,qdd);
+#endif
 #endif
 #ifdef MCP_ADAPT
         bool use_shear=(flags&4) && (weights[17]<=0. || t<=enabled_until);
@@ -657,6 +677,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
                 l.goal[2]=.021;
 #ifdef MCP_R9
                 if(!initial)r9::foot(it,f,l,d,omega);
+#ifdef MCP_T9
+                if(!initial)t9::swing(it,f,l,d,omega);
+#endif
 #endif
             }
             double s=l.T?(t-l.t0)/l.T:1.;
@@ -752,6 +775,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #endif
 #endif
                 }
+#ifdef MCP_T9
+                if(b==0)t9::damp(it,f,!l.air && contact[f],V[f],acc[f]);
+#endif
                 rhs[b]=acc[f][b]-mju_dot(jd+18*b,v,18)-mju_dot(J[f]+18*b,qdd,6);
                 auto j=J[f]+18*b+6+3*f;
                 for(int a=0;a<3;a++){
@@ -824,6 +850,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
 #else
             if(flags&4)lim=min(lim,p[16]-(p[16]-gain[12])*slip[f]);
 #endif
+#ifdef MCP_T9
+            lim=t9::cone(it,f,lim);
+#endif
             e[216+f]=max(0.,norm-lim*fr[2]);
             e[220+f]=lim;
 #endif
@@ -866,7 +895,11 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         if(probing)SupportProbe::inject(pre,watch,bw,p,m,q,v,feetpos,J,contact,force,tau,e);
 #endif
 #ifdef MCP_L4
+#ifdef MCP_T9
+        if(!latency4::audit||hold>2||sense!=3||(hold==2&&latency4::mode!=0))return -1;
+#else
         if(!latency4::audit||hold>1||sense!=3)return -1;
+#endif
         latency4::Compensation correction4;
         if(it)correction4.forecast(hold,it,m,d,e-256,queue[(it-1)%32],last,qdd);
 #endif
@@ -959,6 +992,9 @@ extern "C" int rollout(mjModel*m,mjData*world,const double*ref,int n,const doubl
         out[116]=chrono::duration<double,micro>(Clock::now()-begin).count();
 #ifdef MCP_O8
         o8::stamp(it,3,out[116]);
+#ifdef MCP_T9
+        m=plantModel;
+#endif
 #endif
         xref+=.002*(r[0]*cos(r[1]));yref+=.002*(r[0]*sin(r[1]));
 #ifdef MCP_R9

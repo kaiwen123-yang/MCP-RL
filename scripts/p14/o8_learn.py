@@ -55,6 +55,13 @@ def train(out,t,method,seed,device='cuda',steps=210,updates=280):
             if method!='paired':
                 delta=nn.functional.smooth_l1_loss(v,y,reduction='none')
                 loss=loss+.32*(delta*weights).mean((-1,-2))
+            if t.get('t9',False):
+                # Compare only jointly sampled alternatives. No omitted action
+                # can change the pair target, loss normalization or gradient.
+                diff=value[:,:,0]-value[:,:1,0]
+                target=u-u[:,:1]
+                sign=target.sign()
+                loss=loss+.16*target.abs()*nn.functional.softplus(-sign*diff*5.)
             error=(loss*keep).sum()/keep.sum()
             opt.zero_grad(set_to_none=True);error.backward()
             nn.utils.clip_grad_norm_(net.parameters(),4.);opt.step()
@@ -68,12 +75,15 @@ def train(out,t,method,seed,device='cuda',steps=210,updates=280):
         put(out/'live.json',dict(at=now(),stage='world',fold=k+1,method=method,seed=seed))
     check(np.isfinite(pred).all()and np.isfinite(world).all()and np.isfinite(losses).all(),'forecast')
     corrected=bt.adjusted(pred,U,chosen)
-    corrected=np.where(t['L'][...,None],corrected,seen.reshape(U.shape).sum(-1,keepdims=True)/2)
+    corrected=np.where(t['L'][...,None],corrected,seen.reshape(U.shape).sum(-1,keepdims=True)/chosen.sum(-1,keepdims=True))
     # Counterfactual probe price in return units. No hidden terrain at runtime.
     price=np.array([0.,.004,.007])[None,None,:,None]
     jobs={method:(corrected-price,blind)}
     if method=='physical':
         jobs.update(uncorrected=(pred-price,False),nocost=(corrected,False),seen=(corrected-price,True))
+    if t.get('t9',False) and method=='physical':
+        ips=bt.adjusted(np.zeros_like(pred),U,chosen)
+        jobs['ips']=(np.where(t['L'][...,None],ips,corrected)-price,False)
     weights=dict(selection=chosen,prediction=pred,world_out=world,folds=folds);details={}
     for variant,(values,free)in jobs.items():
         allow=np.ones_like(chosen)if free else t['keep']

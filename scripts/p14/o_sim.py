@@ -106,7 +106,8 @@ def run(env,start,parent,speed=.9,route=0,terrain='hard',controller='M',obs=None
               and len(extra)==3+12*n*int(extra[2]) and np.isfinite(extra).all(),'V2 mode')
         if pre or post or extra[0] or hold:
             check(f.refined and extra[1]==2 and not extra[2] and pre in (0,3,7) and post in (0,1,2)
-                  and (not hold or (hold==1 and pre==post==extra[0]==0)),'joint sensitivity only')
+                  and (not hold or ((hold==1 or (hold==2 and getattr(f,'t9_meta',None) is not None))
+                       and pre==post==extra[0]==0)),'joint sensitivity only')
         if extra[2]:
             cmds=extra[3:].reshape(n,12)
             check(((cmds>=m.actuator_ctrlrange[:,0])&(cmds<=m.actuator_ctrlrange[:,1])).all(),'V2 replay bounds')

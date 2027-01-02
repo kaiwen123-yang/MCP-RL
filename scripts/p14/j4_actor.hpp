@@ -84,6 +84,12 @@ struct Actor {
 #ifdef MCP_J8
         effort_return(feedback,d,trace+200);
 #ifdef MCP_R9
+#ifdef MCP_T9
+        if(t9::flag(t9::MENU)){
+            t9::menu(it,m,d,r,normal,r9::cand9,r9::legs9,r9::time9,r9::omega9,r9::hold9,trace+200);
+            t9::project(feedback,m,d,it,trace+200);
+        }else
+#endif
         if(r9::bind())r9::screen(it,m,d,r,normal,r9::legs9,r9::cand9,r9::time9,r9::omega9,r9::hold9,trace+200);
 #endif
 #endif
@@ -117,6 +123,9 @@ struct Actor {
             choice=winner;
             trace[262]=(best<-1.e19);
         }
+#ifdef MCP_T9
+        if(t9::flag(t9::SAMPLE))choice=t9::explore(it,j8::index,trace+200,choice);
+#endif
         post=choice;
         trace[254]=post;
     }

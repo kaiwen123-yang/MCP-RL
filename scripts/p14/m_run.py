@@ -31,11 +31,11 @@ def baseline(out,parent):
             v.update(parent=parent,stage='inner',task=0,speed=sim.speeds[b]);a.append(v)
     return a
 
-def fresh(out,parent,*,j8=False,o8=False,p8=False,q8=False,r9=False):
+def fresh(out,parent,*,j8=False,o8=False,p8=False,q8=False,r9=False,t9=False):
     from . import motion
     import mujoco as mj
     def extend(fn,**changes):
-        changes['PHASES']={'dev':range(14000,19120 if r9 else 18560 if q8 else 17952 if p8 else 17440 if o8 else 16900 if j8 else 16500)}
+        changes['PHASES']={'dev':range(14000,20000 if t9 else 19120 if r9 else 18560 if q8 else 17952 if p8 else 17440 if o8 else 16900 if j8 else 16500)}
         return motion.scoped(fn,**changes)
     spec=motion.scoped(motion.specification,scoped=extend)
     acquire=motion.scoped(motion.acquire,specification=spec)

@@ -63,7 +63,7 @@ def horizons(start,z,e,r,lifts,stop):
 
 def run(env,start,d,world,r,model,rule,settings=DEFAULT,long=False):
     clock,sensor,flags=settings
-    hold,lead=q.CFG['comparators'][clock]
+    hold,lead=(2,0) if clock=='tail2' else q.CFG['comparators'][clock]
     check(0<=flags<16 and sensor in MODE and not (flags&4 and not long),'clock')
     par=policy.parameters(model,rule)
     n=len(r);lib=ct.CDLL(str(LIB))
@@ -71,6 +71,10 @@ def run(env,start,d,world,r,model,rule,settings=DEFAULT,long=False):
     records=[np.zeros((n,j)) for j in (32,24,60,24,24)]
     obs,extra,servo,effort,correction=records
     patch=exposure(d,r,start,world,long)
+    t9=getattr(env[1],'t9_meta',None)
+    if t9 is not None and long:
+        second=d.get('strip_mu',patch[2])
+        patch=(patch[0]+d.get('strip_offset',0.),patch[0]+d.get('strip_offset',0.)+d.get('strip_width',.85),second)
     cfg=w2.params('period',d['speed'],env,n);cfg['hold']=hold
     init=[('l4_set','ip',(lead,servo)),('h4_set','ip',(2,obs)),('h5_set','i',(1,)),
           ('h5_stress','dp',(1.,effort)),('c5_set','p',(extra,)),('c6_set','ip',(2,old)),
@@ -101,11 +105,22 @@ def run(env,start,d,world,r,model,rule,settings=DEFAULT,long=False):
         use=dec+hold if valid else -1
         if valid:
             a0=old[ix].copy()
-            check(np.allclose(q.c6.revise(a0,2)[:,7]+(cost[ix,:,4]if flags&8 else 0.),
-                              row[200:248].reshape(6,8)[:,7],atol=1.e-9,rtol=0),'return parity')
+            expected=q.c6.revise(a0,2)[:,7]+(cost[ix,:,4]if flags&8 else 0.)
+            if t9 is not None and t9[0]&1:
+                check(np.allclose(expected,t9[1][dec,20:26],atol=1.e-9,rtol=0),'legacy return telemetry')
+                expected=t9[1][dec,26:32]
+            check(np.allclose(expected,row[200:248].reshape(6,8)[:,7],atol=1.e-9,rtol=0),'return parity')
         info=dict(event=t,watch=f,decision=dec,consumed=use,pre=pre,selected=int(row[254])if valid else -1,
                   proposed=int(row[253])if valid else -1,control_us=float(z[t,116]),decision_us=float(row[255]))
-        policy.verify_actor(info,row,model,rule)
+        if t9 is not None and t9[0]&32 and valid:
+            chosen=info['selected']
+            legal=np.flatnonzero(row[200:248].reshape(6,8)[:,6]>.5)
+            target=int(legal[min(len(legal)-1,int(t9[2][ix]*len(legal)))])
+            check(chosen==(0 if row[271] else target),'exploration parity')
+            info['selected']=0 if row[271] else int(t9[1][dec,38])
+            policy.verify_actor(info,row,model,rule)
+            info.update(greedy=info['selected'],selected=chosen,propensity=float(t9[1][dec,39]))
+        else:policy.verify_actor(info,row,model,rule)
         info['timely']=bool(valid and not row[270] and not row[271] and
                              max(z[t,116],z[dec,116],row[255])<=2000.)
         history.append(info)
@@ -243,6 +258,9 @@ def panel(out,i,h,start,stage,models,learn=True):
         for tag,threshold in [('05',.05),('20',.20)]:
             a['off_tick_'+tag]=a.pop('off8_'+tag)
         key=setting[:2]
+        if d.get('t9'):
+            # Group comparisons only when prior controller and state contracts coincide.
+            key=key+(setting[-1]&14,)
         ident=(t,a['before_probe'],core.hash_array(x[0,:100]))
         check(prefix.setdefault(key,ident)==ident,'information at trigger')
         if stage=='tree':

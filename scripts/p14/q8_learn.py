@@ -92,7 +92,7 @@ def gates(t,models):
         selected=exposed['selection'][valid]
         check(np.array_equal(selected,blind['selection'][valid])and np.array_equal(exposed['folds'],blind['folds']),'paired folds')
         visible=exposed['prediction'][valid];hidden=blind['prediction'][valid]
-        check(np.all(selected.sum(-1)==2),'logged support')
+        check(np.all(selected.sum(-1)==(3 if t.get('t9',False) else 2)),'logged support')
         adjusted=bt.adjusted(visible,np.where(selected,y,0.),selected)
         def pick(pred):
             b=np.where(allowed,pred,-1.).argmax(-1)
