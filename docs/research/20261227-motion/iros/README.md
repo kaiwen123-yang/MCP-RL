@@ -1,5 +1,7 @@
 # When Can Contact Information Improve Support Transfer in Blind Quadruped Locomotion?
 
+> 2027-01-02 · [T9 运行交接](../../20270102-t9/handoff.md)为最新开发进展。电子稿未使用尚未结项的结果。
+
 > 2027-01-02 · [R9 全量复审](../../20270102-audit/README.md)与[后续验证方案](../../20270102-audit/plan.md)为开发证据。本目录论文仍按原 D4 截点阅读，尚未形成三个机制的正式联合结论。
 
 [New development protocol](../../20261228-j8/README.md) · J8 tests later outcome supervision and repeated decisions. The earlier manuscript keeps its original evidence cutoff.

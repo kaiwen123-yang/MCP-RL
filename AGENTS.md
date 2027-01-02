@@ -1,13 +1,13 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2027-01-02 北京 · P14 06.2 · R9 已结项并完成全量复审**　冻结计算 c22acddabdc7，890 项全部签收，42,973 个实际位置。0.9 m/s 转弯 R9 203/768、规则 219，保留组 R9 288/512、规则 292。非标称三项全过分别仅 1/576 和 10/384。保留原成绩，分开看回正失载、第二段低牵引和仿真计时。下一轮仅有建议，未发单，正式留出和实机未开。
+**2027-01-02 北京 · P14 06.2 · T9 已在 D57 启动**　冻结版本 dfec884040cb。946 项登记，784 个新入场，64,528 个物理位置上限。A 主动加载、牵引探测与限时重选，B 同父物理分叉校正的多步世界模型和事件强化学习，C 提交前全身可执行性及恢复反馈。调度、存储与签收在 p14-t9 自动衔接。勿重复发单。正式 07–29 与实机未开。
 
-[联合复审](docs/research/20270102-audit/README.md) · [后续计划](docs/research/20270102-audit/plan.md) · [证据与历史](docs/research/20270102-audit/evidence.md) · [原结算](docs/research/20270102-r9/README.md) · [签收核验](docs/research/20270102-r9/proof.json) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
+[T9 运行交接与估时](docs/research/20270102-t9/handoff.md) · [冻结协议](docs/research/20270102-t9/README.md) · [启动记录](docs/research/20270102-t9/startup.json) · [T9 分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-dfec884040cb) · [R9 复审](docs/research/20270102-audit/README.md) · [R9 结项](docs/research/20270102-r9/README.md)
 
-以全量结算覆盖此前的进度和估时。原 p14-r9 已正常退出，不要重新 launch。D57 开发检出 P14-dev-20261226 加载 scripts/p14/env.sh 后执行 python -B -m p14.motion_status r9 --json。冻结计算目录 MCP-RL-p04-c22acddabdc7 保留。完整 R9 复算不带 --initial，原 745 项的中期分析用于解释阶段差异。读门控时使用 estimated_open 和冻结 value_rnet。不要用旧 scores_before.net 反推 R9 否决。下一步先把仿真对象与控制模型的关节参数、S3 许可和提前准备的误伤分开验证。正式留出继续隔离。
+以 [T9 运行交接](docs/research/20270102-t9/handoff.md) 为准。从 D57 开发检出 P14-dev-20261226 加载 scripts/p14/env.sh 后执行 python -B -m p14.motion_status t9 --json 和 python -B -m p14.t9_snapshot。MCP-RL-p04-dfec884040cb 为冻结计算目录，运行期间不在此目录修改，勿重复 launch。按任务状态和分卷回执区分已签收任务、运行中封存的轨迹、等待租约和条件跳过。预测器的离线验证不计为闭环控制增益，动作全过仍用原计时。事件策略是否完成要看 credit 和 policy 的真实启用状态。
 
-候选可行性应对齐实发动作，分开仿真世界和控制计时，保留原判据。三项研究定义不变。新计划尚未登记或发单。
+R9 已结项，R9 复算保留 estimated_open 与 value_rnet 口径。勿用旧 scores_before.net 反推 R9 否决。保留原冻结目录和历史复核。正式留出继续隔离。
 <!-- end live -->
 
 ### 12 月 28 日续算历史

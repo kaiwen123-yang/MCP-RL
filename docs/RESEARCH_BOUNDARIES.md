@@ -1,9 +1,9 @@
 # 当前研究范围
 
 <!-- P14 live -->
-**2027-01-02 北京 · P14 06.2 · R9 已结项并完成全量复审**　冻结计算 c22acddabdc7，890 项全部签收，42,973 个实际位置。0.9 m/s 转弯 R9 203/768、规则 219，保留组 R9 288/512、规则 292。非标称三项全过分别仅 1/576 和 10/384。保留原成绩，分开看回正失载、第二段低牵引和仿真计时。下一轮仅有建议，未发单，正式留出和实机未开。
+**2027-01-02 北京 · P14 06.2 · T9 已在 D57 启动**　冻结版本 dfec884040cb。946 项登记，784 个新入场，64,528 个物理位置上限。A 主动加载、牵引探测与限时重选，B 同父物理分叉校正的多步世界模型和事件强化学习，C 提交前全身可执行性及恢复反馈。调度、存储与签收在 p14-t9 自动衔接。勿重复发单。正式 07–29 与实机未开。
 
-[联合复审](research/20270102-audit/README.md) · [后续计划](research/20270102-audit/plan.md) · [证据与历史](research/20270102-audit/evidence.md) · [原结算](research/20270102-r9/README.md) · [签收核验](research/20270102-r9/proof.json) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
+[T9 运行交接与估时](research/20270102-t9/handoff.md) · [冻结协议](research/20270102-t9/README.md) · [启动记录](research/20270102-t9/startup.json) · [T9 分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-dfec884040cb) · [R9 复审](research/20270102-audit/README.md) · [R9 结项](research/20270102-r9/README.md)
 <!-- end live -->
 
 ## 以前的续算快照与持续适用的研究范围
