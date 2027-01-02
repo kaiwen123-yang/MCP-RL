@@ -1,5 +1,7 @@
 # When Can Contact Information Improve Support Transfer in Blind Quadruped Locomotion?
 
+> 2027-01-02 · [R9 全量复审](../../20270102-audit/README.md)与[后续验证方案](../../20270102-audit/plan.md)为开发证据。本目录论文仍按原 D4 截点阅读，尚未形成三个机制的正式联合结论。
+
 [New development protocol](../../20261228-j8/README.md) · J8 tests later outcome supervision and repeated decisions. The earlier manuscript keeps its original evidence cutoff.
 
 > 以下论文有各自证据截点。本次审查没有改写论文或开放正式留出。 [12 月 28 日审查](../../20261228-review/README.md) · [20 页 PDF](../../20261228-review/review.pdf) · [27 批回执](../../20261228-review/lanes.csv) · [配对结果](../../20261228-review/pairs.csv)

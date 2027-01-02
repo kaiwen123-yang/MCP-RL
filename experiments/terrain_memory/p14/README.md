@@ -1,9 +1,9 @@
 # P14 实验版本与分母
 
 <!-- P14 live -->
-**2027-01-02 北京 · P14 06.2 · R9 已全部结项**　计算 c22acddabdc7。890/890 个作业均已完成并发布，42,973 个实际物理位置。0.9 m/s 转弯 R9 203/768、规则 219，能力保留 R9 288/512、规则 292。新增保护调节对保留组三项全过有局部收益，完整系统尚未稳定胜过强对照。下一轮未发单，正式留出和实机未开。
+**2027-01-02 北京 · P14 06.2 · R9 已结项并完成全量复审**　冻结计算 c22acddabdc7，890 项全部签收，42,973 个实际位置。0.9 m/s 转弯 R9 203/768、规则 219，保留组 R9 288/512、规则 292。非标称三项全过分别仅 1/576 和 10/384。保留原成绩，分开看回正失载、第二段低牵引和仿真计时。下一轮仅有建议，未发单，正式留出和实机未开。
 
-[全量结果](../../../docs/research/20270102-r9/README.md) · [签收与核验](../../../docs/research/20270102-r9/proof.json) · [配对统计](../../../docs/research/20270102-r9/paired.csv) · [S3 与动作诊断](../../../docs/research/20270101-r9/README.md) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
+[联合复审](../../../docs/research/20270102-audit/README.md) · [后续计划](../../../docs/research/20270102-audit/plan.md) · [证据与历史](../../../docs/research/20270102-audit/evidence.md) · [原结算](../../../docs/research/20270102-r9/README.md) · [签收核验](../../../docs/research/20270102-r9/proof.json) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
 <!-- end live -->
 
 [早前 32 父审查 PDF](../../../docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](../../../docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](../../../docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](../../../docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](../../../docs/research/20261227-motion/report-zh.html) · [任务及签收](../../../results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](../../../docs/research/20261227-motion/literature.md)
