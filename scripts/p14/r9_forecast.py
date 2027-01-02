@@ -57,6 +57,19 @@ def project():
     doc=read(d/'status.json');tasks=doc['tasks']
     live=read(d/'latest.json')
     check(doc['registry']==seal and doc['source']==REV and set(tasks)==set(rows),'version')
+    if doc['finished'] and live['phase']=='complete' and (d/'complete.json').is_file():
+        sealed=read(d/'complete.json')
+        check(sealed['source']==live['source']==REV and sealed['registry']==live['registry']==seal
+              and sealed['results']==sha(d/'status.json') and sealed['phase']=='complete'
+              and sealed['finished'] and sealed['awaiting_upload']==0 and not sealed['issues']
+              and not sealed['upload_issues'] and not sealed['active']
+              and all(v['stage'] in ('done','not_selected') for v in tasks.values())
+              and sum(bool(v.get('assets')) for v in tasks.values())==sealed['published']
+              ==sum(v['stage']=='done' for v in tasks.values()),'completion receipt')
+        return dict(status='complete',as_of=sealed['at'],source=REV,counts=sealed['counts'],
+                    last_finish=max(v['ended'] for v in tasks.values() if v['stage']=='done'),
+                    published=sealed['published'],positions=sealed['physics_positions'],
+                    forecasts=[],time_origin='actual')
     hist=history();prof=profile(rows,hist)
     t0=DT.fromisoformat(doc['at'])
     times=defaultdict(list);seen={};rates=defaultdict(list)

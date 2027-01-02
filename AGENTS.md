@@ -1,11 +1,11 @@
 # MCP-RL 研究与运行
 
 <!-- P14 live -->
-**2027-01-01 北京 · P14 06.2 · R9 原队列已自动续算**　计算版本 c22acddabdc7。已完成 30 项拟合、冻结和独立开发验证，21:59:55 恢复新发单。22:13:29 截点完成 760/890 项、31,966 个物理位置、746 项已签收。旧 745 项不重发。结果按独立入场配对，联合与能力保留面板未齐。三项研究问题不变，正式留出与实机未开。
+**2027-01-02 北京 · P14 06.2 · R9 已全部结项**　计算 c22acddabdc7。890/890 个作业均已完成并发布，42,973 个实际物理位置。0.9 m/s 转弯 R9 203/768、规则 219，能力保留 R9 288/512、规则 292。新增保护调节对保留组三项全过有局部收益，完整系统尚未稳定胜过强对照。下一轮未发单，正式留出和实机未开。
 
-[状态、证据与估时](docs/research/20270101-r9/handoff.md) · [S3 与动作复算](docs/research/20270101-r9/README.md) · [续算证明](docs/research/20270101-r9/resumed.json) · [六线协议](docs/research/20261231-r9/README.md) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
+[全量结果](docs/research/20270102-r9/README.md) · [签收与核验](docs/research/20270102-r9/proof.json) · [配对统计](docs/research/20270102-r9/paired.csv) · [S3 与动作诊断](docs/research/20270101-r9/README.md) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
 
-开发检出 P14-dev-20261226 加载 scripts/p14/env.sh 后执行 python -B -m p14.motion_status r9 --json。核对 admission.activity、真实租约、最近完成和待传量。仅看 phase=running 可能仍在等资源。保留原 p14-r9 三窗口和唯一 p04-delivery。沿用 115 GiB 磁盘保护、24 GiB 待传限制、无墙钟截止、无会话退出联动、无定时或重启演练。不要重发旧票据。首 745 项的中期分析用 --initial 固定，学术结果等完整 96/160 父结算。R9 门控读当拍 estimated_open 与冻结 value_rnet，旧 scores_before.net 引用 Q8。任何新算法在另一个冻结批次验证。
+以全量结算覆盖此前的进度和估时。原 p14-r9 已正常退出，不要重新 launch。D57 开发检出 P14-dev-20261226 加载 scripts/p14/env.sh 后执行 python -B -m p14.motion_status r9 --json。冻结计算目录 MCP-RL-p04-c22acddabdc7 保留。完整 R9 复算不带 --initial，原 745 项的中期分析用于解释阶段差异。读门控时使用 estimated_open 和冻结 value_rnet。不要用旧 scores_before.net 反推 R9 否决。下一步先把仿真对象与控制模型的关节参数、S3 许可和提前准备的误伤分开验证。正式留出继续隔离。
 <!-- end live -->
 
 ### 12 月 28 日续算历史

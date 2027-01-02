@@ -50,6 +50,26 @@ class Health(unittest.TestCase):
         self.data.update(at=self.t.isoformat(),phase='complete')
         for r in self.jobs.values():r['stage']='done'
         self.assertEqual(self.detail()['activity'],'complete')
+    def test_finished_snapshot_does_not_expire(self):
+        self.data.update(at=(self.t-timedelta(days=1)).isoformat(),phase='complete',finished=True)
+        for job in self.jobs.values():job['stage']='done'
+        detail=self.detail()
+        self.assertEqual(detail['activity'],'complete')
+        self.assertFalse(detail['admission_limits'])
+        self.assertGreater(detail['snapshot_age_s'],120)
+        self.assertFalse(progress.annotate_eta({},detail))
+
+    def test_terminal_failures_remain_visible(self):
+        self.data.update(at=(self.t-timedelta(days=1)).isoformat(),phase='inspect',finished=True)
+        for job in self.jobs.values():job['stage']='done'
+        self.jobs['c']['stage']='error'
+        self.assertEqual(self.detail()['activity'],'inspect')
+
+    def test_old_unsettled_queue_stays_stale(self):
+        self.data.update(at=(self.t-timedelta(minutes=5)).isoformat(),
+                         phase='await_publication',finished=False)
+        self.assertEqual(self.detail()['activity'],'stale')
+
     def test_fixed_action_opportunity(self):
         z=[{'keep':0,'change':1},{'keep':1,'change':0}]
         self.assertEqual(ceiling([z],['keep','change']),1)

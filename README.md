@@ -1,9 +1,9 @@
 # MCP-RL
 
 <!-- P14 live -->
-**2027-01-01 北京 · P14 06.2 · R9 原队列已自动续算**　计算版本 c22acddabdc7。已完成 30 项拟合、冻结和独立开发验证，21:59:55 恢复新发单。22:13:29 截点完成 760/890 项、31,966 个物理位置、746 项已签收。旧 745 项不重发。结果按独立入场配对，联合与能力保留面板未齐。三项研究问题不变，正式留出与实机未开。
+**2027-01-02 北京 · P14 06.2 · R9 已全部结项**　计算 c22acddabdc7。890/890 个作业均已完成并发布，42,973 个实际物理位置。0.9 m/s 转弯 R9 203/768、规则 219，能力保留 R9 288/512、规则 292。新增保护调节对保留组三项全过有局部收益，完整系统尚未稳定胜过强对照。下一轮未发单，正式留出和实机未开。
 
-[状态、证据与估时](docs/research/20270101-r9/handoff.md) · [S3 与动作复算](docs/research/20270101-r9/README.md) · [续算证明](docs/research/20270101-r9/resumed.json) · [六线协议](docs/research/20261231-r9/README.md) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
+[全量结果](docs/research/20270102-r9/README.md) · [签收与核验](docs/research/20270102-r9/proof.json) · [配对统计](docs/research/20270102-r9/paired.csv) · [S3 与动作诊断](docs/research/20270101-r9/README.md) · [原始分卷](https://github.com/kaiwen123-yang/MCP-RL/releases/tag/p04-dev-c22acddabdc7)
 <!-- end live -->
 
 [早前 32 父审查 PDF](docs/research/20261227-motion/review-zh.pdf) · [06.2 进度逐项核对](docs/research/20261227-motion/phase-map.md) · [英文技术补充，含 E4 与外部记录](docs/research/20261227-motion/iros/supplement.pdf) · [IROS 英文工作稿，证据截止 D4](docs/research/20261227-motion/iros/paper.pdf) · [12 月 27 日逐拍证据，下载 HTML 打开](docs/research/20261227-motion/report-zh.html) · [任务及签收](results/terrain_memory/p14/motion-20261227/README.md) · [近期文献](docs/research/20261227-motion/literature.md)

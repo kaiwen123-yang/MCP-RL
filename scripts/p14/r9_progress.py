@@ -21,7 +21,12 @@ def status_detail(tasks, rows, live, now, external_hold=False):
     if load.get('io',0)>=8:reasons.append('io')
     if load.get('throttled',0):reasons.append('cpu_throttled')
     active=sum(v['stage'] in ACTIVE for v in tasks.values())
-    if age>120:state='stale'
+    # A terminal controller no longer emits heartbeats. Snapshot age is
+    # still shown, but must not obscure a finished or failed experiment.
+    if live.get('finished') and live['phase'] in ('complete','inspect') and not active and not new:
+        state=live['phase']
+        reasons=[]
+    elif age>120:state='stale'
     elif live['phase']!='running':state=live['phase']
     elif any(v['stage']=='running' for v in tasks.values()):state='computing'
     elif active:state='lease_pending'
